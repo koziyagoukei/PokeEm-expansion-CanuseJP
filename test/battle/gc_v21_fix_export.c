@@ -7,7 +7,8 @@
 // copies its target's ability on entry, Sheer Force included, and Sheer Force
 // skips Shell Bell after the moves it boosts. The GC runs neither, so a V21
 // Shell Bell holder with Imposter turns every item off (strict items:
-// refused). Imposter with no item or another item keeps its V20 verdict.
+// refused). Imposter with no item or Leftovers keeps its V20 verdict; with
+// Life Orb it is off too since M4-B1c-1b-fix2 (gc_imposter_life_orb_export.c).
 
 #define V20 BATTLE_APP_VERSION_MOVE_ITEMS
 #define V21 BATTLE_APP_VERSION_AFTER_MOVE_HEAL
@@ -58,9 +59,9 @@ TEST("GC V21 fix export: Imposter with Shell Bell turns every item off; strict i
     }
 }
 
-TEST("GC V21 fix export: Imposter with no item, Leftovers or Life Orb keeps its verdict")
+TEST("GC V21 fix export: Imposter with no item or Leftovers keeps its verdict")
 {
-    static const u16 items[] = {ITEM_NONE, ITEM_LEFTOVERS, ITEM_LIFE_ORB};
+    static const u16 items[] = {ITEM_NONE, ITEM_LEFTOVERS};
     struct FrontierGcExportResult r, r20;
     for (u32 i = 0; i < ARRAY_COUNT(items); i++)
     {

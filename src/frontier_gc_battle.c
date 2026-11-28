@@ -1814,10 +1814,14 @@ static bool8 ConsumableItemAbility(u16 ability, u16 item, const BattleItem *it)
 // M4-B1c-1b-fix: Imposter copies the target's ability (Sheer Force too) on
 // entry, so a Shell Bell holder (a heal-dealt record, V21 only) with it turns
 // every item off as well; its V20 rule (a type changer) is kept for the other
-// records, Life Orb included.
+// records.
+// M4-B1c-1b-fix2: Life Orb's loss (an after-move damage record, V20 and V21)
+// is skipped after a move a copied Sheer Force boosts and stopped by a copied
+// Magic Guard; the copy follows the target and its switches, which the GC
+// does not run, so Imposter beside that record turns every item off too.
 static bool8 HpItemAbility(u16 ability, const BattleItem *it)
 {
-    bool8 hp = FALSE, damage = FALSE, typed = FALSE, afterMove = FALSE, healDealt = FALSE;
+    bool8 hp = FALSE, damage = FALSE, typed = FALSE, afterMove = FALSE, healDealt = FALSE, afterMoveLoss = FALSE;
     u32 i;
     for (i = 0; i < it->count; i++)
     {
@@ -1828,6 +1832,7 @@ static bool8 HpItemAbility(u16 ability, const BattleItem *it)
         typed |= it->records[i].hp.pred.kind == BPRED_HAS_TYPE;
         afterMove |= it->records[i].hp.timing == BITIME_AFTER_MOVE;
         healDealt |= it->records[i].hp.op == BIHP_HEAL_DEALT;
+        afterMoveLoss |= it->records[i].hp.timing == BITIME_AFTER_MOVE && it->records[i].hp.op == BIHP_DAMAGE;
     }
     if (!hp)
         return FALSE;
@@ -1841,7 +1846,7 @@ static bool8 HpItemAbility(u16 ability, const BattleItem *it)
     case ABILITY_MAGIC_GUARD:
         return damage;
     case ABILITY_IMPOSTER:
-        return typed || healDealt;
+        return typed || healDealt || afterMoveLoss;
     case ABILITY_COLOR_CHANGE:
     case ABILITY_PROTEAN:
     case ABILITY_LIBERO:
