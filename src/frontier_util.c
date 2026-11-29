@@ -3574,6 +3574,13 @@ static bool8 SelectedFrontierMonsContainHeldItemSortType(const u16 *selectedMonI
     return FALSE;
 }
 
+u16 GetFrontierMonPoolSize(void)
+{
+    if (VarGet(VAR_FRONTIER_BATTLE_MODE) == FRONTIER_MODE_DOUBLES)
+        return NUM_FRONTIER_MONS;
+    return NUM_FRONTIER_MONS_SHARED;
+}
+
 bool8 IsFrontierMonPoolEntryEnabled(u16 monId)
 {
     if (monId >= NUM_FRONTIER_MONS)
@@ -3670,12 +3677,12 @@ static bool8 IsFrontierMonSelectableForParty(u16 monId, const u16 *selectedMonId
     return TRUE;
 }
 
-static u16 CountSelectableFrontierMons(const u16 *selectedMonIds, u8 selectedCount, const u16 *excludedMonIds, u8 excludedMonIdCount, const enum Species *excludedSpecies, u8 excludedSpeciesCount, u8 filter)
+static u16 CountSelectableFrontierMons(const u16 *selectedMonIds, u8 selectedCount, const u16 *excludedMonIds, u8 excludedMonIdCount, const enum Species *excludedSpecies, u8 excludedSpeciesCount, u8 filter, u16 poolSize)
 {
     u16 monId;
     u16 count = 0;
 
-    for (monId = 0; monId < NUM_FRONTIER_MONS; monId++)
+    for (monId = 0; monId < poolSize; monId++)
     {
         if (FrontierMonMatchesPoolFilter(monId, filter)
             && IsFrontierMonSelectableForParty(monId, selectedMonIds, selectedCount, excludedMonIds, excludedMonIdCount, excludedSpecies, excludedSpeciesCount))
@@ -3705,11 +3712,12 @@ static bool8 IsFrontierMonSelectableIgnoringSoftPartyClauses(u16 monId, const u1
 
 static u16 GetRandomFrontierMonIgnoringSoftPartyClauses(const u16 *selectedMonIds, u8 selectedCount, u8 filter)
 {
+    u16 poolSize = GetFrontierMonPoolSize();
     u16 monId;
     u16 count = 0;
     u16 target;
 
-    for (monId = 0; monId < NUM_FRONTIER_MONS; monId++)
+    for (monId = 0; monId < poolSize; monId++)
     {
         if (IsFrontierMonSelectableIgnoringSoftPartyClauses(monId, selectedMonIds, selectedCount, filter))
             count++;
@@ -3724,13 +3732,13 @@ static u16 GetRandomFrontierMonIgnoringSoftPartyClauses(const u16 *selectedMonId
 
         do
         {
-            monId = Random() % NUM_FRONTIER_MONS;
+            monId = Random() % poolSize;
         } while (gFacilityTrainerMons == gBattleFrontierMons && !IsFrontierMonPoolEntryEnabled(monId));
         return monId;
     }
 
     target = Random() % count;
-    for (monId = 0; monId < NUM_FRONTIER_MONS; monId++)
+    for (monId = 0; monId < poolSize; monId++)
     {
         if (IsFrontierMonSelectableIgnoringSoftPartyClauses(monId, selectedMonIds, selectedCount, filter))
         {
@@ -3751,6 +3759,7 @@ static u16 GetRandomFrontierMonIgnoringSoftPartyClauses(const u16 *selectedMonId
 
 u16 GetRandomFrontierMonFromFullPoolWithFilter(const u16 *selectedMonIds, u8 selectedCount, const u16 *excludedMonIds, u8 excludedMonIdCount, const enum Species *excludedSpecies, u8 excludedSpeciesCount, u8 filter)
 {
+    u16 poolSize = GetFrontierMonPoolSize();
     u16 monId;
     u16 count;
     u16 target;
@@ -3763,18 +3772,18 @@ u16 GetRandomFrontierMonFromFullPoolWithFilter(const u16 *selectedMonIds, u8 sel
 
     for (draw = 0; draw < FRONTIER_MON_RANDOM_DRAWS; draw++)
     {
-        monId = Random() % NUM_FRONTIER_MONS;
+        monId = Random() % poolSize;
         if (FrontierMonMatchesPoolFilter(monId, filter)
             && IsFrontierMonSelectableForParty(monId, selectedMonIds, selectedCount, excludedMonIds, excludedMonIdCount, excludedSpecies, excludedSpeciesCount))
             return monId;
     }
 
-    count = CountSelectableFrontierMons(selectedMonIds, selectedCount, excludedMonIds, excludedMonIdCount, excludedSpecies, excludedSpeciesCount, filter);
+    count = CountSelectableFrontierMons(selectedMonIds, selectedCount, excludedMonIds, excludedMonIdCount, excludedSpecies, excludedSpeciesCount, filter, poolSize);
     if (count == 0)
         return GetRandomFrontierMonIgnoringSoftPartyClauses(selectedMonIds, selectedCount, filter);
 
     target = Random() % count;
-    for (monId = 0; monId < NUM_FRONTIER_MONS; monId++)
+    for (monId = 0; monId < poolSize; monId++)
     {
         if (FrontierMonMatchesPoolFilter(monId, filter)
             && IsFrontierMonSelectableForParty(monId, selectedMonIds, selectedCount, excludedMonIds, excludedMonIdCount, excludedSpecies, excludedSpeciesCount))
@@ -3795,6 +3804,7 @@ u16 GetRandomFrontierMonFromFullPool(const u16 *selectedMonIds, u8 selectedCount
 
 static u16 GetRandomFactoryRestrictedMon(const u16 *selectedMonIds, u8 selectedCount, const u16 *excludedMonIds, u8 excludedMonIdCount, const enum Species *excludedSpecies, u8 excludedSpeciesCount, u8 filter)
 {
+    u16 poolSize = GetFrontierMonPoolSize();
     u16 *counts = AllocZeroed(NUM_SPECIES * sizeof(*counts));
     u32 numSpecies = 0;
     u16 result = NUM_FRONTIER_MONS;
@@ -3802,7 +3812,7 @@ static u16 GetRandomFactoryRestrictedMon(const u16 *selectedMonIds, u8 selectedC
     if (counts == NULL)
         return result;
 
-    for (u32 i = 0; i < NUM_FRONTIER_MONS; i++)
+    for (u32 i = 0; i < poolSize; i++)
     {
         enum Species species = gFacilityTrainerMons[i].species;
         if (IsFrontierSpeciesSubjectToBannedLimit(species)
@@ -3823,7 +3833,7 @@ static u16 GetRandomFactoryRestrictedMon(const u16 *selectedMonIds, u8 selectedC
             if (counts[base] != 0 && speciesRank-- == 0)
                 break;
         u32 setRank = RandomUniformDefault(RNG_NONE, 0, counts[base] - 1);
-        for (u32 i = 0; i < NUM_FRONTIER_MONS; i++)
+        for (u32 i = 0; i < poolSize; i++)
         {
             enum Species species = gFacilityTrainerMons[i].species;
             if (GET_BASE_SPECIES_ID(species) == base

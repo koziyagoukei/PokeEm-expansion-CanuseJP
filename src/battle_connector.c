@@ -337,12 +337,12 @@ static u16 PickRoomSet(u32 tier)
 {
     u32 count = 0, pick;
 
-    for (u32 set = 0; set < NUM_FRONTIER_MONS; set++)
+    for (u32 set = 0; set < NUM_FRONTIER_MONS_SHARED; set++)
         count += IsSetOfTier(set, tier);
     if (count == 0)
         return NO_SET;
     pick = RandomUniform(RNG_NONE, 0, count - 1);
-    for (u32 set = 0; set < NUM_FRONTIER_MONS; set++)
+    for (u32 set = 0; set < NUM_FRONTIER_MONS_SHARED; set++)
     {
         if (IsSetOfTier(set, tier) && pick-- == 0)
             return set;
@@ -355,12 +355,12 @@ static u16 PickSpeciesSet(u16 species)
 {
     u32 count = 0, pick;
 
-    for (u32 set = 0; set < NUM_FRONTIER_MONS; set++)
+    for (u32 set = 0; set < NUM_FRONTIER_MONS_SHARED; set++)
         count += (gBattleFrontierMons[set].species == species);
     if (count == 0)
         return NO_SET;
     pick = RandomUniform(RNG_NONE, 0, count - 1);
-    for (u32 set = 0; set < NUM_FRONTIER_MONS; set++)
+    for (u32 set = 0; set < NUM_FRONTIER_MONS_SHARED; set++)
     {
         if (gBattleFrontierMons[set].species == species && pick-- == 0)
             return set;
@@ -797,12 +797,12 @@ static u16 PickPanicSet(u32 tier)
 {
     u32 count = 0, pick;
 
-    for (u32 set = 0; set < NUM_FRONTIER_MONS; set++)
+    for (u32 set = 0; set < NUM_FRONTIER_MONS_SHARED; set++)
         count += IsPanicSet(set, tier);
     if (count == 0)
         return NO_SET;
     pick = RandomUniform(RNG_NONE, 0, count - 1);
-    for (u32 set = 0; set < NUM_FRONTIER_MONS; set++)
+    for (u32 set = 0; set < NUM_FRONTIER_MONS_SHARED; set++)
     {
         if (IsPanicSet(set, tier) && pick-- == 0)
             return set;

@@ -61,7 +61,7 @@ def read_sets():
     constants = pool.read_text(pool.FRONTIER_CONSTANTS)
     count = int(re.search(r"^#define NUM_FRONTIER_MONS (\d+)$", constants, re.M)[1])
     ids = {}
-    for name, value in re.findall(r"^#define (FRONTIER_MON_\w+_\d+)\s+(\d+)$", constants, re.M):
+    for name, value in re.findall(r"^#define (FRONTIER_MON_\w+_(?:\d+|DOUBLES))\s+(\d+)$", constants, re.M):
         if name in ids:
             raise ValueError(f"duplicate set ID name {name}")
         ids[name] = int(value)

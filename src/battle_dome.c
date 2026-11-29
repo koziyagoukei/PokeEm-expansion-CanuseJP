@@ -4007,11 +4007,12 @@ static bool32 IsDomeStatusMove(enum Move move)
 static u16 *CountFrontierPoolMoveUsers(u32 *poolSize)
 {
     u16 *users = AllocZeroed(MOVES_COUNT * sizeof(*users));
+    u16 poolLimit = GetFrontierMonPoolSize();
 
     *poolSize = 0;
     if (users == NULL)
         return NULL;
-    for (u32 monId = 0; monId < NUM_FRONTIER_MONS; monId++)
+    for (u32 monId = 0; monId < poolLimit; monId++)
     {
         if (!IsFrontierMonPoolEntryEnabled(monId))
             continue;

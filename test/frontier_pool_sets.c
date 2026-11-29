@@ -1,8 +1,11 @@
 #include "global.h"
 #include "battle_frontier.h"
+#include "event_data.h"
 #include "frontier_util.h"
 #include "move.h"
+#include "random.h"
 #include "test/test.h"
+#include "constants/battle_frontier.h"
 #include "constants/battle_frontier_mons.h"
 
 TEST("Frontier curated sets: exactly one active set per Castform form and legacy IDs remain readable")
@@ -56,4 +59,31 @@ TEST("Frontier curated sets: Smeargle has three selectable Sketch-legal four-mov
         EXPECT_NE(GetMovePP(mon->moves[slot]), 0);
         EXPECT(!IsMoveSketchBanned(mon->moves[slot]));
     }
+}
+
+TEST("Frontier curated sets: the Wide Guard sets are drawn only in Doubles mode")
+{
+    u16 mode;
+    PARAMETRIZE { mode = FRONTIER_MODE_SINGLES; }
+    PARAMETRIZE { mode = FRONTIER_MODE_DOUBLES; }
+    PARAMETRIZE { mode = FRONTIER_MODE_MULTIS; }
+    PARAMETRIZE { mode = FRONTIER_MODE_LINK_MULTIS; }
+
+    VarSet(VAR_FRONTIER_BATTLE_MODE, mode);
+    SeedRng(96800); // The first raw draw is FRONTIER_MON_SWAMPERT_DOUBLES.
+    u16 id = GetRandomFrontierMonFromFullPool(NULL, 0, NULL, 0, NULL, 0);
+    if (mode == FRONTIER_MODE_DOUBLES)
+        EXPECT_EQ(id, FRONTIER_MON_SWAMPERT_DOUBLES);
+    else
+        EXPECT_LT(id, NUM_FRONTIER_MONS_SHARED);
+}
+
+TEST("Frontier curated sets: the added sets carry Wide Guard and Lunala has the Pixie Plate")
+{
+    for (u16 id = NUM_FRONTIER_MONS_SHARED; id < NUM_FRONTIER_MONS; id++)
+    {
+        EXPECT(IsFrontierMonPoolEntryEnabled(id));
+        EXPECT_EQ(gBattleFrontierMons[id].moves[3], MOVE_WIDE_GUARD);
+    }
+    EXPECT_EQ(gBattleFrontierMons[FRONTIER_MON_LUNALA_DOUBLES].heldItem, ITEM_PIXIE_PLATE);
 }

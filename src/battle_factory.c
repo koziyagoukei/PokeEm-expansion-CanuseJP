@@ -41,7 +41,6 @@ static void GenerateInitialRentalMons(void);
 static void GetOpponentMostCommonMonType(void);
 static void GetOpponentBattleStyle(void);
 static void RestorePlayerPartyHeldItems(void);
-static u16 GetFactoryMonId(enum FrontierLevelMode lvlMode, u8 challengeNum, bool8 useBetterRange);
 static enum FactoryStyle GetMoveBattleStyle(enum Move move);
 
 // Number of moves needed on the team to be considered using a certain battle style
@@ -98,29 +97,6 @@ static const u8 sFixedIVTable[][2] =
     {21, 31},
     {31, 31},
     {31, 31},
-};
-
-static const u16 sInitialRentalMonRanges[][2] =
-{
-    // Level 50
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-
-    // Open level
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
-    {FRONTIER_MON_POOL_FIRST, NUM_FRONTIER_MONS - 1},
 };
 
 // code
@@ -439,13 +415,7 @@ static void SetPlayerAndOpponentParties(void)
 static void GenerateInitialRentalMons(void)
 {
     int i, j;
-    u8 firstMonId;
-    u8 battleMode;
-    enum FrontierLevelMode lvlMode;
-    u8 challengeNum;
-    enum FrontierLevelMode factoryLvlMode;
-    u8 factoryBattleMode;
-    u8 rentalRank;
+    u16 poolSize = GetFrontierMonPoolSize();
     u16 monId;
     enum Species currSpecies;
     enum Species species[PARTY_SIZE];
@@ -459,35 +429,13 @@ static void GenerateInitialRentalMons(void)
         monIds[i] = 0;
         heldItems[i] = ITEM_NONE;
     }
-    lvlMode = gSaveBlock2Ptr->frontier.lvlMode;
-    battleMode = VarGet(VAR_FRONTIER_BATTLE_MODE);
-    challengeNum = gSaveBlock2Ptr->frontier.factoryWinStreaks[battleMode][lvlMode] / FRONTIER_STAGES_PER_CHALLENGE;
-    if (VarGet(VAR_FRONTIER_BATTLE_MODE) == FRONTIER_MODE_DOUBLES)
-        factoryBattleMode = FRONTIER_MODE_DOUBLES;
-    else
-        factoryBattleMode = FRONTIER_MODE_SINGLES;
-
     gFacilityTrainerMons = gBattleFrontierMons;
-    if (gSaveBlock2Ptr->frontier.lvlMode != FRONTIER_LVL_50)
-    {
-        factoryLvlMode = FRONTIER_LVL_OPEN;
-        firstMonId = 0;
-    }
-    else
-    {
-        factoryLvlMode = FRONTIER_LVL_50;
-        firstMonId = 0;
-    }
-    rentalRank = GetNumPastRentalsRank(factoryBattleMode, factoryLvlMode);
 
     currSpecies = SPECIES_NONE;
     i = 0;
     while (i != PARTY_SIZE)
     {
-        if (i < rentalRank) // The more times the player has rented, the more initial rentals are generated from a better set of Pokemon
-            monId = GetFactoryMonId(factoryLvlMode, challengeNum, TRUE);
-        else
-            monId = GetFactoryMonId(factoryLvlMode, challengeNum, FALSE);
+        monId = Random() % poolSize;
 
         if (!IsFrontierMonPoolEntryEnabled(monId)
          || gFacilityTrainerMons[monId].species == SPECIES_UNOWN
@@ -495,7 +443,7 @@ static void GenerateInitialRentalMons(void)
             continue;
 
         // Cannot have two Pokemon of the same species.
-        for (j = firstMonId; j < firstMonId + i; j++)
+        for (j = 0; j < i; j++)
         {
             u16 existingMonId = monIds[j];
             if (existingMonId == monId)
@@ -508,11 +456,11 @@ static void GenerateInitialRentalMons(void)
                     break;
             }
         }
-        if (j != firstMonId + i)
+        if (j != i)
             continue;
 
         // Cannot have two same held items.
-        for (j = firstMonId; j < firstMonId + i; j++)
+        for (j = 0; j < i; j++)
         {
             if (heldItems[j] != ITEM_NONE && heldItems[j] == gFacilityTrainerMons[monId].heldItem)
             {
@@ -521,7 +469,7 @@ static void GenerateInitialRentalMons(void)
                 break;
             }
         }
-        if (j != firstMonId + i)
+        if (j != i)
             continue;
 
         gSaveBlock2Ptr->frontier.rentalMons[i].monId = monId;
@@ -750,45 +698,6 @@ void FillFactoryBrainParty(void)
                 &gParties[B_TRAINER_OPPONENT_A][i]);
         i++;
     }
-}
-
-static u16 GetFactoryMonId(enum FrontierLevelMode lvlMode, u8 challengeNum, bool8 useBetterRange)
-{
-    u16 numMons, monId;
-    u16 adder; // Used to skip past early mons for open level
-
-    if (lvlMode == FRONTIER_LVL_50)
-        adder = 0;
-    else
-        adder = 8;
-
-    if (challengeNum < 7)
-    {
-        if (useBetterRange)
-        {
-            numMons = (sInitialRentalMonRanges[adder + challengeNum + 1][1] - sInitialRentalMonRanges[adder + challengeNum + 1][0]) + 1;
-            monId = Random() % numMons;
-            monId += sInitialRentalMonRanges[adder + challengeNum + 1][0];
-        }
-        else
-        {
-            numMons = (sInitialRentalMonRanges[adder + challengeNum][1] - sInitialRentalMonRanges[adder + challengeNum][0]) + 1;
-            monId = Random() % numMons;
-            monId += sInitialRentalMonRanges[adder + challengeNum][0];
-        }
-    }
-    else
-    {
-        u16 challenge = challengeNum;
-        if (challenge != 7)
-            challenge = 7; // why bother assigning it above at all
-
-        numMons = (sInitialRentalMonRanges[adder + challenge][1] - sInitialRentalMonRanges[adder + challenge][0]) + 1;
-        monId = Random() % numMons;
-        monId += sInitialRentalMonRanges[adder + challenge][0];
-    }
-
-    return monId;
 }
 
 u8 GetNumPastRentalsRank(u8 battleMode, enum FrontierLevelMode lvlMode)

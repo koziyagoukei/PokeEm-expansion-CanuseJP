@@ -68,7 +68,7 @@ TEST("Frontier Factory: initial rentals obey the restricted species setting")
         for (u32 i = 0; i < PARTY_SIZE; i++)
         {
             u16 id = gSaveBlock2Ptr->frontier.rentalMons[i].monId;
-            EXPECT_LT(id, NUM_FRONTIER_MONS);
+            EXPECT_LT(id, NUM_FRONTIER_MONS_SHARED);
             enum Species species = gFacilityTrainerMons[id].species;
             EXPECT(!IsFrontierSpeciesBannedByCurrentRules(species));
             restrictedCount += gSpeciesInfo[species].isFrontierBanned;
@@ -79,4 +79,15 @@ TEST("Frontier Factory: initial rentals obey the restricted species setting")
     else
         EXPECT_EQ(restrictedCount, 0);
     FlagClear(FLAG_FRONTIER_ALLOW_BANNED_SPECIES);
+}
+
+TEST("Frontier Factory: Doubles can draw a Wide Guard set as an initial rental")
+{
+    VarSet(VAR_FRONTIER_BATTLE_MODE, FRONTIER_MODE_DOUBLES);
+    gSaveBlock2Ptr->frontier.lvlMode = FRONTIER_LVL_50;
+    gSpecialVar_0x8004 = BATTLE_FACTORY_FUNC_GENERATE_RENTAL_MONS;
+
+    SeedRng(110278); // The first raw draw is FRONTIER_MON_CONKELDURR_DOUBLES.
+    CallBattleFactoryFunction();
+    EXPECT_EQ(gSaveBlock2Ptr->frontier.rentalMons[0].monId, FRONTIER_MON_CONKELDURR_DOUBLES);
 }
