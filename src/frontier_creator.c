@@ -63,8 +63,6 @@
 
 struct FrontierCreatorData
 {
-    u16 *kanaSpecies;
-    u16 kanaSpeciesCount;
     enum Species species;
     u8 gender;
     u8 nature;
@@ -1876,6 +1874,8 @@ static const enum Species sFrontierCreatorAllowedBaseSpecies[] =
     SPECIES_NONE,
 };
 
+#include "data/frontier_species_order.h"
+
 static const u8 *FrontierCreator_GetTypeName(u32 type)
 {
     if (type >= NUMBER_OF_MON_TYPES)
@@ -2263,45 +2263,60 @@ static bool32 FrontierCreator_IsBannedSpecies(enum Species species)
     return FALSE;
 }
 
-static const u8 *FrontierCreator_GetSpeciesSortName(u16 species)
-{
-    return GetSpeciesName(species);
-}
-
-static bool32 FrontierCreator_PrepareKanaSpecies(void)
-{
-    u16 *order;
-    u16 count = 0;
-
-    if (sFrontierCreatorData->kanaSpecies != NULL)
-        return TRUE;
-    order = Alloc(NUM_SPECIES * sizeof(*order));
-    if (order == NULL)
-        return FALSE;
-    for (u32 species = SPECIES_BULBASAUR; species < NUM_SPECIES; species++)
-        if (!FrontierCreator_IsBannedSpecies(species))
-            order[count++] = species;
-    if (count == 0 || !SortIdsByKanaName(order, count, FrontierCreator_GetSpeciesSortName))
-    {
-        Free(order);
-        return FALSE;
-    }
-    sFrontierCreatorData->kanaSpecies = order;
-    sFrontierCreatorData->kanaSpeciesCount = count;
-    return TRUE;
-}
-
 static u16 FrontierCreator_GetKanaSpecies(u16 species, s32 delta)
 {
-    u16 *order = sFrontierCreatorData->kanaSpecies;
-    s32 count = sFrontierCreatorData->kanaSpeciesCount;
+    s32 count = ARRAY_COUNT(sFrontierCreatorKanaSpecies);
+    s32 direction = delta < 0 ? -1 : 1;
     s32 index;
 
     for (index = 0; index < count; index++)
-        if (order[index] == species)
+        if (sFrontierCreatorKanaSpecies[index] == species)
             break;
-    return order[((index + delta) % count + count) % count];
+    if (index == count)
+        index = direction > 0 ? count - 1 : 0;
+
+    while (delta != 0)
+    {
+        index += direction;
+        if (index < 0)
+            index = count - 1;
+        else if (index == count)
+            index = 0;
+        if (FrontierCreator_IsSelectableAllowedSpecies(sFrontierCreatorKanaSpecies[index]))
+            delta -= direction;
+    }
+    return sFrontierCreatorKanaSpecies[index];
 }
+
+#if TESTING
+u16 Test_FrontierCreatorKanaOrder(void)
+{
+    u8 seen[(NUM_SPECIES + 7) / 8] = {0};
+
+    for (u32 i = 0; i < ARRAY_COUNT(sFrontierCreatorKanaSpecies); i++)
+    {
+        u16 species = sFrontierCreatorKanaSpecies[i];
+        if (seen[species / 8] & (1 << (species % 8)))
+            return species;
+        seen[species / 8] |= 1 << (species % 8);
+        if (i != 0)
+        {
+            u16 previous = sFrontierCreatorKanaSpecies[i - 1];
+            s32 order = CompareKanaStrings(GetSpeciesName(previous), GetSpeciesName(species));
+            if (order > 0 || (order == 0 && previous >= species))
+                return species;
+        }
+    }
+
+    for (u32 i = 0; sFrontierCreatorAllowedBaseSpecies[i] != SPECIES_NONE; i++)
+    {
+        u16 species = sFrontierCreatorAllowedBaseSpecies[i];
+        if (FrontierCreator_IsSelectableAllowedSpecies(species) && !(seen[species / 8] & (1 << (species % 8))))
+            return species;
+    }
+    return SPECIES_NONE;
+}
+#endif
 
 static bool32 FrontierCreator_HasMultipleGenders(enum Species species)
 {
@@ -3014,7 +3029,6 @@ static void FrontierCreator_DestroyAndReturn(u8 taskId)
 
     if (sFrontierCreatorData != NULL)
     {
-        Free(sFrontierCreatorData->kanaSpecies);
         Free(sFrontierCreatorData);
         sFrontierCreatorData = NULL;
     }
@@ -3030,11 +3044,6 @@ static void Task_FrontierCreator_SelectSpecies(u8 taskId)
     {
         u32 mode = (gTasks[taskId].tSpeciesSortMode + 1) % FRONTIER_CREATOR_SORT_COUNT;
 
-        if (mode == FRONTIER_CREATOR_SORT_KANA && !FrontierCreator_PrepareKanaSpecies())
-        {
-            PlaySE(SE_PC_OFF);
-            return;
-        }
         PlaySE(SE_SELECT);
         gTasks[taskId].tSpeciesSortMode = mode;
         FrontierCreator_DrawSpeciesScreen(taskId);

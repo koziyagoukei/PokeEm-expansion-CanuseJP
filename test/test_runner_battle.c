@@ -6,6 +6,7 @@
 #include "battle_controllers.h"
 #include "battle_setup.h"
 #include "battle_gimmick.h"
+#include "battle_message.h"
 #include "battle_z_move.h"
 #include "event_data.h"
 #include "fieldmap.h"
@@ -14,10 +15,12 @@
 #include "malloc.h"
 #include "party_menu.h"
 #include "random.h"
+#include "string_util.h"
 #include "test/battle.h"
 #include "trainer_pools.h"
 #include "window.h"
 #include "constants/characters.h"
+#include "constants/battle_string_ids.h"
 #include "constants/trainers.h"
 #include "constants/abilities.h"
 
@@ -3805,6 +3808,11 @@ void QueueExp(u32 sourceLine, struct BattlePokemon *battler, struct ExpEventCont
 
 void QueueMessage(u32 sourceLine, const u8 *pattern)
 {
+    // Legacy mechanics tests use this fixed notice as the critical-hit event.
+    // Resolve it through the same localized string ID as the battle engine.
+    if (StringCompare(pattern, COMPOUND_STRING("A critical hit!")) == 0)
+        pattern = gBattleStringsTable[STRINGID_CRITICALHIT];
+
     if (gTestRunnerState.expectedFailState == EXPECT_FAIL_OPEN)
         gTestRunnerState.expectedFailState = EXPECT_FAIL_SCENE_OPEN;
 

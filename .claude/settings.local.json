@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/c/devkitPro/devkitARM/bin/arm-none-eabi-gcc --version)",
+      "Read(//c/devkitPro/libtonc/**)",
+      "Read(//c/devkitPro/**)",
+      "Bash(head -30 \"/c/Program Files/mGBA/CHANGES.txt\"; grep -n \"ROMTEST\" Makefile | head; grep -n \"execlp\\\\|execv\\\\|\\\\\"-S\\\\\"\\\\|argv\" tools/mgba-rom-test-hydra/main.c | head -20)",
+      "Bash(xargs wc -l)",
+      "Bash(cd /c/Users/Ehero/AppData/Local/Temp/claude/8499e02abdfe7a37/0e9a30eb-dc2b-4a2c-9b1e-97b290cb268f/scratchpad/refs/spans/source && cat 0main.is game_frame.is transform.is math.is draw_cls.is draw_solid.is draw_triangle.is; head -40 monkey.is; head -30 sinlut.c; cat ../inline_alias.py | head -30; cat ../export_addon.py | sed -n 1,115p)",
+      "Bash(grep -v '^\\\\s*$')"
+    ]
+  }
+}

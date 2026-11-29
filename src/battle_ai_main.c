@@ -1,4 +1,5 @@
 #include "global.h"
+#include "frontier_dynamax_suitability.h"
 #include "main.h"
 #include "malloc.h"
 #include "battle.h"
@@ -32,6 +33,7 @@
 #include "constants/items.h"
 #include "constants/trainers.h"
 #include "battle_ai_frontier.h"
+#include "config/ai.h"
 #include "constants/battle_frontier.h"
 #include "constants/vars.h"
 
@@ -51,13 +53,13 @@ struct ChosenAction
 };
 
 static struct ChosenAction ChooseMoveOrAction(enum BattlerId battler);
-static struct ChosenAction ChooseMoveOrAction_Singles(enum BattlerId battler);
+static struct ChosenAction ChooseMoveOrAction_Singles(enum BattlerId battler, u32 previousMove);
 static struct ChosenAction ChooseMoveOrAction_Doubles(enum BattlerId battlerAtk);
-static inline void BattleAI_DoAIProcessing(struct AiThinkingStruct *aiThink, enum BattlerId battlerAtk, enum BattlerId battlerDef);
+static inline void BattleAI_DoAIProcessing(struct AiThinkingStruct *aiThink, enum BattlerId battlerAtk, enum BattlerId battlerDef, const enum Move *resolvedMoves);
 static inline void BattleAI_DoAIProcessing_PredictedSwitchin(struct AiThinkingStruct *aiThink, struct AiLogicData *aiData, enum BattlerId battlerAtk, enum BattlerId battlerDef);
 static bool32 IsPinchBerryItemEffect(enum HoldEffect holdEffect);
 static bool32 DoesAbilityBenefitFromSunOrRain(enum BattlerId battler, enum Ability ability, u32 weather);
-static void AI_CompareDamagingMoves(enum BattlerId battlerAtk, enum BattlerId battlerDef, u32 moveMask);
+static void AI_CompareDamagingMoves(enum BattlerId battlerAtk, enum BattlerId battlerDef, u32 moveMask, const enum Move *resolvedMoves);
 static u32 GetWindAbilityScore(enum BattlerId battlerAtk, enum BattlerId battlerDef, struct AiLogicData *aiData);
 
 // ewram
@@ -576,7 +578,7 @@ static struct ChosenAction ChooseMoveOrAction(enum BattlerId battler)
         SetAllyMove(battler);
         return ChooseMoveOrAction_Doubles(battler);
     }
-    return ChooseMoveOrAction_Singles(battler);
+    return ChooseMoveOrAction_Singles(battler, MAX_MON_MOVES);
 }
 
 static void SetupRandomRollsForAIMoveSelection(enum BattlerId battler)
@@ -671,6 +673,35 @@ void AI_TrySwitchOrUseItem(enum BattlerId battler)
     BtlController_EmitTwoReturnValues(battler, B_COMM_TO_ENGINE, B_ACTION_USE_MOVE, GetOppositeBattler(battler) << 8);
 }
 
+enum FrontierDynamaxEvaluation FrontierAI_GetDynamaxEvaluation(enum BattlerId battler)
+{
+    enum FrontierDynamaxEvaluation mode = FRONTIER_DYNAMAX_EVALUATION;
+    if (mode == FRONTIER_DYNAMAX_BASELINE)
+        return mode;
+
+    const u32 required = BATTLE_TYPE_TRAINER | BATTLE_TYPE_BATTLE_TOWER;
+    const u32 excluded = BATTLE_TYPE_DOUBLE | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED | BATTLE_TYPE_RECORDED_LINK;
+    if ((gBattleTypeFlags & required) != required || (gBattleTypeFlags & excluded)
+     || gBattleScripting.specialTrainerBattleType != FACILITY_BATTLE_TOWER
+     || battler != B_BATTLER_1 || gBattlerBattleController[battler] != BATTLE_CONTROLLER_OPPONENT
+     || !(gAiThinkingStruct->aiFlags[battler] & AI_FLAG_SMART_DYNAMAX))
+        return FRONTIER_DYNAMAX_BASELINE;
+
+    return mode;
+}
+
+static bool32 UseResolvedMaxMoves(enum BattlerId battler)
+{
+    return FrontierAI_GetDynamaxEvaluation(battler) != FRONTIER_DYNAMAX_BASELINE
+        && (GetActiveGimmick(battler) == GIMMICK_DYNAMAX
+         || gBattleStruct->gimmick.usableGimmick[battler] == GIMMICK_DYNAMAX);
+}
+
+static u32 ChooseOrdinaryDynamaxFallback(enum BattlerId battler, u32 previousMove)
+{
+    return ChooseMoveOrAction_Singles(battler, previousMove).moveIndex;
+}
+
 u32 BattleAI_ChooseMoveIndex(enum BattlerId battler)
 {
     SetAIUsingGimmick(battler, USE_GIMMICK);
@@ -683,8 +714,40 @@ u32 BattleAI_ChooseMoveIndex(enum BattlerId battler)
     struct ChosenAction chosen = ChooseMoveOrAction(battler);
     gAiBattleData->chosenTarget[battler] = chosen.target;
 
-    if (gBattleStruct->gimmick.usableGimmick[battler] != GIMMICK_NONE)
+    enum Gimmick usableGimmick = gBattleStruct->gimmick.usableGimmick[battler];
+    if (usableGimmick != GIMMICK_NONE)
         ReconsiderGimmick(battler, chosen.target, gBattleMons[battler].moves[chosen.moveIndex]);
+
+    bool32 ordinaryCacheReady = FALSE;
+    enum FrontierDynamaxEvaluation evaluation = FrontierAI_GetDynamaxEvaluation(battler);
+    if (evaluation == FRONTIER_DYNAMAX_ALIGNED && usableGimmick == GIMMICK_DYNAMAX
+     && GetActiveGimmick(battler) == GIMMICK_NONE && FrontierAI_GetDynamaxSuitabilityMode() != FRONTIER_DYNAMAX_SUITABILITY_OFF)
+        FrontierAI_ConsiderDynamaxSuitability(battler, chosen.target, chosen.moveIndex);
+    if (evaluation >= FRONTIER_DYNAMAX_TACTICAL)
+    {
+        enum Gimmick active = GetActiveGimmick(battler);
+        if (active == GIMMICK_DYNAMAX)
+            chosen.moveIndex = FrontierAI_ConsiderActiveMaxGuard(battler, chosen.target, chosen.moveIndex);
+        else if (active == GIMMICK_NONE && usableGimmick == GIMMICK_DYNAMAX)
+            ordinaryCacheReady = FrontierAI_EvaluateDynamaxPlans(battler, chosen.target, &chosen.moveIndex,
+                evaluation >= FRONTIER_DYNAMAX_POST_ACTION ? ChooseOrdinaryDynamaxFallback : NULL);
+    }
+
+    if (usableGimmick == GIMMICK_DYNAMAX && !IsDoubleBattle() && !(gAiBattleData->aiUsingGimmick & (1u << battler))
+     && !(ordinaryCacheReady && evaluation >= FRONTIER_DYNAMAX_POST_ACTION))
+    {
+        // Frontier's timing check declined Dynamax. Score the moves that will actually be used.
+        gBattleStruct->gimmick.usableGimmick[battler] = GIMMICK_NONE;
+        if (!ordinaryCacheReady)
+        {
+            bool32 wasCalculating = gAiLogicData->aiCalcInProgress;
+            CalcBattlerAiMovesData(gAiLogicData, battler, chosen.target, AI_GetWeather(), gFieldTimers.terrain);
+            gAiLogicData->aiCalcInProgress = wasCalculating;
+        }
+        chosen = ChooseMoveOrAction_Singles(battler, chosen.moveIndex);
+        gBattleStruct->gimmick.usableGimmick[battler] = usableGimmick;
+        gAiBattleData->chosenTarget[battler] = chosen.target;
+    }
 
     // Clear protect structures, some flags may be set during AI calcs
     // e.g. pranksterElevated from GetBattleMovePriority
@@ -851,7 +914,7 @@ void SetBattlerAiData(enum BattlerId battler, struct AiLogicData *aiData)
 }
 
 #define BYPASSES_ACCURACY_CALC 101 // 101 indicates for ai that the move will always hit
-static u32 Ai_SetMoveAccuracy(struct AiLogicData *aiData, enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move)
+u32 BattleAI_GetMoveAccuracy(struct AiLogicData *aiData, enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move)
 {
     u32 accuracy;
 
@@ -887,12 +950,12 @@ static u32 Ai_SetMoveAccuracy(struct AiLogicData *aiData, enum BattlerId battler
 
     return accuracy;
 }
-#undef BYPASSES_ACCURACY_CALC
 
 void CalcBattlerAiMovesData(struct AiLogicData *aiData, enum BattlerId battlerAtk, enum BattlerId battlerDef, u32 weather, enum BattleTerrain terrain)
 {
     enum Move *moves = GetMovesArray(battlerAtk);
     u32 moveLimitations = aiData->moveLimitations[battlerAtk];
+    bool32 resolveMax = UseResolvedMaxMoves(battlerAtk);
 
     struct AiCalcValues aiCalc = {
         .gimmickAtk = gBattleStruct->gimmick.usableGimmick[battlerAtk],
@@ -918,12 +981,15 @@ void CalcBattlerAiMovesData(struct AiLogicData *aiData, enum BattlerId battlerAt
 
         // Also get effectiveness of status moves
         dmg = AI_CalcDamage(&aiCalc, battlerAtk, battlerDef);
-        aiData->moveAccuracy[battlerAtk][battlerDef][moveIndex] = Ai_SetMoveAccuracy(aiData, battlerAtk, battlerDef, aiCalc.move);
+        // CancelerAccuracyCheck skips executed Max moves. Struggle stays Struggle.
+        aiData->moveAccuracy[battlerAtk][battlerDef][moveIndex] = resolveMax && aiCalc.move != MOVE_STRUGGLE
+            ? BYPASSES_ACCURACY_CALC : BattleAI_GetMoveAccuracy(aiData, battlerAtk, battlerDef, aiCalc.move);
 
         aiData->simulatedDmg[battlerAtk][battlerDef][moveIndex] = dmg;
         aiData->effectiveness[battlerAtk][battlerDef][moveIndex] = aiCalc.typeEffectiveness;
     }
 }
+#undef BYPASSES_ACCURACY_CALC
 
 static void SetBattlerAiMovesData(struct AiLogicData *aiData, enum BattlerId battlerAtk, u32 battlersCount, u32 weather)
 {
@@ -1042,6 +1108,14 @@ static u32 PpStallReduction(enum Move move, enum BattlerId battlerAtk, enum Batt
 static void DoAIScoreProcessing(enum BattlerId battlerAtk, enum BattlerId battlerDef, u32 moveMask)
 {
     u64 flags = gAiThinkingStruct->aiFlags[battlerAtk];
+    enum Move maxMoves[MAX_MON_MOVES];
+    const enum Move *resolvedMoves = NULL;
+    if (UseResolvedMaxMoves(battlerAtk))
+    {
+        resolvedMoves = maxMoves;
+        for (u32 i = 0; i < MAX_MON_MOVES; i++)
+            maxMoves[i] = GetMaxMove(battlerAtk, gBattleMons[battlerAtk].moves[i]);
+    }
     gAiThinkingStruct->aiLogicId = 0;
     gAiThinkingStruct->movesetIndex = 0;
 
@@ -1054,14 +1128,14 @@ static void DoAIScoreProcessing(enum BattlerId battlerAtk, enum BattlerId battle
             if (IsBattlerPredictedToSwitch(battlerDef) && (gAiThinkingStruct->aiFlags[battlerAtk] & AI_FLAG_PREDICT_INCOMING_MON))
                 BattleAI_DoAIProcessing_PredictedSwitchin(gAiThinkingStruct, gAiLogicData, battlerAtk, battlerDef);
             else
-                BattleAI_DoAIProcessing(gAiThinkingStruct, battlerAtk, battlerDef);
+                BattleAI_DoAIProcessing(gAiThinkingStruct, battlerAtk, battlerDef, resolvedMoves);
         }
         flags >>= (u64)1;
         gAiThinkingStruct->aiLogicId++;
     }
 
     if (gAiThinkingStruct->aiFlags[battlerAtk] & AI_FLAG_CHECK_VIABILITY)
-        AI_CompareDamagingMoves(battlerAtk, battlerDef, moveMask);
+        AI_CompareDamagingMoves(battlerAtk, battlerDef, moveMask, resolvedMoves);
 }
 
 u32 BattleAI_ChoosePalaceMoveIndex(enum BattlerId battler, enum BattlerId foe, u32 moveMask)
@@ -1125,7 +1199,7 @@ u32 BattleAI_ChoosePalaceMoveIndex(enum BattlerId battler, enum BattlerId foe, u
     return choice;
 }
 
-static struct ChosenAction ChooseMoveOrAction_Singles(enum BattlerId battler)
+static struct ChosenAction ChooseMoveOrAction_Singles(enum BattlerId battler, u32 previousMove)
 {
     u8 currentMoveArray[MAX_MON_MOVES];
     u8 consideredMoveArray[MAX_MON_MOVES];
@@ -1167,8 +1241,15 @@ static struct ChosenAction ChooseMoveOrAction_Singles(enum BattlerId battler)
     gBattleTestRunnerState->data.trial.scoreTieCount = numOfBestMoves;
     #endif
 
+    // Keep a still-best move on rescoring. Break new ties in move-slot order.
+    u32 moveIndex = consideredMoveArray[0];
+    if (previousMove == MAX_MON_MOVES)
+        moveIndex = consideredMoveArray[RandomUniform(RNG_AI_SCORE_TIE_SINGLES, 0, numOfBestMoves - 1)];
+    else if (gAiThinkingStruct->score[previousMove] == currentMoveArray[0])
+        moveIndex = previousMove;
+
     struct ChosenAction chosen = {
-        .moveIndex = consideredMoveArray[RandomUniform(RNG_AI_SCORE_TIE_SINGLES, 0, numOfBestMoves - 1)],
+        .moveIndex = moveIndex,
         .target = opposingBattler,
     };
 
@@ -1288,12 +1369,14 @@ static inline bool32 ShouldConsiderMoveForBattler(enum BattlerId battlerAi, enum
     return TRUE;
 }
 
-static inline void BattleAI_DoAIProcessing(struct AiThinkingStruct *aiThink, enum BattlerId battlerAtk, enum BattlerId battlerDef)
+static inline void BattleAI_DoAIProcessing(struct AiThinkingStruct *aiThink, enum BattlerId battlerAtk, enum BattlerId battlerDef, const enum Move *resolvedMoves)
 {
     do
     {
         if (gBattleMons[battlerAtk].pp[aiThink->movesetIndex] == 0)
             aiThink->moveConsidered = MOVE_NONE;
+        else if (resolvedMoves != NULL)
+            aiThink->moveConsidered = resolvedMoves[aiThink->movesetIndex];
         else
             aiThink->moveConsidered = gBattleMons[battlerAtk].moves[aiThink->movesetIndex];
 
@@ -4133,7 +4216,7 @@ static enum MoveComparisonResult CompareMoveSpeeds(enum BattlerId battlerAtk, en
     return MOVE_NEUTRAL_COMPARISON;
 }
 
-static enum MoveComparisonResult CompareGuaranteeFaintTarget(enum BattlerId battlerAtk, enum BattlerId battlerDef, u16 moveSlot1, u16 moveSlot2, u16 *moves)
+static enum MoveComparisonResult CompareGuaranteeFaintTarget(enum BattlerId battlerAtk, enum BattlerId battlerDef, u16 moveSlot1, u16 moveSlot2, const enum Move *moves)
 {
     s32 dmg1, dmg2;
     bool32 guarantee1, guarantee2;
@@ -4247,7 +4330,7 @@ static bool32 ShouldCompareMove(enum BattlerId battlerAtk, enum BattlerId battle
     return TRUE;
 }
 
-static void AI_CompareDamagingMoves(enum BattlerId battlerAtk, enum BattlerId battlerDef, u32 moveMask)
+static void AI_CompareDamagingMoves(enum BattlerId battlerAtk, enum BattlerId battlerDef, u32 moveMask, const enum Move *resolvedMoves)
 {
     u32 tempMoveScores[MAX_MON_MOVES];
     u32 moveComparisonScores[MAX_MON_MOVES];
@@ -4255,7 +4338,7 @@ static void AI_CompareDamagingMoves(enum BattlerId battlerAtk, enum BattlerId ba
     bool32 multipleBestMoves = FALSE;
     s32 noOfHits[MAX_MON_MOVES];
     s32 leastHits = 1000;
-    enum Move *moves = GetMovesArray(battlerAtk);
+    const enum Move *moves = resolvedMoves == NULL ? GetMovesArray(battlerAtk) : resolvedMoves;
     enum Move predictedMove = GetPredictedMove(battlerAtk, battlerDef, gAiLogicData);
     bool32 moveIsFaster[MAX_MON_MOVES];
 

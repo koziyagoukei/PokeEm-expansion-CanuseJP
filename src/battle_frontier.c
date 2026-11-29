@@ -1,7 +1,9 @@
 #include "global.h"
+#include "frontier_dynamax_suitability.h"
 #include "frontier_guest.h"
 #include "main.h"
 #include "battle.h"
+#include "battle_controllers.h"
 #include "battle_main.h"
 #include "battle_frontier.h"
 #include "battle_setup.h"
@@ -24,6 +26,11 @@
 #include "constants/battle_frontier_mons.h"
 #include "constants/battle_pike.h"
 #include "constants/flags.h"
+#include "constants/frontier_role_tags.h"
+
+#include "data/battle_frontier/battle_frontier_role_tags.h"
+
+STATIC_ASSERT(ARRAY_COUNT(sFrontierRoleTags) == NUM_FRONTIER_MONS, FrontierRoleTagCount);
 
 static void FillTrainerParty(u16 trainerId, enum BattleTrainer trainer, u8 monCount);
 static u8 GetForcedFrontierMonPoolFilter(u8 partySlot, u8 monCount);
@@ -42,6 +49,7 @@ EWRAM_DATA const struct TrainerMon *gFacilityTrainerMons = NULL;
 COMMON_DATA u16 gFrontierTempParty[MAX_FRONTIER_PARTY_SIZE] = {0};
 
 EWRAM_DATA static const struct TrainerMon *sFacilityOpponentMonSources[MAX_BATTLE_TRAINERS][PARTY_SIZE] = {0};
+static EWRAM_DATA u16 sFrontierOpponentRoleTags[PARTY_SIZE] = {0};
 static EWRAM_DATA u32 sFactoryOpponentOriginalIVs[FRONTIER_PARTY_SIZE] = {0};
 static EWRAM_DATA bool8 sRestoreFactoryOpponentIVs = FALSE;
 static EWRAM_DATA u8 sFactoryOpponentOriginalEVs[FRONTIER_PARTY_SIZE][NUM_STATS] = {0};
@@ -577,14 +585,74 @@ static void MarkFrontierOpponentPartyGimmicksForTrainer(enum BattleTrainer train
     }
 }
 
+static bool32 IsFrontierRoleTagBattle(void)
+{
+    const u32 required = BATTLE_TYPE_TRAINER | BATTLE_TYPE_BATTLE_TOWER;
+    const u32 excluded = BATTLE_TYPE_DOUBLE | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED | BATTLE_TYPE_RECORDED_LINK;
+    // Pike trainer rooms also use BATTLE_TYPE_BATTLE_TOWER.
+    return (gBattleTypeFlags & required) == required && !(gBattleTypeFlags & excluded)
+        && gBattleScripting.specialTrainerBattleType == FACILITY_BATTLE_TOWER;
+}
+
+static u16 GetFrontierRoleTagsForSet(u32 setId)
+{
+    return setId < ARRAY_COUNT(sFrontierRoleTags) ? sFrontierRoleTags[setId] : FRONTIER_ROLE_NONE;
+}
+
+u16 GetFrontierAIRoleTags(enum BattlerId battler, u32 partySlot)
+{
+    if (gBattleStruct == NULL || battler >= gBattlersCount || partySlot >= PARTY_SIZE || !IsFrontierRoleTagBattle()
+     || gBattlerBattleController[battler] != BATTLE_CONTROLLER_OPPONENT
+     || GetBattlerTrainer(battler) != B_TRAINER_OPPONENT_A)
+        return FRONTIER_ROLE_NONE;
+    return sFrontierOpponentRoleTags[partySlot];
+}
+
+u16 GetFrontierAIDynamaxSetId(enum BattlerId battler, u32 partySlot)
+{
+    if (gBattleStruct == NULL || battler >= gBattlersCount || partySlot >= FRONTIER_PARTY_SIZE
+     || !IsFrontierRoleTagBattle() || gBattlerBattleController[battler] != BATTLE_CONTROLLER_OPPONENT
+     || GetBattlerTrainer(battler) != B_TRAINER_OPPONENT_A)
+        return FRONTIER_DYNAMAX_SET_UNKNOWN;
+
+    const struct TrainerMon *source = sFacilityOpponentMonSources[B_TRAINER_OPPONENT_A][partySlot];
+    u32 offset = (u32)source - (u32)gBattleFrontierMons;
+    if (source == NULL || offset >= NUM_FRONTIER_MONS * sizeof(*source) || offset % sizeof(*source) != 0
+     || source->species != GetMonData(&gParties[B_TRAINER_OPPONENT_A][partySlot], MON_DATA_SPECIES_OR_EGG))
+        return FRONTIER_DYNAMAX_SET_UNKNOWN;
+    return offset / sizeof(*source);
+}
+
 void MarkFrontierOpponentPartyGimmicks(void)
 {
+    memset(sFrontierOpponentRoleTags, 0, sizeof(sFrontierOpponentRoleTags));
     if (gBattleStruct == NULL || !(gBattleTypeFlags & BATTLE_TYPE_FRONTIER) || (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_PYRAMID)))
         return;
 
     MarkFrontierOpponentPartyGimmicksForTrainer(B_TRAINER_OPPONENT_A);
     MarkFrontierOpponentPartyGimmicksForTrainer(B_TRAINER_OPPONENT_B);
+
+    if (!IsFrontierRoleTagBattle())
+        return;
+    for (u32 slot = 0; slot < PARTY_SIZE; slot++)
+    {
+        const struct TrainerMon *source = sFacilityOpponentMonSources[B_TRAINER_OPPONENT_A][slot];
+        if (source == NULL || GetMonData(&gParties[B_TRAINER_OPPONENT_A][slot], MON_DATA_SPECIES_OR_EGG) == SPECIES_NONE)
+            continue;
+
+        // Use addresses to reject entries from other facilities' tables before deriving an index.
+        u32 offset = (u32)source - (u32)gBattleFrontierMons;
+        if (offset < NUM_FRONTIER_MONS * sizeof(*source) && offset % sizeof(*source) == 0)
+            sFrontierOpponentRoleTags[slot] = GetFrontierRoleTagsForSet(offset / sizeof(*source));
+    }
 }
+
+#if TESTING
+u16 Test_GetFrontierRoleTagsForSet(u32 setId)
+{
+    return GetFrontierRoleTagsForSet(setId);
+}
+#endif
 
 static void AllowTrainerPartyGimmicks(enum BattleTrainer trainer, bool32 dynamax)
 {

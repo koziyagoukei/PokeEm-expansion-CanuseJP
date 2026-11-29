@@ -5,6 +5,7 @@
 SINGLE_BATTLE_TEST("(Z-MOVE) Z-Moves do not retain priority")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         WITH_CONFIG(B_MEGA_EVO_TURN_ORDER, GEN_7); // TODO: Decouple this config from other gimmicks
         ASSUME(GetMoveType(MOVE_QUICK_ATTACK) == TYPE_NORMAL);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); Speed(1); }
@@ -22,6 +23,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Moves do not retain priority")
 SINGLE_BATTLE_TEST("(Z-MOVE) Z-Moves are not affected by -ate abilities")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_SCRATCH) == TYPE_NORMAL);
         ASSUME(GetSpeciesType(SPECIES_SWELLOW, 1) == TYPE_FLYING);
         PLAYER(SPECIES_AURORUS) { Ability(ABILITY_REFRIGERATE); Item(ITEM_NORMALIUM_Z); }
@@ -31,13 +33,14 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Moves are not affected by -ate abilities")
     } SCENE {
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_BREAKNECK_BLITZ, player);
-        NOT { MESSAGE("It's super effective!"); }
+        NOT { MESSAGE("{JPN}効果は 抜群だ！"); }
     }
 }
 
 SINGLE_BATTLE_TEST("(Z-MOVE) Z-Moves are affected by Ion Deluge")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_SCRATCH) == TYPE_NORMAL);
         ASSUME(GetMoveEffect(MOVE_ION_DELUGE) == EFFECT_ION_DELUGE);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
@@ -47,7 +50,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Moves are affected by Ion Deluge")
     } SCENE {
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_BREAKNECK_BLITZ, player);
-        MESSAGE("It's super effective!");
+        MESSAGE("{JPN}効果は 抜群だ！");
     }
 }
 
@@ -57,6 +60,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Moves deal 1/4 damage through protect", s16 damag
     PARAMETRIZE { protected = TRUE; }
     PARAMETRIZE { protected = FALSE; }
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_SCRATCH) == TYPE_NORMAL);
         ASSUME(GetMoveEffect(MOVE_PROTECT) == EFFECT_PROTECT);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
@@ -77,6 +81,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Moves deal 1/4 damage through protect", s16 damag
 SINGLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_RESET_STATS clears a battler's negative stat stages")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveZEffect(MOVE_LEECH_SEED) == Z_EFFECT_RESET_STATS);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_GRASSIUM_Z); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -96,6 +101,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_RESET_STATS clears a battler's negative st
 SINGLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_ALL_STATS_UP raises all of a battler's stat stages by one")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_CELEBRATE) == TYPE_NORMAL);
         ASSUME(GetMoveZEffect(MOVE_CELEBRATE) == Z_EFFECT_ALL_STATS_UP_1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
@@ -123,6 +129,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_BOOST_CRITS raises a battler's critical hi
         PARAMETRIZE { genConfig = j; chance = 2; } // 50%
     PASSES_RANDOMLY(1, chance, RNG_CRITICAL_HIT);
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         WITH_CONFIG(B_CRIT_CHANCE, genConfig);
         ASSUME(GetMoveType(MOVE_FORESIGHT) == TYPE_NORMAL);
         ASSUME(GetMoveZEffect(MOVE_FORESIGHT) == Z_EFFECT_BOOST_CRITS);
@@ -135,13 +142,14 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_BOOST_CRITS raises a battler's critical hi
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_FORESIGHT, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, player);
-        MESSAGE("A critical hit!");
+        MESSAGE("{JPN}急所に 当たった！");
     }
 }
 
 DOUBLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_FOLLOW_ME redirects attacks to the user")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_DESTINY_BOND) == TYPE_GHOST);
         ASSUME(GetMoveZEffect(MOVE_DESTINY_BOND) == Z_EFFECT_FOLLOW_ME);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_GHOSTIUM_Z); }
@@ -163,6 +171,7 @@ DOUBLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_FOLLOW_ME redirects attacks to the user")
 SINGLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_RESTORE_REPLACEMENT_HP fully heals the replacement battler's HP")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_PARTING_SHOT) == TYPE_DARK);
         ASSUME(GetMoveZEffect(MOVE_PARTING_SHOT) == Z_EFFECT_RESTORE_REPLACEMENT_HP);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_DARKINIUM_Z); }
@@ -187,6 +196,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_CURSE activates Z_EFFECT_RECOVER_HP or Z_E
     PARAMETRIZE { species = SPECIES_WOBBUFFET; }
     PARAMETRIZE { species = SPECIES_DUSCLOPS; }
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_CURSE) == TYPE_GHOST);
         ASSUME(GetSpeciesType(SPECIES_WOBBUFFET, 0) != TYPE_GHOST);
         ASSUME(GetSpeciesType(SPECIES_WOBBUFFET, 1) != TYPE_GHOST);
@@ -224,6 +234,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z_EFFECT_CURSE activates Z_EFFECT_RECOVER_HP or Z_E
 SINGLE_BATTLE_TEST("(Z-MOVE) Z-Mirror Move raises the user's attack by two stages and copies the last used non-status move as a Z-Move")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_MIRROR_MOVE) == TYPE_FLYING);
         ASSUME(GetMoveZEffect(MOVE_MIRROR_MOVE) == Z_EFFECT_ATK_UP_2);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_FLYINIUM_Z); }
@@ -246,6 +257,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Mirror Move raises the user's attack by two stage
 SINGLE_BATTLE_TEST("(Z-MOVE) Z-Mirror Move raises the user's attack by two stages and copies the last used status move regularly")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_MIRROR_MOVE) == TYPE_FLYING);
         ASSUME(GetMoveZEffect(MOVE_MIRROR_MOVE) == Z_EFFECT_ATK_UP_2);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_FLYINIUM_Z); }
@@ -265,6 +277,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Mirror Move raises the user's attack by two stage
 SINGLE_BATTLE_TEST("(Z-MOVE) Z-Copycat raises the user's accuracy by one stage and copies the last used non-status move as a Z-Move")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_COPYCAT) == TYPE_NORMAL);
         ASSUME(GetMoveZEffect(MOVE_COPYCAT) == Z_EFFECT_ACC_UP_1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
@@ -287,6 +300,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Me First raises the user's speed by two stages an
     PARAMETRIZE { meFirst = TRUE; }
     PARAMETRIZE { meFirst = FALSE; }
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_ME_FIRST) == TYPE_NORMAL);
         ASSUME(GetMoveZEffect(MOVE_ME_FIRST) == Z_EFFECT_SPD_UP_2);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
@@ -319,6 +333,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Nature Power transforms into different Z-Moves ba
     PARAMETRIZE { terrainMove = MOVE_GRASSY_TERRAIN;    zMove = gTypesInfo[TYPE_GRASS].zMove; }
     PARAMETRIZE { terrainMove = MOVE_MISTY_TERRAIN;     zMove = gTypesInfo[TYPE_FAIRY].zMove; }
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_NATURE_POWER) == TYPE_NORMAL);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -340,6 +355,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Hidden Power always transforms into Breakneck Bli
     PARAMETRIZE { iv = 21; }
     PARAMETRIZE { iv = 31; }
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_HIDDEN_POWER) == TYPE_NORMAL);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); AttackIV(iv); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -360,6 +376,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Weather Ball transforms into different Z-Moves ba
     PARAMETRIZE { weatherMove = MOVE_SANDSTORM;   zMove = gTypesInfo[TYPE_ROCK].zMove; }
     PARAMETRIZE { weatherMove = MOVE_HAIL;        zMove = gTypesInfo[TYPE_ICE].zMove; }
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_WEATHER_BALL) == TYPE_NORMAL);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -376,6 +393,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Weather Ball transforms into different Z-Moves ba
 SINGLE_BATTLE_TEST("(Z-MOVE) Z-Sleep Talk transforms a used non-status move into a Z-Move")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_SLEEP_TALK) == TYPE_NORMAL);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); Status1(STATUS1_SLEEP); Moves(MOVE_SLEEP_TALK, MOVE_ABSORB); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -391,6 +409,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Sleep Talk transforms a used non-status move into
 SINGLE_BATTLE_TEST("(Z-MOVE) Z-Sleep Talk turns Weather Ball into Breakneck Blitz even under rain")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_SLEEP_TALK) == TYPE_NORMAL);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); Status1(STATUS1_SLEEP); Moves(MOVE_SLEEP_TALK, MOVE_WEATHER_BALL); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -406,6 +425,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Sleep Talk turns Weather Ball into Breakneck Blit
 SINGLE_BATTLE_TEST("(Z-MOVE) Powder blocks Fire type Z-Moves and deals 25% of maximum HP to the user")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_EMBER) == TYPE_FIRE);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_FIRIUM_Z); }
         OPPONENT(SPECIES_VIVILLON);
@@ -423,6 +443,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Powder blocks Fire type Z-Moves and deals 25% of ma
 DOUBLE_BATTLE_TEST("(Z-MOVE) Powder blocks Fire type Z-Moves (from Z-Mirror Move)")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_EMBER) == TYPE_FIRE);
         ASSUME(GetMoveType(MOVE_MIRROR_MOVE) == TYPE_FLYING);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_FLYINIUM_Z); }
@@ -442,6 +463,7 @@ DOUBLE_BATTLE_TEST("(Z-MOVE) Powder blocks Fire type Z-Moves (from Z-Mirror Move
 SINGLE_BATTLE_TEST("(Z-MOVE) Powder blocks Fire type Z-Moves but not boosts granted")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_WILL_O_WISP) == TYPE_FIRE);
         ASSUME(GetMoveZEffect(MOVE_WILL_O_WISP) == Z_EFFECT_ATK_UP_1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_FIRIUM_Z); }
@@ -461,6 +483,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Powder blocks Fire type Z-Moves but not boosts gran
 DOUBLE_BATTLE_TEST("(Z-MOVE) Instruct fails if the target last used a Z-Move")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_SCRATCH) == TYPE_NORMAL);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         PLAYER(SPECIES_WYNAUT);
@@ -472,14 +495,15 @@ DOUBLE_BATTLE_TEST("(Z-MOVE) Instruct fails if the target last used a Z-Move")
     } SCENE {
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, playerLeft);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_BREAKNECK_BLITZ, playerLeft);
-        MESSAGE("Wynaut used Instruct!");
-        MESSAGE("But it failed!");
+        MESSAGE("{JPN}{JPN}ソーナノの {JPN}さいはい！");
+        MESSAGE("{JPN}しかし うまく きまらなかった！");
     }
 }
 
 DOUBLE_BATTLE_TEST("(Z-MOVE) Dancer does not use a Z-Move if the battler has used a Z-Move the same turn")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_SCRATCH) == TYPE_NORMAL);
         PLAYER(SPECIES_WOBBUFFET) { Ability(ABILITY_DANCER); Item(ITEM_NORMALIUM_Z); }
         PLAYER(SPECIES_WYNAUT);
@@ -533,6 +557,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) 10,000,000 Volt Thunderbolt has an increased critic
         PARAMETRIZE { genConfig = j; chance = 2; }
     PASSES_RANDOMLY(1, chance, RNG_CRITICAL_HIT);
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         WITH_CONFIG(B_CRIT_CHANCE, genConfig);
         ASSUME(GetMoveCriticalHitStage(MOVE_10_000_000_VOLT_THUNDERBOLT) == 2);
         ASSUME(GetSpeciesBaseSpeed(SPECIES_PIKACHU_PARTNER) == 90);
@@ -543,13 +568,14 @@ SINGLE_BATTLE_TEST("(Z-MOVE) 10,000,000 Volt Thunderbolt has an increased critic
     } SCENE {
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_10_000_000_VOLT_THUNDERBOLT, player);
-        MESSAGE("A critical hit!");
+        MESSAGE("{JPN}急所に 当たった！");
     }
 }
 
 SINGLE_BATTLE_TEST("(Z-MOVE) Stoked Sparksurfer paralyzes the target")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveAdditionalEffectById(MOVE_STOKED_SPARKSURFER, 0)->moveEffect == MOVE_EFFECT_PARALYSIS);
         PLAYER(SPECIES_RAICHU_ALOLA) { Item(ITEM_ALORAICHIUM_Z); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -565,6 +591,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Stoked Sparksurfer paralyzes the target")
 SINGLE_BATTLE_TEST("(Z-MOVE) Extreme Evoboost boosts all the user's stats by two stages")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         WITH_CONFIG(B_LAST_RESORT_SELECTABLE, GEN_9); // The test will fail without this on GEN_CHAMPIONS
         ASSUME(GetMoveEffect(MOVE_EXTREME_EVOBOOST) == EFFECT_EXTREME_EVOBOOST);
         PLAYER(SPECIES_EEVEE) { Item(ITEM_EEVIUM_Z); Moves(MOVE_POUND, MOVE_LAST_RESORT); }
@@ -586,6 +613,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Extreme Evoboost boosts all the user's stats by two
 SINGLE_BATTLE_TEST("(Z-MOVE) Genesis Supernova sets up psychic terrain")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(MoveHasAdditionalEffect(MOVE_GENESIS_SUPERNOVA, MOVE_EFFECT_PSYCHIC_TERRAIN));
         PLAYER(SPECIES_MEW) { Item(ITEM_MEWNIUM_Z); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -596,13 +624,14 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Genesis Supernova sets up psychic terrain")
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_GENESIS_SUPERNOVA, player);
         NOT { ANIMATION(ANIM_TYPE_MOVE, MOVE_QUICK_ATTACK, player); }
-        MESSAGE("The opposing Wobbuffet is protected by the Psychic Terrain!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\nサイコフィールドに 守られている！");
     }
 }
 
 SINGLE_BATTLE_TEST("(Z-MOVE) Genesis Supernova sets up psychic terrain when the target is behind a Substitute")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(MoveHasAdditionalEffect(MOVE_GENESIS_SUPERNOVA, MOVE_EFFECT_PSYCHIC_TERRAIN));
         PLAYER(SPECIES_MEW) { Item(ITEM_MEWNIUM_Z); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -614,13 +643,14 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Genesis Supernova sets up psychic terrain when the 
         ANIMATION(ANIM_TYPE_MOVE, MOVE_GENESIS_SUPERNOVA, player);
         SUB_HIT(opponent);
         NOT { ANIMATION(ANIM_TYPE_MOVE, MOVE_QUICK_ATTACK, player); }
-        MESSAGE("The opposing Wobbuffet is protected by the Psychic Terrain!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\nサイコフィールドに 守られている！");
     }
 }
 
 SINGLE_BATTLE_TEST("(Z-MOVE) Splintered Stormshards removes terrain")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveEffect(MOVE_SPLINTERED_STORMSHARDS) == EFFECT_ICE_SPINNER);
         PLAYER(SPECIES_LYCANROC_DUSK) { Item(ITEM_LYCANIUM_Z); }
         OPPONENT(SPECIES_TAPU_LELE) { Ability(ABILITY_PSYCHIC_SURGE); HP(1000); MaxHP(1000); }
@@ -630,7 +660,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Splintered Stormshards removes terrain")
     } SCENE {
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SPLINTERED_STORMSHARDS, player);
-        MESSAGE("The weirdness disappeared from the battlefield!");
+        MESSAGE("{JPN}サイコフィールドが きえた！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_QUICK_ATTACK, player);
         HP_BAR(opponent);
     }
@@ -639,6 +669,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Splintered Stormshards removes terrain")
 SINGLE_BATTLE_TEST("(Z-MOVE) Splintered Stormshards removes terrain when the target is behind a Substitute")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveEffect(MOVE_SPLINTERED_STORMSHARDS) == EFFECT_ICE_SPINNER);
         PLAYER(SPECIES_LYCANROC_DUSK) { Item(ITEM_LYCANIUM_Z); }
         OPPONENT(SPECIES_TAPU_LELE) { Ability(ABILITY_PSYCHIC_SURGE); HP(1000); MaxHP(1000); }
@@ -650,7 +681,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Splintered Stormshards removes terrain when the tar
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SPLINTERED_STORMSHARDS, player);
         SUB_HIT(opponent);
-        MESSAGE("The weirdness disappeared from the battlefield!");
+        MESSAGE("{JPN}サイコフィールドが きえた！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_QUICK_ATTACK, player);
     }
 }
@@ -658,6 +689,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Splintered Stormshards removes terrain when the tar
 SINGLE_BATTLE_TEST("(Z-MOVE) Clangorous Soulblaze boosts all the user's stats by one stage")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME_MOVE_EFFECT_STAT_CHANGE(
             MOVE_CLANGOROUS_SOULBLAZE, self: TRUE,
             attack: 1, defense: 1,
@@ -682,6 +714,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Clangorous Soulblaze boosts all the user's stats by
 SINGLE_BATTLE_TEST("(Z-MOVE) Guardian of Alola deals 75% of the target's current HP")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveEffect(MOVE_GUARDIAN_OF_ALOLA) == EFFECT_FIXED_PERCENT_DAMAGE);
         PLAYER(SPECIES_TAPU_FINI) { Item(ITEM_TAPUNIUM_Z); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -698,6 +731,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Guardian of Alola deals 75% of the target's current
 SINGLE_BATTLE_TEST("(Z-MOVE) Searing Sunraze Smash ignores the target's abilities")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         PLAYER(SPECIES_SOLGALEO) { Item(ITEM_SOLGANIUM_Z); }
         OPPONENT(SPECIES_LAPRAS) { Ability(ABILITY_BATTLE_ARMOR); }
     } WHEN {
@@ -706,7 +740,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Searing Sunraze Smash ignores the target's abilitie
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SEARING_SUNRAZE_SMASH, player);
         HP_BAR(opponent);
-        MESSAGE("A critical hit!");
+        MESSAGE("{JPN}急所に 当たった！");
     }
 }
 
@@ -718,6 +752,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Revelation Dance always transforms into Breakneck
     PARAMETRIZE { species = SPECIES_ORICORIO_POM_POM; }
     PARAMETRIZE { species = SPECIES_ORICORIO_SENSU; }
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveType(MOVE_REVELATION_DANCE) == TYPE_NORMAL);
         PLAYER(species) { Item(ITEM_NORMALIUM_Z); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -736,6 +771,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Every battler can use Z-Moves - Singles")
     PARAMETRIZE { battler = opponent; }
 
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         OPPONENT(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
     } WHEN {
@@ -754,6 +790,7 @@ DOUBLE_BATTLE_TEST("(Z-MOVE) Every battler can use Z-Moves - Doubles")
     PARAMETRIZE { battler = opponentRight; }
 
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         OPPONENT(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
@@ -773,6 +810,7 @@ MULTI_BATTLE_TEST("(Z-MOVE) Every battler can use Z-Moves - Multi")
     PARAMETRIZE { battler = opponentLeft; }
     PARAMETRIZE { battler = opponentRight; }
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         PARTNER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         OPPONENT_A(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
@@ -792,6 +830,7 @@ TWO_VS_ONE_BATTLE_TEST("(Z-MOVE) Every battler can use Z-Moves - 2v1")
     PARAMETRIZE { battler = opponentLeft; }
     PARAMETRIZE { battler = opponentRight; }
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         PARTNER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         OPPONENT_A(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
@@ -811,6 +850,7 @@ ONE_VS_TWO_BATTLE_TEST("(Z-MOVE) Every battler can use Z-Moves - 1v2")
     PARAMETRIZE { battler = opponentLeft; }
     PARAMETRIZE { battler = opponentRight; }
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         OPPONENT_A(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
@@ -830,6 +870,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Move power is based on the base move", s16 damage
     PARAMETRIZE { move = MOVE_MEGA_KICK; }
 
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMovePower(MOVE_SCRATCH) == 40);
         ASSUME(GetMovePower(MOVE_MEGA_KICK) == 120);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
@@ -846,6 +887,7 @@ SINGLE_BATTLE_TEST("(Z-MOVE) Z-Move power is based on the base move", s16 damage
 SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected under Taunt")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveEffect(MOVE_TAUNT) == EFFECT_TAUNT);
         PLAYER(SPECIES_WOBBUFFET) { Speed(1); Item(ITEM_NORMALIUM_Z); Moves(MOVE_CELEBRATE, MOVE_SCRATCH); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(2); }
@@ -863,6 +905,7 @@ SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected under Taunt")
 SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected while Tormented")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveEffect(MOVE_TORMENT) == EFFECT_TORMENT);
         PLAYER(SPECIES_WOBBUFFET) { Speed(1); Item(ITEM_NORMALIUM_Z); Moves(MOVE_CELEBRATE, MOVE_SCRATCH); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(2); }
@@ -880,6 +923,7 @@ SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected while Tormented")
 SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected while Disabled")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveEffect(MOVE_DISABLE) == EFFECT_DISABLE);
         PLAYER(SPECIES_WOBBUFFET) { Speed(2); Item(ITEM_NORMALIUM_Z); Moves(MOVE_CELEBRATE, MOVE_SCRATCH); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(1); }
@@ -897,6 +941,7 @@ SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected while Disabled")
 SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected while Encored")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         WITH_CONFIG(B_ENCORE_TARGET, GEN_5);
         ASSUME(GetMoveEffect(MOVE_ENCORE) == EFFECT_ENCORE);
         PLAYER(SPECIES_WOBBUFFET) { Speed(2); Item(ITEM_NORMALIUM_Z); Moves(MOVE_CELEBRATE, MOVE_SCRATCH); }
@@ -915,6 +960,7 @@ SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected while Encored")
 SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected while Imprisoned")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveEffect(MOVE_IMPRISON) == EFFECT_IMPRISON);
         PLAYER(SPECIES_WOBBUFFET) { Speed(1); Item(ITEM_NORMALIUM_Z); Moves(MOVE_CELEBRATE, MOVE_SCRATCH); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(2); Moves(MOVE_IMPRISON, MOVE_CELEBRATE); }
@@ -932,6 +978,7 @@ SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected while Imprisoned")
 SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected under Heal Block")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveEffect(MOVE_HEAL_BLOCK) == EFFECT_HEAL_BLOCK);
         ASSUME(GetMoveEffect(MOVE_RECOVER) == EFFECT_RESTORE_HP);
         PLAYER(SPECIES_WOBBUFFET) { Speed(1); HP(1); Item(ITEM_NORMALIUM_Z); Moves(MOVE_RECOVER, MOVE_SCRATCH); }
@@ -949,6 +996,7 @@ SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected under Heal Block")
 SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected and executed under Throat Chop")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(IsSoundMove(MOVE_GROWL));
         PLAYER(SPECIES_WOBBUFFET) { Speed(1); Item(ITEM_NORMALIUM_Z); Moves(MOVE_GROWL, MOVE_CELEBRATE); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(2); }
@@ -965,6 +1013,7 @@ SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected and executed under Throat Ch
 SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected under Gravity but Gravity still prevents execution")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveEffect(MOVE_GRAVITY) == EFFECT_GRAVITY);
         ASSUME(IsMoveGravityBanned(MOVE_FLY));
         PLAYER(SPECIES_WOBBUFFET) { Speed(1); Item(ITEM_FLYINIUM_Z); Moves(MOVE_FLY, MOVE_CELEBRATE); }
@@ -974,7 +1023,7 @@ SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected under Gravity but Gravity st
         TURN { MOVE(player, MOVE_FLY, gimmick: GIMMICK_Z_MOVE); }
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_GRAVITY, opponent);
-        MESSAGE("Wobbuffet can't use Supersonic Skystrike because of gravity!");
+        MESSAGE("{JPN}じゅうりょくで {JPN}ファイナルダイブクラッシュは\n 使えない！\p");
         NOT HP_BAR(opponent);
     }
 }
@@ -982,6 +1031,7 @@ SINGLE_BATTLE_TEST("Z-Move: Z-Moves can be selected under Gravity but Gravity st
 SINGLE_BATTLE_TEST("Z-Move: Z-Belch can be selected without eating a Berry")
 {
     GIVEN {
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         ASSUME(GetMoveEffect(MOVE_BELCH) == EFFECT_BELCH);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_POISONIUM_Z); Moves(MOVE_BELCH, MOVE_CELEBRATE); }
         OPPONENT(SPECIES_WOBBUFFET);

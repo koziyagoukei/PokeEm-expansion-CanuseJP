@@ -26,6 +26,30 @@ static void ExpectBattlersAndHealthboxesVisible(void)
     }
 }
 
+SINGLE_BATTLE_TEST("Gimmick visuals: Imposter keeps its copied sprite after Dynamax expires")
+{
+    GIVEN {
+        FORCE_MOVE_ANIM(TRUE);
+        PLAYER(SPECIES_DITTO) { Ability(ABILITY_IMPOSTER); }
+        OPPONENT(SPECIES_PIKACHU) { Moves(MOVE_CELEBRATE); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_DYNAMAX); }
+        TURN { MOVE(player, MOVE_CELEBRATE); }
+        TURN { MOVE(player, MOVE_CELEBRATE); }
+    } SCENE {
+        ABILITY_POPUP(player, ABILITY_IMPOSTER);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_DYNAMAX_GROWTH, player);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FORM_CHANGE, player);
+    } THEN {
+        FORCE_MOVE_ANIM(FALSE);
+        EXPECT(player->volatiles.transformed);
+        EXPECT_EQ(player->species, SPECIES_PIKACHU);
+        EXPECT_EQ(player->moves[0], MOVE_CELEBRATE);
+        EXPECT_EQ(player->types[0], TYPE_ELECTRIC);
+        EXPECT_EQ(gBattleSpritesDataPtr->battlerData[B_BATTLER_0].transformSpecies, SPECIES_PIKACHU);
+    }
+}
+
 DOUBLE_BATTLE_TEST("Gimmick visuals: Tera restores all four battlers and healthboxes in doubles")
 {
     u32 slot = 0;

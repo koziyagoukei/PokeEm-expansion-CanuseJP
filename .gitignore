@@ -1,5 +1,6 @@
 agbcc
 /src/data/pokemon/pokedex_text_selected.h
+/src/data/frontier_species_order.h
 *.exe
 *.o
 *.i

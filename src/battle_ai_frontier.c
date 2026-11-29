@@ -4,17 +4,23 @@
 #include "battle_ai_frontier.h"
 #include "battle_ai_main.h"
 #include "battle_ai_util.h"
+#include "battle_controllers.h"
 #include "battle_dynamax.h"
+#include "battle_frontier.h"
 #include "battle_gimmick.h"
 #include "battle_script_commands.h"
 #include "battle_setup.h"
 #include "battle_util.h"
 #include "frontier_guest.h"
+#include "item.h"
 #include "move.h"
+#include "config/ai.h"
 #include "constants/abilities.h"
 #include "constants/battle_ai.h"
 #include "constants/battle_move_effects.h"
 #include "constants/battle_set_effect.h"
+#include "constants/battle_frontier.h"
+#include "constants/frontier_role_tags.h"
 #include "constants/hold_effects.h"
 #include "constants/trainers.h"
 
@@ -299,8 +305,12 @@ static bool32 ShouldSaveDynamaxOnAttack(enum BattlerId battlerAtk, enum BattlerI
 
     for (u32 i = 0; i < MAX_MON_MOVES; i++)
     {
-        if (gBattleMons[battlerAtk].moves[i] == move
-         && gAiLogicData->moveAccuracy[battlerAtk][battlerDef][i] >= 100)
+        if (gBattleMons[battlerAtk].moves[i] != move)
+            continue;
+        u32 accuracy = FrontierAI_GetDynamaxEvaluation(battlerAtk) == FRONTIER_DYNAMAX_BASELINE
+            ? gAiLogicData->moveAccuracy[battlerAtk][battlerDef][i]
+            : BattleAI_GetMoveAccuracy(gAiLogicData, battlerAtk, battlerDef, move);
+        if (accuracy >= 100)
         {
             uq4_12_t effectiveness;
             struct SimulatedDamage damage = AI_CalcDamageSaveBattlers(move, battlerAtk, battlerDef, &effectiveness, GIMMICK_NONE, GIMMICK_NONE);
@@ -309,6 +319,93 @@ static bool32 ShouldSaveDynamaxOnAttack(enum BattlerId battlerAtk, enum BattlerI
     }
     return FALSE;
 }
+
+static bool32 HasReadyDynamaxAce(enum BattlerId battler, u32 activeSlot)
+{
+    struct Pokemon *party = GetBattlerParty(battler);
+    enum BattleTrainer trainer = GetBattlerTrainer(battler);
+
+    for (u32 slot = 0; slot < PARTY_SIZE; slot++)
+    {
+        if (slot == activeSlot || !(GetFrontierAIRoleTags(battler, slot) & FRONTIER_ROLE_DYNAMAX_ACE))
+            continue;
+
+        struct Pokemon *mon = &party[slot];
+        u32 hp = GetMonData(mon, MON_DATA_HP);
+        if (hp == 0 || hp * 4 < GetMonData(mon, MON_DATA_MAX_HP) * 3
+         || gBattleStruct->gimmick.activeGimmick[trainer][slot] != GIMMICK_NONE
+         || GetMonData(mon, MON_DATA_DYNAMAX_LEVEL) == BLOCK_AI_DYNAMAX
+         || GetMonData(mon, MON_DATA_STATUS))
+            continue;
+
+        enum Species species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
+        if (species == SPECIES_NONE || species == SPECIES_EGG)
+            continue;
+        species = GET_BASE_SPECIES_ID(species);
+        if (species == SPECIES_ZACIAN || species == SPECIES_ZAMAZENTA || species == SPECIES_ETERNATUS)
+            continue;
+
+        enum HoldEffect heldEffect = GetItemHoldEffect(GetMonData(mon, MON_DATA_HELD_ITEM));
+        if (heldEffect == HOLD_EFFECT_MEGA_STONE || heldEffect == HOLD_EFFECT_Z_CRYSTAL)
+            continue;
+
+        for (u32 i = 0; i < MAX_MON_MOVES; i++)
+        {
+            enum Move move = GetMonData(mon, MON_DATA_MOVE1 + i);
+            if (GetMovePower(move) && !IsBattleMoveStatus(move) && GetMonData(mon, MON_DATA_PP1 + i))
+                return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+static bool32 ShouldReserveDynamaxForRole(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move)
+{
+    u32 activeSlot = gBattlerPartyIndexes[battlerAtk];
+    // The accessor enforces offline Tower singles and the AI's own party.
+    u16 tags = GetFrontierAIRoleTags(battlerAtk, activeSlot);
+    if (tags == FRONTIER_ROLE_NONE || (tags & FRONTIER_ROLE_DYNAMAX_ACE)
+     || FrontierPractice_GetAiLevel() != FRONTIER_AI_LEVEL_NORMAL)
+        return FALSE;
+
+    const struct BattlePokemon *user = &gBattleMons[battlerAtk];
+    const struct BattlePokemon *target = &gBattleMons[battlerDef];
+    // The previous attack exposed the recharge. A fresh or Dynamaxed foe
+    // gives no such opening. Do not use predicted or unrevealed set data here.
+    if (!target->hp || !target->volatiles.rechargeTimer || target->volatiles.substitute
+     || GetActiveGimmick(battlerDef) == GIMMICK_DYNAMAX
+     || user->hp * 4 < user->maxHP * 3 || user->status1 || user->volatiles.transformed)
+        return FALSE;
+
+    // Compare only reliable, immediate attacks in the same type and category.
+    // Keep G-Max effects, increases in base power and bypasses of move-specific immunities.
+    u32 accuracy = GetMoveAccuracy(move);
+    if (GetMoveEffect(move) != EFFECT_HIT || GetMovePriority(move) != 0
+     || MoveMakesContact(move) || MoveHasAdditionalEffect(move, MOVE_EFFECT_RECOIL_HP_25)
+     || IsBallisticMove(move) || IsSoundMove(move) || IsWindMove(move) || IsPowderMove(move)
+     || GetMoveStrikeCount(move) > 1 || MoveHasAdditionalEffect(move, MOVE_EFFECT_RECHARGE)
+     || (accuracy != 0 && (accuracy < 100 || user->statStages[STAT_ACC] < target->statStages[STAT_EVASION])))
+        return FALSE;
+
+    enum HoldEffect item = GetBattlerHoldEffect(battlerAtk);
+    if (item == HOLD_EFFECT_CHOICE_BAND || item == HOLD_EFFECT_CHOICE_SPECS || item == HOLD_EFFECT_CHOICE_SCARF)
+        return FALSE;
+
+    enum Move maxMove = GetMaxMove(battlerAtk, move);
+    if (!IsMaxMove(maxMove) || maxMove != gTypesInfo[GetMoveType(move)].maxMove || GetMovePower(move) < GetMaxMovePower(move, maxMove))
+        return FALSE;
+
+    // At most one reservation vote. More tags or aces do not increase it.
+    return HasReadyDynamaxAce(battlerAtk, activeSlot);
+}
+
+#if TESTING
+bool32 Test_FrontierAI_ShouldReserveDynamax(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move)
+{
+    return ShouldReserveDynamaxForRole(battlerAtk, battlerDef, move);
+}
+#endif
 
 void FrontierAI_ReconsiderGimmick(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move)
 {
@@ -321,7 +418,8 @@ void FrontierAI_ReconsiderGimmick(enum BattlerId battlerAtk, enum BattlerId batt
     {
         if (gimmick == GIMMICK_DYNAMAX
          && (gAiThinkingStruct->aiFlags[battlerAtk] & AI_FLAG_SMART_DYNAMAX)
-         && ShouldSaveDynamaxOnAttack(battlerAtk, battlerDef, move))
+         && (ShouldSaveDynamaxOnAttack(battlerAtk, battlerDef, move)
+          || (FRONTIER_AI_ROLE_DYNAMAX && ShouldReserveDynamaxForRole(battlerAtk, battlerDef, move))))
             SetAIUsingGimmick(battlerAtk, NO_GIMMICK);
         return;
     }

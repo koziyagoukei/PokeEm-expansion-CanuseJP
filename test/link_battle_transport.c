@@ -57,6 +57,18 @@ static void FinishCableBlock(void)
     EXPECT(gLinkCallback == NULL);
 }
 
+static void ReceiveFixtureCablePacket(u8 player, const u8 *packet, u16 size, u8 receiveTask)
+{
+    // VBlank also receives link blocks. Keep it out of this synchronous injection.
+    u16 interruptEnable = REG_IME;
+    REG_IME = 0;
+    memcpy(gBlockRecvBuffer[player], packet, size);
+    gBlockReceivedStatus[player] = TRUE;
+    TryReceiveLinkBattleData();
+    gTasks[receiveTask].func(receiveTask);
+    REG_IME = interruptEnable;
+}
+
 TEST("Link audit: battle transport uses the correct participant count for each mode")
 {
     u32 flags = 0, count = 2;
@@ -141,20 +153,16 @@ TEST("Link audit: move reply and controller completion arrive together for every
             u32 response = RET_GIMMICK | 2 | (B_BATTLER_3 << RET_TARGET_SHIFT) | (GIMMICK_MEGA << RET_GIMMICK_ID_SHIFT);
             EXPECT(TryQueueLinkBattleControllerReply(battler, B_ACTION_EXEC_SCRIPT, response, player));
             EXPECT_EQ(gTasks[send].data[QUEUE_END], 28);
-            memcpy(gBlockRecvBuffer[player], gLinkBattleSendBuffer, 16);
-            gBlockReceivedStatus[player] = TRUE;
-            TryReceiveLinkBattleData();
-            gTasks[receive].func(receive);
+            ReceiveFixtureCablePacket(player, gLinkBattleSendBuffer, 16, receive);
             EXPECT_EQ(gBattleResources->bufferB[battler][0], CONTROLLER_TWORETURNVALUES);
+            EXPECT_EQ(gTasks[receive].data[QUEUE_START], gTasks[receive].data[QUEUE_END]);
             u32 received;
             memcpy(&received, &gBattleResources->bufferB[battler][2], sizeof(received));
             EXPECT_EQ(received, response);
             MarkBattleControllerActiveForPlayer(battler, player);
-            memcpy(gBlockRecvBuffer[player], gLinkBattleSendBuffer + 16, 12);
-            gBlockReceivedStatus[player] = TRUE;
-            TryReceiveLinkBattleData();
-            gTasks[receive].func(receive);
+            ReceiveFixtureCablePacket(player, gLinkBattleSendBuffer + 16, 12, receive);
             EXPECT(!IsBattleControllerActiveForPlayer(battler, player));
+            EXPECT_EQ(gTasks[receive].data[QUEUE_START], gTasks[receive].data[QUEUE_END]);
         }
     }
     FREE_AND_SET_NULL(gBattleResources);

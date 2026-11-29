@@ -9146,6 +9146,17 @@ enum Species GetBattlerVisualSpecies(enum BattlerId battler)
     return gBattleMons[battler].species;
 }
 
+u32 RollSleepStatus(void)
+{
+    if (GetConfig(B_SLEEP_TURNS) >= GEN_CHAMPIONS)
+        return STATUS1_SLEEP_TURN(RandomWeighted(RNG_SLEEP_TURNS, 0, 0, 1, 2));
+    if (GetConfig(B_SLEEP_TURNS) >= GEN_5)
+        return STATUS1_SLEEP_TURN(RandomUniform(RNG_SLEEP_TURNS, 2, 4));
+    if (GetConfig(B_SLEEP_TURNS) >= GEN_3)
+        return STATUS1_SLEEP_TURN(RandomUniform(RNG_SLEEP_TURNS, 2, 5));
+    return STATUS1_SLEEP_TURN(RandomUniform(RNG_SLEEP_TURNS, 2, 8));
+}
+
 bool32 TryClearIllusion(enum BattlerId battler, enum Ability ability)
 {
     if (gBattleStruct->illusion[battler].state != ILLUSION_ON)

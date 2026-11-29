@@ -643,7 +643,7 @@ static void DrawInfoViewerMoveReference(void)
 
             end = StringCopy(gStringVar4, COMPOUND_STRING("{JPN}"));
             end = StringCopy(end, GetReferenceEffectName(effect->moveEffect));
-            end = StringCopy(end, effect->self ? COMPOUND_STRING(" (自分): ") : COMPOUND_STRING(": "));
+            end = StringCopy(end, effect->self ? COMPOUND_STRING(" 自分に: ") : COMPOUND_STRING(": "));
             if (effect->chance == 0)
                 StringCopy(end, COMPOUND_STRING("確率判定なし"));
             else

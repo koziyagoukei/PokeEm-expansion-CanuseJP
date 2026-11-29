@@ -4969,12 +4969,13 @@ static enum MoveEndResult MoveEndHitEscape(struct BattleCalcValues *cv)
     switch (GetMoveEffect(cv->move))
     {
     case EFFECT_HIT_ESCAPE:
-        if (!(gBattleTypeFlags & BATTLE_TYPE_ARENA)
-         && !HasAnyBattlerQueuedSwitch()
+        if (!HasAnyBattlerQueuedSwitch()
          && gBattleStruct->battlerState[cv->battlerAtk].originalBattlerPartyId == PARTY_SIZE
          && !gBattleStruct->unableToUseMove
          && IsAnyTargetTurnDamaged(cv->battlerAtk, INCLUDING_SUBSTITUTES)
          && IsBattlerAlive(cv->battlerAtk)
+         && !gBattleStruct->battlerState[cv->battlerAtk].commandingDondozo
+         && CanBattlerSwitch(cv->battlerAtk)
          && !NoAliveMonsForBattlerSide(cv->battlerDef))
         {
             result = MOVEEND_RESULT_RUN_SCRIPT;

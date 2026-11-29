@@ -4435,6 +4435,8 @@ gBattleAnimMove_QuickGuard::
 	end
 
 gBattleAnimMove_AllySwitch::
+	createvisualtask AnimTask_IsContest, 2
+	jumprettrue gBattleAnimMove_DoubleTeam
 	call SetPsychicBackground
 	createvisualtask AnimTask_AllySwitchAttacker, 2
 	createvisualtask AnimTask_AllySwitchPartner, 2

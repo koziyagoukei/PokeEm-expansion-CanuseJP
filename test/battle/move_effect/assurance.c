@@ -463,6 +463,7 @@ DOUBLE_BATTLE_TEST("Assurance doubles in power if Disguise has been broken")
     s16 hits[2];
 
     GIVEN {
+        WITH_CONFIG(B_DISGUISE_HP_LOSS, GEN_8);
         PLAYER(SPECIES_MIMIKYU_DISGUISED) { Speed(1); Ability(ABILITY_DISGUISE); }
         PLAYER(SPECIES_MIMIKYU_DISGUISED) { Speed(2); Ability(ABILITY_DISGUISE); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(3); };

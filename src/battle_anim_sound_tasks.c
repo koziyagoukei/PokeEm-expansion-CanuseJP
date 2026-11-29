@@ -1,6 +1,7 @@
 #include "global.h"
 #include "battle.h"
 #include "battle_anim.h"
+#include "battle_gfx_sfx_util.h"
 #include "contest.h"
 #include "m4a.h"
 #include "sound.h"
@@ -329,7 +330,7 @@ void SoundTask_PlayCryWithEcho(u8 taskId)
 
 void SoundTask_PlayDynamaxCry(u8 taskId)
 {
-    enum Species species = (GetIllusionMonSpecies(gBattleAnimAttacker) != SPECIES_NONE) ? GetIllusionMonSpecies(gBattleAnimAttacker) : gAnimBattlerSpecies[gBattleAnimAttacker];
+    enum Species species = IsContest() ? gAnimBattlerSpecies[gBattleAnimAttacker] : GetBattlerSpriteSpecies(gBattleAnimAttacker);
     PlayCry_ByMode(species, BattleAnimAdjustPanning(SOUND_PAN_ATTACKER), CRY_MODE_DYNAMAX);
     gTasks[taskId].func = SoundTask_WaitForCry;
 }

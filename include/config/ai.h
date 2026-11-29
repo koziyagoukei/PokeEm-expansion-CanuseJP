@@ -1,6 +1,13 @@
 #ifndef GUARD_CONFIG_AI_H
 #define GUARD_CONFIG_AI_H
 
+// Experimental reservation of Dynamax for a tagged ace in offline Tower singles.
+#define FRONTIER_AI_ROLE_DYNAMAX FALSE
+// Offline Tower singles: 0 = Phase 1, 1 = resolved Max moves, 2 = tactical, 3 = post-action, 4 = compare attacks alongside Max Guard.
+#define FRONTIER_DYNAMAX_EVALUATION 0
+// Independent B-only suitability experiment: 0 = off, 1 = diagnostic, 2 = compare.
+#define FRONTIER_DYNAMAX_SUITABILITY 0
+
 // 交代判定が考慮する具体的な条件は、src/battle_ai_switch.cのShouldSwitchから呼ばれる各関数を参照する。
 // 以下の設定は、交代条件をすべて満たしたとAIが判断した場合に、実際に交代する確率を指定する。
 // 例えば、ふしぎなまもりに対抗するため交代が必要と判断したとき、その判断を実行する割合を設定する。

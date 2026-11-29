@@ -1,0 +1,20 @@
+{
+  "FRONTIER_MON_CHARIZARD_3": {
+    "add": ["DYNAMAX_ACE"],
+    "remove": [],
+    "reason": "Gigantamax and the Fire attack allow G-Max Wildfire's residual damage.",
+    "fingerprint": "d3ace15b250893c6f77d88c974af4eaf4f4d27286eaf6cf4574ea2cc8348d361"
+  },
+  "FRONTIER_MON_DITTO_1": {
+    "add": ["DYNAMAX_AVOID"],
+    "remove": [],
+    "reason": "The Choice Scarf and the copied moves determine the value of staying in; the original move list gives no reliable Max Move plan.",
+    "fingerprint": "49de453cea4385793ef961a6162afffd429c880e3f176a0928aa24a33c04b43f"
+  },
+  "FRONTIER_MON_DRAGONITE_2": {
+    "add": ["TERA_ACE"],
+    "remove": [],
+    "reason": "Normal Tera strengthens Extreme Speed on the Life Orb set.",
+    "fingerprint": "a5a5c94045a3dcf649f6f2d3c3d8a534674f1b168dc1250cd6730c558b0e0d3a"
+  }
+}

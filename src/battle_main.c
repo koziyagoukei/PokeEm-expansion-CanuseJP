@@ -5529,6 +5529,13 @@ static void HandleEndTurn_FinishBattle(void)
             TryPutBreakingNewsOnAir();
         }
 
+        // Restore party HP before reverting forms and returning to the field.
+        for (enum BattlerId battler = 0; battler < gBattlersCount; battler++)
+        {
+            if (GetActiveGimmick(battler) == GIMMICK_DYNAMAX)
+                RevertDynamaxPartyHP(GetBattlerMon(battler));
+        }
+
         AdvanceParticipatingShadowPokemon();
         FrontierStory_OnBattleFinished();
         BeginFastPaletteFade(3);

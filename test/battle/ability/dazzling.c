@@ -189,6 +189,7 @@ SINGLE_BATTLE_TEST("Dazzling, Queenly Majesty and Armor Tail do not block a move
 
     GIVEN {
         ASSUME(GetMoveZEffect(MOVE_BABY_DOLL_EYES) == Z_EFFECT_DEF_UP_1);
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_FAIRIUM_Z); }
         OPPONENT(species) { Ability(ability); }
     } WHEN {

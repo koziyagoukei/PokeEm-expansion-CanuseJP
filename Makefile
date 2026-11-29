@@ -306,6 +306,22 @@ POKEDEX_TEXT_MANIFEST := $(TOOLS_DIR)/data/pokedex_kanji_manifest.json
 POKEDEX_TEXT_HEADER := $(DATA_SRC_SUBDIR)/pokemon/pokedex_text_selected.h
 POKEDEX_TEXT_STAMP := $(BUILD_GENERATED_DIR)/pokedex_text/selected.ok
 AUTO_GEN_TARGETS += $(POKEDEX_TEXT_STAMP)
+FRONTIER_SPECIES_ORDER := $(DATA_SRC_SUBDIR)/frontier_species_order.h
+AUTO_GEN_TARGETS += $(FRONTIER_SPECIES_ORDER)
+FRONTIER_ROLE_TAG_TOOL := $(TOOLS_DIR)/generate_frontier_role_tags.py
+FRONTIER_ROLE_TAG_STAMP := $(BUILD_GENERATED_DIR)/frontier_role_tags.ok
+FRONTIER_ROLE_TAG_DATA := $(DATA_SRC_SUBDIR)/battle_frontier/battle_frontier_role_tags.h
+FRONTIER_ROLE_TAG_INPUTS := $(FRONTIER_ROLE_TAG_TOOL) $(TOOLS_DIR)/generate_frontier_pool.py \
+    $(TOOLS_DIR)/data/frontier_role_tag_overrides.json \
+    $(INCLUDE_DIRS)/constants/frontier_role_tags.h $(INCLUDE_DIRS)/constants/battle_frontier_mons.h \
+    $(INCLUDE_DIRS)/constants/species.h $(DATA_SRC_SUBDIR)/moves_info.h \
+    $(DATA_SRC_SUBDIR)/battle_frontier/battle_frontier_mons.h \
+    $(wildcard $(DATA_SRC_SUBDIR)/pokemon/species_info/*.h)
+AUTO_GEN_TARGETS += $(FRONTIER_ROLE_TAG_STAMP)
+FRONTIER_DYNAMAX_SUITABILITY_TOOL := $(TOOLS_DIR)/generate_frontier_dynamax_suitability.py
+FRONTIER_DYNAMAX_SUITABILITY_STAMP := $(BUILD_GENERATED_DIR)/frontier_dynamax_suitability.ok
+FRONTIER_DYNAMAX_SUITABILITY_DATA := $(DATA_SRC_SUBDIR)/battle_frontier/battle_frontier_dynamax_suitability.h
+AUTO_GEN_TARGETS += $(FRONTIER_DYNAMAX_SUITABILITY_STAMP)
 
 # Kanji used by display strings get a code in charmap_kanji.txt and their
 # glyphs are generated before anything is encoded. See docs/kanji.md.
@@ -325,6 +341,17 @@ $(INCLUDE_DIRS)/constants/script_commands.h: $(MISC_TOOL_DIR)/make_scr_cmd_const
 
 $(BUILD_GENERATED_DIR):
 	mkdir -p $@
+
+$(FRONTIER_ROLE_TAG_STAMP): $(FRONTIER_ROLE_TAG_INPUTS) $(FRONTIER_ROLE_TAG_DATA) | $(BUILD_GENERATED_DIR)
+	python3 -B $(FRONTIER_ROLE_TAG_TOOL) --check
+	touch $@
+
+$(FRONTIER_DYNAMAX_SUITABILITY_STAMP): $(FRONTIER_ROLE_TAG_INPUTS) $(FRONTIER_DYNAMAX_SUITABILITY_TOOL) \
+    $(FRONTIER_DYNAMAX_SUITABILITY_DATA) $(TOOLS_DIR)/data/frontier_dynamax_suitability_overrides.json \
+    $(INCLUDE_DIRS)/constants/pokemon.h $(DATA_SRC_SUBDIR)/items.h \
+    $(DATA_SRC_SUBDIR)/pokemon/species_info.h | $(BUILD_GENERATED_DIR)
+	python3 -B $(FRONTIER_DYNAMAX_SUITABILITY_TOOL) --check
+	touch $@
 
 $(BPEJ_VERIFIED_OK): baserom.gba $(TOOLS_DIR)/check_baserom_jp.py | $(BUILD_GENERATED_DIR)
 	python3 $(TOOLS_DIR)/check_baserom_jp.py --baserom baserom.gba --output $@
@@ -401,12 +428,16 @@ RULES_NO_SCAN += extract-bpej-intro check-bpej-intro-outputs clean-bpej-intro-as
 RULES_NO_SCAN += extract-bpej-pokenav check-bpej-pokenav-outputs clean-bpej-pokenav-assets FORCE_BPEJ_POKENAV_ASSETS
 RULES_NO_SCAN += extract-bpej-berry check-bpej-berry-outputs clean-bpej-berry-assets FORCE_BPEJ_BERRY_ASSETS
 RULES_NO_SCAN += fetch-pokedex-text
+RULES_NO_SCAN += generate-frontier-role-tags
 .PHONY: all rom agbcc modern compare check debug release
 .PHONY: check-bag-catalog
 check-bag-catalog:
 	@python3 tools/generate_bag_catalog.py --check
 
 check-tools: check-bag-catalog
+generate-frontier-role-tags:
+	python3 -B $(FRONTIER_ROLE_TAG_TOOL)
+
 .PHONY: $(RULES_NO_SCAN)
 
 infoshell = $(foreach line, $(shell $1 | sed "s/ /__SPACE__/g"), $(info $(subst __SPACE__, ,$(line))))
@@ -568,9 +599,12 @@ fetch-pokedex-text: $(POKEDEX_TEXT_TOOL) $(POKEDEX_TEXT_MANIFEST)
 
 # Select text before the font scan. Kana mode does not read corpus downloads.
 # It preprocesses include/global.h, which needs generated headers such as map_groups.h.
-$(POKEDEX_TEXT_STAMP): $(filter-out $(POKEDEX_TEXT_STAMP) $(KANJI_STAMP),$(AUTO_GEN_TARGETS))
+$(POKEDEX_TEXT_STAMP): $(filter-out $(POKEDEX_TEXT_STAMP) $(KANJI_STAMP) $(FRONTIER_SPECIES_ORDER),$(AUTO_GEN_TARGETS))
 $(POKEDEX_TEXT_STAMP): FORCE_POKEDEX_TEXT $(POKEDEX_TEXT_TOOL) $(POKEDEX_TEXT_MANIFEST) $(wildcard include/config/*.h) $(wildcard graphics/fonts/kanji/koden12_atlas.*) charmap.txt charmap_kanji.txt
 	python3 $(POKEDEX_TEXT_TOOL) generate --cpp "$(CPP) $(CPPFLAGS) -P -x c -" --stamp $@
+
+$(FRONTIER_SPECIES_ORDER): $(TOOLS_DIR)/generate_frontier_species_order.py $(POKEDEX_TEXT_TOOL) $(TOOLS_DIR)/sync_bpej_text.py $(C_SUBDIR)/frontier_creator.c include/constants/species.h $(wildcard include/config/*.h) $(DATA_SRC_SUBDIR)/pokemon/species_info.h $(wildcard $(DATA_SRC_SUBDIR)/pokemon/species_info/*.h) charmap.txt | $(POKEDEX_TEXT_STAMP)
+	python3 $(TOOLS_DIR)/generate_frontier_species_order.py --cpp "$(CPP) $(CPPFLAGS) -P -x c -" --output $@
 
 .PHONY: FORCE_KANJI_SCAN
 FORCE_KANJI_SCAN:

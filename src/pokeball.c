@@ -1,6 +1,7 @@
 #include "global.h"
 #include "battle.h"
 #include "battle_anim.h"
+#include "battle_gfx_sfx_util.h"
 #include "decompress.h"
 #include "graphics.h"
 #include "main.h"
@@ -864,7 +865,9 @@ static void SpriteCB_ReleaseMonFromBall(struct Sprite *sprite)
         taskId = CreateTask(Task_PlayCryWhenReleasedFromBall, 3);
 
         illusionMon = GetIllusionMonPtr(battler);
-        if (illusionMon != NULL)
+        if (GetActiveGimmick(battler) == GIMMICK_DYNAMAX && gBattleMons[battler].volatiles.transformed)
+            gTasks[taskId].tCryTaskSpecies = GetBattlerSpriteSpecies(battler);
+        else if (illusionMon != NULL)
             gTasks[taskId].tCryTaskSpecies = GetMonData(illusionMon, MON_DATA_SPECIES);
         else
             gTasks[taskId].tCryTaskSpecies = GetMonData(mon, MON_DATA_SPECIES);

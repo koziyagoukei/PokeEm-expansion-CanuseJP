@@ -115,6 +115,7 @@ SINGLE_BATTLE_TEST("Cursed Body disables the base move of a status Z-Move")
         ASSUME(GetMoveEffect(MOVE_NATURE_POWER) == EFFECT_NATURE_POWER);
         ASSUME(GetMoveEffect(MOVE_ELECTRIC_TERRAIN) == EFFECT_TERRAIN);
         ASSUME(GetMoveTerrainType(MOVE_ELECTRIC_TERRAIN) == B_TERRAIN_ELECTRIC);
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
         OPPONENT(SPECIES_FRILLISH) { Ability(ABILITY_CURSED_BODY); }
     } WHEN {
@@ -164,6 +165,7 @@ SINGLE_BATTLE_TEST("Cursed Body disables damaging Z-Moves, but not the base move
 {
     GIVEN {
         ASSUME(GetMoveType(MOVE_WATER_GUN) == gItemsInfo[ITEM_WATERIUM_Z].secondaryId);
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_WATERIUM_Z); }
         OPPONENT(SPECIES_JELLICENT) { Ability(ABILITY_CURSED_BODY); }
     } WHEN {

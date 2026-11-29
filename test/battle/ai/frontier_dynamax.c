@@ -85,3 +85,24 @@ AI_SINGLE_BATTLE_TEST("Frontier Dynamax timing: normal AI can Max Guard on its t
         TURN { MOVE(player, MOVE_DRAGON_RAGE); EXPECT_MOVE(opponent, MOVE_SWORDS_DANCE, gimmick: GIMMICK_DYNAMAX); }
     }
 }
+
+AI_SINGLE_BATTLE_TEST("Frontier Dynamax timing: withholding Dynamax can make Freeze-Dry the best move")
+{
+    bool32 canDynamax;
+    PARAMETRIZE { canDynamax = FALSE; }
+    PARAMETRIZE { canDynamax = TRUE; }
+    GIVEN {
+        RNGSeed(((rng_value_t){ .a = 0x1234, .b = 0x5678, .c = 0x9ABC, .ctr = 1 }));
+        AI_FLAGS(NORMAL_AI_FLAGS);
+        PLAYER(SPECIES_GYARADOS) { Level(50); MaxHP(180); HP(180); Speed(10); SpDefense(150); Moves(MOVE_SPLASH); }
+        OPPONENT(SPECIES_WOBBUFFET) {
+            Level(50); Speed(100); SpAttack(300); Moves(MOVE_FREEZE_DRY, MOVE_NASTY_PLOT);
+            if (canDynamax)
+                DynamaxLevel(10);
+        }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SPLASH); EXPECT_MOVE(opponent, MOVE_FREEZE_DRY, gimmick: GIMMICK_NONE); }
+    } THEN {
+        EXPECT_EQ(gBattleOutcome, B_OUTCOME_LOST);
+    }
+}

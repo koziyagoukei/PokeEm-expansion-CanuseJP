@@ -14,6 +14,7 @@
 #include "palette.h"
 #include "script.h"
 #include "battle_setup.h"
+#include "string_util.h"
 #include "constants/event_objects.h"
 #include "constants/battle_frontier.h"
 #include "constants/frontier_util.h"
@@ -419,50 +420,50 @@ static const struct PikeRoomNPC sNPCTable[] =
     }
 };
 
-static const u16 sNPCSpeeches[][EASY_CHAT_BATTLE_WORDS_COUNT] =
+static const u8 *const sNPCSpeeches[] =
 {
-    {EC_WORD_I_AM, EC_WORD_LOST, EC_WORD_I, EC_WORD_NEED, EC_WORD_A, EC_MOVE2(HELPING_HAND)},
-    {EC_WORD_I_VE, EC_WORD_NO, EC_WORD_SENSE, EC_WORD_OF, EC_WORD_WHERE, EC_WORD_I_AM},
-    {EC_WORD_WHAT, EC_WORD_SHOULD, EC_WORD_I, EC_WORD_DO, EC_WORD_NOW, EC_WORD_QUES},
-    {EC_WORD_THIS, EC_WORD_IS, EC_WORD_TOO, EC_WORD_EXCITING, EC_WORD_FOR, EC_WORD_ME},
-    {EC_WORD_DID, EC_WORD_YOU, EC_WORD_MAKE, EC_WORD_A, EC_WORD_MISTAKE, EC_WORD_QUES},
-    {EC_WORD_IT_S, EC_WORD_MEAN, EC_WORD_AND, EC_WORD_AWFUL, EC_WORD_IN, EC_WORD_HERE},
-    {EC_WORD_I_AM, EC_WORD_SO, EC_WORD_TIRED, EC_WORD_OF, EC_WORD_THIS, EC_WORD_PLACE},
-    {EC_WORD_I, EC_WORD_QUITE, EC_WORD_ENJOY, EC_WORD_THIS, EC_WORD_CHALLENGE, EC_EMPTY_WORD},
-    {EC_WORD_LOOK, EC_WORD_AT, EC_WORD_HOW, EC_WORD_I, EC_MOVE2(TACKLE), EC_WORD_THIS},
-    {EC_WORD_READY, EC_WORD_TO, EC_WORD_GIVE_UP, EC_WORD_YET, EC_WORD_QUES, EC_EMPTY_WORD},
-    {EC_WORD_OH, EC_WORD_NO, EC_WORD_WHO, EC_WORD_ARE, EC_WORD_YOU, EC_WORD_QUES},
-    {EC_WORD_I_VE, EC_WORD_BEEN, EC_WORD_WANDERING, EC_WORD_ABOUT, EC_WORD_FOREVER, EC_WORD_ELLIPSIS},
-    {EC_WORD_I, EC_WORD_THINK, EC_WORD_I, EC_WORD_WILL, EC_WORD_GIVE_UP, EC_EMPTY_WORD},
-    {EC_WORD_WHAT, EC_WORD_SHOULD, EC_WORD_I, EC_WORD_DO, EC_WORD_NEXT, EC_WORD_QUES},
-    {EC_WORD_I, EC_WORD_CAN_WIN, EC_WORD_WITH, EC_WORD_MY, EC_MOVE(SHEER_COLD), EC_WORD_GENIUS},
-    {EC_WORD_WON_T, EC_WORD_SOMEONE, EC_WORD_COOL, EC_WORD_SHOW, EC_WORD_UP, EC_WORD_QUES},
-    {EC_WORD_BATTLE, EC_WORD_GAME, EC_WORD_IS, EC_WORD_AWESOME, EC_WORD_EXCL, EC_EMPTY_WORD},
-    {EC_WORD_I, EC_WORD_CAN_T, EC_WORD_TAKE, EC_WORD_THIS, EC_WORD_ANY, EC_WORD_MORE},
-    {EC_WORD_I, EC_WORD_DON_T, EC_WORD_KNOW, EC_WORD_IF, EC_WORD_IT_S, EC_WORD_OKAY},
-    {EC_WORD_OH, EC_WORD_NO, EC_WORD_EXCL, EC_WORD_NOT, EC_WORD_ANOTHER, EC_WORD_TRAINER},
-    {EC_WORD_IT, EC_WORD_HAS, EC_WORD_TO, EC_WORD_BE, EC_WORD_LEFT, EC_WORD_NEXT},
-    {EC_WORD_IT, EC_WORD_MUST_BE, EC_WORD_OVER, EC_WORD_SOON, EC_WORD_RIGHT, EC_WORD_QUES},
-    {EC_WORD_THIS, EC_WORD_IS, EC_WORD_TOTALLY, EC_WORD_EASY, EC_WORD_ISN_T_IT_QUES, EC_EMPTY_WORD},
-    {EC_WORD_I_AM, EC_WORD_GOING, EC_WORD_TO, EC_WORD_POWER, EC_WORD_ON, EC_EMPTY_WORD},
-    {EC_WORD_THERE, EC_WORD_IS, EC_WORD_NO, EC_WORD_GIVE_UP, EC_WORD_IN, EC_WORD_ME},
-    {EC_WORD_I_AM, EC_WORD_NOT, EC_WORD_GOING, EC_WORD_TO, EC_WORD_MAKE, EC_WORD_IT},
-    {EC_WORD_GO, EC_WORD_ON, EC_WORD_I, EC_WORD_CAN_T, EC_WORD_ANY, EC_WORD_MORE},
-    {EC_WORD_A, EC_WORD_TRAINER, EC_WORD_AFTER, EC_WORD_ANOTHER, EC_WORD_ELLIPSIS, EC_EMPTY_WORD},
-    {EC_WORD_DO, EC_WORD_YOU, EC_WORD_LIKE, EC_WORD_STEEL, EC_WORD_POKEMON, EC_WORD_QUES},
-    {EC_WORD_EVERY, EC_WORD_TRAINER, EC_WORD_HERE, EC_WORD_IS, EC_WORD_TOO_WEAK, EC_EMPTY_WORD},
-    {EC_WORD_YOU, EC_WORD_THINK, EC_WORD_THIS, EC_WORD_IS, EC_WORD_EASY, EC_WORD_QUES},
-    {EC_WORD_WHAT, EC_WORD_WILL, EC_WORD_COME, EC_WORD_AFTER, EC_WORD_THIS, EC_WORD_QUES},
-    {EC_WORD_I_AM, EC_WORD_JUST, EC_WORD_SO, EC_WORD_CONFUSED, EC_WORD_EXCL, EC_EMPTY_WORD},
-    {EC_WORD_I, EC_WORD_JUST, EC_WORD_WANT, EC_WORD_TO, EC_WORD_GO_HOME, EC_WORD_ELLIPSIS},
-    {EC_WORD_YEEHAW_EXCL, EC_WORD_THIS, EC_WORD_PLACE, EC_WORD_IS, EC_WORD_A, EC_WORD_PUSHOVER},
-    {EC_WORD_I, EC_WORD_HAVEN_T, EC_WORD_BEEN, EC_WORD_IN, EC_WORD_A, EC_WORD_BATTLE},
-    {EC_WORD_MAYBE, EC_WORD_IT_S, EC_WORD_RIGHT, EC_WORD_NEXT, EC_WORD_I, EC_WORD_THINK},
-    {EC_WORD_WAAAH, EC_WORD_EXCL, EC_WORD_IT, EC_WORD_WASN_T, EC_WORD_THIS, EC_WORD_WAY},
-    {EC_WORD_MY, EC_WORD_POKEMON, EC_WORD_ARE, EC_WORD_TOO, EC_WORD_TIRED, EC_WORD_ELLIPSIS},
-    {EC_WORD_MY, EC_WORD_POKEMON, EC_WORD_ARE, EC_WORD_STRONG, EC_WORD_TO, EC_WORD_POISON},
-    {EC_WORD_LALALA, EC_WORD_LALALA, EC_WORD_EXCL, EC_WORD_I_AM, EC_WORD_AWESOME, EC_WORD_LALALA},
-    {EC_MOVE2(TOXIC), EC_WORD_IS, EC_WORD_A, EC_WORD_TERRIBLE, EC_WORD_THING, EC_WORD_ISN_T_IT_QUES},
+    COMPOUND_STRING("{JPN}道に 迷っちゃったよ……\nだれか たすけて くれないかな?"),
+    COMPOUND_STRING("{JPN}ここは どのへん なんだろう……\nさっぱり わからないよ"),
+    COMPOUND_STRING("{JPN}さて…… これから\nどう しようかな?"),
+    COMPOUND_STRING("{JPN}ドキドキ しすぎて\n落ちつかないよ……!"),
+    COMPOUND_STRING("{JPN}ひょっとして きみも\n道を 間違えたの?"),
+    COMPOUND_STRING("{JPN}ここは ひどい ところだね……\nもう こりごりだよ"),
+    COMPOUND_STRING("{JPN}もう へとへと……\n早く ここから 出たいよ"),
+    COMPOUND_STRING("{JPN}この 挑戦 なかなか 楽しいね"),
+    COMPOUND_STRING("{JPN}どうやって 切りぬけるか\nまあ 見ててよ!"),
+    COMPOUND_STRING("{JPN}そろそろ あきらめる?"),
+    COMPOUND_STRING("{JPN}うわっ! だれかと 思ったよ……\nきみは だれ?"),
+    COMPOUND_STRING("{JPN}さっきから ずっと\nさまよって ばかりだよ……"),
+    COMPOUND_STRING("{JPN}もう あきらめようかな……"),
+    COMPOUND_STRING("{JPN}つぎは どう しようかな?"),
+    COMPOUND_STRING("{JPN}うちの ポケモンの ぜったいれいど!\nきまれば こっちの ものさ!"),
+    COMPOUND_STRING("{JPN}だれか かっこいい トレーナーが\n来てくれないかな?"),
+    COMPOUND_STRING("{JPN}この バトルゲーム おもしろいね!"),
+    COMPOUND_STRING("{JPN}もう がまん できないよ……"),
+    COMPOUND_STRING("{JPN}これで いいのかな……\nなんだか 不安だよ"),
+    COMPOUND_STRING("{JPN}うわっ! また トレーナーか!"),
+    COMPOUND_STRING("{JPN}つぎは 左の 道で 決まりだ!"),
+    COMPOUND_STRING("{JPN}そろそろ 終わり だよね?"),
+    COMPOUND_STRING("{JPN}これくらい かんたん だよね?"),
+    COMPOUND_STRING("{JPN}まだまだ いけるぞ!\nこのまま 進もう!"),
+    COMPOUND_STRING("{JPN}あきらめる つもりは ないぞ!"),
+    COMPOUND_STRING("{JPN}このさきまで 行けそうにないよ……"),
+    COMPOUND_STRING("{JPN}先に 行ってて……\nもう これ以上 進めないよ"),
+    COMPOUND_STRING("{JPN}つぎから つぎへと トレーナーが……"),
+    COMPOUND_STRING("{JPN}はがねタイプの ポケモンは 好き?"),
+    COMPOUND_STRING("{JPN}ここの トレーナーたちじゃ\n相手に ならないよ"),
+    COMPOUND_STRING("{JPN}これくらい かんたんだと 思う?"),
+    COMPOUND_STRING("{JPN}このさきには なにが あるのかな?"),
+    COMPOUND_STRING("{JPN}ああ もう さっぱり わからない!"),
+    COMPOUND_STRING("{JPN}もう 帰りたいよ……"),
+    COMPOUND_STRING("{JPN}やったあ!\nここなら 楽勝だね!"),
+    COMPOUND_STRING("{JPN}まだ 一度も 戦って ないんだ"),
+    COMPOUND_STRING("{JPN}つぎは 右の 道で\nいいと 思うんだけど……"),
+    COMPOUND_STRING("{JPN}うわあっ!\nこっちじゃ なかった!"),
+    COMPOUND_STRING("{JPN}ポケモンたちが\nもう へとへとだよ……"),
+    COMPOUND_STRING("{JPN}うちの ポケモンは\nどくに 強いんだ!"),
+    COMPOUND_STRING("{JPN}ラララ ぼくって すごい!\nラララ ラララ!"),
+    COMPOUND_STRING("{JPN}どくどくって おそろしい 技だね……"),
 };
 
 static void (*const sBattlePikeFunctions[])(void) =
@@ -760,7 +761,7 @@ static void BufferNPCMessage(void)
     else
         speechId = sNPCTable[sNpcId].speechId3;
 
-    FrontierSpeechToString(sNPCSpeeches[speechId]);
+    StringCopy(gStringVar4, sNPCSpeeches[speechId]);
 }
 
 static void StatusInflictionScreenFlash(void)
@@ -961,7 +962,10 @@ static bool8 TryInflictRandomStatus(void)
             j++;
             species = GetMonData(mon, MON_DATA_SPECIES);
             if (!DoesAbilityPreventStatus(mon, sStatusFlags) && !DoesTypePreventStatus(species, sStatusFlags))
-                SetMonData(mon, MON_DATA_STATUS, &sStatusFlags);
+            {
+                u32 appliedStatus = sStatusFlags == STATUS1_SLEEP ? RollSleepStatus() : sStatusFlags;
+                SetMonData(mon, MON_DATA_STATUS, &appliedStatus);
+            }
         }
         if (j == count)
             break;

@@ -3,7 +3,10 @@
 #include "frontier_util.h"
 #include "test/test.h"
 #include "constants/battle_frontier.h"
+#include "constants/battle_palace.h"
 #include "constants/frontier_util.h"
+
+extern void CallBattlePalaceFunction(void);
 
 TEST("Frontier streaks: setting a challenge's streak keeps it active and raises only its own record")
 {
@@ -50,4 +53,40 @@ TEST("Frontier streaks: modes a facility lacks are refused and streaks are cappe
     EXPECT_EQ(GetFrontierWinStreak(FRONTIER_FACILITY_PIKE, FRONTIER_MODE_SINGLES, FRONTIER_LVL_OPEN), MAX_STREAK);
     EXPECT_EQ(gSaveBlock2Ptr->frontier.pikeRecordStreaks[FRONTIER_LVL_OPEN], MAX_STREAK);
     EXPECT(gSaveBlock2Ptr->frontier.winStreakActiveFlags & STREAK_PIKE_OPEN);
+}
+
+TEST("Frontier Palace: Spenser's victory keeps the greater record in the current level mode")
+{
+    enum FrontierLevelMode level = FRONTIER_LVL_50;
+    u16 previousRecord = 0;
+    PARAMETRIZE { level = FRONTIER_LVL_50; previousRecord = 28; }
+    PARAMETRIZE { level = FRONTIER_LVL_OPEN; previousRecord = 14; }
+
+    memset(&gSaveBlock2Ptr->frontier, 0, sizeof(gSaveBlock2Ptr->frontier));
+    VarSet(VAR_FRONTIER_FACILITY, FRONTIER_FACILITY_PALACE);
+    VarSet(VAR_FRONTIER_BATTLE_MODE, FRONTIER_MODE_SINGLES);
+    gSaveBlock2Ptr->frontier.lvlMode = level;
+
+    for (u16 win = 0; win < previousRecord; win++)
+    {
+        gSpecialVar_0x8004 = FRONTIER_UTIL_FUNC_INCREMENT_STREAK;
+        CallFrontierUtilFunc();
+    }
+    gSpecialVar_0x8004 = FRONTIER_UTIL_FUNC_CHECK_AIR_TV_SHOW;
+    CallFrontierUtilFunc();
+    EXPECT_EQ(gSaveBlock2Ptr->frontier.palaceRecordWinStreaks[FRONTIER_MODE_SINGLES][level], previousRecord);
+
+    // A later challenge has 20 regular wins before the Silver Symbol match.
+    gSpecialVar_0x8004 = BATTLE_PALACE_FUNC_INIT;
+    CallBattlePalaceFunction();
+    for (u16 win = 0; win < 20; win++)
+    {
+        gSpecialVar_0x8004 = FRONTIER_UTIL_FUNC_INCREMENT_STREAK;
+        CallFrontierUtilFunc();
+    }
+    gSpecialVar_0x8004 = BATTLE_PALACE_FUNC_INCREMENT_STREAK;
+    CallBattlePalaceFunction();
+    EXPECT_EQ(GetCurrentFacilityWinStreak(), 21);
+    EXPECT_EQ(gSaveBlock2Ptr->frontier.palaceRecordWinStreaks[FRONTIER_MODE_SINGLES][level], max(previousRecord, 21));
+    EXPECT_EQ(gSaveBlock2Ptr->frontier.palaceRecordWinStreaks[FRONTIER_MODE_SINGLES][level ^ 1], 0);
 }

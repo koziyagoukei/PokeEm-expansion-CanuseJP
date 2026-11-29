@@ -329,12 +329,13 @@ BattleScript_MoveSwitchPursuitEnd:
 	end
 
 BattleScript_MoveSwitchPursuitRet:
-	jumpifbattletype BATTLE_TYPE_ARENA, BattleScript_MoveSwitchEnd
-	jumpifcommanderactive BS_ATTACKER, BattleScript_MoveSwitchEnd
-	jumpifcantswitch SWITCH_IGNORE_ESCAPE_PREVENTION | BS_ATTACKER, BattleScript_MoveSwitchEnd
+	jumpifbattletype BATTLE_TYPE_ARENA, BattleScript_MoveSwitchPursuitReturn
+	jumpifcommanderactive BS_ATTACKER, BattleScript_MoveSwitchPursuitReturn
+	jumpifcantswitch SWITCH_IGNORE_ESCAPE_PREVENTION | BS_ATTACKER, BattleScript_MoveSwitchPursuitReturn
 	printstring STRINGID_PKMNWENTBACK
 	waitmessage B_WAIT_TIME_SHORT
 	jumpifnopursuitswitchdmg BattleScript_MoveSwitchOpenPartyScreenRet
+BattleScript_MoveSwitchPursuitReturn:
 	return
 
 BattleScript_MoveSwitch::

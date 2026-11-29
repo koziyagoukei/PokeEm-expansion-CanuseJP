@@ -112,7 +112,8 @@ AI_SINGLE_BATTLE_TEST("Frontier expert AI: prefers an attack that breaks or bypa
     GIVEN {
         ASSUME(MoveIgnoresSubstitute(MOVE_HYPER_VOICE));
         AI_FLAGS(AI_FLAG_FRONTIER_EXPERT);
-        PLAYER(SPECIES_WOBBUFFET) { Speed(1); Defense(160); SpDefense(100); MaxHP(400); HP(400); Moves(MOVE_SUBSTITUTE, MOVE_CELEBRATE); }
+        // Keep the Frontier-buffed Tackle below the Substitute's 100 HP.
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); Defense(240); SpDefense(100); MaxHP(400); HP(400); Moves(MOVE_SUBSTITUTE, MOVE_CELEBRATE); }
         OPPONENT(SPECIES_WOBBUFFET) { Speed(100); Attack(400); SpAttack(400); Moves(MOVE_TACKLE, MOVE_MEGA_KICK, MOVE_HYPER_VOICE); }
     } WHEN {
         TURN { MOVE(player, MOVE_SUBSTITUTE); }

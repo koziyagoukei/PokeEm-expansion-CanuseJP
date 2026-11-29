@@ -170,6 +170,24 @@ TEST("Contest animation: every background move finishes and restores the contest
     FreeContestAnimation();
 }
 
+TEST("Contest animation: Ally Switch keeps the contestant visible when no partner exists")
+{
+    InitContestAnimation();
+    EXPECT(Test_ContestBeginCutaway(0, MOVE_ALLY_SWITCH));
+    Test_ContestSetupCutaway(0, MOVE_ALLY_SWITCH, FALSE);
+    u8 attackerSprite = gBattlerSpriteIds[gBattlerAttacker];
+    EXPECT_LT(attackerSprite, MAX_SPRITES);
+    EXPECT_EQ(gBattlerSpriteIds[GetPartnerBattler(gBattlerAttacker)], SPRITE_NONE);
+    EXPECT(!gSprites[attackerSprite].invisible);
+
+    DoMoveAnim(MOVE_ALLY_SWITCH);
+    RunAnimation();
+    EXPECT(gSprites[attackerSprite].inUse);
+    EXPECT(!gSprites[attackerSprite].invisible);
+    Test_ContestEndCutaway(0);
+    FreeContestAnimation();
+}
+
 TEST("Contest animation: overlay tiles match the hardware character base")
 {
     TaskFunc function = AnimTask_HeartsBackground;

@@ -44,10 +44,10 @@ SINGLE_BATTLE_TEST("(TERA) Terastallizing into a different type preserves other 
         TURN { MOVE(player, MOVE_VINE_WHIP, gimmick: tera); }
         TURN { MOVE(player, MOVE_SLUDGE_BOMB); }
     } SCENE {
-        MESSAGE("Bulbasaur used Vine Whip!");
+        MESSAGE("{JPN}{JPN}フシギダネの　{JPN}つるのムチ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_VINE_WHIP, player);
         HP_BAR(opponent, captureDamage: &results[i].damage1);
-        MESSAGE("Bulbasaur used Sludge Bomb!");
+        MESSAGE("{JPN}{JPN}フシギダネの　{JPN}ヘドロばくだん！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SLUDGE_BOMB, player);
         HP_BAR(opponent, captureDamage: &results[i].damage2);
     } FINALLY {
@@ -67,7 +67,7 @@ SINGLE_BATTLE_TEST("(TERA) Terastallizing does not affect the power of non-STAB 
     } WHEN {
         TURN { MOVE(player, MOVE_HEADBUTT, gimmick: tera); }
     } SCENE {
-        MESSAGE("Wobbuffet used Headbutt!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ずつき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_HEADBUTT, player);
         HP_BAR(opponent, captureDamage: &results[i].damage);
     } FINALLY {
@@ -86,7 +86,7 @@ SINGLE_BATTLE_TEST("(TERA) Terastallizing into a different type gives that type 
     } WHEN {
         TURN { MOVE(player, MOVE_HEADBUTT, gimmick: tera); }
     } SCENE {
-        MESSAGE("Wobbuffet used Headbutt!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ずつき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_HEADBUTT, player);
         HP_BAR(opponent, captureDamage: &results[i].damage);
     } FINALLY {
@@ -106,7 +106,7 @@ SINGLE_BATTLE_TEST("(TERA) Terastallizing into the same type gives that type 2x 
     } WHEN {
         TURN { MOVE(player, MOVE_PSYCHIC, gimmick: tera); }
     } SCENE {
-        MESSAGE("Wobbuffet used Psychic!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}サイコキネシス！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_PSYCHIC, player);
         HP_BAR(opponent, captureDamage: &results[i].damage);
     } FINALLY {
@@ -127,7 +127,7 @@ SINGLE_BATTLE_TEST("(TERA) Terastallizing boosts moves of the same type to 60 BP
     } WHEN {
         TURN { MOVE(player, MOVE_ABSORB, gimmick: tera); }
     } SCENE {
-        MESSAGE("Wobbuffet used Absorb!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}すいとる！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_ABSORB, player);
         HP_BAR(opponent, captureDamage: &results[i].damage);
     } FINALLY {
@@ -148,7 +148,7 @@ SINGLE_BATTLE_TEST("(TERA) Terastallization's 60 BP floor occurs after Technicia
     } WHEN {
         TURN { MOVE(player, MOVE_MEGA_DRAIN, gimmick: tera); }
     } SCENE {
-        MESSAGE("Mr. Mime used Mega Drain!");
+        MESSAGE("{JPN}{JPN}バリヤードの {JPN}メガドレイン！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_MEGA_DRAIN, player);
         HP_BAR(opponent, captureDamage: &results[i].damage);
     } FINALLY {
@@ -168,7 +168,7 @@ SINGLE_BATTLE_TEST("(TERA) Terastallization's 60 BP floor occurs after Technicia
     } WHEN {
         TURN { MOVE(player, MOVE_STORED_POWER, gimmick: tera); }
     } SCENE {
-        MESSAGE("Mr. Mime used Stored Power!");
+        MESSAGE("{JPN}{JPN}バリヤードの {JPN}アシストパワー！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_STORED_POWER, player);
         HP_BAR(opponent, captureDamage: &results[i].damage);
     } FINALLY {
@@ -188,7 +188,7 @@ SINGLE_BATTLE_TEST("(TERA) Terastallization's 60 BP floor does not apply to mult
     } WHEN {
         TURN { MOVE(player, MOVE_FURY_SWIPES, gimmick: tera); }
     } SCENE {
-        MESSAGE("Wobbuffet used Fury Swipes!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}みだれひっかき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_FURY_SWIPES, player);
         HP_BAR(opponent, captureDamage: &results[i].damage);
     } FINALLY {
@@ -207,7 +207,7 @@ SINGLE_BATTLE_TEST("(TERA) Terastallization's 60 BP floor does not apply to prio
     } WHEN {
         TURN { MOVE(player, MOVE_QUICK_ATTACK, gimmick: tera); }
     } SCENE {
-        MESSAGE("Wobbuffet used Quick Attack!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}でんこうせっか！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_QUICK_ATTACK, player);
         HP_BAR(opponent, captureDamage: &results[i].damage);
     } FINALLY {
@@ -247,7 +247,7 @@ SINGLE_BATTLE_TEST("(TERA) Terastallization changes type effectiveness", s16 dam
     } WHEN {
         TURN { MOVE(player, MOVE_CELEBRATE, gimmick: tera); MOVE(opponent, MOVE_WATER_GUN); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Water Gun!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}みずでっぽう！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_WATER_GUN, opponent);
         HP_BAR(player, captureDamage: &results[i].damage);
     } FINALLY {
@@ -263,8 +263,8 @@ SINGLE_BATTLE_TEST("(TERA) Terastallization changes type effectiveness")
     } WHEN {
         TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_TERA); MOVE(opponent, MOVE_EARTHQUAKE); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Earthquake!");
-        MESSAGE("It doesn't affect Wobbuffet…");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}じしん！");
+        MESSAGE("{JPN}{JPN}ソーナンスには\n効果が ない みたいだ……\p");
         NOT { HP_BAR(player); }
     }
 }
@@ -282,12 +282,12 @@ SINGLE_BATTLE_TEST("(TERA) Terastallization persists across switches")
         TURN { MOVE(opponent, MOVE_EARTHQUAKE); }
     } SCENE {
         // turn 1
-        MESSAGE("The opposing Wobbuffet used Earthquake!");
-        MESSAGE("It doesn't affect Wobbuffet…");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}じしん！");
+        MESSAGE("{JPN}{JPN}ソーナンスには\n効果が ない みたいだ……\p");
         NOT { HP_BAR(player); }
         // turn 4
-        MESSAGE("The opposing Wobbuffet used Earthquake!");
-        MESSAGE("It doesn't affect Wobbuffet…");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}じしん！");
+        MESSAGE("{JPN}{JPN}ソーナンスには\n効果が ない みたいだ……\p");
         NOT { HP_BAR(player); }
     }
 }
@@ -302,9 +302,9 @@ SINGLE_BATTLE_TEST("(TERA) Terastallization changes the effect of Curse")
     } WHEN {
         TURN { MOVE(player, MOVE_CURSE, gimmick: GIMMICK_TERA); }
     } SCENE {
-        MESSAGE("Wobbuffet used Curse!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}のろい！");
         HP_BAR(player);
-        MESSAGE("Wobbuffet cut its own HP and put a curse on the opposing Wobbuffet!");
+        MESSAGE("{JPN}{JPN}ソーナンスは 自分の 体力を\nけずって {JPN}相手の {JPN}ソーナンスに のろいを かけた！");
         NOT { ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, player); }
     }
 }
@@ -317,11 +317,11 @@ SINGLE_BATTLE_TEST("(TERA) Roost does not remove the user's Flying type while Te
     } WHEN {
         TURN { MOVE(player, MOVE_ROOST, gimmick: GIMMICK_TERA); MOVE(opponent, MOVE_ICE_BEAM); }
     } SCENE {
-        MESSAGE("Zapdos used Roost!");
+        MESSAGE("{JPN}{JPN}サンダーの {JPN}はねやすめ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_ROOST, player);
-        MESSAGE("The opposing Wobbuffet used Ice Beam!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}れいとうビーム！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_ICE_BEAM, opponent);
-        MESSAGE("It's super effective!");
+        MESSAGE("{JPN}効果は 抜群だ！");
     }
 }
 
@@ -339,7 +339,7 @@ SINGLE_BATTLE_TEST("(TERA) Type-changing moves fail against a Terastallized Poke
     } SCENE {
         if (move != MOVE_SOAK)
             NOT { ANIMATION(ANIM_TYPE_MOVE, move, opponent); }
-        MESSAGE("But it failed!");
+        MESSAGE("{JPN}しかし うまく きまらなかった！");
     }
 }
 
@@ -351,8 +351,8 @@ SINGLE_BATTLE_TEST("(TERA) Reflect Type fails if used by a Terastallized Pokemon
     } WHEN {
         TURN { MOVE(player, MOVE_REFLECT_TYPE, gimmick: GIMMICK_TERA); }
     } SCENE {
-        MESSAGE("Wobbuffet used Reflect Type!");
-        MESSAGE("But it failed!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ミラータイプ！");
+        MESSAGE("{JPN}しかし うまく きまらなかった！");
     }
 }
 
@@ -367,11 +367,11 @@ SINGLE_BATTLE_TEST("(TERA) Reflect Type copies a Terastallized Pokemon's Tera Ty
         TURN { MOVE(player, MOVE_SCRATCH); }
     } SCENE {
         // turn 2
-        MESSAGE("The opposing Wobbuffet used Reflect Type!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ミラータイプ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_REFLECT_TYPE, opponent);
         // turn 3
-        MESSAGE("Wobbuffet used Scratch!");
-        MESSAGE("It doesn't affect the opposing Wobbuffet…");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ひっかく！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスには\n効果が ない みたいだ……\p");
         NOT { HP_BAR(opponent); }
     }
 }
@@ -386,10 +386,10 @@ SINGLE_BATTLE_TEST("(TERA) Synchronoise uses a Terastallized Pokemon's Tera Type
         TURN { MOVE(opponent, MOVE_SYNCHRONOISE, gimmick: GIMMICK_TERA); }
     } SCENE {
         // turn 1
-        MESSAGE("The opposing Wobbuffet used Synchronoise!");
-        MESSAGE("It doesn't affect Wobbuffet…");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}シンクロノイズ！");
+        MESSAGE("{JPN}{JPN}ソーナンスには\n効果が ない みたいだ……\p");
         // turn 2
-        MESSAGE("The opposing Wobbuffet used Synchronoise!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}シンクロノイズ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SYNCHRONOISE, opponent);
     }
 }
@@ -403,8 +403,8 @@ SINGLE_BATTLE_TEST("(TERA) Revelation Dance uses a Terastallized Pokemon's Tera 
     } WHEN {
         TURN { MOVE(player, MOVE_REVELATION_DANCE, gimmick: GIMMICK_TERA); }
     } SCENE {
-        MESSAGE("Oricorio used Revelation Dance!");
-        MESSAGE("It doesn't affect the opposing Gengar…");
+        MESSAGE("{JPN}{JPN}オドリドリの　{JPN}めざめるダンス！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ゲンガーには\n効果が ない みたいだ……\p");
         NOT { HP_BAR(opponent); }
     }
 }
@@ -429,22 +429,22 @@ SINGLE_BATTLE_TEST("(TERA) Double Shock does not remove the user's Electric type
         TURN { MOVE(player, MOVE_DOUBLE_SHOCK); }
     } SCENE {
         // turn 1 - regular STAB
-        MESSAGE("Pichu used Double Shock!");
+        MESSAGE("{JPN}{JPN}ピチューの {JPN}でんこうそうげき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_DOUBLE_SHOCK, player);
         HP_BAR(opponent, captureDamage: &damage[0]);
         // turn 2 - lost Electric type, gained back from Tera
-        MESSAGE("Pichu used Double Shock!");
+        MESSAGE("{JPN}{JPN}ピチューの {JPN}でんこうそうげき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_DOUBLE_SHOCK, player);
         HP_BAR(opponent, captureDamage: &damage[1]);
         // turn 3 - retained Electric type
-        MESSAGE("Pichu used Double Shock!");
+        MESSAGE("{JPN}{JPN}ピチューの {JPN}でんこうそうげき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_DOUBLE_SHOCK, player);
         // turn 6 - original type reset, regular STAB + Tera boost
-        MESSAGE("Pichu used Double Shock!");
+        MESSAGE("{JPN}{JPN}ピチューの {JPN}でんこうそうげき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_DOUBLE_SHOCK, player);
         HP_BAR(opponent, captureDamage: &damage[2]);
         // turn 7 - regular STAB + Tera boost stays
-        MESSAGE("Pichu used Double Shock!");
+        MESSAGE("{JPN}{JPN}ピチューの {JPN}でんこうそうげき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_DOUBLE_SHOCK, player);
         HP_BAR(opponent, captureDamage: &damage[3]);
     } THEN {
@@ -466,7 +466,7 @@ SINGLE_BATTLE_TEST("(TERA) Stellar type does not change the user's defensive pro
     } WHEN {
         TURN { MOVE(player, MOVE_CELEBRATE, gimmick: tera); MOVE(opponent, MOVE_PSYCHIC); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Psychic!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}サイコキネシス！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_PSYCHIC, opponent);
         HP_BAR(player, captureDamage: &results[i].damage);
     } FINALLY {
@@ -485,11 +485,11 @@ SINGLE_BATTLE_TEST("(TERA) Reflect Type copies a Stellar-type Pokemon's base typ
         TURN { MOVE(player, MOVE_SCRATCH); }
     } SCENE {
         // turn 2
-        MESSAGE("The opposing Wobbuffet used Reflect Type!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ミラータイプ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_REFLECT_TYPE, opponent);
         // turn 3
-        MESSAGE("Banette used Scratch!");
-        MESSAGE("It doesn't affect the opposing Wobbuffet…");
+        MESSAGE("{JPN}{JPN}ジュペッタの {JPN}ひっかく！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスには\n効果が ない みたいだ……\p");
         NOT { HP_BAR(opponent); }
     }
 }
@@ -503,8 +503,8 @@ SINGLE_BATTLE_TEST("(TERA) Revelation Dance uses a Stellar-type Pokemon's base t
     } WHEN {
         TURN { MOVE(player, MOVE_REVELATION_DANCE, gimmick: GIMMICK_TERA); }
     } SCENE {
-        MESSAGE("Oricorio used Revelation Dance!");
-        MESSAGE("It doesn't affect the opposing Gumshoos…");
+        MESSAGE("{JPN}{JPN}オドリドリの　{JPN}めざめるダンス！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}デカグースには\n効果が ない みたいだ……\p");
         NOT { HP_BAR(opponent); }
     }
 }
@@ -517,11 +517,11 @@ SINGLE_BATTLE_TEST("(TERA) Roost does not remove Flying-type ground immunity whe
     } WHEN {
         TURN { MOVE(player, MOVE_ROOST, gimmick: GIMMICK_TERA); MOVE(opponent, MOVE_ICE_BEAM); }
     } SCENE {
-        MESSAGE("Zapdos used Roost!");
+        MESSAGE("{JPN}{JPN}サンダーの {JPN}はねやすめ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_ROOST, player);
-        MESSAGE("The opposing Wobbuffet used Ice Beam!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}れいとうビーム！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_ICE_BEAM, opponent);
-        MESSAGE("It's super effective!");
+        MESSAGE("{JPN}効果は 抜群だ！");
     }
 }
 
@@ -537,15 +537,15 @@ SINGLE_BATTLE_TEST("(TERA) Terastallizing into the Stellar-type provides a one-t
         TURN { MOVE(player, MOVE_EXTRASENSORY); }
     } SCENE {
         // turn 1
-        MESSAGE("Wobbuffet used Extrasensory!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}じんつうりき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_EXTRASENSORY, player);
         HP_BAR(opponent, captureDamage: &damage[0]);
         // turn 2
-        MESSAGE("Wobbuffet used Extrasensory!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}じんつうりき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_EXTRASENSORY, player);
         HP_BAR(opponent, captureDamage: &damage[1]);
         // turn 3
-        MESSAGE("Wobbuffet used Extrasensory!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}じんつうりき！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_EXTRASENSORY, player);
         HP_BAR(opponent, captureDamage: &damage[2]);
     } THEN {
@@ -567,15 +567,15 @@ SINGLE_BATTLE_TEST("(TERA) Terastallizing into the Stellar-type provides a one-t
         TURN { MOVE(player, MOVE_TAKE_DOWN); }
     } SCENE {
         // turn 1
-        MESSAGE("Wobbuffet used Take Down!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}とっしん！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TAKE_DOWN, player);
         HP_BAR(opponent, captureDamage: &damage[0]);
         // turn 2
-        MESSAGE("Wobbuffet used Take Down!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}とっしん！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TAKE_DOWN, player);
         HP_BAR(opponent, captureDamage: &damage[1]);
         // turn 3
-        MESSAGE("Wobbuffet used Take Down!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}とっしん！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TAKE_DOWN, player);
         HP_BAR(opponent, captureDamage: &damage[2]);
     } THEN {
@@ -599,19 +599,19 @@ SINGLE_BATTLE_TEST("(TERA) Terastallizing into the Stellar type boosts all moves
         TURN { MOVE(player, MOVE_WATER_GUN); }
     } SCENE {
         // turn 1
-        MESSAGE("Wobbuffet used Mega Drain!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}メガドレイン！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_MEGA_DRAIN, player);
         HP_BAR(opponent, captureDamage: &damage[0]);
         // turn 2
-        MESSAGE("Wobbuffet used Mega Drain!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}メガドレイン！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_MEGA_DRAIN, player);
         HP_BAR(opponent, captureDamage: &damage[1]);
         // turn 3
-        MESSAGE("Wobbuffet used Mega Drain!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}メガドレイン！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_MEGA_DRAIN, player);
         HP_BAR(opponent, captureDamage: &damage[2]);
         // turn 4
-        MESSAGE("Wobbuffet used Water Gun!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}みずでっぽう！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_WATER_GUN, player);
         HP_BAR(opponent, captureDamage: &damage[3]);
     } THEN {
@@ -637,7 +637,7 @@ SINGLE_BATTLE_TEST("(TERA) Protean/Libero cannot change the type of a Terastalli
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_TERA_ACTIVATE, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_BUBBLE, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_EMBER, opponent);
-        MESSAGE("It's super effective!");
+        MESSAGE("{JPN}効果は 抜群だ！");
     }
 }
 
@@ -653,14 +653,14 @@ SINGLE_BATTLE_TEST("(TERA) Status moves don't expend Stellar's one-time type boo
         TURN { MOVE(player, MOVE_TAKE_DOWN); }
     } SCENE {
         // turn 1
-        MESSAGE("Wobbuffet used Growl!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}なきごえ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_GROWL, player);
         // turn 2
-        MESSAGE("Wobbuffet used Take Down!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}とっしん！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TAKE_DOWN, player);
         HP_BAR(opponent, captureDamage: &damage[0]);
         // turn 3
-        MESSAGE("Wobbuffet used Take Down!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}とっしん！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TAKE_DOWN, player);
         HP_BAR(opponent, captureDamage: &damage[1]);
     } THEN {
@@ -682,22 +682,22 @@ SINGLE_BATTLE_TEST("(TERA) Stellar type's one-time boost factors in dynamically-
         TURN { MOVE(player, MOVE_WATER_PULSE); MOVE(opponent, MOVE_RECOVER); }
         TURN { MOVE(player, MOVE_WATER_PULSE); MOVE(opponent, MOVE_RECOVER); }
     } SCENE {
-        MESSAGE("Pelipper used Weather Ball!");
+        MESSAGE("{JPN}{JPN}ペリッパーの {JPN}ウェザーボール！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_WEATHER_BALL, player);
         // turn 2
-        MESSAGE("Pelipper used Take Down!");
+        MESSAGE("{JPN}{JPN}ペリッパーの {JPN}とっしん！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TAKE_DOWN, player);
         HP_BAR(opponent, captureDamage: &damage[0]);
         // turn 3
-        MESSAGE("Pelipper used Take Down!");
+        MESSAGE("{JPN}{JPN}ペリッパーの {JPN}とっしん！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_TAKE_DOWN, player);
         HP_BAR(opponent, captureDamage: &damage[1]);
         // turn 4
-        MESSAGE("Pelipper used Water Pulse!");
+        MESSAGE("{JPN}{JPN}ペリッパーの {JPN}みずのはどう！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_WATER_PULSE, player);
         HP_BAR(opponent, captureDamage: &damage[2]);
         // turn 5
-        MESSAGE("Pelipper used Water Pulse!");
+        MESSAGE("{JPN}{JPN}ペリッパーの {JPN}みずのはどう！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_WATER_PULSE, player);
         HP_BAR(opponent, captureDamage: &damage[3]);
     } THEN {
@@ -738,7 +738,7 @@ SINGLE_BATTLE_TEST("(TERA) Terapagos retains its base defensive profile when Ter
     } WHEN {
         TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_TERA); MOVE(opponent, MOVE_BRICK_BREAK); }
     } SCENE {
-        MESSAGE("It's super effective!");
+        MESSAGE("{JPN}効果は 抜群だ！");
     }
 }
 

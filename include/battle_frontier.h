@@ -30,8 +30,10 @@ void CreateFacilityMon(const struct TrainerMon *fmon, u16 level, u8 fixedIV, u32
 void MarkFrontierOpponentPartyGimmicks(void);
 void AllowTrainerBattleGimmicks(void);
 void MarkFacilityMonGimmicksForOpponent(const struct TrainerMon *fmon, struct Pokemon *dst);
+u16 GetFrontierAIRoleTags(enum BattlerId battler, u32 partySlot);
 
 #if TESTING
+u16 Test_GetFrontierRoleTagsForSet(u32 setId);
 u8 Test_GetFrontierOpponentIVPenalty(u32 facility, u32 streak);
 void Test_ApplyFrontierOpponentIVPenalty(void);
 void Test_RestoreFactoryOpponentIVs(void);

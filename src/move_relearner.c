@@ -612,14 +612,23 @@ static void UIShowMoveList(u8 taskId)
     ShowSelectMovePokemonSummaryScreen(gParties[B_TRAINER_PLAYER], partyIndex, CB2_InitLearnMoveReturnFromSelectMove, move);
 }
 
-static void RedrawMoveList(void)
+static void RecreateMoveListAt(u32 index)
 {
-    CreateLearnableMovesList();
-    if (sMoveRelearnerScrollState.listOffset > sMoveRelearnerStruct->numMenuChoices - sMoveRelearnerStruct->numToShowAtOnce)
-        sMoveRelearnerScrollState.listOffset = sMoveRelearnerStruct->numMenuChoices - sMoveRelearnerStruct->numToShowAtOnce;
+    index = min(index, sMoveRelearnerStruct->numMenuChoices - 1);
+    sMoveRelearnerScrollState.listOffset = min(index, sMoveRelearnerStruct->numMenuChoices - sMoveRelearnerStruct->numToShowAtOnce);
+    sMoveRelearnerScrollState.listRow = index - sMoveRelearnerScrollState.listOffset;
+
+    RemoveScrollArrows();
     DestroyListMenuTask(sMoveRelearnerStruct->moveListMenuTask, NULL, NULL);
     sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, sMoveRelearnerScrollState.listOffset, sMoveRelearnerScrollState.listRow);
     ShowTeachMoveText();
+    AddScrollArrows();
+}
+
+static void RedrawMoveList(void)
+{
+    CreateLearnableMovesList();
+    RecreateMoveListAt(sMoveRelearnerScrollState.listOffset + sMoveRelearnerScrollState.listRow);
 }
 
 static void UIEndTask(u8 taskId)
@@ -746,24 +755,15 @@ static void Task_MoveRelearner_HandleInput(u8 taskId)
 
         PlaySE(SE_SELECT);
         sFrontierMoveKanaSort = !sFrontierMoveKanaSort;
-        RemoveScrollArrows();
         CreateLearnableMovesList();
         for (index = 0; index + 1 < sMoveRelearnerStruct->numMenuChoices; index++)
         {
             if (sMoveRelearnerStruct->menuItems[index].id == selected)
                 break;
         }
-        sMoveRelearnerScrollState.listOffset = min(index, sMoveRelearnerStruct->numMenuChoices - sMoveRelearnerStruct->numToShowAtOnce);
-        sMoveRelearnerScrollState.listRow = index - sMoveRelearnerScrollState.listOffset;
-        DestroyListMenuTask(sMoveRelearnerStruct->moveListMenuTask, NULL, NULL);
-        sMoveRelearnerStruct->moveListMenuTask = ListMenuInit(&gMultiuseListMenuTemplate, sMoveRelearnerScrollState.listOffset, sMoveRelearnerScrollState.listRow);
-        ShowTeachMoveText();
-        AddScrollArrows();
+        RecreateMoveListAt(index);
         return;
     }
-
-    s32 itemId = ListMenu_ProcessInput(sMoveRelearnerStruct->moveListMenuTask);
-    ListMenuGetScrollAndRow(sMoveRelearnerStruct->moveListMenuTask, &sMoveRelearnerScrollState.listOffset, &sMoveRelearnerScrollState.listRow);
 
     if (gMoveRelearnerState == MOVE_RELEARNER_FRONTIER_FULL_MOVES && JOY_NEW(SELECT_BUTTON))
     {
@@ -771,17 +771,14 @@ static void Task_MoveRelearner_HandleInput(u8 taskId)
 
         CycleFrontierMoveFilter();
 
-        sMoveRelearnerScrollState.listOffset = 0;
-        sMoveRelearnerScrollState.listRow = 0;
-
-        RemoveScrollArrows();
         CreateLearnableMovesList();
-        RedrawListMenu(sMoveRelearnerStruct->moveListMenuTask);
-        ShowTeachMoveText();
-        AddScrollArrows();
+        RecreateMoveListAt(0);
 
         return;
     }
+
+    s32 itemId = ListMenu_ProcessInput(sMoveRelearnerStruct->moveListMenuTask);
+    ListMenuGetScrollAndRow(sMoveRelearnerStruct->moveListMenuTask, &sMoveRelearnerScrollState.listOffset, &sMoveRelearnerScrollState.listRow);
 
     switch (itemId)
     {
@@ -952,6 +949,7 @@ static void CreateLearnableMovesList(void)
     u16 shown = 0;
     struct BoxPokemon *boxmon = GetSelectedBoxMonFromPcOrParty();
 
+    sMoveRelearnerStruct->numMenuChoices = 0;
     if (gRelearnMode == RELEARN_MODE_SCRIPT || sRelearnTypes[gMoveRelearnerState].isActive())
         sMoveRelearnerStruct->numMenuChoices = sRelearnTypes[gMoveRelearnerState].getMoves(boxmon, sMoveRelearnerStruct->movesToLearn);
 

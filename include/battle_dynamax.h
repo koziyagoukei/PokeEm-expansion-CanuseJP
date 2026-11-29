@@ -9,6 +9,7 @@ void ApplyDynamaxHPMultiplier(struct Pokemon *mon);
 void ActivateDynamax(enum BattlerId battler);
 u32 GetNonDynamaxHP(enum BattlerId battler);
 u32 GetNonDynamaxMaxHP(enum BattlerId battler);
+void RevertDynamaxPartyHP(struct Pokemon *mon);
 void UndoDynamax(enum BattlerId battler);
 
 enum Move GetMaxMove(enum BattlerId battler, enum Move baseMove);

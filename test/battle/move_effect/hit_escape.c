@@ -237,3 +237,20 @@ SINGLE_BATTLE_TEST("Hit Escape: U-turn will switch if the target is behind a Sub
         ANIMATION(ANIM_TYPE_MOVE, MOVE_U_TURN, opponent);
     }
 }
+
+SINGLE_BATTLE_TEST("Hit Escape: Flip Turn keeps dealing damage without a switch-in")
+{
+    GIVEN {
+        PLAYER(SPECIES_ALOMOMOLA) { Speed(50); TeraType(TYPE_WATER); Item(ITEM_LEFTOVERS); }
+        OPPONENT(SPECIES_SLAKING) { Speed(100); Ability(ABILITY_TRUANT); }
+    } WHEN {
+        TURN { MOVE(opponent, MOVE_GIGA_IMPACT); MOVE(player, MOVE_FLIP_TURN, gimmick: GIMMICK_TERA); }
+        TURN { SKIP_TURN(opponent); MOVE(player, MOVE_FLIP_TURN); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_GIGA_IMPACT, opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FLIP_TURN, player);
+        HP_BAR(opponent);
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_FLIP_TURN, player);
+        HP_BAR(opponent);
+    }
+}

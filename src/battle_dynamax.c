@@ -226,6 +226,14 @@ void ActivateDynamax(enum BattlerId battler)
     BattleScriptPushCursorAndCallback(BattleScript_DynamaxBegins);
 }
 
+void RevertDynamaxPartyHP(struct Pokemon *mon)
+{
+    uq4_12_t mult = GetDynamaxLevelHPMultiplier(GetMonData(mon, MON_DATA_DYNAMAX_LEVEL), TRUE);
+    u32 hp = UQ_4_12_TO_INT((GetMonData(mon, MON_DATA_HP) * mult + 1) + UQ_4_12_ROUND); // round up
+    SetMonData(mon, MON_DATA_HP, &hp);
+    CalculateMonStats(mon);
+}
+
 // Unsets the flags used for Dynamaxing and reverts max HP if needed.
 void UndoDynamax(enum BattlerId battler)
 {
@@ -233,10 +241,8 @@ void UndoDynamax(enum BattlerId battler)
     if (GetActiveGimmick(battler) == GIMMICK_DYNAMAX)
     {
         struct Pokemon *mon = GetBattlerMon(battler);
-        uq4_12_t mult = GetDynamaxLevelHPMultiplier(GetMonData(mon, MON_DATA_DYNAMAX_LEVEL), TRUE);
-        gBattleMons[battler].hp = UQ_4_12_TO_INT((GetMonData(mon, MON_DATA_HP) * mult + 1) + UQ_4_12_ROUND); // round up
-        SetMonData(mon, MON_DATA_HP, &gBattleMons[battler].hp);
-        CalculateMonStats(mon);
+        RevertDynamaxPartyHP(mon);
+        gBattleMons[battler].hp = GetMonData(mon, MON_DATA_HP);
     }
 
     // Makes sure there are no Dynamax flags set, including on switch / faint.

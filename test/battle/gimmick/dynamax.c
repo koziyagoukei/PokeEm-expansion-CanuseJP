@@ -2,6 +2,45 @@
 #include "test/battle.h"
 
 // ============= DYNAMAX AND MAX MOVE INTERACTIONS ===================
+WILD_BATTLE_TEST("Dynamax: A Battle Pike wild victory saves unscaled HP")
+{
+    GIVEN {
+        gBattleTestRunnerState->data.recordedBattle.battleFlags |= BATTLE_TYPE_PIKE;
+        PLAYER(SPECIES_WOBBUFFET) { HP(41); DynamaxLevel(10); }
+        OPPONENT(SPECIES_WOBBUFFET) { HP(1); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_DYNAMAX_GROWTH, player);
+        HP_BAR(opponent);
+    } THEN {
+        EXPECT_EQ(gBattleOutcome, B_OUTCOME_WON);
+        EXPECT_EQ(GetMonData(GetBattlerMon(B_BATTLER_0), MON_DATA_HP), 41);
+    }
+}
+
+DOUBLE_BATTLE_TEST("Dynamax: A double battle victory saves unscaled HP")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { HP(41); DynamaxLevel(10); }
+        PLAYER(SPECIES_WYNAUT);
+        OPPONENT(SPECIES_WOBBUFFET) { HP(1); }
+        OPPONENT(SPECIES_WYNAUT) { HP(1); }
+    } WHEN {
+        TURN {
+            MOVE(playerLeft, MOVE_SCRATCH, target: opponentLeft, gimmick: GIMMICK_DYNAMAX);
+            MOVE(playerRight, MOVE_SCRATCH, target: opponentRight);
+        }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_DYNAMAX_GROWTH, playerLeft);
+        HP_BAR(opponentLeft);
+        HP_BAR(opponentRight);
+    } THEN {
+        EXPECT_EQ(gBattleOutcome, B_OUTCOME_WON);
+        EXPECT_EQ(GetMonData(GetBattlerMon(B_BATTLER_0), MON_DATA_HP), 41);
+    }
+}
+
 SINGLE_BATTLE_TEST("Dynamax: Simultaneous activations follow effective Speed")
 {
     bool32 playerFirst;
@@ -35,9 +74,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamax increases HP and max HP by 1.5x", u16 hp)
     } SCENE {
         if (dynamax) {
             ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_DYNAMAX_GROWTH, player);
-            MESSAGE("Wobbuffet used Max Strike!");
+            MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
         }
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
     } THEN {
         results[i].hp = player->hp;
     } FINALLY {
@@ -54,8 +93,8 @@ SINGLE_BATTLE_TEST("Dynamax: Max Moves do not inherit positive priority on the a
     } WHEN {
         TURN { MOVE(player, MOVE_QUICK_ATTACK, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_SCRATCH); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Scratch!");
-        MESSAGE("Wobbuffet used Max Strike!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ひっかく！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
     }
 }
 
@@ -69,10 +108,10 @@ SINGLE_BATTLE_TEST("Dynamax: Max Moves do not inherit negative priority while Dy
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_CELEBRATE); }
         TURN { MOVE(player, MOVE_AVALANCHE); MOVE(opponent, MOVE_SCRATCH); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
-        MESSAGE("Wobbuffet used Max Hailstorm!");
-        MESSAGE("The opposing Wobbuffet used Scratch!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアイス！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ひっかく！");
     }
 }
 
@@ -99,9 +138,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamax Level increases HP and max HP multipliers b
     } SCENE {
         if (dynamax) {
             ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_DYNAMAX_GROWTH, player);
-            MESSAGE("Wobbuffet used Max Strike!");
+            MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
         }
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
     } THEN {
         results[i].hp = player->hp;
     } FINALLY {
@@ -131,14 +170,14 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamax expires when fainted")
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: dynamax); MOVE(opponent, MOVE_SCRATCH); }
     } SCENE {
         if (dynamax)
-            MESSAGE("Wobbuffet used Max Strike!");
+            MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
         else
-            MESSAGE("Wobbuffet used Scratch!");
+            MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ひっかく！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
         HP_BAR(player);
         if (dynamax) // Expect to have visual reversion when fainting.
             ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FORM_CHANGE, player);
-        MESSAGE("Wobbuffet fainted!");
+        MESSAGE("{JPN}{JPN}ソーナンスは 倒れた！\p");
     }
 }
 
@@ -158,10 +197,10 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamax expires after three turns", u16 hp)
         int j;
         for (j = 0; j < DYNAMAX_TURNS_COUNT; ++j) {
             if (dynamax)
-                MESSAGE("Wobbuffet used Max Strike!");
+                MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
             else
-                MESSAGE("Wobbuffet used Scratch!");
-            MESSAGE("The opposing Wobbuffet used Celebrate!");
+                MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ひっかく！");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
         }
         if (dynamax) // Expect to have visual reversion at the end.
             ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FORM_CHANGE, player);
@@ -242,9 +281,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon cannot be flinched")
     } WHEN {
         TURN { MOVE(opponent, MOVE_FAKE_OUT); MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Fake Out!");
-        NONE_OF { MESSAGE("Wobbuffet flinched and couldn't move!"); }
-        MESSAGE("Wobbuffet used Max Strike!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ねこだまし！");
+        NONE_OF { MESSAGE("{JPN}{JPN}ソーナンスは ひるんで\n動けなかった！"); }
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
     }
 }
 
@@ -257,9 +296,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon cannot be hit by weight-based mov
     } WHEN {
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_HEAVY_SLAM); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Heavy Slam!");
-        MESSAGE("The move was blocked by the power of Dynamax!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ヘビーボンバー！");
+        MESSAGE("{JPN}ダイマックスの 力で 技が ふせがれた！");
         NONE_OF { HP_BAR(player); }
     }
 }
@@ -273,9 +312,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon cannot be hit by OHKO moves")
     } WHEN {
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_FISSURE); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Machamp used Fissure!");
-        MESSAGE("It doesn't affect Wobbuffet…");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}カイリキーの {JPN}じわれ！");
+        MESSAGE("{JPN}{JPN}ソーナンスには\n効果が ない みたいだ……\p");
         NONE_OF { HP_BAR(player); }
     }
 }
@@ -288,10 +327,10 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon are affected by Grudge")
     } WHEN {
         TURN { MOVE(opponent, MOVE_GRUDGE); MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Grudge!");
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("Wobbuffet lost all of Scratch's PP due to the grudge!");
-        MESSAGE("The opposing Wobbuffet fainted!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おんねん！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ひっかくは\nおんねんで 技ポイントが 0に なった！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは 倒れた！\p");
     }
 }
 
@@ -307,13 +346,13 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon are not affected by phazing moves
         TURN { MOVE(opponent, MOVE_DRAGON_TAIL); MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); }
         TURN { MOVE(opponent, MOVE_WHIRLWIND); MOVE(player, MOVE_SCRATCH); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Dragon Tail!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ドラゴンテール！");
         HP_BAR(player);
-        MESSAGE("The move was blocked by the power of Dynamax!");
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Whirlwind!");
-        MESSAGE("The move was blocked by the power of Dynamax!");
+        MESSAGE("{JPN}ダイマックスの 力で 技が ふせがれた！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ふきとばし！");
+        MESSAGE("{JPN}ダイマックスの 力で 技が ふせがれた！");
     }
 }
 
@@ -327,11 +366,11 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon are not affected by phazing moves
     } WHEN {
         TURN { MOVE(opponent, MOVE_DRAGON_TAIL); MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); SEND_OUT(player, 1); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Dragon Tail!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ドラゴンテール！");
         HP_BAR(player);
-        MESSAGE("Wobbuffet fainted!");
-        NOT MESSAGE("The move was blocked by the power of Dynamax!");
+        MESSAGE("{JPN}{JPN}ソーナンスは 倒れた！\p");
+        NOT MESSAGE("{JPN}ダイマックスの 力で 技が ふせがれた！");
     }
 }
 
@@ -345,10 +384,10 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon can be switched out by Eject Butt
     } WHEN {
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_SCRATCH); SEND_OUT(player, 1); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Scratch!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ひっかく！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HELD_ITEM_EFFECT, player);
-        MESSAGE("Wobbuffet is switched out with the Eject Button!");
+        MESSAGE("{JPN}{JPN}ソーナンスは {JPN}だっしゅつボタンで\n入れかわった！");
     } THEN {
         EXPECT_EQ(opponent->item, ITEM_NONE);
     }
@@ -362,9 +401,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon cannot have their ability swapped
     } WHEN {
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_SKILL_SWAP); }
     } SCENE {
-        MESSAGE("Miltank used Max Strike!");
-        MESSAGE("The opposing Runerigus used Skill Swap!");
-        MESSAGE("But it failed!");
+        MESSAGE("{JPN}{JPN}ミルタンクの　{JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}デスバーンの {JPN}スキルスワップ！");
+        MESSAGE("{JPN}しかし うまく きまらなかった！");
     } THEN {
         EXPECT_EQ(player->ability, ABILITY_SCRAPPY);
     }
@@ -378,9 +417,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon can have their ability changed or
     } WHEN {
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_SIMPLE_BEAM); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Simple Beam!");
-        MESSAGE("Wobbuffet acquired Simple!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}シンプルビーム！");
+        MESSAGE("{JPN}{JPN}ソーナンス は {JPN}たんじゅんになった！");
     } THEN {
         EXPECT_EQ(player->ability, ABILITY_SIMPLE);
     }
@@ -395,9 +434,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon's Max Moves cannot be disabled")
     } WHEN {
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_DISABLE); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Disable!");
-        MESSAGE("But it failed!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}かなしばり！");
+        MESSAGE("{JPN}しかし うまく きまらなかった！");
     }
 }
 
@@ -414,11 +453,11 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon can have base moves disabled on t
         TURN {}
         TURN { MOVE(player, MOVE_SCRATCH, allowed: FALSE); MOVE(player, MOVE_CELEBRATE); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
-        MESSAGE("Wobbuffet used Scratch!");
-        MESSAGE("The opposing Wobbuffet used Disable!");
-        MESSAGE("Wobbuffet's Scratch was disabled!");
-        MESSAGE("Wobbuffet used Max Strike!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ひっかく！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}かなしばり！");
+        MESSAGE("{JPN}{JPN}ソーナンスの\n{JPN}ひっかくを 封じこめた！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
     }
 }
 
@@ -430,9 +469,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon are immune to Torment")
     } WHEN {
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_TORMENT); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Torment!");
-        MESSAGE("But it failed!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}いちゃもん！");
+        MESSAGE("{JPN}しかし うまく きまらなかった！");
     }
 }
 
@@ -445,9 +484,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon are not immune to Knock Off")
     } WHEN {
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_KNOCK_OFF); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Knock Off!");
-        MESSAGE("The opposing Wobbuffet knocked off Wobbuffet's Potion!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}はたきおとす！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは {JPN}ソーナンスの\n{JPN}キズぐすりを はたきおとした！");
     } THEN {
         EXPECT_EQ(player->item, ITEM_NONE);
     }
@@ -462,10 +501,10 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon lose their substitutes")
         TURN { MOVE(player, MOVE_SUBSTITUTE); MOVE(opponent, MOVE_CELEBRATE); }
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_SCRATCH); }
     } SCENE {
-        MESSAGE("Wobbuffet used Substitute!");
-        MESSAGE("Wobbuffet put in a substitute!");
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet used Scratch!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}みがわり！");
+        MESSAGE("{JPN}{JPN}ソーナンスの\n分身が あらわれた");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ひっかく！");
         HP_BAR(player);
     }
 }
@@ -557,10 +596,10 @@ DOUBLE_BATTLE_TEST("Dynamax: Feint bypasses Max Guard but doesn't break it")
                MOVE(opponentRight, MOVE_SCRATCH, target: playerLeft);
         }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Guard!");
-        MESSAGE("The opposing Wobbuffet used Feint!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイウォール！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}フェイント！");
         HP_BAR(playerLeft);
-        MESSAGE("The opposing Wynaut used Scratch!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノの {JPN}ひっかく！");
         NONE_OF { HP_BAR(playerLeft); }
     }
 }
@@ -577,9 +616,9 @@ DOUBLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon are immune to Instruct")
                MOVE(playerRight, MOVE_INSTRUCT, target: playerLeft);
         }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("Wynaut used Instruct!");
-        MESSAGE("But it failed!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}ソーナノの {JPN}さいはい！");
+        MESSAGE("{JPN}しかし うまく きまらなかった！");
     }
 }
 
@@ -596,9 +635,9 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon are not affected by Choice items"
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); }
         TURN { MOVE(player, MOVE_ARM_THRUST); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
         HP_BAR(opponent, captureDamage: &results[i].damage);
-        MESSAGE("Wobbuffet used Max Knuckle!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイナックル！");
     } FINALLY {
         EXPECT_EQ(results[0].damage, results[1].damage);
     }
@@ -614,8 +653,8 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamaxed Pokemon cannot use Max Guard while holdin
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); }
         TURN { MOVE(player, MOVE_PROTECT, allowed: FALSE); MOVE(player, MOVE_SCRATCH); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("Wobbuffet used Max Strike!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
     }
 }
 
@@ -637,7 +676,7 @@ SINGLE_BATTLE_TEST("Dynamax: Endeavor uses a Pokemon's non-Dynamax HP", s16 dama
     } WHEN {
         TURN { MOVE(opponent, MOVE_ENDEAVOR); MOVE(player, MOVE_SCRATCH, gimmick: dynamax); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Endeavor!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}がむしゃら！");
         HP_BAR(player, captureDamage: &results[i].damage);
     } FINALLY {
         EXPECT_EQ(results[0].damage, results[1].damage);
@@ -656,7 +695,7 @@ SINGLE_BATTLE_TEST("Dynamax: Super Fang uses a Pokemon's non-Dynamax HP", s16 da
     } WHEN {
         TURN { MOVE(opponent, MOVE_SUPER_FANG); MOVE(player, MOVE_SCRATCH, gimmick: dynamax); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Super Fang!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}いかりのまえば！");
         HP_BAR(player, captureDamage: &results[i].damage);
     } FINALLY {
         EXPECT_EQ(results[0].damage, results[1].damage);
@@ -675,7 +714,7 @@ SINGLE_BATTLE_TEST("Dynamax: Pain Split uses a Pokemon's non-Dynamax HP", s16 da
     } WHEN {
         TURN { MOVE(opponent, MOVE_PAIN_SPLIT); MOVE(player, MOVE_SCRATCH, gimmick: dynamax); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Pain Split!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}いたみわけ！");
         HP_BAR(player, captureDamage: &results[i].damage);
     } FINALLY {
         EXPECT_EQ(results[0].damage, results[1].damage);
@@ -714,7 +753,7 @@ SINGLE_BATTLE_TEST("Dynamax: Heal Pulse heals based on a Pokemon's non-Dynamax H
     } WHEN {
         TURN { MOVE(opponent, MOVE_HEAL_PULSE); MOVE(player, MOVE_SCRATCH, gimmick: dynamax); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Heal Pulse!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}いやしのはどう！");
         HP_BAR(player, captureDamage: &results[i].damage);
     } FINALLY {
         EXPECT_EQ(results[0].damage, results[1].damage);
@@ -734,14 +773,14 @@ SINGLE_BATTLE_TEST("Dynamax: Max Strike lowers single opponent's speed")
         TURN { MOVE(player, MOVE_SCRATCH); MOVE(opponent, MOVE_SCRATCH); }
     } SCENE {
         // turn 1
-        MESSAGE("The opposing Wobbuffet used Scratch!");
-        MESSAGE("Wobbuffet used Max Strike!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ひっかく！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponent);
-        MESSAGE("The opposing Wobbuffet's Speed fell!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの\n{JPN}素早さが{JPN} さがった！");
         // turn 2
-        MESSAGE("Wobbuffet used Max Strike!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponent);
-        MESSAGE("The opposing Wobbuffet's Speed fell!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの\n{JPN}素早さが{JPN} さがった！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
     }
 }
@@ -764,21 +803,21 @@ DOUBLE_BATTLE_TEST("Dynamax: Max Strike lowers both opponents' speed")
                MOVE(opponentRight, MOVE_SCRATCH, target: playerLeft); }
     } SCENE {
         // turn 1
-        MESSAGE("The opposing Wobbuffet used Scratch!");
-        MESSAGE("The opposing Wobbuffet used Scratch!");
-        MESSAGE("Wobbuffet used Max Strike!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ひっかく！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ひっかく！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponentLeft);
-        MESSAGE("The opposing Wobbuffet's Speed fell!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの\n{JPN}素早さが{JPN} さがった！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponentRight);
-        MESSAGE("The opposing Wobbuffet's Speed fell!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの\n{JPN}素早さが{JPN} さがった！");
         // turn 2
-        MESSAGE("Wobbuffet used Max Strike!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponentLeft);
-        MESSAGE("The opposing Wobbuffet's Speed fell!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの\n{JPN}素早さが{JPN} さがった！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, opponentRight);
-        MESSAGE("The opposing Wobbuffet's Speed fell!");
-        MESSAGE("The opposing Wobbuffet used Scratch!");
-        MESSAGE("The opposing Wobbuffet used Scratch!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの\n{JPN}素早さが{JPN} さがった！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ひっかく！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ひっかく！");
     }
 }
 
@@ -801,24 +840,24 @@ DOUBLE_BATTLE_TEST("Dynamax: Max Knuckle raises both allies' attack")
                MOVE(playerRight, MOVE_SCRATCH, target: opponentRight); }
     } SCENE {
         // turn 1
-        MESSAGE("Wobbuffet used Max Knuckle!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイナックル！");
         HP_BAR(opponentLeft, captureDamage: &damage[0]);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, playerLeft);
-        MESSAGE("Wobbuffet's Attack rose!");
+        MESSAGE("{JPN}{JPN}ソーナンスの\n{JPN}攻撃が{JPN} あがった！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, playerRight);
-        MESSAGE("Wynaut's Attack rose!");
-        MESSAGE("Wynaut used Scratch!");
+        MESSAGE("{JPN}{JPN}ソーナノの\n{JPN}攻撃が{JPN} あがった！");
+        MESSAGE("{JPN}{JPN}ソーナノの {JPN}ひっかく！");
         HP_BAR(opponentRight, captureDamage: &damage[1]);
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
-        MESSAGE("The opposing Wynaut used Celebrate!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノの {JPN}おいわい！");
         // turn 2
-        MESSAGE("Wobbuffet used Max Knuckle!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイナックル！");
         HP_BAR(opponentLeft, captureDamage: &damage[2]);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, playerLeft);
-        MESSAGE("Wobbuffet's Attack rose!");
+        MESSAGE("{JPN}{JPN}ソーナンスの\n{JPN}攻撃が{JPN} あがった！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, playerRight);
-        MESSAGE("Wynaut's Attack rose!");
-        MESSAGE("Wynaut used Scratch!");
+        MESSAGE("{JPN}{JPN}ソーナノの\n{JPN}攻撃が{JPN} あがった！");
+        MESSAGE("{JPN}{JPN}ソーナノの {JPN}ひっかく！");
         HP_BAR(opponentRight, captureDamage: &damage[3]);
     } THEN {
         EXPECT_GT(damage[2], damage[0]);
@@ -835,9 +874,9 @@ SINGLE_BATTLE_TEST("Dynamax: Max Flare sets up sunlight")
     } WHEN {
         TURN { MOVE(player, MOVE_EMBER, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_CELEBRATE); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Flare!");
-        MESSAGE("The sunlight turned harsh!");
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイバーン！");
+        MESSAGE("{JPN}日差しが 強くなった！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SUN_CONTINUES);
     }
 }
@@ -851,9 +890,9 @@ SINGLE_BATTLE_TEST("Dynamax: Max Geyser sets up heavy rain")
     } WHEN {
         TURN { MOVE(player, MOVE_WATER_GUN, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_CELEBRATE); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Geyser!");
-        MESSAGE("It started to rain!");
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイストリーム！");
+        MESSAGE("{JPN}雨が 降りはじめた！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_RAIN_CONTINUES);
     }
 }
@@ -871,14 +910,14 @@ SINGLE_BATTLE_TEST("Dynamax: Max Hailstorm sets up hail")
     } WHEN {
         TURN { MOVE(player, MOVE_POWDER_SNOW, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_CELEBRATE); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Hailstorm!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアイス！");
 #if B_PREFERRED_ICE_WEATHER == B_ICE_WEATHER_SNOW
-        MESSAGE("It started to snow!");
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
+        MESSAGE("{JPN}ゆきが 降りはじめた！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SNOW_CONTINUES);
 #else
-        MESSAGE("It started to hail!");
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
+        MESSAGE("{JPN}あられが 降りはじめた！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_HAIL_CONTINUES);
 #endif
     }
@@ -893,9 +932,9 @@ SINGLE_BATTLE_TEST("Dynamax: Max Rockfall sets up a sandstorm")
     } WHEN {
         TURN { MOVE(player, MOVE_ROCK_THROW, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_CELEBRATE); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Rockfall!");
-        MESSAGE("A sandstorm kicked up!");
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイロック！");
+        MESSAGE("{JPN}すなあらしが 吹きはじめた！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_SANDSTORM_CONTINUES);
     }
 }
@@ -912,11 +951,11 @@ SINGLE_BATTLE_TEST("Dynamax: Max Overgrowth sets up Grassy Terrain")
         TURN { MOVE(player, MOVE_VINE_WHIP, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_CELEBRATE); }
         TURN { MOVE(player, MOVE_VINE_WHIP); MOVE(opponent, MOVE_CELEBRATE); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Overgrowth!");
-        MESSAGE("Grass grew to cover the battlefield!");
-        MESSAGE("Wobbuffet is healed by the grassy terrain!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイソウゲン！");
+        MESSAGE("{JPN}くさが おいしげった！");
+        MESSAGE("{JPN}{JPN}ソーナンスは\nグラスフィールドで 回復した！");
         HP_BAR(player, damage: -maxHP/16);
-        MESSAGE("The opposing Wobbuffet is healed by the grassy terrain!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\nグラスフィールドで 回復した！");
         HP_BAR(opponent, damage: -maxHP/16);
     }
 }
@@ -931,10 +970,10 @@ SINGLE_BATTLE_TEST("Dynamax: Max Mindstorm sets up Psychic Terrain")
         TURN { MOVE(opponent, MOVE_EXTREME_SPEED); MOVE(player, MOVE_PSYCHIC, gimmick: GIMMICK_DYNAMAX); }
         TURN { MOVE(opponent, MOVE_EXTREME_SPEED); MOVE(player, MOVE_PSYCHIC); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet used Extreme Speed!");
-        MESSAGE("Wobbuffet used Max Mindstorm!");
-        MESSAGE("Wobbuffet is protected by the Psychic Terrain!");
-        MESSAGE("Wobbuffet used Max Mindstorm!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}しんそく！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイサイコ！");
+        MESSAGE("{JPN}{JPN}ソーナンスは\nサイコフィールドに 守られている！");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイサイコ！");
     }
 }
 
@@ -947,9 +986,12 @@ SINGLE_BATTLE_TEST("Dynamax: Max Lightning sets up Electric Terrain")
     } WHEN {
         TURN { MOVE(player, MOVE_THUNDERBOLT, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_SPORE); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Lightning!");
-        MESSAGE("The opposing Wobbuffet used Spore!");
-        MESSAGE("Wobbuffet surrounds itself with electrified terrain!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイサンダー！");
+        MESSAGE("{JPN}でんきが かけめぐった！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}キノコのほうし！");
+        MESSAGE("{JPN}{JPN}ソーナンスは\nエレキフィールドに 守られている！");
+    } THEN {
+        EXPECT_EQ(player->status1, 0);
     }
 }
 
@@ -962,9 +1004,12 @@ SINGLE_BATTLE_TEST("Dynamax: Max Starfall sets up Misty Terrain")
     } WHEN {
         TURN { MOVE(player, MOVE_MOONBLAST, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_TOXIC); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Starfall!");
-        MESSAGE("The opposing Wobbuffet used Toxic!");
-        MESSAGE("Wobbuffet surrounds itself with a protective mist!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイフェアリー！");
+        MESSAGE("{JPN}ミストが たちこめた！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}どくどく！");
+        MESSAGE("{JPN}{JPN}ソーナンスは\nミストに 守られている！");
+    } THEN {
+        EXPECT_EQ(player->status1, 0);
     }
 }
 
@@ -980,10 +1025,10 @@ SINGLE_BATTLE_TEST("Dynamax: G-Max Stonesurge sets up Stealth Rocks")
         TURN { SWITCH(opponent, 1); }
     } SCENE {
         // turn 1
-        MESSAGE("Drednaw used G-Max Stonesurge!");
-        MESSAGE("Pointed stones float in the air on the opposing side!");
+        MESSAGE("{JPN}{JPN}カジリガメの　{JPN}キョダイガンジン！");
+        MESSAGE("{JPN}{JPN}相手の ばに いわが ただよった！");
         // turn 2
-        MESSAGE("Pointed stones dug into the opposing Wobbuffet!");
+        MESSAGE("{JPN}いわが {JPN}相手の {JPN}ソーナンスに くいこんだ！");
     }
 }
 
@@ -1003,14 +1048,14 @@ SINGLE_BATTLE_TEST("Dynamax: G-Max Steelsurge sets up sharp steel")
         TURN { MOVE(opponent, MOVE_DEFOG); }
     } SCENE {
         // turn 1
-        MESSAGE("Copperajah used G-Max Steelsurge!");
-        MESSAGE("Sharp-pointed pieces of steel started floating around the opposing Pokémon!");
+        MESSAGE("{JPN}{JPN}ダイオウドウの　{JPN}キョダイコウジン！");
+        MESSAGE("{JPN}とがった いわが {JPN}相手の ポケモンに ささる！");
         // turn 2
-        MESSAGE("2 sent out Hatterene!");
-        MESSAGE("The sharp steel bit into the opposing Hatterene!");
+        MESSAGE("{JPN}2は\n{JPN}ブリムオンを くりだした！");
+        MESSAGE("{JPN}するどい はがねが\n{JPN}相手の {JPN}ブリムオンに くいこんだ！");
         // turn 4
-        MESSAGE("The opposing Hatterene used Defog!");
-        MESSAGE("The pieces of steel surrounding the opposing Pokémon disappeared!");
+        MESSAGE("{JPN}{JPN}相手の　{JPN}ブリムオンの　{JPN}きりばらい！");
+        MESSAGE("{JPN}{JPN}相手の ばの とがったはがねが きえた！");
     } THEN {
         EXPECT_MUL_EQ(opponent->maxHP, Q_4_12(0.75), opponent->hp);
     }
@@ -1029,7 +1074,7 @@ SINGLE_BATTLE_TEST("Dynamax: G-Max Hydrosnipe has fixed power and ignores abilit
     } WHEN {
         TURN { MOVE(player, move, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("Inteleon used G-Max Hydrosnipe!");
+        MESSAGE("{JPN}{JPN}インテレオンの　{JPN}キョダイソゲキ！");
         HP_BAR(opponent, captureDamage: &results[i].damage);
     } FINALLY {
         EXPECT_EQ(results[0].damage, results[1].damage);
@@ -1047,13 +1092,13 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Volt Crash paralyzes both opponents")
     } WHEN {
         TURN { MOVE(playerLeft, MOVE_THUNDERBOLT, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("Pikachu used G-Max Volt Crash!");
+        MESSAGE("{JPN}{JPN}ピカチュウの　{JPN}キョダイバンライ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_G_MAX_VOLT_CRASH, playerLeft);
         ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_PRZ, opponentLeft);
-        MESSAGE("The opposing Wobbuffet is paralyzed, so it may be unable to move!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは まひして\n技が でにくくなった！");
         STATUS_ICON(opponentLeft, paralysis: TRUE);
         ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_PRZ, opponentRight);
-        MESSAGE("The opposing Wynaut is paralyzed, so it may be unable to move!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは まひして\n技が でにくくなった！");
         STATUS_ICON(opponentRight, paralysis: TRUE);
     }
 }
@@ -1076,25 +1121,25 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Stun Shock paralyzes or poisons both opponent
         TURN { MOVE(playerLeft, MOVE_THUNDERBOLT, target: opponentLeft, gimmick: GIMMICK_DYNAMAX, \
                WITH_RNG(RNG_G_MAX_STUN_SHOCK, rng)); }
     } SCENE {
-        MESSAGE("Toxtricity used G-Max Stun Shock!");
+        MESSAGE("{JPN}{JPN}ストリンダーの {JPN}キョダイカンデン！");
         // opponent left
         ANIMATION(ANIM_TYPE_STATUS, statusAnim, opponentLeft);
         if (statusAnim == B_ANIM_STATUS_PSN) {
-            MESSAGE("The opposing Wobbuffet was poisoned!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは 毒をあびた！");
             STATUS_ICON(opponentLeft, poison: TRUE);
         }
         else {
-            MESSAGE("The opposing Wobbuffet is paralyzed, so it may be unable to move!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは まひして\n技が でにくくなった！");
             STATUS_ICON(opponentLeft, paralysis: TRUE);
         }
         // opponent right
         ANIMATION(ANIM_TYPE_STATUS, statusAnim, opponentRight);
         if (statusAnim == B_ANIM_STATUS_PSN) {
-            MESSAGE("The opposing Wynaut was poisoned!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは 毒をあびた！");
             STATUS_ICON(opponentRight, poison: TRUE);
         }
         else {
-            MESSAGE("The opposing Wynaut is paralyzed, so it may be unable to move!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは まひして\n技が でにくくなった！");
             STATUS_ICON(opponentRight, paralysis: TRUE);
         }
     }
@@ -1113,18 +1158,18 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Stun Shock chooses statuses before considerin
         TURN { MOVE(playerLeft, MOVE_NUZZLE, target: opponentLeft, gimmick: GIMMICK_DYNAMAX, \
                WITH_RNG(RNG_G_MAX_STUN_SHOCK, STATUS1_POISON)); }
     } SCENE {
-        MESSAGE("Toxtricity used G-Max Stun Shock!");
+        MESSAGE("{JPN}{JPN}ストリンダーの {JPN}キョダイカンデン！");
         NONE_OF {
             // opponent left
             STATUS_ICON(opponentLeft, poison: TRUE);
-            MESSAGE("The opposing Garbodor was poisoned!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ダストダスは 毒をあびた！");
             STATUS_ICON(opponentLeft, paralysis: TRUE);
-            MESSAGE("The opposing Garbodor is paralyzed, so it may be unable to move!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ダストダスは まひして\n技が でにくくなった！");
             // opponent right
             STATUS_ICON(opponentRight, poison: TRUE);
-            MESSAGE("The opposing Trubbish was poisoned!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ヤブクロンは 毒をあびた！");
             STATUS_ICON(opponentRight, paralysis: TRUE);
-            MESSAGE("The opposing Trubbish is paralyzed, so it may be unable to move!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ヤブクロンは まひして\n技が でにくくなった！");
         }
     }
 }
@@ -1146,33 +1191,33 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Befuddle paralyzes, poisons, or sleeps both o
         TURN { MOVE(playerLeft, MOVE_BUG_BITE, target: opponentLeft, gimmick: GIMMICK_DYNAMAX,
                WITH_RNG(RNG_G_MAX_BEFUDDLE, rng)); }
     } SCENE {
-        MESSAGE("Butterfree used G-Max Befuddle!");
+        MESSAGE("{JPN}{JPN}バタフリーの {JPN}キョダイコワク！");
         // opponent left
         ANIMATION(ANIM_TYPE_STATUS, statusAnim, opponentLeft);
         if (statusAnim == B_ANIM_STATUS_PSN) {
-            MESSAGE("The opposing Wobbuffet was poisoned!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは 毒をあびた！");
             STATUS_ICON(opponentLeft, poison: TRUE);
         }
         else if (statusAnim == B_ANIM_STATUS_PRZ) {
-            MESSAGE("The opposing Wobbuffet is paralyzed, so it may be unable to move!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは まひして\n技が でにくくなった！");
             STATUS_ICON(opponentLeft, paralysis: TRUE);
         }
         else {
-            MESSAGE("The opposing Wobbuffet fell asleep!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\n眠ってしまった！");
             STATUS_ICON(opponentLeft, sleep: TRUE);
         }
         // opponent right
         ANIMATION(ANIM_TYPE_STATUS, statusAnim, opponentRight);
         if (statusAnim == B_ANIM_STATUS_PSN) {
-            MESSAGE("The opposing Wobbuffet was poisoned!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは 毒をあびた！");
             STATUS_ICON(opponentRight, poison: TRUE);
         }
         else if (statusAnim == B_ANIM_STATUS_PRZ) {
-            MESSAGE("The opposing Wobbuffet is paralyzed, so it may be unable to move!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは まひして\n技が でにくくなった！");
             STATUS_ICON(opponentRight, paralysis: TRUE);
         }
         else {
-            MESSAGE("The opposing Wobbuffet fell asleep!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\n眠ってしまった！");
             STATUS_ICON(opponentRight, sleep: TRUE);
         }
     }
@@ -1189,12 +1234,12 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Gold Rush confuses both opponents and generat
     } WHEN {
         TURN { MOVE(playerLeft, MOVE_SCRATCH, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("Meowth used G-Max Gold Rush!");
+        MESSAGE("{JPN}{JPN}ニャースの {JPN}キョダイコバン！");
         ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_CONFUSION, opponentLeft);
-        MESSAGE("The opposing Wobbuffet became confused!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\n混乱した！");
         ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_CONFUSION, opponentRight);
-        MESSAGE("The opposing Wobbuffet became confused!");
-        MESSAGE("Coins were scattered everywhere!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\n混乱した！");
+        MESSAGE("{JPN}こばんが あたりに ちらばった！");
     }
 }
 
@@ -1209,11 +1254,11 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Smite confuses both opponents")
     } WHEN {
         TURN { MOVE(playerLeft, MOVE_MOONBLAST, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("Hatterene used G-Max Smite!");
+        MESSAGE("{JPN}{JPN}ブリムオンの　{JPN}キョダイテンバツ！");
         ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_CONFUSION, opponentLeft);
-        MESSAGE("The opposing Wobbuffet became confused!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\n混乱した！");
         ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_CONFUSION, opponentRight);
-        MESSAGE("The opposing Wobbuffet became confused!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\n混乱した！");
     }
 }
 
@@ -1228,12 +1273,12 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Cuddle infatuates both opponents, if possible
     } WHEN {
         TURN { MOVE(playerLeft, MOVE_SCRATCH, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("Eevee used G-Max Cuddle!");
+        MESSAGE("{JPN}{JPN}イーブイの {JPN}キョダイホーヨー！");
         ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_INFATUATION, opponentLeft);
-        MESSAGE("The opposing Wobbuffet fell in love!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\nメロメロに なった！");
         NONE_OF {
             ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_INFATUATION, opponentRight);
-            MESSAGE("The opposing Wobbuffet fell in love!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\nメロメロに なった！");
         }
     }
 }
@@ -1249,9 +1294,9 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Terror traps both opponents")
     } WHEN {
         TURN { MOVE(playerLeft, MOVE_LICK, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("Gengar used G-Max Terror!");
-        MESSAGE("The opposing Wobbuffet can no longer escape!");
-        MESSAGE("The opposing Wobbuffet can no longer escape!");
+        MESSAGE("{JPN}{JPN}ゲンガーの {JPN}キョダイゲンエイ！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\nもう 逃げられない！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\nもう 逃げられない！");
     } THEN { // Can't find good way to test trapping
         EXPECT(opponentLeft->volatiles.escapePrevention);
     }
@@ -1295,17 +1340,17 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Meltdown torments both opponents for 3 turns"
                MOVE(opponentRight, MOVE_SPLASH); }
     } SCENE {
         // turn 1
-        MESSAGE("Melmetal used G-Max Meltdown!");
-        MESSAGE("The opposing Wobbuffet was subjected to torment!");
-        MESSAGE("The opposing Wynaut was subjected to torment!");
-        MESSAGE("The opposing Wobbuffet used Splash!");
-        MESSAGE("The opposing Wynaut used Splash!");
+        MESSAGE("{JPN}{JPN}メルメタルの　{JPN}キョダイユウゲキ！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\nいちゃもんを つけられた！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは\nいちゃもんを つけられた！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}はねる！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノの {JPN}はねる！");
         // turn 2
-        MESSAGE("The opposing Wobbuffet used Celebrate!");
-        MESSAGE("The opposing Wynaut used Celebrate!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}おいわい！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノの {JPN}おいわい！");
         // end of turn 3
-        MESSAGE("The opposing Wobbuffet is no longer tormented!");
-        MESSAGE("The opposing Wynaut is no longer tormented!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの いちゃもんが とけた！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノの いちゃもんが とけた！");
     }
 }
 
@@ -1328,28 +1373,28 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Wildfire sets a field effect that damages non
         TURN {}
     } SCENE {
         // turn 1
-        MESSAGE("Charizard used G-Max Wildfire!");
-        MESSAGE("The opposing Pokémon were surrounded by fire!");
-        MESSAGE("The opposing Wobbuffet is burning up within G-Max Wildfire's flames!");
+        MESSAGE("{JPN}{JPN}リザードンの {JPN}キョダイゴクエン！");
+        MESSAGE("{JPN}{JPN}相手のポケモンは\n炎に つつまれた！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\nキョダイゴクエンの 炎で ダメージを 受けた！");
         HP_BAR(opponentLeft, captureDamage: &damage);
-        MESSAGE("The opposing Wynaut is burning up within G-Max Wildfire's flames!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは\nキョダイゴクエンの 炎で ダメージを 受けた！");
         HP_BAR(opponentRight);
         // turn 2
-        MESSAGE("The opposing Wobbuffet is burning up within G-Max Wildfire's flames!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは\nキョダイゴクエンの 炎で ダメージを 受けた！");
         HP_BAR(opponentLeft);
-        MESSAGE("The opposing Wynaut is burning up within G-Max Wildfire's flames!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは\nキョダイゴクエンの 炎で ダメージを 受けた！");
         HP_BAR(opponentRight);
         // turn 3
-        NONE_OF { MESSAGE("The opposing Arcanine is burning up within G-Max Wildfire's flames!"); }
-        MESSAGE("The opposing Wynaut is burning up within G-Max Wildfire's flames!");
+        NONE_OF { MESSAGE("{JPN}{JPN}相手の {JPN}ウインディは\nキョダイゴクエンの 炎で ダメージを 受けた！"); }
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは\nキョダイゴクエンの 炎で ダメージを 受けた！");
         HP_BAR(opponentRight);
         // turn 4
-        MESSAGE("The opposing Wynaut is burning up within G-Max Wildfire's flames!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは\nキョダイゴクエンの 炎で ダメージを 受けた！");
         HP_BAR(opponentRight);
         // turn 5
         NONE_OF {
             HP_BAR(opponentRight);
-            MESSAGE("The opposing Wynaut is burning up within G-Max Wildfire's flames!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは\nキョダイゴクエンの 炎で ダメージを 受けた！");
         }
     } THEN {
         EXPECT_EQ(damage, 100);
@@ -1375,15 +1420,15 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Replenish recycles allies' berries 50\% of th
     } SCENE {
         // turn 1
 
-        MESSAGE("The Apicot Berry boosted Snorlax's Sp. Def!");
-        MESSAGE("The Apicot Berry boosted Munchlax's Sp. Def!");
-        MESSAGE("The Apicot Berry boosted the opposing Wobbuffet's Sp. Def!");
-        MESSAGE("The Apicot Berry boosted the opposing Wobbuffet's Sp. Def!");
+        MESSAGE("{JPN}{JPN}ズアのみで {JPN}カビゴンの\n{JPN}特防が {JPN} あがった！");
+        MESSAGE("{JPN}{JPN}ズアのみで {JPN}ゴンベの\n{JPN}特防が {JPN} あがった！");
+        MESSAGE("{JPN}{JPN}ズアのみで {JPN}相手の {JPN}ソーナンスの\n{JPN}特防が {JPN} あがった！");
+        MESSAGE("{JPN}{JPN}ズアのみで {JPN}相手の {JPN}ソーナンスの\n{JPN}特防が {JPN} あがった！");
         // turn 2
-        MESSAGE("Snorlax used G-Max Replenish!");
+        MESSAGE("{JPN}{JPN}カビゴンの　{JPN}キョダイサイセイ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_G_MAX_REPLENISH, playerLeft);
-        MESSAGE("Snorlax found one Apicot Berry!");
-        MESSAGE("Munchlax found one Apicot Berry!");
+        MESSAGE("{JPN}{JPN}カビゴンは {JPN}ズアのみを\n拾ってきた！");
+        MESSAGE("{JPN}{JPN}ゴンベは {JPN}ズアのみを\n拾ってきた！");
     }
 }
 
@@ -1402,11 +1447,11 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Snooze makes only the target drowsy")
         TURN {}
     } SCENE {
         // turn 1
-        MESSAGE("Grimmsnarl used G-Max Snooze!");
-        MESSAGE("The opposing Blissey grew drowsy!");
+        MESSAGE("{JPN}{JPN}オーロンゲの {JPN}キョダイスイマ！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ハピナスは\n眠気を さそわれた！");
         // turn 2
         ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_SLP, opponentLeft);
-        MESSAGE("The opposing Blissey fell asleep!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ハピナスは\n眠ってしまった！");
         STATUS_ICON(opponentLeft, sleep: TRUE);
     }
 }
@@ -1423,7 +1468,7 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Finale heals allies by 1/6 of their health")
     } WHEN {
         TURN { MOVE(playerLeft, MOVE_MOONBLAST, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("Alcremie used G-Max Finale!");
+        MESSAGE("{JPN}{JPN}マホイップの　{JPN}キョダイダンエン！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_G_MAX_FINALE, playerLeft);
         HP_BAR(playerLeft, captureDamage: &damage1);
         HP_BAR(playerRight, captureDamage: &damage2);
@@ -1449,7 +1494,7 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Sweetness cures allies' status conditions")
     } WHEN {
         TURN { MOVE(playerLeft, MOVE_VINE_WHIP, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("Appletun used G-Max Sweetness!");
+        MESSAGE("{JPN}{JPN}タルップルの　{JPN}キョダイカンロ！");
         STATUS_ICON(playerLeft, none: TRUE);
         STATUS_ICON(playerRight, none: TRUE);
     } THEN {
@@ -1473,15 +1518,15 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Centiferno traps both opponents in Fire Spin"
         TURN { SWITCH(playerLeft, 2); }
     } SCENE {
         // turn 1
-        MESSAGE("Centiskorch used G-Max Centiferno!");
-        MESSAGE("The opposing Wobbuffet is hurt by Fire Spin!");
+        MESSAGE("{JPN}{JPN}マルヤクデの　{JPN}キョダイヒャッカ！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは {JPN}ほのおのうずの\nダメージを 受けている");
         HP_BAR(opponentLeft);
-        MESSAGE("The opposing Wynaut is hurt by Fire Spin!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは {JPN}ほのおのうずの\nダメージを 受けている");
         HP_BAR(opponentRight);
         // turn 2 - Fire Spin continues even after Centiskorch switches out
-        MESSAGE("The opposing Wobbuffet is hurt by Fire Spin!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは {JPN}ほのおのうずの\nダメージを 受けている");
         HP_BAR(opponentLeft);
-        MESSAGE("The opposing Wynaut is hurt by Fire Spin!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは {JPN}ほのおのうずの\nダメージを 受けている");
         HP_BAR(opponentRight);
     }
 }
@@ -1505,15 +1550,15 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Chi Strike boosts allies' crit chance by 1 st
     } SCENE {
         // turn 1 - 3
         for (j = 0; j < 3; ++j) {
-            MESSAGE("Machamp used G-Max Chi Strike!");
+            MESSAGE("{JPN}{JPN}カイリキーの {JPN}キョダイシンゲキ！");
             ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, playerLeft);
-            MESSAGE("Machamp is getting pumped!");
+            MESSAGE("{JPN}{JPN}カイリキーは\nはりきっている！");
             ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_STATS_CHANGE, playerRight);
-            MESSAGE("Machop is getting pumped!");
+            MESSAGE("{JPN}{JPN}ワンリキーは\nはりきっている！");
         }
         // turn 4
-        MESSAGE("Machop used Scratch!"); // Machop is at +5 crit stages
-        MESSAGE("A critical hit!");
+        MESSAGE("{JPN}{JPN}ワンリキーの {JPN}ひっかく！"); // Machop is at +5 crit stages
+        MESSAGE("{JPN}急所に 当たった！");
     }
 }
 
@@ -1533,9 +1578,9 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Depletion takes away 2 PP from the target's l
     } WHEN {
         TURN { MOVE(playerLeft, MOVE_DRAGON_CLAW, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("The opposing Sableye used Celebrate!");
-        MESSAGE("Duraludon used G-Max Depletion!");
-        MESSAGE("The opposing Sableye lost 2 PP from Celebrate!");
+        MESSAGE("{JPN}{JPN}相手の　{JPN}ヤミラミの　{JPN}おいわい！");
+        MESSAGE("{JPN}{JPN}ジュラルドンの　{JPN}キョダイゲンスイ！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ヤミラミの\n{JPN}おいわいを 2けずった！");
     } THEN {
         EXPECT_EQ(opponentLeft->pp[0], GetMovePP(MOVE_CELEBRATE) - 3); // 1 from regular use + 2 from G-Max Depletion
     }
@@ -1562,8 +1607,8 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max One Blow bypasses Max Guard for full damage",
                    MOVE(opponentLeft, MOVE_PSYCHIC, target: playerLeft, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
         if (protect)
-            MESSAGE("The opposing Wobbuffet used Max Guard!");
-        MESSAGE("Urshifu used G-Max One Blow!");
+            MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ダイウォール！");
+        MESSAGE("{JPN}{JPN}ウーラオスの {JPN}キョダイイチゲキ！");
         HP_BAR(opponentLeft, captureDamage: &results[i].damage);
     } FINALLY {
         EXPECT_EQ(results[0].damage, results[1].damage);
@@ -1597,9 +1642,9 @@ SINGLE_BATTLE_TEST("Dynamax: Max Moves don't execute effects on fainted battlers
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_DYNAMAX_GROWTH, player);
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet fainted!");
-        NOT MESSAGE("The opposing Wobbuffet's Speed fell!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは 倒れた！\p");
+        NOT MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの\n{JPN}素早さが{JPN} さがった！");
     }
 }
 
@@ -1613,9 +1658,9 @@ SINGLE_BATTLE_TEST("Dynamax: Moxie clones can be triggered by Max Moves fainting
     } WHEN {
         TURN { MOVE(opponent, MOVE_CELEBRATE); MOVE(player, MOVE_WATERFALL, gimmick: GIMMICK_DYNAMAX); SEND_OUT(opponent, 1); }
     } SCENE {
-        MESSAGE("The opposing Wobbuffet fainted!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスは 倒れた！\p");
         ABILITY_POPUP(player, ABILITY_MOXIE);
-        MESSAGE("Gyarados's Attack rose!");
+        MESSAGE("{JPN}{JPN}ギャラドスの\n{JPN}攻撃が{JPN} あがった！");
     }
 }
 
@@ -1627,8 +1672,8 @@ SINGLE_BATTLE_TEST("Dynamax: Max Attacks prints a message when hitting into Max 
     } WHEN {
         TURN { MOVE(player, MOVE_GROWL, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); }
     } SCENE {
-        MESSAGE("Wobbuffet used Max Guard!");
-        MESSAGE("The opposing Wobbuffet used Max Strike!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイウォール！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスの {JPN}ダイアタック！");
     }
 }
 
@@ -1683,7 +1728,7 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamax is reverted before switch out")
         TURN { SWITCH(player, 0); }
         TURN { MOVE(player, MOVE_SCRATCH); }
     } SCENE {
-        MESSAGE("Wobbuffet used Scratch!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ひっかく！");
     }
 }
 
@@ -1696,8 +1741,8 @@ SINGLE_BATTLE_TEST("Dynamax: max move against semi-invulnerable target prints th
         TURN { MOVE(player, MOVE_SCRATCH, gimmick: GIMMICK_DYNAMAX); MOVE(opponent, MOVE_FLY); }
     } SCENE {
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_DYNAMAX_GROWTH, player);
-        MESSAGE("Wobbuffet used Max Strike!");
-        MESSAGE("The opposing Wobbuffet avoided the attack!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイアタック！");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナンスには\n当たらなかった！");
     }
 }
 
@@ -1793,7 +1838,7 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Finale heals allies by 1/6 of their health, e
     } WHEN {
         TURN { MOVE(playerLeft, MOVE_MOONBLAST, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); SEND_OUT(opponentLeft, 2); }
     } SCENE {
-        MESSAGE("Alcremie used G-Max Finale!");
+        MESSAGE("{JPN}{JPN}マホイップの　{JPN}キョダイダンエン！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_G_MAX_FINALE, playerLeft);
         HP_BAR(playerLeft, captureDamage: &damage1);
         HP_BAR(playerRight, captureDamage: &damage2);
@@ -1822,13 +1867,13 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Replenish recycles allies' berries 50\% of th
         TURN { MOVE(playerLeft, MOVE_SCRATCH, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); SEND_OUT(opponentLeft, 2);}
     } SCENE {
         // turn 1
-        MESSAGE("The Apicot Berry boosted Snorlax's Sp. Def!");
-        MESSAGE("The Apicot Berry boosted Munchlax's Sp. Def!");
+        MESSAGE("{JPN}{JPN}ズアのみで {JPN}カビゴンの\n{JPN}特防が {JPN} あがった！");
+        MESSAGE("{JPN}{JPN}ズアのみで {JPN}ゴンベの\n{JPN}特防が {JPN} あがった！");
         // turn 2
-        MESSAGE("Snorlax used G-Max Replenish!");
+        MESSAGE("{JPN}{JPN}カビゴンの　{JPN}キョダイサイセイ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_G_MAX_REPLENISH, playerLeft);
-        MESSAGE("Snorlax found one Apicot Berry!");
-        MESSAGE("Munchlax found one Apicot Berry!");
+        MESSAGE("{JPN}{JPN}カビゴンは {JPN}ズアのみを\n拾ってきた！");
+        MESSAGE("{JPN}{JPN}ゴンベは {JPN}ズアのみを\n拾ってきた！");
     }
 }
 
@@ -1844,14 +1889,14 @@ DOUBLE_BATTLE_TEST("Dynamax: G-Max Volt Crash paralyzes other opponent even if i
     } WHEN {
         TURN { MOVE(playerLeft, MOVE_THUNDERBOLT, target: opponentLeft, gimmick: GIMMICK_DYNAMAX); SEND_OUT(opponentLeft, 2); }
     } SCENE {
-        MESSAGE("Pikachu used G-Max Volt Crash!");
+        MESSAGE("{JPN}{JPN}ピカチュウの　{JPN}キョダイバンライ！");
         ANIMATION(ANIM_TYPE_MOVE, MOVE_G_MAX_VOLT_CRASH, playerLeft);
         NONE_OF {
             ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_PRZ, opponentLeft);
             STATUS_ICON(opponentLeft, paralysis: TRUE);
         }
         ANIMATION(ANIM_TYPE_STATUS, B_ANIM_STATUS_PRZ, opponentRight);
-        MESSAGE("The opposing Wynaut is paralyzed, so it may be unable to move!");
+        MESSAGE("{JPN}{JPN}相手の {JPN}ソーナノは まひして\n技が でにくくなった！");
         STATUS_ICON(opponentRight, paralysis: TRUE);
     }
 }
@@ -1896,7 +1941,7 @@ SINGLE_BATTLE_TEST("Dynamax: Gravity does not prevent Max Guard derived from a G
     } SCENE {
         ANIMATION(ANIM_TYPE_MOVE, MOVE_GRAVITY, opponent);
         ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_DYNAMAX_GROWTH, player);
-        MESSAGE("Wobbuffet used Max Guard!");
+        MESSAGE("{JPN}{JPN}ソーナンスの {JPN}ダイウォール！");
     }
 }
 
