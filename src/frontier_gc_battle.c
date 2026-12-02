@@ -2368,6 +2368,85 @@ static const struct LabFixture sLabFixtures[] = {
         {LMI(LIFE_ORB, MACHAMP, 0, 50, 100, 0, MOVE_BODY_SLAM, MOVE_SHADOW_BALL)},
         {LMI(NONE, MISDREAVUS, 0, 70, 100, 0, MOVE_SUBSTITUTE)}},
         BATTLE_APP_VERSION_MOVE_ITEMS, 0, BWEATHER_NONE, 0, FALSE, BTERRAIN_NONE, 0, FALSE, TRUE},
+    // M4-B1c-1c (docs/items.md section 20): Imposter beside Life Orb (V20,
+    // V21) and Shell Bell on the GBA -> GC path, and the controls. Imposter is
+    // not run by the GC (abilities non-strict: normalised); items as the
+    // exporter decides (M4-B1c-1b-fix2): strict items refuse on the GBA,
+    // otherwise every item is off. Foes that should not act raise their Attack.
+    [84] = {BATTLE_FORMAT_SINGLE, 1, FALSE, {  // V20 Imposter + Life Orb against Sheer Force: every item off
+        {LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_FLAMETHROWER, MOVE_TACKLE)},
+        {LMI(NONE, NIDOKING, 2, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_MOVE_ITEMS, 0},
+    [85] = {BATTLE_FORMAT_SINGLE, 1, FALSE, {  // the same in V21
+        {LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_FLAMETHROWER, MOVE_TACKLE)},
+        {LMI(NONE, NIDOKING, 2, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_AFTER_MOVE_HEAL, 0},
+    [86] = {BATTLE_FORMAT_SINGLE, 1, FALSE, {  // V20, strict items: refused on the GBA
+        {LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_FLAMETHROWER, MOVE_TACKLE)},
+        {LMI(NONE, NIDOKING, 2, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_MOVE_ITEMS, 0, BWEATHER_NONE, 0, FALSE, BTERRAIN_NONE, 0, FALSE, TRUE},
+    [87] = {BATTLE_FORMAT_SINGLE, 1, FALSE, {  // V21, strict items: refused on the GBA
+        {LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_FLAMETHROWER, MOVE_TACKLE)},
+        {LMI(NONE, NIDOKING, 2, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_AFTER_MOVE_HEAL, 0, BWEATHER_NONE, 0, FALSE, BTERRAIN_NONE, 0, FALSE, TRUE},
+    [88] = {BATTLE_FORMAT_DOUBLE, 3, FALSE, {  // V21 Double: the Imposter holder in the player's reserve; Aerodactyl's Life Orb is off too
+        {LMI(LIFE_ORB, AERODACTYL, 0, 50, 100, 0, MOVE_ROCK_SLIDE), LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_SWORDS_DANCE),
+         LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_TACKLE)},
+        {LMI(NONE, BLISSEY, 1, 50, 100, 0, MOVE_SWORDS_DANCE), LMI(NONE, CHANSEY, 1, 50, 100, 0, MOVE_SWORDS_DANCE),
+         LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_AFTER_MOVE_HEAL, 0},
+    [89] = {BATTLE_FORMAT_DOUBLE, 3, FALSE, {  // V20 Double, strict items: the holder in the opponent's reserve: refused
+        {LMI(LIFE_ORB, AERODACTYL, 0, 50, 100, 0, MOVE_ROCK_SLIDE), LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_SWORDS_DANCE),
+         LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_SWORDS_DANCE)},
+        {LMI(NONE, BLISSEY, 1, 50, 100, 0, MOVE_SWORDS_DANCE), LMI(NONE, CHANSEY, 1, 50, 100, 0, MOVE_SWORDS_DANCE),
+         LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_TACKLE)}},
+        BATTLE_APP_VERSION_MOVE_ITEMS, 0, BWEATHER_NONE, 0, FALSE, BTERRAIN_NONE, 0, FALSE, TRUE},
+    [90] = {BATTLE_FORMAT_TRIPLE, 3, FALSE, {  // V21 Triple: the opponent's centre holds it; the foe Rhydon's Life Orb is off too
+        {LMI(LIFE_ORB, AERODACTYL, 0, 50, 100, 0, MOVE_ROCK_SLIDE), LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_SWORDS_DANCE),
+         LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_SWORDS_DANCE)},
+        {LMI(LIFE_ORB, RHYDON, 1, 50, 100, 0, MOVE_ROCK_SLIDE), LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_TACKLE),
+         LMI(NONE, CHANSEY, 1, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_AFTER_MOVE_HEAL, 0},
+    [91] = {BATTLE_FORMAT_TRIPLE, 3, FALSE, {  // V21 Triple, strict items: the player's right holds it: refused
+        {LMI(LIFE_ORB, AERODACTYL, 0, 50, 100, 0, MOVE_ROCK_SLIDE), LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_SWORDS_DANCE),
+         LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_TACKLE)},
+        {LMI(NONE, BLISSEY, 1, 50, 100, 0, MOVE_SWORDS_DANCE), LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_SWORDS_DANCE),
+         LMI(NONE, CHANSEY, 1, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_AFTER_MOVE_HEAL, 0, BWEATHER_NONE, 0, FALSE, BTERRAIN_NONE, 0, FALSE, TRUE},
+    [92] = {BATTLE_FORMAT_ROTATION, 3, FALSE, {  // V21 Rotation: the player's third holds it; both fronts' Life Orbs are off too
+        {LMI(LIFE_ORB, SNORLAX, 1, 50, 100, 0, MOVE_BODY_SLAM), LMI(NONE, MACHAMP, 0, 50, 100, 0, MOVE_CROSS_CHOP),
+         LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_TACKLE)},
+        {LMI(LIFE_ORB, RHYDON, 1, 50, 100, 0, MOVE_ROCK_SLIDE), LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_BODY_SLAM),
+         LMI(NONE, BLISSEY, 1, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_AFTER_MOVE_HEAL, 0},
+    [93] = {BATTLE_FORMAT_ROTATION, 3, FALSE, {  // V20 Rotation, strict items: the opponent's second holds it: refused
+        {LMI(LIFE_ORB, SNORLAX, 1, 50, 100, 0, MOVE_BODY_SLAM), LMI(NONE, MACHAMP, 0, 50, 100, 0, MOVE_CROSS_CHOP),
+         LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_BODY_SLAM)},
+        {LMI(NONE, RHYDON, 1, 50, 100, 0, MOVE_ROCK_SLIDE), LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_TACKLE),
+         LMI(NONE, BLISSEY, 1, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_MOVE_ITEMS, 0, BWEATHER_NONE, 0, FALSE, BTERRAIN_NONE, 0, FALSE, TRUE},
+    [94] = {BATTLE_FORMAT_TRIPLE, 3, FALSE, {  // V21, strict items accepted: Imposter with Leftovers, Sitrus, Focus Sash, nothing; Life Orb on Snorlax and Color Change
+        {LMI(LEFTOVERS, DITTO, 2, 50, 50, 0, MOVE_SWORDS_DANCE), LMI(SITRUS_BERRY, DITTO, 2, 50, 40, 0, MOVE_SWORDS_DANCE),
+         LMI(FOCUS_SASH, DITTO, 2, 50, 100, 0, MOVE_SWORDS_DANCE)},
+        {LMI(NONE, DITTO, 2, 50, 100, 0, MOVE_SWORDS_DANCE), LMI(LIFE_ORB, SNORLAX, 1, 50, 100, 0, MOVE_BODY_SLAM),
+         LMI(LIFE_ORB, KECLEON, 0, 50, 100, 0, MOVE_BODY_SLAM)}},
+        BATTLE_APP_VERSION_AFTER_MOVE_HEAL, 0, BWEATHER_NONE, 0, FALSE, BTERRAIN_NONE, 0, FALSE, TRUE},
+    [95] = {BATTLE_FORMAT_SINGLE, 1, FALSE, {  // V21 Imposter + Shell Bell (the M4-B1c-1b-fix gate): every item off
+        {LMI(SHELL_BELL, DITTO, 2, 50, 60, 0, MOVE_TACKLE)},
+        {LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_AFTER_MOVE_HEAL, 0},
+    [96] = {BATTLE_FORMAT_SINGLE, 1, FALSE, {  // V21 Shell Bell, strict items accepted: Snorlax, and Magic Guard keeps its bell
+        {LMI(SHELL_BELL, SNORLAX, 1, 50, 60, 0, MOVE_BODY_SLAM)},
+        {LMI(SHELL_BELL, CLEFABLE, 1, 50, 60, 0, MOVE_BODY_SLAM)}},
+        BATTLE_APP_VERSION_AFTER_MOVE_HEAL, 0, BWEATHER_NONE, 0, FALSE, BTERRAIN_NONE, 0, FALSE, TRUE},
+    [97] = {BATTLE_FORMAT_SINGLE, 1, FALSE, {  // V21 Magic Guard and Sheer Force holders of Life Orb (L81 in V21): every item off
+        {LMI(LIFE_ORB, CLEFABLE, 1, 50, 100, 0, MOVE_BODY_SLAM)},
+        {LMI(LIFE_ORB, NIDOKING, 2, 50, 100, 0, MOVE_BODY_SLAM)}},
+        BATTLE_APP_VERSION_AFTER_MOVE_HEAL, 0},
+    [98] = {BATTLE_FORMAT_SINGLE, 1, FALSE, {  // V19 Imposter + Life Orb: Life Orb unsupported (every item off for the item), as before
+        {LMI(LIFE_ORB, DITTO, 2, 50, 100, 0, MOVE_TACKLE)},
+        {LMI(NONE, SNORLAX, 0, 50, 100, 0, MOVE_SWORDS_DANCE)}},
+        BATTLE_APP_VERSION_CONSUMABLE_ITEMS, 0},
 };
 #undef LM
 #undef LMC

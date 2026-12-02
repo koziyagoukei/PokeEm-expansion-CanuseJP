@@ -707,6 +707,8 @@ STATIC_ASSERT(ARRAY_COUNT(sDebugMenu_Actions_GcAbilityLab) - 1 <= DEBUG_MAX_MENU
 
 // M4-B1c-0c: the V20 Life Orb fixtures, a list of their own (the list above
 // is full and keeps its numbers).
+// M4-B1c-1c: L84-L98 (V19-V21: Imposter beside Life Orb, Shell Bell, controls)
+// follow in the same list; L73-L83 keep their places.
 static const struct DebugMenuOption sDebugMenu_Actions_GcV20Lab[] =
 {
     { COMPOUND_STRING("{ENG}L73 V20 Life Orb Single"), DebugAction_GcAbilityLab, (const void *)73 },
@@ -720,6 +722,21 @@ static const struct DebugMenuOption sDebugMenu_Actions_GcV20Lab[] =
     { COMPOUND_STRING("{ENG}L81 V20 Sheer Force/Magic Guard"), DebugAction_GcAbilityLab, (const void *)81 },
     { COMPOUND_STRING("{ENG}L82 V20 strict Klutz"), DebugAction_GcAbilityLab, (const void *)82 },
     { COMPOUND_STRING("{ENG}L83 V20 no effect/substitute"), DebugAction_GcAbilityLab, (const void *)83 },
+    { COMPOUND_STRING("{ENG}L84 V20 Imposter Life Orb"), DebugAction_GcAbilityLab, (const void *)84 },
+    { COMPOUND_STRING("{ENG}L85 V21 Imposter Life Orb"), DebugAction_GcAbilityLab, (const void *)85 },
+    { COMPOUND_STRING("{ENG}L86 V20 strict Imposter LO"), DebugAction_GcAbilityLab, (const void *)86 },
+    { COMPOUND_STRING("{ENG}L87 V21 strict Imposter LO"), DebugAction_GcAbilityLab, (const void *)87 },
+    { COMPOUND_STRING("{ENG}L88 V21 Imposter LO reserve"), DebugAction_GcAbilityLab, (const void *)88 },
+    { COMPOUND_STRING("{ENG}L89 V20 strict Imposter Dbl"), DebugAction_GcAbilityLab, (const void *)89 },
+    { COMPOUND_STRING("{ENG}L90 V21 Imposter LO Triple"), DebugAction_GcAbilityLab, (const void *)90 },
+    { COMPOUND_STRING("{ENG}L91 V21 strict Imposter Tri"), DebugAction_GcAbilityLab, (const void *)91 },
+    { COMPOUND_STRING("{ENG}L92 V21 Imposter LO Rotation"), DebugAction_GcAbilityLab, (const void *)92 },
+    { COMPOUND_STRING("{ENG}L93 V20 strict Imposter Rot"), DebugAction_GcAbilityLab, (const void *)93 },
+    { COMPOUND_STRING("{ENG}L94 V21 strict controls"), DebugAction_GcAbilityLab, (const void *)94 },
+    { COMPOUND_STRING("{ENG}L95 V21 Imposter Shell Bell"), DebugAction_GcAbilityLab, (const void *)95 },
+    { COMPOUND_STRING("{ENG}L96 V21 Shell Bell/Magic Guard"), DebugAction_GcAbilityLab, (const void *)96 },
+    { COMPOUND_STRING("{ENG}L97 V21 Sheer Force/Magic Guard"), DebugAction_GcAbilityLab, (const void *)97 },
+    { COMPOUND_STRING("{ENG}L98 V19 Imposter Life Orb"), DebugAction_GcAbilityLab, (const void *)98 },
     { NULL }
 };
 
@@ -740,7 +757,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
     { COMPOUND_STRING("{JPN}しゅぞくランダムを ためす"), DebugAction_Selection_Init, &sSpeciesGeneratorSelection },
     { COMPOUND_STRING("{JPN}どうぐランダムを ためす"), DebugAction_Selection_Init, &sItemGeneratorSelection },
     { COMPOUND_STRING("{JPN}ミツルチュートリアル"),    DebugAction_ExecuteScript, Debug_EventScript_WallyTutorial },
-    { COMPOUND_STRING("{ENG}GC V20 Lab..."), DebugAction_OpenSubMenu, sDebugMenu_Actions_GcV20Lab },
+    { COMPOUND_STRING("{ENG}GC V20-V21 Lab..."), DebugAction_OpenSubMenu, sDebugMenu_Actions_GcV20Lab },
     { COMPOUND_STRING("{ENG}GC Extension Mode"), DebugAction_ExecuteScript, Debug_EventScript_GcExtensionMode },
     { COMPOUND_STRING("{ENG}GC Battle (show only)"), DebugAction_ExecuteScript, Debug_EventScript_GcBattleWeak },
     { COMPOUND_STRING("{ENG}GC Battle (apply HP/PP)"), DebugAction_ExecuteScript, Debug_EventScript_GcBattleWeakApply },

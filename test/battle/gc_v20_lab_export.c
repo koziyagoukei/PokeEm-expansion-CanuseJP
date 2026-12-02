@@ -40,7 +40,7 @@ TEST("GC V20 export: Lab fixtures L73-L83 (Life Orb on the GBA -> GC path)")
     enum { CAPACITY = BATTLE_REQUEST_MAX_BYTES(PARTY_SIZE, NUMBER_OF_MON_TYPES) };
     struct FrontierGcExportResult r;
     u32 lab;
-    EXPECT_EQ(FrontierGcBattle_TestLabCount(), LAST_V20_LAB);
+    EXPECT_GE(FrontierGcBattle_TestLabCount(), LAST_V20_LAB);  // L84- (M4-B1c-1c) follow
     for (lab = FIRST_V20_LAB; lab <= LAST_V20_LAB; lab++)
         PARAMETRIZE_LABEL("L%d", lab) {}
     lab = FIRST_V20_LAB + gFunctionTestRunnerState->runParameter;
