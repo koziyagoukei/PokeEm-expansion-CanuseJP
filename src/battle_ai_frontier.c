@@ -419,6 +419,7 @@ void FrontierAI_ReconsiderGimmick(enum BattlerId battlerAtk, enum BattlerId batt
         if (gimmick == GIMMICK_DYNAMAX
          && (gAiThinkingStruct->aiFlags[battlerAtk] & AI_FLAG_SMART_DYNAMAX)
          && (ShouldSaveDynamaxOnAttack(battlerAtk, battlerDef, move)
+          || (FRONTIER_AI_DOOMED_DYNAMAX && FrontierAI_ShouldPreserveDoomedDynamax(battlerAtk, battlerDef, move))
           || (FRONTIER_AI_ROLE_DYNAMAX && ShouldReserveDynamaxForRole(battlerAtk, battlerDef, move))))
             SetAIUsingGimmick(battlerAtk, NO_GIMMICK);
         return;

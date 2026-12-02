@@ -19,6 +19,7 @@
 #include "random.h"
 #include "recorded_battle.h"
 #include "util.h"
+#include "config/ai.h"
 #include "constants/abilities.h"
 #include "constants/battle_ai.h"
 #include "constants/battle_move_effects.h"
@@ -2315,8 +2316,36 @@ static bool32 ShouldAvoidProtectingAgainstPartnerMove(enum BattlerId battler, en
     return FALSE;
 }
 
+static s32 ScoreTacticalProtect(enum BattlerId user, enum BattlerId foe, enum ProtectMethod method)
+{
+    enum Move lastMove = gLastPrintedMoves[foe];
+    bool32 foeMax = GetActiveGimmick(foe) == GIMMICK_DYNAMAX;
+    bool32 canBuyTurn = !IsMoveValid(lastMove)
+                     || (!IsBattleMoveStatus(lastMove) && !MoveIgnoresProtect(lastMove));
+    u32 benefit = canBuyTurn && IsBattlerDamagedByStatus(foe) ? GOOD_EFFECT + DECENT_EFFECT : 0;
+    if (canBuyTurn && foeMax && method == PROTECT_MAX_GUARD)
+        benefit += gBattleStruct->dynamax.dynamaxTurns[foe] == 1 ? GOOD_EFFECT : DECENT_EFFECT;
+    if (foeMax && method == PROTECT_NORMAL)
+        benefit /= 2; // Max attacks can still deal damage through ordinary Protect.
+
+    s32 cost = IsBattlerDamagedByStatus(user) ? DECENT_EFFECT : 0;
+    if (method == PROTECT_MAX_GUARD)
+        cost += gBattleStruct->dynamax.dynamaxTurns[user] == 1 ? DECENT_EFFECT : WEAK_EFFECT;
+
+    // The move engine applies the same reset and denominator before rolling.
+    return (s32)(benefit / GetNextProtectSuccessDenominator(user)) - cost - WEAK_EFFECT;
+}
+
 s32 ProtectChecks(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move, enum Move predictedMove)
 {
+
+    enum ProtectMethod method = GetMoveProtectMethod(move);
+    if (FRONTIER_AI_TACTICAL_PROTECT
+     && (method == PROTECT_NORMAL || method == PROTECT_MAX_GUARD)
+     && (gBattleTypeFlags & BATTLE_TYPE_FRONTIER)
+     && !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_PALACE))
+     && !IsDoubleBattle() && !IsOnPlayerSide(battlerAtk))
+        return ScoreTacticalProtect(battlerAtk, battlerDef, method);
     s32 score = 0;
 
     // TODO more sophisticated logic
@@ -6403,6 +6432,23 @@ s32 GetStatChangeScore(enum BattlerId battlerAtk, enum BattlerId battlerDef, enu
     return tempScore;
 }
 
+static bool32 ExpectObservedStatTheft(enum BattlerId user, enum BattlerId foe)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_FRONTIER)
+     || (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_PALACE))
+     || IsDoubleBattle() || IsOnPlayerSide(user))
+        return FALSE;
+
+    enum Move lastMove = gLastResultingMoves[foe];
+    return lastMove == MOVE_SPECTRAL_THIEF
+        && GetActiveGimmick(foe) != GIMMICK_DYNAMAX
+        && !(gBattleMons[foe].status1 & (STATUS1_SLEEP | STATUS1_FREEZE))
+        && !gBattleMons[foe].volatiles.rechargeTimer
+        && gBattleMons[foe].volatiles.disabledMove != lastMove
+        && (!gBattleMons[foe].volatiles.encoredMove || gBattleMons[foe].volatiles.encoredMove == lastMove)
+        && !IS_BATTLER_OF_TYPE(user, TYPE_NORMAL);
+}
+
 s32 GetSelfStatChangeScore(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move)
 {
     s32 tempScore = 0;
@@ -6411,6 +6457,9 @@ s32 GetSelfStatChangeScore(enum BattlerId battlerAtk, enum BattlerId battlerDef,
     // This is technically already included in IncreaseStatUpScore
     if (!ShouldRaiseAnyStat(battlerAtk, battlerDef))
         return NO_INCREASE;
+
+    bool32 expectTheft = FRONTIER_AI_OBSERVED_STAT_THEFT && IsBattleMoveStatus(move)
+                       && ExpectObservedStatTheft(battlerAtk, battlerDef);
 
     for (u32 effectIndex = 0; effectIndex < numAdditionalEffects; effectIndex++)
     {
@@ -6436,7 +6485,17 @@ s32 GetSelfStatChangeScore(enum BattlerId battlerAtk, enum BattlerId battlerDef,
             {
                 // The function handles Simple which it does not need in this case, but it is harmless
                 // Also a lot of recalculating happening in there, can be optimized later (should be split in 2 parts)
-                tempScore += IncreaseStatUpScoreContrary(battlerAtk, battlerDef, stat, stage);
+                s32 gainScore = IncreaseStatUpScoreContrary(battlerAtk, battlerDef, stat, stage);
+                if (expectTheft && stat == STAT_DEF && gBattleMons[battlerDef].statStages[stat] < MAX_STAT_STAGE)
+                {
+                    s32 before = gBattleMons[battlerAtk].statStages[stat];
+                    s32 gain = min(stage, MAX_STAT_STAGE - before);
+                    s32 exposed = max(0, gain - max(0, DEFAULT_STAT_STAGE - before));
+                    // Spectral Thief removes the positive stages before dealing damage.
+                    if (exposed > 0)
+                        gainScore -= (max(gainScore, 0) + max(gainScore, WEAK_EFFECT)) * exposed / gain;
+                }
+                tempScore += gainScore;
             }
             else if (stage < 0)
             {

@@ -11368,41 +11368,45 @@ static const u16 sGen5ProtectFailChances[] =
     27
 };
 
-bool32 CanUseMoveConsecutively(enum BattlerId battler)
+static u32 GetProtectSuccessDenominator(u32 moveUses)
 {
-    u32 moveUses = gBattleMons[battler].volatiles.consecutiveMoveUses;
-    if (moveUses >= ARRAY_COUNT(sProtectFailChances))
-        moveUses = ARRAY_COUNT(sProtectFailChances) - 1;
-
-    u32 failChances;
-
+    moveUses = min(moveUses, ARRAY_COUNT(sProtectFailChances) - 1);
     if (B_PROTECT_FAILURE_RATE < GEN_5)
-        failChances = sProtectFailChances[moveUses];
-    else
-        failChances = sGen5ProtectFailChances[moveUses];
-
-    if (failChances == 1)
-        return TRUE;
-
-    return RandomUniform(RNG_PROTECT_FAIL, 1, failChances) == 1;
+        return sProtectFailChances[moveUses];
+    return sGen5ProtectFailChances[moveUses];
 }
 
-// Used for Protect, Endure and Ally switch
-void TryResetConsecutiveUseCounter(enum BattlerId battler)
+static bool32 ShouldResetConsecutiveUseCounter(enum BattlerId battler)
 {
     enum Move lastMove = gLastResultingMoves[battler];
     if (lastMove == MOVE_UNAVAILABLE)
-    {
-        gBattleMons[battler].volatiles.consecutiveMoveUses = 0;
-        return;
-    }
+        return TRUE;
 
     enum BattleMoveEffects lastEffect = GetMoveEffect(lastMove);
-    if (!gBattleMoveEffects[lastEffect].usesProtectCounter)
-    {
-        if (GetConfig(B_ALLY_SWITCH_FAIL_CHANCE) < GEN_9 || lastEffect != EFFECT_ALLY_SWITCH)
-            gBattleMons[battler].volatiles.consecutiveMoveUses = 0;
-    }
+    return !gBattleMoveEffects[lastEffect].usesProtectCounter
+        && (GetConfig(B_ALLY_SWITCH_FAIL_CHANCE) < GEN_9 || lastEffect != EFFECT_ALLY_SWITCH);
+}
+
+u32 GetNextProtectSuccessDenominator(enum BattlerId battler)
+{
+    if (ShouldResetConsecutiveUseCounter(battler))
+        return 1;
+    return GetProtectSuccessDenominator(gBattleMons[battler].volatiles.consecutiveMoveUses);
+}
+
+bool32 CanUseMoveConsecutively(enum BattlerId battler)
+{
+    u32 denominator = GetProtectSuccessDenominator(gBattleMons[battler].volatiles.consecutiveMoveUses);
+    if (denominator == 1)
+        return TRUE;
+    return RandomUniform(RNG_PROTECT_FAIL, 1, denominator) == 1;
+}
+
+// Used for Protect, Endure and Ally Switch.
+void TryResetConsecutiveUseCounter(enum BattlerId battler)
+{
+    if (ShouldResetConsecutiveUseCounter(battler))
+        gBattleMons[battler].volatiles.consecutiveMoveUses = 0;
 }
 
 void SetOrClearRageVolatile(void)

@@ -238,6 +238,39 @@ static bool32 FoeActedFirst(enum BattlerId user, enum BattlerId foe)
         && GetMovePriority(gLastPrintedMoves[foe]) == GetMovePriority(gLastPrintedMoves[user]);
 }
 
+bool32 FrontierAI_ShouldPreserveDoomedDynamax(enum BattlerId user, enum BattlerId foe, enum Move move)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_FRONTIER)
+     || (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_PALACE))
+     || IsDoubleBattle() || IsOnPlayerSide(user)
+     || gBattleMons[user].volatiles.substitute || CountUsablePartyMons(user) == 0)
+        return FALSE;
+
+    // Require an observation with comparable order, rather than reading the
+    // opponent's actual Speed or presuming the faster species moved first.
+    if (gFieldTimers.trickRoomTimer
+     || ((gSideStatuses[GetBattlerSide(user)] | gSideStatuses[GetBattlerSide(foe)]) & SIDE_STATUS_TAILWIND)
+     || gBattleMons[user].statStages[STAT_SPEED] != DEFAULT_STAT_STAGE
+     || gBattleMons[foe].statStages[STAT_SPEED] != DEFAULT_STAT_STAGE
+     || ((gBattleMons[user].status1 | gBattleMons[foe].status1) & (STATUS1_PARALYSIS | STATUS1_SLEEP | STATUS1_FREEZE))
+     || GetMovePriority(move) > 0 || !FoeActedFirst(user, foe))
+        return FALSE;
+
+    u32 damage;
+    if (!FrontierAI_GetRevealedDynamaxThreat(user, foe, &damage))
+        return FALSE;
+
+    // Keep a margin around the public damage estimate. At these HP values,
+    // both plans are likely to lose the turn, so leave Dynamax for the bench.
+    u32 hp = gBattleMons[user].hp;
+    if (!HasShedinjaHPHandling(gBattleMons[user].species))
+    {
+        u32 level = GetMonData(GetBattlerMon(user), MON_DATA_DYNAMAX_LEVEL);
+        hp = UQ_4_12_TO_INT(hp * GetDynamaxLevelHPMultiplier(level, FALSE) + UQ_4_12_ROUND);
+    }
+    return damage / 2 > hp;
+}
+
 static struct PostActionContext GetPostActionContext(enum BattlerId user, enum BattlerId foe)
 {
     const struct BattlePokemon *mon = &gBattleMons[user];

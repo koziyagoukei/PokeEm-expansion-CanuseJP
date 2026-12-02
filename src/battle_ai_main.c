@@ -1105,6 +1105,14 @@ static u32 PpStallReduction(enum Move move, enum BattlerId battlerAtk, enum Batt
     return returnValue;
 }
 
+static bool32 UseTacticalProtectScoring(enum BattlerId battler)
+{
+    return FRONTIER_AI_TACTICAL_PROTECT
+        && (gBattleTypeFlags & BATTLE_TYPE_FRONTIER)
+        && !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_PALACE))
+        && !IsDoubleBattle() && !IsOnPlayerSide(battler);
+}
+
 static void DoAIScoreProcessing(enum BattlerId battlerAtk, enum BattlerId battlerDef, u32 moveMask)
 {
     u64 flags = gAiThinkingStruct->aiFlags[battlerAtk];
@@ -1115,6 +1123,15 @@ static void DoAIScoreProcessing(enum BattlerId battlerAtk, enum BattlerId battle
         resolvedMoves = maxMoves;
         for (u32 i = 0; i < MAX_MON_MOVES; i++)
             maxMoves[i] = GetMaxMove(battlerAtk, gBattleMons[battlerAtk].moves[i]);
+    }
+    else if (UseTacticalProtectScoring(battlerAtk) && GetActiveGimmick(battlerAtk) == GIMMICK_DYNAMAX)
+    {
+        resolvedMoves = maxMoves;
+        for (u32 i = 0; i < MAX_MON_MOVES; i++)
+        {
+            enum Move move = gBattleMons[battlerAtk].moves[i];
+            maxMoves[i] = IsMoveValid(move) && IsBattleMoveStatus(move) ? MOVE_MAX_GUARD : move;
+        }
     }
     gAiThinkingStruct->aiLogicId = 0;
     gAiThinkingStruct->movesetIndex = 0;
@@ -2640,6 +2657,8 @@ static s32 AI_CheckBadMove(enum BattlerId battlerAtk, enum BattlerId battlerDef,
                 break;
             }
 
+            bool32 tactical = (protectMethod == PROTECT_NORMAL || protectMethod == PROTECT_MAX_GUARD)
+                           && UseTacticalProtectScoring(battlerAtk);
             if (protectMethod != PROTECT_QUICK_GUARD
              && protectMethod != PROTECT_WIDE_GUARD
              && protectMethod != PROTECT_CRAFTY_SHIELD) //These moves have infinite usage
@@ -2649,14 +2668,14 @@ static s32 AI_CheckBadMove(enum BattlerId battlerAtk, enum BattlerId battlerDef,
                 {
                     ADJUST_SCORE(-10); //Don't protect if you're going to faint after protecting
                 }
-                else if (gBattleMons[battlerAtk].volatiles.consecutiveMoveUses == 1 && Random() % 100 < 50)
+                else if (!tactical && gBattleMons[battlerAtk].volatiles.consecutiveMoveUses == 1 && Random() % 100 < 50)
                 {
                     if (isBattle1v1)
                         ADJUST_SCORE(-6);
                     else
                         ADJUST_SCORE(-10); //Don't try double protecting in doubles
                 }
-                else if (gBattleMons[battlerAtk].volatiles.consecutiveMoveUses >= 2)
+                else if (!tactical && gBattleMons[battlerAtk].volatiles.consecutiveMoveUses >= 2)
                 {
                     ADJUST_SCORE(-10);
                 }

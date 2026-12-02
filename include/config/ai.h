@@ -8,6 +8,21 @@
 // Independent B-only suitability experiment: 0 = off, 1 = diagnostic, 2 = compare.
 #define FRONTIER_DYNAMAX_SUITABILITY 0
 
+// Independent singles experiment for a Dynamax that would not buy an action.
+#ifndef FRONTIER_AI_DOOMED_DYNAMAX
+#define FRONTIER_AI_DOOMED_DYNAMAX FALSE
+#endif
+
+// Independent singles experiment for recently observed stat theft.
+#ifndef FRONTIER_AI_OBSERVED_STAT_THEFT
+#define FRONTIER_AI_OBSERVED_STAT_THEFT FALSE
+#endif
+
+// Independent singles experiment for Protect and active Max Guard scoring.
+#ifndef FRONTIER_AI_TACTICAL_PROTECT
+#define FRONTIER_AI_TACTICAL_PROTECT FALSE
+#endif
+
 // 交代判定が考慮する具体的な条件は、src/battle_ai_switch.cのShouldSwitchから呼ばれる各関数を参照する。
 // 以下の設定は、交代条件をすべて満たしたとAIが判断した場合に、実際に交代する確率を指定する。
 // 例えば、ふしぎなまもりに対抗するため交代が必要と判断したとき、その判断を実行する割合を設定する。
