@@ -1,4 +1,5 @@
 #include "global.h"
+#include "config/ai.h"
 #include "shadow_pokemon.h"
 #include "battle.h"
 #include "battle_arena.h"
@@ -6,6 +7,7 @@
 #include "battle_gimmick_extra.h"
 #include "battle_hold_effects.h"
 #include "battle_ai_record.h"
+#include "battle_ai_frontier.h"
 #include "battle_util.h"
 #include "battle_move_resolution.h"
 #include "battle_script_commands.h"
@@ -783,6 +785,8 @@ static enum CancelerResult CancelerAttackstring(struct BattleCalcValues *cv)
         gBattleStruct->battlerState[gBattlerAttacker].lastMoveTarget = gBattlerTarget;
         gLastPrintedMoves[gBattlerAttacker] = gChosenMove;
         RecordKnownMove(gBattlerAttacker, gChosenMove);
+        if (FRONTIER_AI_DOOMED_DYNAMAX)
+            FrontierAI_RecordMoveOrder(gBattlerAttacker, gChosenMove);
     }
     return CANCELER_RESULT_RUN_SCRIPT_AND_INCREMENT;
 }

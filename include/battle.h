@@ -754,6 +754,13 @@ struct BattleStruct
     u8 intimidateActivated:1;
     u8 allowPartingShot:1;
     u8 adrenalineOrbActivated:1; // prevents looping after an adrenaline stat changed
+    struct
+    {
+        u16 speed[2];
+        u16 turn;
+        u8 firstBattlerPlusOne;
+        bool8 complete;
+    } frontierMoveOrder;
 };
 
 struct AiBattleData

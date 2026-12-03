@@ -1,4 +1,5 @@
 #include "global.h"
+#include "config/ai.h"
 #include "shadow_pokemon.h"
 #include "battle_info.h"
 #include "battle_connector.h"
@@ -3015,6 +3016,11 @@ static void ClearSetDataOnLeave(enum BattlerId battler)
     gLastUsedMoveType[battler] = 0;
     gLastResultingMoves[battler] = MOVE_NONE;
     gLastPrintedMoves[battler] = MOVE_NONE;
+    if (FRONTIER_AI_DOOMED_DYNAMAX)
+    {
+        gBattleStruct->frontierMoveOrder.firstBattlerPlusOne = 0;
+        gBattleStruct->frontierMoveOrder.complete = FALSE;
+    }
     gLastHitBy[battler] = 0xFF;
 
     for (u32 i = 0; i < NUM_BATTLE_SIDES; i++)

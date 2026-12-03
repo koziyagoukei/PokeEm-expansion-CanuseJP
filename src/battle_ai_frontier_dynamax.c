@@ -238,6 +238,93 @@ static bool32 FoeActedFirst(enum BattlerId user, enum BattlerId foe)
         && GetMovePriority(gLastPrintedMoves[foe]) == GetMovePriority(gLastPrintedMoves[user]);
 }
 
+static bool32 GetObservableOrderSpeeds(u16 speeds[2])
+{
+    if ((gFieldStatuses & STATUS_FIELD_TRICK_ROOM)
+     || ((gSideStatuses[B_SIDE_PLAYER] | gSideStatuses[B_SIDE_OPPONENT]) & SIDE_STATUS_TAILWIND))
+        return FALSE;
+
+    for (enum BattlerId battler = B_BATTLER_0; battler <= B_BATTLER_1; battler++)
+    {
+        enum Ability ability = GetBattlerAbility(battler);
+        enum HoldEffect holdEffect = GetBattlerHoldEffect(battler);
+        if (!IsBattlerAlive(battler)
+         || ability == ABILITY_QUICK_DRAW || ability == ABILITY_STALL || ability == ABILITY_MYCELIUM_MIGHT
+         || holdEffect == HOLD_EFFECT_QUICK_CLAW || holdEffect == HOLD_EFFECT_CUSTAP_BERRY || holdEffect == HOLD_EFFECT_LAGGING_TAIL
+         || gProtectStructs[battler].quickDraw || gProtectStructs[battler].usedCustapBerry
+         || gProtectStructs[battler].laggingTail || gProtectStructs[battler].myceliumMight)
+            return FALSE;
+
+        speeds[battler] = GetBattlerTotalSpeedStat(battler, ability, holdEffect);
+    }
+    // A speed tie can be resolved differently on the next turn.
+    return speeds[B_BATTLER_0] != speeds[B_BATTLER_1];
+}
+
+static bool32 HasNeutralObservedPriority(enum BattlerId battler, enum Move move)
+{
+    enum Ability ability = GetBattlerAbility(battler);
+    // Avoid the Prankster bookkeeping in GetBattleMovePriority.
+    if (ability == ABILITY_PRANKSTER && IsBattleMoveStatus(move))
+        return FALSE;
+    return GetBattleMovePriority(battler, ability, move) == 0;
+}
+
+void FrontierAI_RecordMoveOrder(enum BattlerId battler, enum Move move)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_FRONTIER) || gBattlersCount != 2
+     || (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_PALACE)))
+        return;
+
+    // The attack string confirms that the action was actually performed.
+    // The turn-order array is only used here to identify the current action.
+    u32 action = gCurrentTurnActionNumber;
+    if (action >= 2 || gBattlerByTurnOrder[action] != battler || gActionsByTurnOrder[action] != B_ACTION_USE_MOVE)
+        return;
+
+    typeof(gBattleStruct->frontierMoveOrder) *order = &gBattleStruct->frontierMoveOrder;
+    if (action == 0)
+    {
+        order->turn = gBattleTurnCounter;
+        order->firstBattlerPlusOne = 0;
+    }
+    order->complete = FALSE;
+
+    u16 speeds[2];
+    if (GetActiveGimmick(battler) != GIMMICK_NONE || gBattleStruct->baseMove != move
+     || !HasNeutralObservedPriority(battler, move) || !GetObservableOrderSpeeds(speeds))
+        return;
+
+    if (action == 0)
+    {
+        order->firstBattlerPlusOne = battler + 1;
+        order->speed[B_BATTLER_0] = speeds[B_BATTLER_0];
+        order->speed[B_BATTLER_1] = speeds[B_BATTLER_1];
+    }
+    else if (order->turn == gBattleTurnCounter && order->firstBattlerPlusOne != 0
+          && order->firstBattlerPlusOne != battler + 1
+          && order->speed[B_BATTLER_0] == speeds[B_BATTLER_0]
+          && order->speed[B_BATTLER_1] == speeds[B_BATTLER_1])
+    {
+        order->complete = TRUE;
+    }
+}
+
+static bool32 ObservedFoeStillActsFirst(enum BattlerId foe)
+{
+    const typeof(gBattleStruct->frontierMoveOrder) *order = &gBattleStruct->frontierMoveOrder;
+    if (!order->complete || gBattleTurnCounter == 0 || order->turn != gBattleTurnCounter - 1
+     || order->firstBattlerPlusOne != foe + 1 || !HasNeutralObservedPriority(foe, gLastPrintedMoves[foe]))
+        return FALSE;
+
+    // Compare each battler with its own snapshot, never infer a winner from
+    // hidden Speed values or reuse the array re-sorted for end-of-turn effects.
+    u16 speeds[2];
+    return GetObservableOrderSpeeds(speeds)
+        && order->speed[B_BATTLER_0] == speeds[B_BATTLER_0]
+        && order->speed[B_BATTLER_1] == speeds[B_BATTLER_1];
+}
+
 bool32 FrontierAI_ShouldPreserveDoomedDynamax(enum BattlerId user, enum BattlerId foe, enum Move move)
 {
     if (!(gBattleTypeFlags & BATTLE_TYPE_FRONTIER)
@@ -253,7 +340,7 @@ bool32 FrontierAI_ShouldPreserveDoomedDynamax(enum BattlerId user, enum BattlerI
      || gBattleMons[user].statStages[STAT_SPEED] != DEFAULT_STAT_STAGE
      || gBattleMons[foe].statStages[STAT_SPEED] != DEFAULT_STAT_STAGE
      || ((gBattleMons[user].status1 | gBattleMons[foe].status1) & (STATUS1_PARALYSIS | STATUS1_SLEEP | STATUS1_FREEZE))
-     || !FoeActedFirst(user, foe))
+     || !ObservedFoeStillActsFirst(foe))
         return FALSE;
 
     u32 damage;

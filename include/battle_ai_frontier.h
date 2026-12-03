@@ -16,6 +16,7 @@ bool32 FrontierAI_EvaluateDynamaxPlans(enum BattlerId battlerAtk, enum BattlerId
 u32 FrontierAI_ConsiderActiveMaxGuard(enum BattlerId battlerAtk, enum BattlerId battlerDef, u32 moveSlot);
 
 bool32 FrontierAI_ShouldPreserveDoomedDynamax(enum BattlerId user, enum BattlerId foe, enum Move move);
+void FrontierAI_RecordMoveOrder(enum BattlerId battler, enum Move move);
 
 // Extra judgement for the hub's さいきょう setting (AI_FLAG_FRONTIER_EXPERT).
 s32 AI_FrontierExpert(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move, s32 score);
