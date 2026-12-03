@@ -253,15 +253,27 @@ bool32 FrontierAI_ShouldPreserveDoomedDynamax(enum BattlerId user, enum BattlerI
      || gBattleMons[user].statStages[STAT_SPEED] != DEFAULT_STAT_STAGE
      || gBattleMons[foe].statStages[STAT_SPEED] != DEFAULT_STAT_STAGE
      || ((gBattleMons[user].status1 | gBattleMons[foe].status1) & (STATUS1_PARALYSIS | STATUS1_SLEEP | STATUS1_FREEZE))
-     || GetMovePriority(move) > 0 || !FoeActedFirst(user, foe))
+     || !FoeActedFirst(user, foe))
         return FALSE;
 
     u32 damage;
     if (!FrontierAI_GetRevealedDynamaxThreat(user, foe, &damage))
         return FALSE;
 
+    // Use the attack that Dynamax would execute. Locked moves and Struggle can
+    // replace the selected slot, and Gale Wings can still raise Max priority.
+    if (!IsMoveValid(move) || gProtectStructs[user].noValidMoves
+     || gBattleMons[user].volatiles.multipleTurns || gBattleMons[user].volatiles.rechargeTimer)
+        return FALSE;
+
+    enum Move maxMove = GetMaxMove(user, move);
+    if (!IsMaxMove(maxMove) || GetMovePriority(maxMove) != 0
+     || (GetMoveType(move) == TYPE_FLYING && GetBattlerAbility(user) == ABILITY_GALE_WINGS
+      && (GetConfig(B_GALE_WINGS) < GEN_7 || IsBattlerAtMaxHp(user))))
+        return FALSE;
+
     // Keep a margin around the public damage estimate. At these HP values,
-    // both plans are likely to lose the turn, so leave Dynamax for the bench.
+    // Dynamax is unlikely to buy an action, so leave it for the bench.
     u32 hp = gBattleMons[user].hp;
     if (!HasShedinjaHPHandling(gBattleMons[user].species))
     {
