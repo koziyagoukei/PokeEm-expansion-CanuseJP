@@ -40,6 +40,20 @@ TEST("Frontier Dynamax timing: only the normal offline opponent receives the tim
         VarSet(VAR_FRONTIER_AI_LEVEL, FRONTIER_AI_LEVEL_EASY);
         EXPECT(!(Test_GetAiFlags(1, B_BATTLER_1) & AI_FLAG_SMART_DYNAMAX));
     }
+
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER | BATTLE_TYPE_BATTLE_TOWER;
+    VarSet(VAR_FRONTIER_AI_LEVEL, FRONTIER_AI_LEVEL_HARD);
+    u64 hardFlags = Test_GetAiFlags(1, B_BATTLER_1);
+    EXPECT(hardFlags & AI_FLAG_SMART_SWITCHING);
+    EXPECT(!(hardFlags & (AI_FLAG_SMART_DYNAMAX | AI_FLAG_FRONTIER_EXPERT)));
+
+    VarSet(VAR_FRONTIER_AI_LEVEL, FRONTIER_AI_LEVEL_STRONGEST);
+    u64 strongestFlags = Test_GetAiFlags(1, B_BATTLER_1);
+    EXPECT(strongestFlags & AI_FLAG_SMART_SWITCHING);
+    EXPECT(strongestFlags & AI_FLAG_FRONTIER_EXPERT);
+    EXPECT(strongestFlags & AI_FLAG_OMNISCIENT);
+    EXPECT(!(strongestFlags & AI_FLAG_SMART_DYNAMAX));
+
     VarSet(VAR_FRONTIER_AI_LEVEL, FRONTIER_AI_LEVEL_NORMAL);
     gBattleTypeFlags = 0;
     TRAINER_BATTLE_PARAM.opponentA = 0;

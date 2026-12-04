@@ -6,6 +6,7 @@
 #include "battle_ai_util.h"
 #include "battle_dynamax.h"
 #include "battle_gimmick.h"
+#include "battle_script_commands.h"
 #include "battle_util.h"
 #include "move.h"
 #include "random.h"
@@ -310,19 +311,79 @@ void FrontierAI_RecordMoveOrder(enum BattlerId battler, enum Move move)
     }
 }
 
-static bool32 ObservedFoeStillActsFirst(enum BattlerId foe)
+static bool32 GetComparableObservedSpeeds(enum BattlerId foe, u16 speeds[2])
 {
     const typeof(gBattleStruct->frontierMoveOrder) *order = &gBattleStruct->frontierMoveOrder;
     if (!order->complete || gBattleTurnCounter == 0 || order->turn != gBattleTurnCounter - 1
-     || order->firstBattlerPlusOne != foe + 1 || !HasNeutralObservedPriority(foe, gLastPrintedMoves[foe]))
+     || order->firstBattlerPlusOne != foe + 1)
         return FALSE;
 
-    // Compare each battler with its own snapshot, never infer a winner from
-    // hidden Speed values or reuse the array re-sorted for end-of-turn effects.
-    u16 speeds[2];
+    // The observation is a stability check. Current legal moves still determine priority.
     return GetObservableOrderSpeeds(speeds)
         && order->speed[B_BATTLER_0] == speeds[B_BATTLER_0]
         && order->speed[B_BATTLER_1] == speeds[B_BATTLER_1];
+}
+
+static bool32 HasUncertainMoveExecution(enum BattlerId battler, enum Ability ability)
+{
+    const struct BattlePokemon *mon = &gBattleMons[battler];
+    return mon->volatiles.multipleTurns || mon->volatiles.rechargeTimer
+        || mon->volatiles.confusionTimer || mon->volatiles.infatuation || mon->volatiles.flinched
+        || (ability == ABILITY_TRUANT && mon->volatiles.truantCounter);
+}
+
+static bool32 EveryLegalMoveThreatensDynamax(enum BattlerId user, enum BattlerId foe,
+                                           const u16 speeds[2], s32 maxPriority, u32 hp)
+{
+    // The other trainer can choose a different action. A switch or a new gimmick
+    // can invalidate the matchup, available slots, and effective priorities.
+    if (GetActiveGimmick(foe) != GIMMICK_NONE || GetUsableGimmickMask(foe))
+        return FALSE;
+    if (CanBattlerSwitch(foe)
+     && (GetBattlerHoldEffect(foe) == HOLD_EFFECT_SHED_SHELL
+      || (CanBattlerEscape(foe) && !IsAbilityPreventingEscape(foe))))
+        return FALSE;
+
+    enum Ability foeAbility = GetBattlerAbility(foe);
+    if (HasUncertainMoveExecution(foe, foeAbility))
+        return FALSE;
+
+    // Use actual slot limits, including PP and move locks. CheckMoveLimitations
+    // updates the engine's potential item-effect battler as a side effect.
+    enum BattlerId previousItemEffectBattler = gPotentialItemEffectBattler;
+    u32 unusable = CheckMoveLimitations(foe, 0, MOVE_LIMITATIONS_ALL);
+    gPotentialItemEffectBattler = previousItemEffectBattler;
+
+    struct BattleCalcValues order = { .battlerAtk = foe, .battlerDef = user };
+    bool32 hasAttack = FALSE;
+    for (u32 slot = 0; slot < MAX_MON_MOVES; slot++)
+    {
+        enum Move move = gBattleMons[foe].moves[slot];
+        if (IsMoveUnusable(slot, move, unusable))
+            continue;
+
+        // Status moves give no guaranteed attack. In particular, an empty
+        // candidate set may mean Struggle and is not a proven threat.
+        if (IsBattleMoveStatus(move))
+            return FALSE;
+
+        s32 priority = GetBattleMovePriority(foe, foeAbility, move);
+        if (GetWhichBattlerFasterArgs(&order, FALSE, speeds[foe], speeds[user], priority, maxPriority) != 1)
+            return FALSE;
+
+        // Keep the existing fixed-power damage estimate and margin. Moves
+        // outside that estimate give no basis for withholding Dynamax.
+        enum BattleMoveEffects effect = GetMoveEffect(move);
+        if (GetMovePower(move) < 2 || GetMoveStrikeCount(move) > 1
+         || (effect != EFFECT_HIT && effect != EFFECT_RECOIL)
+         || BattleAI_GetMoveAccuracy(gAiLogicData, foe, user, move) < 100
+         || CanEndureHit(foe, user, move)
+         || EstimateAttackDamage(user, foe, move, IsBattleMovePhysical(move)) / 2 <= hp)
+            return FALSE;
+
+        hasAttack = TRUE;
+    }
+    return hasAttack;
 }
 
 bool32 FrontierAI_ShouldPreserveDoomedDynamax(enum BattlerId user, enum BattlerId foe, enum Move move)
@@ -333,29 +394,27 @@ bool32 FrontierAI_ShouldPreserveDoomedDynamax(enum BattlerId user, enum BattlerI
      || gBattleMons[user].volatiles.substitute || CountUsablePartyMons(user) == 0)
         return FALSE;
 
-    // Require an observation with comparable order, rather than reading the
-    // opponent's actual Speed or presuming the faster species moved first.
+    // Retain fix2's observation gate, including the fallback after switches
+    // and changes to the conditions under which the order was observed.
+    u16 speeds[2];
     if (gFieldTimers.trickRoomTimer
      || ((gSideStatuses[GetBattlerSide(user)] | gSideStatuses[GetBattlerSide(foe)]) & SIDE_STATUS_TAILWIND)
      || gBattleMons[user].statStages[STAT_SPEED] != DEFAULT_STAT_STAGE
      || gBattleMons[foe].statStages[STAT_SPEED] != DEFAULT_STAT_STAGE
      || ((gBattleMons[user].status1 | gBattleMons[foe].status1) & (STATUS1_PARALYSIS | STATUS1_SLEEP | STATUS1_FREEZE))
-     || !ObservedFoeStillActsFirst(foe))
-        return FALSE;
-
-    u32 damage;
-    if (!FrontierAI_GetRevealedDynamaxThreat(user, foe, &damage))
+     || !GetComparableObservedSpeeds(foe, speeds))
         return FALSE;
 
     // Use the attack that Dynamax would execute. Locked moves and Struggle can
     // replace the selected slot, and Gale Wings can still raise Max priority.
-    if (!IsMoveValid(move) || gProtectStructs[user].noValidMoves
-     || gBattleMons[user].volatiles.multipleTurns || gBattleMons[user].volatiles.rechargeTimer)
+    enum Ability ability = GetBattlerAbility(user);
+    if (!IsMoveValid(move) || gProtectStructs[user].noValidMoves || HasUncertainMoveExecution(user, ability)
+     || GetBattlerHoldEffect(user) == HOLD_EFFECT_CHOICE_SCARF)
         return FALSE;
 
     enum Move maxMove = GetMaxMove(user, move);
-    if (!IsMaxMove(maxMove) || GetMovePriority(maxMove) != 0
-     || (GetMoveType(move) == TYPE_FLYING && GetBattlerAbility(user) == ABILITY_GALE_WINGS
+    if (!IsMaxMove(maxMove) || maxMove == MOVE_MAX_GUARD
+     || (GetMoveType(move) == TYPE_FLYING && ability == ABILITY_GALE_WINGS
       && (GetConfig(B_GALE_WINGS) < GEN_7 || IsBattlerAtMaxHp(user))))
         return FALSE;
 
@@ -367,7 +426,7 @@ bool32 FrontierAI_ShouldPreserveDoomedDynamax(enum BattlerId user, enum BattlerI
         u32 level = GetMonData(GetBattlerMon(user), MON_DATA_DYNAMAX_LEVEL);
         hp = UQ_4_12_TO_INT(hp * GetDynamaxLevelHPMultiplier(level, FALSE) + UQ_4_12_ROUND);
     }
-    return damage / 2 > hp;
+    return EveryLegalMoveThreatensDynamax(user, foe, speeds, GetBattleMovePriority(user, ability, maxMove), hp);
 }
 
 static struct PostActionContext GetPostActionContext(enum BattlerId user, enum BattlerId foe)

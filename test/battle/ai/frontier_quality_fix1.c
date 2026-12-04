@@ -124,4 +124,39 @@ AI_SINGLE_BATTLE_TEST("Frontier fix1 A: priority attack loses priority on Dynama
     }
 }
 
+AI_SINGLE_BATTLE_TEST("Frontier fix3 A: exhausted neutral move cannot justify withholding Dynamax")
+{
+    u32 hp = 78;
+    PARAMETRIZE { hp = 78; }
+    PARAMETRIZE { hp = 85; }
+    PARAMETRIZE { hp = 92; }
+
+    GIVEN {
+        // The validation harness forces Nasty Plot on the first turn only.
+        StartQualityTrial(64700 + (hp - 78) / 7, 0xD5C1);
+        PLAYER(SPECIES_INFERNAPE) {
+            Level(50); Speed(190); Attack(156); SpDefense(100); HP(hp); MaxHP(150);
+            Ability(ABILITY_BLAZE);
+            MovesWithPP({MOVE_STRENGTH, 1}, {MOVE_REVENGE, 20});
+        }
+        OPPONENT(SPECIES_DARKRAI) {
+            Level(50); Speed(175); Defense(100); SpAttack(145); HP(56);
+            Item(ITEM_FOCUS_SASH); DynamaxLevel(10);
+            Moves(MOVE_DARK_PULSE, MOVE_NASTY_PLOT);
+        }
+        OPPONENT(SPECIES_MAGIKARP) {
+            Level(50); Speed(105); Defense(60); HP(1); MaxHP(20); Moves(MOVE_SPLASH);
+        }
+    } WHEN {
+        TURN { MOVE(player, MOVE_STRENGTH); }
+        TURN {
+            MOVE(player, MOVE_REVENGE);
+            EXPECT_MOVE(opponent, MOVE_DARK_PULSE, gimmick: GIMMICK_DYNAMAX);
+        }
+    } THEN {
+        EXPECT_EQ(gBattleOutcome, B_OUTCOME_LOST);
+        gFrontierQualityFixtureSeed = 0;
+    }
+}
+
 #endif
