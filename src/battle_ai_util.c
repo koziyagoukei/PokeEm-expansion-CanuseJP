@@ -6449,6 +6449,120 @@ static bool32 ExpectObservedStatTheft(enum BattlerId user, enum BattlerId foe)
         && !IS_BATTLER_OF_TYPE(user, TYPE_NORMAL);
 }
 
+static bool32 HasUncertainStatTheftOrder(enum BattlerId battler, enum Ability ability, enum HoldEffect holdEffect)
+{
+    return ability == ABILITY_QUICK_DRAW || ability == ABILITY_STALL || ability == ABILITY_MYCELIUM_MIGHT
+        || holdEffect == HOLD_EFFECT_QUICK_CLAW || holdEffect == HOLD_EFFECT_CUSTAP_BERRY
+        || holdEffect == HOLD_EFFECT_LAGGING_TAIL || gProtectStructs[battler].quickDraw
+        || gProtectStructs[battler].usedCustapBerry || gProtectStructs[battler].laggingTail;
+}
+
+static u32 EstimateStatTheftPhysicalDamage(struct DamageContext *ctx, u8 defenseStage)
+{
+    enum BattlerId user = ctx->battlerDef;
+    u8 previousStage = gBattleMons[user].statStages[STAT_DEF];
+    gBattleMons[user].statStages[STAT_DEF] = defenseStage;
+    ctx->typeEffectivenessModifier = CalcTypeEffectivenessMultiplier(ctx);
+    u32 damage = IsDamageMoveUnusable(ctx) ? 0
+        : AI_ApplyModifiersAfterDmgRoll(ctx, DmgRoll(CalculateMoveDamageVars(ctx)));
+    gBattleMons[user].statStages[STAT_DEF] = previousStage;
+    return damage;
+}
+
+static bool32 DefenseBoostCanBuyAnAction(enum BattlerId user, enum BattlerId foe, enum Move setup, u8 after)
+{
+    enum Ability userAbility = GetBattlerAbility(user);
+    enum Ability foeAbility = GetBattlerAbility(foe);
+    enum HoldEffect userItem = GetBattlerHoldEffect(user);
+    enum HoldEffect foeItem = GetBattlerHoldEffect(foe);
+    if (GetActiveGimmick(user) != GIMMICK_NONE || GetActiveGimmick(foe) != GIMMICK_NONE
+     || userAbility == ABILITY_PRANKSTER
+     || HasUncertainStatTheftOrder(user, userAbility, userItem)
+     || HasUncertainStatTheftOrder(foe, foeAbility, foeItem))
+        return FALSE;
+
+    // Keep the existing incentive to attack if an available attack could KO.
+    for (u32 slot = 0; slot < MAX_MON_MOVES; slot++)
+    {
+        enum Move move = gBattleMons[user].moves[slot];
+        if (!IsMoveUnusable(slot, move, gAiLogicData->moveLimitations[user])
+         && !IsBattleMoveStatus(move)
+         && gAiLogicData->simulatedDmg[user][foe][slot].maximum >= gBattleMons[foe].hp
+         && !CanEndureHit(user, foe, move))
+            return FALSE;
+    }
+
+    enum BattlerId previousItemEffectBattler = gPotentialItemEffectBattler;
+    u32 unusable = CheckMoveLimitations(foe, 0, MOVE_LIMITATIONS_ALL);
+    gPotentialItemEffectBattler = previousItemEffectBattler;
+
+    u32 userSpeed = GetBattlerTotalSpeedStat(user, userAbility, userItem);
+    u32 foeSpeed = GetBattlerTotalSpeedStat(foe, foeAbility, foeItem);
+    s32 setupPriority = GetBattleMovePriority(user, userAbility, setup);
+    struct BattleCalcValues order = { .battlerAtk = foe, .battlerDef = user };
+    struct DamageContext ctx = {
+        .battlerAtk = foe,
+        .battlerDef = user,
+        .aiCalc = TRUE,
+        .weather = GetWeather(),
+        .terrain = gFieldTimers.terrain,
+    };
+    ctx.abilities[foe] = foeAbility;
+    ctx.holdEffects[foe] = foeItem;
+    ctx.holdEffects[user] = userItem;
+    u32 hp = gBattleMons[user].hp;
+    u8 before = gBattleMons[user].statStages[STAT_DEF];
+    for (u32 slot = 0; slot < MAX_MON_MOVES; slot++)
+    {
+        enum Move move = gBattleMons[foe].moves[slot];
+        if (IsMoveUnusable(slot, move, unusable) || GetMoveEffect(move) != EFFECT_HIT
+         || !IsBattleMovePhysical(move) || GetMovePower(move) < 2
+         || GetMoveStrikeCount(move) > 1 || GetMoveTarget(move) != TARGET_SELECTED)
+            continue;
+
+        s32 priority = GetBattleMovePriority(foe, foeAbility, move);
+        s32 first = GetWhichBattlerFasterArgs(&order, FALSE, foeSpeed, userSpeed, priority, setupPriority);
+        if (first == 0)
+            continue;
+
+        ctx.move = ctx.baseMove = ctx.chosenMove = move;
+        ctx.moveType = GetMoveType(move);
+        ctx.abilities[user] = AI_GetMoldBreakerSanitizedAbility(foe, foeAbility, userAbility, userItem, move);
+        u32 damage = EstimateStatTheftPhysicalDamage(&ctx, before);
+        // If the foe acts first, the boost can only help against the next hit.
+        // Compare two repetitions of this possible attack without predicting
+        // that it will actually be chosen on either turn.
+        u32 damageBeforeSetup = first == 1 ? damage : 0;
+        if (damageBeforeSetup < hp && damageBeforeSetup + damage >= hp
+         && damageBeforeSetup + EstimateStatTheftPhysicalDamage(&ctx, after) < hp)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static bool32 StatTheftSurvivalException(enum BattlerId user, enum BattlerId foe, enum Move setup, u8 after)
+{
+    // The regular scorer may be holding a limited view of the foe's moves.
+    // Use its saved real values only inside this experimental evaluation.
+    struct BattlePokemon *mon = &gBattleMons[foe];
+    const typeof(gAiThinkingStruct->saved[foe]) *saved = &gAiThinkingStruct->saved[foe];
+    if (!saved->saved)
+        return DefenseBoostCanBuyAnAction(user, foe, setup, after);
+
+    u16 moves[MAX_MON_MOVES];
+    enum Ability ability = mon->ability;
+    u16 item = mon->item;
+    memcpy(moves, mon->moves, sizeof(moves));
+    memcpy(mon->moves, saved->moves, sizeof(moves));
+    mon->ability = saved->ability;
+    mon->item = saved->heldItem;
+    bool32 survives = DefenseBoostCanBuyAnAction(user, foe, setup, after);
+    memcpy(mon->moves, moves, sizeof(moves));
+    mon->ability = ability;
+    mon->item = item;
+    return survives;
+}
+
 s32 GetSelfStatChangeScore(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move)
 {
     s32 tempScore = 0;
@@ -6492,7 +6606,9 @@ s32 GetSelfStatChangeScore(enum BattlerId battlerAtk, enum BattlerId battlerDef,
                     s32 gain = min(stage, MAX_STAT_STAGE - before);
                     s32 exposed = max(0, gain - max(0, DEFAULT_STAT_STAGE - before));
                     // Spectral Thief removes the positive stages before dealing damage.
-                    if (exposed > 0)
+                    if (exposed > 0
+                     && !(FRONTIER_AI_STAT_THEFT_SURVIVAL
+                       && StatTheftSurvivalException(battlerAtk, battlerDef, move, before + gain)))
                         gainScore -= (max(gainScore, 0) + max(gainScore, WEAK_EFFECT)) * exposed / gain;
                 }
                 tempScore += gainScore;

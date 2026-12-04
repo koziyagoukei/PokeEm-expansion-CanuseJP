@@ -18,6 +18,11 @@
 #define FRONTIER_AI_OBSERVED_STAT_THEFT FALSE
 #endif
 
+// Experimental survival exception to the observed stat-theft penalty.
+#ifndef FRONTIER_AI_STAT_THEFT_SURVIVAL
+#define FRONTIER_AI_STAT_THEFT_SURVIVAL FALSE
+#endif
+
 // Independent singles experiment for Protect and active Max Guard scoring.
 #ifndef FRONTIER_AI_TACTICAL_PROTECT
 #define FRONTIER_AI_TACTICAL_PROTECT FALSE
