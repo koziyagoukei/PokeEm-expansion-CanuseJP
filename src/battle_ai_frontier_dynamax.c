@@ -335,11 +335,12 @@ static bool32 HasUncertainMoveExecution(enum BattlerId battler, enum Ability abi
 static bool32 EveryLegalMoveThreatensDynamax(enum BattlerId user, enum BattlerId foe,
                                            const u16 speeds[2], s32 maxPriority, u32 hp)
 {
-    // The other trainer can choose a different action. A switch or a new gimmick
-    // can invalidate the matchup, available slots, and effective priorities.
+    // A new gimmick can invalidate the available slots and effective priorities.
     if (GetActiveGimmick(foe) != GIMMICK_NONE || GetUsableGimmickMask(foe))
         return FALSE;
-    if (CanBattlerSwitch(foe)
+    // The switch experiment evaluates the current matchup even when the foe
+    // could leave. It makes no prediction about the replacement.
+    if (!FRONTIER_AI_ALLOW_SWITCH_ALTERNATIVES && CanBattlerSwitch(foe)
      && (GetBattlerHoldEffect(foe) == HOLD_EFFECT_SHED_SHELL
       || (CanBattlerEscape(foe) && !IsAbilityPreventingEscape(foe))))
         return FALSE;
@@ -362,10 +363,14 @@ static bool32 EveryLegalMoveThreatensDynamax(enum BattlerId user, enum BattlerId
         if (IsMoveUnusable(slot, move, unusable))
             continue;
 
-        // Status moves give no guaranteed attack. In particular, an empty
-        // candidate set may mean Struggle and is not a proven threat.
+        // This experiment evaluates the consequences if the foe attacks.
+        // A status-only or empty candidate set cannot establish a threat.
         if (IsBattleMoveStatus(move))
-            return FALSE;
+        {
+            if (!FRONTIER_AI_ALLOW_STATUS_ALTERNATIVES)
+                return FALSE;
+            continue;
+        }
 
         s32 priority = GetBattleMovePriority(foe, foeAbility, move);
         if (GetWhichBattlerFasterArgs(&order, FALSE, speeds[foe], speeds[user], priority, maxPriority) != 1)

@@ -13,6 +13,14 @@
 #define FRONTIER_AI_DOOMED_DYNAMAX FALSE
 #endif
 
+// Optional alternatives in the doomed Dynamax experiment.
+#ifndef FRONTIER_AI_ALLOW_STATUS_ALTERNATIVES
+#define FRONTIER_AI_ALLOW_STATUS_ALTERNATIVES FALSE
+#endif
+#ifndef FRONTIER_AI_ALLOW_SWITCH_ALTERNATIVES
+#define FRONTIER_AI_ALLOW_SWITCH_ALTERNATIVES FALSE
+#endif
+
 // Independent singles experiment for recently observed stat theft.
 #ifndef FRONTIER_AI_OBSERVED_STAT_THEFT
 #define FRONTIER_AI_OBSERVED_STAT_THEFT FALSE
