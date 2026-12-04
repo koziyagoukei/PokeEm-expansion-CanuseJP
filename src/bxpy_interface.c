@@ -1644,28 +1644,28 @@ static void BXPY_PrintHelpBarText(enum BXPYWindows windowId)
     bool32 isMultiBattle = BXPY_BattleGreaterThanTwoTrainers();
     bool32 hasSelectedEnough = BXPY_HasSelectedEnough();
 
-    StringCopy(gStringVar4, COMPOUND_STRING(""));
+    StringCopy(gStringVar4, COMPOUND_STRING("{JPN}"));
 
     if (hasSelectedEnough)
     {
-        StringAppend(gStringVar4, COMPOUND_STRING("{START_BUTTON} Start Battle"));
+        StringAppend(gStringVar4, COMPOUND_STRING("{START_BUTTON} 対戦開始"));
     }
     else
     {
         u32 pickSize = BXPY_GetPickSize();
         ConvertIntToDecimalStringN(gStringVar1,pickSize,STR_CONV_MODE_LEFT_ALIGN,CountDigits(pickSize));
-        StringAppend(gStringVar4, COMPOUND_STRING("Select {STR_VAR_1} Pokemon."));
+        StringAppend(gStringVar4, COMPOUND_STRING("{STR_VAR_1}ひき えらぶ"));
     }
 
     if ((!onEnemy) && (!isPartnerPage))
-        StringAppend(gStringVar4,COMPOUND_STRING(" {A_BUTTON} Select"));
+        StringAppend(gStringVar4, COMPOUND_STRING(" {A_BUTTON} 選択"));
     else if (isOTSOn == TRUE)
-        StringAppend(gStringVar4,COMPOUND_STRING(" {A_BUTTON} Summary"));
+        StringAppend(gStringVar4, COMPOUND_STRING(" {A_BUTTON} 強さ"));
 
     if ((isMultiBattle == TRUE) && (!isPartnerPage))
-        StringAppend(gStringVar4,COMPOUND_STRING(" {SELECT_BUTTON} See Partners"));
+        StringAppend(gStringVar4, COMPOUND_STRING(" {SELECT_BUTTON} 味方"));
     else if ((isMultiBattle == TRUE) && (isPartnerPage == TRUE))
-        StringAppend(gStringVar4,COMPOUND_STRING(" {SELECT_BUTTON} See {PLAYER}"));
+        StringAppend(gStringVar4, COMPOUND_STRING(" {SELECT_BUTTON} 自分"));
 
     StringExpandPlaceholders(gStringVar2,gStringVar4);
 
@@ -1885,9 +1885,9 @@ void BXPY_InitializeAndSaveCallback(u32 bringSize, u32 pickSize, u32 battleFlags
     SetMainCallback2(BXPY_SetupCallback);
 }
 
-static const u8 sText_RemoveMenu[] = _("Remove\nSummary\nCancel");
-static const u8 sText_AddMenu[] = _("Add\nSummary\nCancel");
-static const u8 sText_FullMenu[] = _("Summary\nCancel");
+static const u8 sText_RemoveMenu[] = _("{JPN}はずす\nつよさをみる\nやめる");
+static const u8 sText_AddMenu[] = _("{JPN}さんかする\nつよさをみる\nやめる");
+static const u8 sText_FullMenu[] = _("{JPN}つよさをみる\nやめる");
 
 static bool8 BXPY_IsCursorOnSelectedMon(void)
 {

@@ -4169,17 +4169,19 @@ static void PrintExpPointsNextLevel(void)
     else
         ConvertIntToDecimalStringN(StringCopy(gStringVar1, COMPOUND_STRING("{ENG}")), sum->exp, STR_CONV_MODE_RIGHT_ALIGN, 7);
     x = GetStringRightAlignXOffset(FONT_NORMAL, gStringVar1, 42) + 2;
-    PrintTextOnWindow(windowId, gStringVar1, x, 1, 0, 0);
+    // Upload the EXP window only once both rows have been drawn.
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
+    AddTextPrinterParameterized4(windowId, FONT_NORMAL, x, 1, 0, 0, sTextColors[0], TEXT_SKIP_DRAW, gStringVar1);
 
     // The second label follows the Pokemon shown (the labels are drawn once per summary)
     FillWindowPixelRect(PSS_LABEL_WINDOW_POKEMON_SKILLS_EXP, PIXEL_FILL(0), 0, 16, 88, 16);
     PrintTextOnWindow(PSS_LABEL_WINDOW_POKEMON_SKILLS_EXP, shadow ? COMPOUND_STRING("{JPN}ハートゲージ") : gText_NextLv, 6, 17, 0, 1);
-    CopyWindowToVram(PSS_LABEL_WINDOW_POKEMON_SKILLS_EXP, COPYWIN_GFX);
     if (shadow)
     {
         // Right-aligned with the EXP digits above (they end at 44 of the window's 48 px; the frame is past them)
         DrawShadowHeartGauge(windowId, &sMonSummaryScreen->currentMon,
                              44 - (SHADOW_GAUGE_BARS * SUMMARY_HEART_BAR_WIDTH + (SHADOW_GAUGE_BARS - 1) * SUMMARY_HEART_BAR_GAP), 22);
+        CopyWindowToVram(windowId, COPYWIN_GFX);
         return;
     }
 

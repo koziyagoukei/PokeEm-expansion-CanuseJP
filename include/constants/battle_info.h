@@ -314,6 +314,7 @@ enum BattleInfoLabels
     INFO_ATK_DEF_SWAPPED,
     INFO_FLASH_FIRE,
     INFO_MICLE_BERRY,
+    INFO_DARKNESS,
     INFO_COUNT
 };
 

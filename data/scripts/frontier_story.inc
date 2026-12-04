@@ -12,7 +12,7 @@ FrontierStory_EventScript_Return::
 FrontierStory_EventScript_ChooseReleaseParty::
 	special SavePlayerParty
 	fadescreen FADE_TO_BLACK
-	special ChooseHalfPartyForBattle
+	choosepartyforbattle 3
 	goto_if_ne VAR_RESULT, FALSE, FrontierStory_EventScript_ReduceReleaseParty
 	special LoadPlayerParty
 	return

@@ -63,27 +63,24 @@ DebugBXPY_Text_0:
 	.string "yes$"
 
 BXPY_Script_CheckErrors_Text_0:
-	.string "You have too many Pokemon in your\n"
-	.string "party. You cannot have more than\l"
-	.string "{STR_VAR_1}.$"
+	.string "{JPN}手持ちの ポケモンが 多すぎます\n"
+	.string "{STR_VAR_1}ひきまでに してください！$"
 
 BXPY_Script_CheckErrors_Text_1:
-	.string "You must have {STR_VAR_1} healthy\n"
-	.string "Pokemon in your party to battle!$"
+	.string "{JPN}たたかえる ポケモンを\n"
+	.string "{STR_VAR_1}ひき 連れてきて ください！$"
 
 BXPY_Script_CheckErrors_Text_2:
-	.string "All of the Pokemon in your party must be\n"
-	.string "of unique species.\l"
-	.string "{STR_VAR_1}\l"
-	.string "appear more than once.$"
+	.string "{JPN}同じ 種類の ポケモンは\n"
+	.string "参加できません\p"
+	.string "重複: {STR_VAR_1}$"
 
 BXPY_Script_CheckErrors_Text_3:
-	.string "All of the held items in your party must\n"
-	.string "be unique.\l"
-	.string "{STR_VAR_1}\l"
-	.string "appear more than once.$"
+	.string "{JPN}同じ 道具を 持たせることは\n"
+	.string "できません\p"
+	.string "重複: {STR_VAR_1}$"
 
 BXPY_Script_CheckErrors_Text_4:
-	.string "Some Pokemon are restricted from\n"
-	.string "entering. You cannot bring\l"
-	.string "{STR_VAR_1}.$"
+	.string "{JPN}以下の ポケモンは\n"
+	.string "参加できません\p"
+	.string "{STR_VAR_1}$"

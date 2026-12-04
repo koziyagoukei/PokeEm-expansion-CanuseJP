@@ -333,39 +333,6 @@
 #define VARS_END                                         0x40FF
 #define VARS_COUNT                                       (VARS_END - VARS_START + 1)
 
-// FRLG vars
-#define VAR_MASSAGE_COOLDOWN_STEP_COUNTER   0
-#define VAR_ELEVATOR_FLOOR                  0
-#define VAR_RESORT_GORGEOUS_REQUESTED_MON   0
-#define VAR_RESORT_GORGEOUS_REWARD          0
-#define VAR_RESORT_GOREGEOUS_STEP_COUNTER   0
-#define VAR_TRAINER_CARD_MON_ICON_TINT_IDX  0
-#define VAR_TRAINER_CARD_MON_ICON_1         0
-#define VAR_TRAINER_CARD_MON_ICON_2         0
-#define VAR_TRAINER_CARD_MON_ICON_3         0
-#define VAR_TRAINER_CARD_MON_ICON_4         0
-#define VAR_TRAINER_CARD_MON_ICON_5         0
-#define VAR_TRAINER_CARD_MON_ICON_6         0
-#define VAR_HERACROSS_SIZE_RECORD           0
-#define VAR_MAGIKARP_SIZE_RECORD            0
-#define VAR_HOF_BRAG_STATE                  0
-#define VAR_EGG_BRAG_STATE                  0
-#define VAR_LINK_WIN_BRAG_STATE             0
-#define VAR_RENEWABLE_ITEM_STEP_COUNTER     0
-
-#define VAR_MAP_SCENE_PALLET_TOWN_OAK                        0
-#define VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB         0
-#define VAR_MAP_SCENE_PALLET_TOWN_RIVALS_HOUSE               0
-#define VAR_MAP_SCENE_VIRIDIAN_CITY_MART                     0
-#define VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN                  0
-#define VAR_MAP_SCENE_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB  0
-#define VAR_MAP_SCENE_ROUTE16                                0
-#define VAR_MAP_SCENE_ROUTE22                                0
-#define VAR_MAP_SCENE_INDIGO_PLATEAU_EXTERIOR                0
-#define VAR_MAP_SCENE_POKEMON_LEAGUE                         0
-#define VAR_MAP_SCENE_TRAINER_TOWER                          0
-#define VAR_MAP_SCENE_POKEMON_CENTER_TEALA                   0
-
 #endif
 
 #define SPECIAL_VARS_START            0x8000
@@ -638,8 +605,6 @@
 #define VAR_0x40FF                 0x40FF
 #define VAR_MON_BOX_ID_FRLG        0x8010
 #define VAR_MON_BOX_POS_FRLG       0x8011
-#define VAR_TEXT_COLOR             0x8012
-#define VAR_PREV_TEXT_COLOR        0x8013
 #define VAR_0x8014                 0x8014 // Unknown/unused
 
 #endif // GUARD_CONSTANTS_VARS_H

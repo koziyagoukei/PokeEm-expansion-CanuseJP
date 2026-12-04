@@ -161,6 +161,23 @@ SINGLE_BATTLE_TEST("Booster Energy activates Quark Drive and increases highest s
     }
 }
 
+SINGLE_BATTLE_TEST("Booster Energy lets Speed-boosted Iron Treads move first")
+{
+    enum Item item;
+    PARAMETRIZE { item = ITEM_NONE; }
+    PARAMETRIZE { item = ITEM_BOOSTER_ENERGY; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Speed(110); HP(1); }
+        OPPONENT(SPECIES_IRON_TREADS) { Attack(80); Defense(80); Speed(90); SpAttack(80); SpDefense(80); Ability(ABILITY_QUARK_DRIVE); Item(item); HP(1); }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SCRATCH); MOVE(opponent, MOVE_SCRATCH); }
+    } THEN {
+        EXPECT_EQ(player->hp, item == ITEM_BOOSTER_ENERGY ? 0 : 1);
+        EXPECT_EQ(opponent->hp, item == ITEM_BOOSTER_ENERGY ? 1 : 0);
+    }
+}
+
 SINGLE_BATTLE_TEST("Booster Energy's Quark Drive boost is preserved when terrain changes")
 {
     GIVEN {

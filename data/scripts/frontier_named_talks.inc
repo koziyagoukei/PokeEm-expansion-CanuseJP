@@ -1,12 +1,13 @@
 @ Cured Brains and guests meeting on the Frontier's squares once all of a group are cured
 @ (NAMED_TALK_*, see src/data/frontier_named_talks.h). Talked to, they talk among themselves once
 @ and go on their way.
+@ Use a hardware fade to preserve the field palette when returning to the same map.
 
 NamedTalk_EventScript_MagmaAquaLeaders::
 	lockall
 	msgbox NamedTalk_Text_MagmaAquaLeaders, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_LEADERS_MAXIE
 	removeobject LOCALID_TALK_LEADERS_ARCHIE
 	setvar VAR_0x8004, NAMED_TALK_MAGMA_AQUA_LEADERS
@@ -16,7 +17,7 @@ NamedTalk_EventScript_MagmaAdmins::
 	lockall
 	msgbox NamedTalk_Text_MagmaAdmins, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_MAGMA_TABITHA
 	removeobject LOCALID_TALK_MAGMA_COURTNEY
 	setvar VAR_0x8004, NAMED_TALK_MAGMA_ADMINS
@@ -26,7 +27,7 @@ NamedTalk_EventScript_AquaAdmins::
 	lockall
 	msgbox NamedTalk_Text_AquaAdmins, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_AQUA_MATT
 	removeobject LOCALID_TALK_AQUA_SHELLY
 	setvar VAR_0x8004, NAMED_TALK_AQUA_ADMINS
@@ -36,7 +37,7 @@ NamedTalk_EventScript_StevenWallace::
 	lockall
 	msgbox NamedTalk_Text_StevenWallace, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_FRIENDS_STEVEN
 	removeobject LOCALID_TALK_FRIENDS_WALLACE
 	setvar VAR_0x8004, NAMED_TALK_STEVEN_WALLACE
@@ -46,7 +47,7 @@ NamedTalk_EventScript_JuanWallace::
 	lockall
 	msgbox NamedTalk_Text_JuanWallace, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_MENTOR_JUAN
 	removeobject LOCALID_TALK_MENTOR_WALLACE
 	setvar VAR_0x8004, NAMED_TALK_JUAN_WALLACE
@@ -56,7 +57,7 @@ NamedTalk_EventScript_NormanWally::
 	lockall
 	msgbox NamedTalk_Text_NormanWally, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_NORMAN
 	removeobject LOCALID_TALK_WALLY
 	setvar VAR_0x8004, NAMED_TALK_NORMAN_WALLY
@@ -66,7 +67,7 @@ NamedTalk_EventScript_Winstrates::
 	lockall
 	msgbox NamedTalk_Text_Winstrates, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_WINSTRATE_VICTOR
 	removeobject LOCALID_TALK_WINSTRATE_VICTORIA
 	removeobject LOCALID_TALK_WINSTRATE_VIVI
@@ -79,7 +80,7 @@ NamedTalk_EventScript_EliteFour::
 	lockall
 	msgbox NamedTalk_Text_EliteFour, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_E4_SIDNEY
 	removeobject LOCALID_TALK_E4_PHOEBE
 	removeobject LOCALID_TALK_E4_GLACIA
@@ -91,7 +92,7 @@ NamedTalk_EventScript_BrandonSteven::
 	lockall
 	msgbox NamedTalk_Text_BrandonSteven, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_EXPLORERS_BRANDON
 	removeobject LOCALID_TALK_EXPLORERS_STEVEN
 	setvar VAR_0x8004, NAMED_TALK_BRANDON_STEVEN
@@ -101,7 +102,7 @@ NamedTalk_EventScript_AnabelTucker::
 	lockall
 	msgbox NamedTalk_Text_AnabelTucker, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_STARS_ANABEL
 	removeobject LOCALID_TALK_STARS_TUCKER
 	setvar VAR_0x8004, NAMED_TALK_ANABEL_TUCKER
@@ -111,7 +112,7 @@ NamedTalk_EventScript_SpenserGreta::
 	lockall
 	msgbox NamedTalk_Text_SpenserGreta, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_ELDERS_SPENSER
 	removeobject LOCALID_TALK_ELDERS_GRETA
 	setvar VAR_0x8004, NAMED_TALK_SPENSER_GRETA
@@ -121,7 +122,7 @@ NamedTalk_EventScript_LucyNoland::
 	lockall
 	msgbox NamedTalk_Text_LucyNoland, MSGBOX_DEFAULT
 	closemessage
-	fadescreen FADE_TO_BLACK
+	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject LOCALID_TALK_QUIET_LUCY
 	removeobject LOCALID_TALK_QUIET_NOLAND
 	setvar VAR_0x8004, NAMED_TALK_LUCY_NOLAND
@@ -130,7 +131,7 @@ NamedTalk_EventScript_LucyNoland::
 @ The screen is dark and the group gone: the talk is not shown again.
 NamedTalk_EventScript_GoTheirWay:
 	special FrontierStory_FinishNamedTalk
-	fadescreen FADE_FROM_BLACK
+	fadescreenswapbuffers FADE_FROM_BLACK
 	releaseall
 	end
 

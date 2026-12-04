@@ -640,8 +640,6 @@ struct BattleStruct
     u8 runTries;
     u8 safariGoNearCounter;
     u8 safariPkblThrowCounter;
-    u8 safariBaitThrowCounter;
-    u8 safariRockThrowCounter;
     u8 safariEscapeFactor;
     u8 safariCatchFactor;
     u8 linkBattleVsSpriteId_V; // The letter "V"

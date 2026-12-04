@@ -661,6 +661,11 @@ static const struct BattleInfoEffectData sBattleInfoEffects[INFO_COUNT] =
         COMPOUND_STRING("{JPN}らんきりゅう"),
         COMPOUND_STRING("{JPN}ひこうタイプの 弱点が なくなる")
     },
+    [INFO_DARKNESS] =
+    {
+        COMPOUND_STRING("{JPN}くらやみ"),
+        COMPOUND_STRING("{JPN}ダークポケモン以外は 毎ターン ダメージを 受ける")
+    },
     [INFO_PSYCHIC_TERRAIN] =
     {
         COMPOUND_STRING("{JPN}サイコフィールド"),
@@ -1896,7 +1901,7 @@ static void Detail_DisplayMonGender(struct PrintText text, struct Pokemon *mon, 
 static void Detail_DisplayMonLevel(struct PrintText text, struct Pokemon *mon, s32 levelX)
 {
     u32 level = GetMonData(mon, MON_DATA_LEVEL);
-    u8 levelText[2] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 };
+    u8 levelText[2 + 3 + 1] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 };
     ConvertIntToDecimalStringN(levelText + 2, level, STR_CONV_MODE_LEFT_ALIGN, 3);
 
     text.font = FONT_SMALL;
@@ -2483,7 +2488,7 @@ static enum BattleInfoLabels GetStatusEffectFromWeather(void)
     case BATTLE_WEATHER_SNOW:          return INFO_SNOW;
     case BATTLE_WEATHER_FOG:           return INFO_FOG;
     case BATTLE_WEATHER_STRONG_WINDS:  return INFO_STRONG_WINDS;
-    case BATTLE_WEATHER_DARKNESS:
+    case BATTLE_WEATHER_DARKNESS:      return INFO_DARKNESS;
     case BATTLE_WEATHER_COUNT:         return INFO_NONE;
     }
 

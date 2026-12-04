@@ -535,9 +535,18 @@ Debug_EventScript_Mining_Minigame::
 	end
 
 Debug_EventScript_Steven_Multi::
-	call MossdeepCity_SpaceCenter_2F_EventScript_ChoosePartyForMultiBattle
+	special SavePlayerParty
+	fadescreen FADE_TO_BLACK
+	choosepartyforbattle 3
+	goto_if_eq VAR_RESULT, FALSE, Debug_EventScript_Steven_Multi_End
+	multi_2_vs_2 TRAINER_MAXIE_MOSSDEEP, Debug_Text_Steven_Multi_Over, TRAINER_TABITHA_MOSSDEEP, Debug_Text_Steven_Multi_Over, PARTNER_STEVEN
+Debug_EventScript_Steven_Multi_End:
+	special LoadPlayerParty
 	release
 	end
+
+Debug_Text_Steven_Multi_Over:
+	.string "{JPN}まけてしまった！$"
 
 Debug_EventScript_WallyTutorial::
 	special SavePlayerParty

@@ -89,10 +89,6 @@
 #include "constants/villa_shop.h"
 #include "constants/bxpy.h"
 
-#define NPC_TEXT_COLOR_MALE    0
-#define NPC_TEXT_COLOR_FEMALE  1
-#define NPC_TEXT_COLOR_NEUTRAL 2
-
 	.include "asm/macros.inc"
 	.include "asm/macros/event.inc"
 	.include "constants/constants.inc"

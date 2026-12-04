@@ -96,7 +96,7 @@ MoveRelearner_EventScript_ForgetMove:
 	goto_if_eq VAR_RESULT, 0, MoveRelearner_EventScript_NoPkmn
 	msgbox MoveRelearner_Text_ChoosePkmn, MSGBOX_DEFAULT
 	special ChoosePartyMon
-	goto_if_eq VAR_0x8004, PARTY_NOTHING_CHOSEN, MoveRelearner_EventScript_AnythingElse
+	goto_if_ge VAR_0x8004, PARTY_SIZE, MoveRelearner_EventScript_AnythingElse
 	special IsSelectedMonEgg
 	goto_if_eq VAR_RESULT, TRUE, MoveRelearner_EventScript_CantForgetMove
 	special GetNumMovesSelectedMonHas

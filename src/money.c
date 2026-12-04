@@ -129,34 +129,20 @@ void SubtractMoneyFromVar0x8005(void)
 
 void PrintMoneyAmountInMoneyBox(u8 windowId, int amount, u8 speed)
 {
-    PrintMoneyAmount(windowId, CalculateMoneyTextHorizontalPosition(amount), 1, amount, speed);
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    // The money label is a separate sprite that overlaps the left of the box.
+    PrintMoneyAmount(windowId, 28, 1, amount, speed);
 }
 
-static u32 CalculateLeadingSpacesForMoney(u32 numDigits)
+void PrintMoneyAmount(u8 windowId, u8 left, u8 y, int amount, u8 speed)
 {
-    u32 leadingSpaces = CountDigits(INT_MAX) - StringLength(gStringVar1);
-    return (numDigits > 8) ? leadingSpaces : leadingSpaces - 2;
-}
+    ConvertIntToDecimalStringN(gStringVar1, amount, STR_CONV_MODE_LEFT_ALIGN, CountDigits(amount));
+    StringExpandPlaceholders(gStringVar4, gText_PokedollarVar1);
 
-void PrintMoneyAmount(u8 windowId, u8 x, u8 y, int amount, u8 speed)
-{
-    u8 *txtPtr = gStringVar4;
-    u32 numDigits = CountDigits(amount);
-    u32 maxDigits = (numDigits > 6) ? MAX_MONEY_DIGITS: 6;
-    u32 leadingSpaces;
-
-    ConvertIntToDecimalStringN(gStringVar1, amount, STR_CONV_MODE_LEFT_ALIGN, maxDigits);
-
-    leadingSpaces = CalculateLeadingSpacesForMoney(numDigits);
-
-    while (leadingSpaces-- > 0)
-        *(txtPtr++) = CHAR_SPACER;
-
-    StringExpandPlaceholders(txtPtr, gText_PokedollarVar1);
-
-    if (numDigits > 8)
-        PrependFontIdToFit(gStringVar4, txtPtr + 1 + numDigits, FONT_NORMAL, 54);
-    AddTextPrinterParameterized(windowId, FONT_NORMAL, gStringVar4, x, y, speed, NULL);
+    s32 right = WindowWidthPx(windowId) - 2;
+    u32 font = GetFontIdToFit(gStringVar4, FONT_NORMAL, 0, max(0, right - left));
+    u32 x = max(left, right - GetStringWidth(font, gStringVar4, 0));
+    AddTextPrinterParameterized(windowId, font, gStringVar4, x, y, speed, NULL);
 }
 
 void PrintMoneyAmountInMoneyBoxWithBorder(u8 windowId, u16 tileStart, u8 pallete, int amount)
@@ -168,11 +154,6 @@ void PrintMoneyAmountInMoneyBoxWithBorder(u8 windowId, u16 tileStart, u8 pallete
 void ChangeAmountInMoneyBox(int amount)
 {
     PrintMoneyAmountInMoneyBox(sMoneyBoxWindowId, amount, 0);
-}
-
-u32 CalculateMoneyTextHorizontalPosition(u32 amount)
-{
-    return (CountDigits(amount) > 8) ? 22 : 14;
 }
 
 void DrawMoneyBox(int amount, u8 x, u8 y)
