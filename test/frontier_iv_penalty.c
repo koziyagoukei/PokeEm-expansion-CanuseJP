@@ -5,6 +5,7 @@
 #include "pokemon.h"
 #include "test/test.h"
 #include "constants/battle_frontier.h"
+#include "constants/battle_frontier_mons.h"
 #include "constants/battle_pike.h"
 
 static void SetStreak(u32 facility, u16 streak, u32 mode, u32 level)
@@ -220,4 +221,27 @@ TEST("Frontier IV penalty: Factory restores original IVs before rental exchange 
     Test_RestoreFactoryOpponentIVs();
     for (u32 slot = 0; slot < FRONTIER_PARTY_SIZE; slot++)
         EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][slot], MON_DATA_ATK_IV), 31);
+}
+
+TEST("Frontier IV penalty: the Factory's early rounds can make opposing Infernape slower than rented Galarian Darmanitan")
+{
+    u16 streak, opponentSpeed;
+    PARAMETRIZE { streak = 0; opponentSpeed = 159; }
+    PARAMETRIZE { streak = 2 * FRONTIER_STAGES_PER_CHALLENGE; opponentSpeed = 165; }
+    PARAMETRIZE { streak = 6 * FRONTIER_STAGES_PER_CHALLENGE; opponentSpeed = 176; }
+
+    struct Pokemon *player = &gParties[B_TRAINER_PLAYER][0];
+    struct Pokemon *opponent = &gParties[B_TRAINER_OPPONENT_A][0];
+    SetUpChallenge(FRONTIER_FACILITY_FACTORY, streak, FRONTIER_MODE_SINGLES, FRONTIER_LVL_50);
+    FlagClear(FLAG_FRONTIER_ALLOW_BANNED_SPECIES);
+    CreateFacilityMon(&gBattleFrontierMons[FRONTIER_MON_DARMANITAN_GALAR_STANDARD_2], 50, 31, 1234, FLAG_FRONTIER_MON_FACTORY, player);
+    CreateFacilityMon(&gBattleFrontierMons[FRONTIER_MON_INFERNAPE_3], 50, 31, 1234, FLAG_FRONTIER_MON_FACTORY, opponent);
+    EXPECT_EQ(GetMonData(player, MON_DATA_SPEED), 161);
+    EXPECT_EQ(GetMonData(opponent, MON_DATA_SPEED), 176);
+
+    Test_ApplyFrontierOpponentIVPenalty();
+    EXPECT_EQ(GetMonData(player, MON_DATA_SPEED), 161);
+    EXPECT_EQ(GetMonData(opponent, MON_DATA_SPEED), opponentSpeed);
+    Test_RestoreFactoryOpponentIVs();
+    EXPECT_EQ(GetMonData(opponent, MON_DATA_SPEED), 176);
 }
