@@ -1,10 +1,12 @@
 #include "global.h"
 #include "battle.h"
+#include "main.h"
 #include "palette.h"
 #include "pokemon.h"
 #include "pokemon_animation.h"
 #include "sprite.h"
 #include "task.h"
+#include "test/battle.h"
 #include "test_runner.h"
 #include "trig.h"
 #include "util.h"
@@ -509,7 +511,7 @@ static void Task_HandleMonAnimation(u8 taskId)
         for (i = 2; i < ARRAY_COUNT(sprite->data); i++)
             sprite->data[i] = 0;
 
-        if (gTestRunnerHeadless)
+        if (gTestRunnerHeadless && !gBattleTestRunnerState->forceMoveAnim)
             sprite->callback = WaitAnimEnd;
         else
             sprite->callback = sMonAnimFunctions[gTasks[taskId].tAnimId];
@@ -526,7 +528,7 @@ static void Task_HandleMonAnimation(u8 taskId)
         // Task_HandleMonAnimation handles more than just KO animations,
         // but if the counter is non-zero then only KO animations are running.
         // This assumption is not checked.
-        if (gBattleStruct->battlerKOAnimsRunning > 0)
+        if (gMain.inBattle && gBattleStruct != NULL && gBattleStruct->battlerKOAnimsRunning > 0)
             gBattleStruct->battlerKOAnimsRunning--;
         DestroyTask(taskId);
     }
@@ -538,6 +540,14 @@ void LaunchAnimationTaskForFrontSprite(struct Sprite *sprite, enum AnimFunctionI
     gTasks[taskId].tPtrHi = (u32)(sprite) >> 16;
     gTasks[taskId].tPtrLo = (u32)(sprite);
     gTasks[taskId].tAnimId = frontAnimId;
+}
+
+void CancelMonAnimationTask(struct Sprite *sprite)
+{
+    for (u32 taskId = 0; taskId < NUM_TASKS; taskId++)
+        if (gTasks[taskId].isActive && gTasks[taskId].func == Task_HandleMonAnimation
+            && ANIM_SPRITE(taskId) == sprite)
+            DestroyTask(taskId);
 }
 
 void StartMonSummaryAnimation(struct Sprite *sprite, enum AnimFunctionIDs frontAnimId)
@@ -3164,6 +3174,8 @@ static void Anim_RapidHorizontalHops(struct Sprite *sprite)
     TryFlipX(sprite);
     if (sprite->data[2] > 2048)
     {
+        sprite->x2 = 0;
+        sprite->y2 = 0;
         sprite->callback = WaitAnimEnd;
         sprite->data[6] = 0;
     }

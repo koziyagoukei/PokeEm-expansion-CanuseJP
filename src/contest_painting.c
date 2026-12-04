@@ -42,38 +42,19 @@ static void PrintContestPaintingCaption(u8, u8);
 static void VBlankCB_ContestPainting(void);
 static void _InitContestMonPixels(u8 *spriteGfx, u16 *palette, u16 (*destPixels)[64][64]);
 
-const u8 gContestHallPaintingCaption[] = _("{STR_VAR_1}\n{STR_VAR_2}'s {STR_VAR_3}");
+const u8 gContestHallPaintingCaption[] = _("{JPN}{STR_VAR_1}\n{STR_VAR_2} の {STR_VAR_3}");
 
 static const u16 sPictureFramePalettes[]          = INCGFX_U16("graphics/picture_frame/bg.pal", ".gbapal");
-static const u32 sPictureFrameTiles_Cool[]        = INCGFX_U32("graphics/picture_frame/cool.png", ".4bpp.smol");
-static const u32 sPictureFrameTiles_Beauty[]      = INCGFX_U32("graphics/picture_frame/beauty.png", ".4bpp.smol");
-static const u32 sPictureFrameTiles_Cute[]        = INCGFX_U32("graphics/picture_frame/cute.png", ".4bpp.smol");
-static const u32 sPictureFrameTiles_Smart[]       = INCGFX_U32("graphics/picture_frame/smart.png", ".4bpp.smol");
-static const u32 sPictureFrameTiles_Tough[]       = INCGFX_U32("graphics/picture_frame/tough.png", ".4bpp.smol");
 static const u32 sPictureFrameTiles_HallLobby[]   = INCGFX_U32("graphics/picture_frame/lobby.png", ".4bpp.smol", "-num_tiles 86 -Wnum_tiles");
-static const u32 sPictureFrameTilemap_Cool[]      = INCGFX_U32("graphics/picture_frame/cool_map.bin", ".smolTM");
-static const u32 sPictureFrameTilemap_Beauty[]    = INCGFX_U32("graphics/picture_frame/beauty_map.bin", ".smolTM");
-static const u32 sPictureFrameTilemap_Cute[]      = INCGFX_U32("graphics/picture_frame/cute_map.bin", ".smolTM");
-static const u32 sPictureFrameTilemap_Smart[]     = INCGFX_U32("graphics/picture_frame/smart_map.bin", ".smolTM");
-static const u32 sPictureFrameTilemap_Tough[]     = INCGFX_U32("graphics/picture_frame/tough_map.bin", ".smolTM");
 static const u32 sPictureFrameTilemap_HallLobby[] = INCGFX_U32("graphics/picture_frame/lobby_map.bin", ".smolTM");
-
-static const u8 *const sContestCategoryNames_Unused[] =
-{
-    [CONTEST_CATEGORY_COOL]   = COMPOUND_STRING("COOLNESS"),
-    [CONTEST_CATEGORY_BEAUTY] = COMPOUND_STRING("BEAUTY"),
-    [CONTEST_CATEGORY_CUTE]   = COMPOUND_STRING("CUTENESS"),
-    [CONTEST_CATEGORY_SMART]  = COMPOUND_STRING("SMARTNESS"),
-    [CONTEST_CATEGORY_TOUGH]  = COMPOUND_STRING("TOUGHNESS"),
-};
 
 static const u8 *const sContestRankNames[] =
 {
-    [CONTEST_RANK_NORMAL] = COMPOUND_STRING("NORMAL RANK"),
-    [CONTEST_RANK_SUPER]  = COMPOUND_STRING("SUPER RANK"),
-    [CONTEST_RANK_HYPER]  = COMPOUND_STRING("HYPER RANK"),
-    [CONTEST_RANK_MASTER] = COMPOUND_STRING("MASTER RANK"),
-    [CONTEST_RANK_LINK]   = COMPOUND_STRING("LINK"),
+    [CONTEST_RANK_NORMAL] = COMPOUND_STRING("{JPN}ノーマルランク"),
+    [CONTEST_RANK_SUPER]  = COMPOUND_STRING("{JPN}スーパーランク"),
+    [CONTEST_RANK_HYPER]  = COMPOUND_STRING("{JPN}ハイパーランク"),
+    [CONTEST_RANK_MASTER] = COMPOUND_STRING("{JPN}マスターランク"),
+    [CONTEST_RANK_LINK]   = COMPOUND_STRING("{JPN}つうしん"),
 };
 
 static const struct BgTemplate sBgTemplates[] =
@@ -102,21 +83,21 @@ static const struct WindowTemplate sWindowTemplate =
 
 static const u8 *const sMuseumCaptions[NUM_PAINTING_CAPTIONS * CONTEST_CATEGORIES_COUNT] =
 {
-    [0 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_COOL]   = COMPOUND_STRING("Nonstop supercool--\nthe inestimable {STR_VAR_1}"),
-    [1 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_COOL]   = COMPOUND_STRING("Hey, there!\nThe good-looking POKEMON {STR_VAR_1}"),
-    [2 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_COOL]   = COMPOUND_STRING("The marvelous, wonderful, and\nvery great {STR_VAR_1}"),
-    [0 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_BEAUTY] = COMPOUND_STRING("This century's last Venus--\nthe beautiful {STR_VAR_1}"),
-    [1 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_BEAUTY] = COMPOUND_STRING("{STR_VAR_1}'s dazzling,\nglittering smile"),
-    [2 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_BEAUTY] = COMPOUND_STRING("POKEMON CENTER's super idol--\nthe incomparable {STR_VAR_1}"),
-    [0 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_CUTE]   = COMPOUND_STRING("The lovely and sweet {STR_VAR_1}"),
-    [1 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_CUTE]   = COMPOUND_STRING("The pretty {STR_VAR_1}'s\nwinning portrait"),
-    [2 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_CUTE]   = COMPOUND_STRING("Give us a wink!\nThe cutie POKEMON {STR_VAR_1}"),
-    [0 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_SMART]  = COMPOUND_STRING("The smartness maestro--\nthe wise POKEMON {STR_VAR_1}"),
-    [1 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_SMART]  = COMPOUND_STRING("{STR_VAR_1}--the one chosen\nabove all POKEMON"),
-    [2 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_SMART]  = COMPOUND_STRING("The excellent {STR_VAR_1}'s\nmoment of elegance"),
-    [0 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_TOUGH]  = COMPOUND_STRING("The powerfully muscular\nspeedster {STR_VAR_1}"),
-    [1 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_TOUGH]  = COMPOUND_STRING("The strong, stronger, and\nstrongest {STR_VAR_1}"),
-    [2 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_TOUGH]  = COMPOUND_STRING("The mighty tough\nhyper POKEMON {STR_VAR_1}"),
+    [0 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_COOL]   = COMPOUND_STRING("{JPN}スーパー クール\nノンストップ {STR_VAR_1}"),
+    [1 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_COOL]   = COMPOUND_STRING("{JPN}グッドルッキン ポケモン {STR_VAR_1}"),
+    [2 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_COOL]   = COMPOUND_STRING("{JPN}マーベラス ワンダフル\nグレート {STR_VAR_1}"),
+    [0 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_BEAUTY] = COMPOUND_STRING("{JPN}こんせいき さいごの ビーナス\nビューティー {STR_VAR_1}"),
+    [1 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_BEAUTY] = COMPOUND_STRING("{JPN}{STR_VAR_1} クンの マブシイ\nキラキラ スマイル"),
+    [2 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_BEAUTY] = COMPOUND_STRING("{JPN}ポケモンセンター の\nスーパー アイドル {STR_VAR_1}"),
+    [0 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_CUTE]   = COMPOUND_STRING("{JPN}ラブリー スウィート {STR_VAR_1} ちゃん"),
+    [1 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_CUTE]   = COMPOUND_STRING("{JPN}プリティー {STR_VAR_1}たんの\nおすまし ショット"),
+    [2 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_CUTE]   = COMPOUND_STRING("{JPN}こっち むいて!\nキュート ポケモン {STR_VAR_1} ちゃん"),
+    [0 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_SMART]  = COMPOUND_STRING("{JPN}かしこさ マエストロ\nワイズ ポケモン {STR_VAR_1}"),
+    [1 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_SMART]  = COMPOUND_STRING("{JPN}えらばれた ポケモン…\nポケモンの なかの ポケモン {STR_VAR_1}"),
+    [2 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_SMART]  = COMPOUND_STRING("{JPN}エクセレント {STR_VAR_1} の\nゆうがな ひととき"),
+    [0 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_TOUGH]  = COMPOUND_STRING("{JPN}パワフル マッスル\nハッスル {STR_VAR_1}"),
+    [1 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_TOUGH]  = COMPOUND_STRING("{JPN}ストロング ストロンガー\nストロンゲスト {STR_VAR_1}"),
+    [2 + NUM_PAINTING_CAPTIONS * CONTEST_CATEGORY_TOUGH]  = COMPOUND_STRING("{JPN}タフネス マイティー\nハイパーポケモン {STR_VAR_1}!"),
 };
 
 static const struct OamData sContestPaintingMonOamData =
@@ -182,7 +163,7 @@ static void ShowContestPainting(void)
         break;
     case 1:
         ResetPaletteFade();
-        DmaFillLarge32(3, 0, (void *)VRAM, VRAM_SIZE, 0x1000);
+        DmaClearLarge32(3, (void *)VRAM, VRAM_SIZE, 0x1000);
         ResetSpriteData();
         gMain.state++;
         break;
@@ -268,15 +249,14 @@ static void PrintContestPaintingCaption(u8 contestType, bool8 isForArtist)
         BufferContestName(gStringVar1, category);
         StringAppend(gStringVar1, gText_Space);
         StringAppend(gStringVar1, sContestRankNames[gContestPaintingWinner->contestRank]);
-        StringCopy(gStringVar2, gContestPaintingWinner->trainerName);
-        ConvertInternationalContestantName(gStringVar2);
-        StringCopy(gStringVar3, gContestPaintingWinner->monName);
+        Contest_CopyDisplayName(gStringVar2, gContestPaintingWinner->trainerName);
+        Contest_CopyDisplayName(gStringVar3, gContestPaintingWinner->monName);
         StringExpandPlaceholders(gStringVar4, gContestHallPaintingCaption);
     }
     else
     {
         // Museum caption
-        StringCopy(gStringVar1, gContestPaintingWinner->monName);
+        Contest_CopyDisplayName(gStringVar1, gContestPaintingWinner->monName);
         StringExpandPlaceholders(gStringVar4, sMuseumCaptions[category]);
     }
 
@@ -397,31 +377,8 @@ static void LoadContestPaintingFrame(u8 contestWinnerId, bool8 isForArtist)
     {
         // Load Artist's frame
         enum ContestCategories category = gContestPaintingWinner->contestCategory / NUM_PAINTING_CAPTIONS;
-        switch (category)
-        {
-        case CONTEST_CATEGORY_COOL:
-            DecompressDataWithHeaderVram(sPictureFrameTiles_Cool, (void *)VRAM);
-            DecompressDataWithHeaderWram(sPictureFrameTilemap_Cool, gContestMonPixels);
-            break;
-        case CONTEST_CATEGORY_BEAUTY:
-            DecompressDataWithHeaderVram(sPictureFrameTiles_Beauty, (void *)VRAM);
-            DecompressDataWithHeaderWram(sPictureFrameTilemap_Beauty, gContestMonPixels);
-            break;
-        case CONTEST_CATEGORY_CUTE:
-            DecompressDataWithHeaderVram(sPictureFrameTiles_Cute, (void *)VRAM);
-            DecompressDataWithHeaderWram(sPictureFrameTilemap_Cute, gContestMonPixels);
-            break;
-        case CONTEST_CATEGORY_SMART:
-            DecompressDataWithHeaderVram(sPictureFrameTiles_Smart, (void *)VRAM);
-            DecompressDataWithHeaderWram(sPictureFrameTilemap_Smart, gContestMonPixels);
-            break;
-        case CONTEST_CATEGORY_TOUGH:
-            DecompressDataWithHeaderVram(sPictureFrameTiles_Tough, (void *)VRAM);
-            DecompressDataWithHeaderWram(sPictureFrameTilemap_Tough, gContestMonPixels);
-            break;
-        default:
-            break;
-        }
+        DecompressDataWithHeaderVram(gContestCategoryInfo[category].paintingTiles, (void *)VRAM);
+        DecompressDataWithHeaderWram(gContestCategoryInfo[category].paintingTilemap, gContestMonPixels);
 
         // Set the background
         for (y = 0; y < 20; y++)
@@ -451,31 +408,8 @@ static void LoadContestPaintingFrame(u8 contestWinnerId, bool8 isForArtist)
     {
         // Load Museum frame
         enum ContestCategories category = gContestPaintingWinner->contestCategory / NUM_PAINTING_CAPTIONS;
-        switch (category)
-        {
-        case CONTEST_CATEGORY_COOL:
-            DecompressDataWithHeaderVram(sPictureFrameTiles_Cool, (void *)VRAM);
-            DecompressDataWithHeaderVram(sPictureFrameTilemap_Cool, (void *)(BG_SCREEN_ADDR(12)));
-            break;
-        case CONTEST_CATEGORY_BEAUTY:
-            DecompressDataWithHeaderVram(sPictureFrameTiles_Beauty, (void *)VRAM);
-            DecompressDataWithHeaderVram(sPictureFrameTilemap_Beauty, (void *)(BG_SCREEN_ADDR(12)));
-            break;
-        case CONTEST_CATEGORY_CUTE:
-            DecompressDataWithHeaderVram(sPictureFrameTiles_Cute, (void *)VRAM);
-            DecompressDataWithHeaderVram(sPictureFrameTilemap_Cute, (void *)(BG_SCREEN_ADDR(12)));
-            break;
-        case CONTEST_CATEGORY_SMART:
-            DecompressDataWithHeaderVram(sPictureFrameTiles_Smart, (void *)VRAM);
-            DecompressDataWithHeaderVram(sPictureFrameTilemap_Smart, (void *)(BG_SCREEN_ADDR(12)));
-            break;
-        case CONTEST_CATEGORY_TOUGH:
-            DecompressDataWithHeaderVram(sPictureFrameTiles_Tough, (void *)VRAM);
-            DecompressDataWithHeaderVram(sPictureFrameTilemap_Tough, (void *)(BG_SCREEN_ADDR(12)));
-            break;
-        default:
-            break;
-        }
+        DecompressDataWithHeaderVram(gContestCategoryInfo[category].paintingTiles, (void *)VRAM);
+        DecompressDataWithHeaderWram(gContestCategoryInfo[category].paintingTilemap, (void *)(BG_SCREEN_ADDR(12)));
     }
 }
 
@@ -507,23 +441,7 @@ static u8 GetImageEffectForContestWinner(u8 contestWinnerId)
     else
         contestCategory = gContestPaintingWinner->contestCategory / NUM_PAINTING_CAPTIONS;
 
-    switch (contestCategory)
-    {
-    case CONTEST_CATEGORY_COOL:
-        return IMAGE_EFFECT_OUTLINE_COLORED;
-    case CONTEST_CATEGORY_BEAUTY:
-        return IMAGE_EFFECT_SHIMMER;
-    case CONTEST_CATEGORY_CUTE:
-        return IMAGE_EFFECT_POINTILLISM;
-    case CONTEST_CATEGORY_SMART:
-        return IMAGE_EFFECT_CHARCOAL;
-    case CONTEST_CATEGORY_TOUGH:
-        return IMAGE_EFFECT_GRAYSCALE_LIGHT;
-    default:
-        break;
-    }
-
-    return contestCategory;
+    return gContestCategoryInfo[contestCategory].stdString;
 }
 
 static void AllocPaintingResources(void)

@@ -9325,6 +9325,19 @@
       "layout_version": "frlg"
     },
     {
+      "id": "LAYOUT_PARTY_ROAMER_PARK",
+      "name": "party_roamer_park_Layout",
+      "width": 28,
+      "height": 24,
+      "primary_tileset": "gTileset_General",
+      "secondary_tileset": "gTileset_Fortree",
+      "border_filepath": "data/layouts/party_roamer_park/border.bin",
+      "blockdata_filepath": "data/layouts/party_roamer_park/map.bin",
+      "border_height": 2,
+      "border_width": 2,
+      "layout_version": "emerald"
+    },
+    {
       "id": "LAYOUT_ULTRA_FRONTIE_HUB",
       "name": "ultra_frontie_hub_Layout",
       "width": 27,
@@ -9332,7 +9345,10 @@
       "primary_tileset": "gTileset_Building",
       "secondary_tileset": "gTileset_BrendansMaysHouse",
       "border_filepath": "data/layouts/ultra_frontie_hub/border.bin",
-      "blockdata_filepath": "data/layouts/ultra_frontie_hub/map.bin"
+      "blockdata_filepath": "data/layouts/ultra_frontie_hub/map.bin",
+      "border_height": 2,
+      "border_width": 2,
+      "layout_version": "emerald"
     }
   ]
 }

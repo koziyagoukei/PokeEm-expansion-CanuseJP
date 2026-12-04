@@ -54,9 +54,9 @@ static void DrawHelpBar(u32);
 static void SpriteCB_SpinningPokenav(struct Sprite *);
 static u32 LoopedTask_InitPokenavMenu(s32);
 
-static const u16 sSpinningPokenav_Pal[] = INCGFX_U16("graphics/pokenav/nav_icon.png", ".gbapal");
-static const u32 sSpinningPokenav_Gfx[] = INCGFX_U32("graphics/pokenav/nav_icon.png", ".4bpp.smol");
-static const u32 sBlueLightCopy[] = INCGFX_U32("graphics/pokenav/blue_light.png", ".4bpp.smol"); // Unused copy of sMatchCallBlueLightTiles
+static const u16 sSpinningPokenav_Pal[] = INCBIN_U16("build/extracted_pokenav/nav_icon.gbapal");
+static const u32 sSpinningPokenav_Gfx[] = INCBIN_U32("build/extracted_pokenav/nav_icon.4bpp.lz");
+static const u32 sBlueLightCopy[] = INCBIN_U32("build/extracted_pokenav/blue_light_copy.4bpp.lz"); // Unused copy of sMatchCallBlueLightTiles
 
 const struct BgTemplate gPokenavMainMenuBgTemplates[] =
 {
@@ -88,19 +88,19 @@ static const struct WindowTemplate sHelpBarWindowTemplate[] =
 static const u8 *const sHelpBarTexts[HELPBAR_COUNT] =
 {
     [HELPBAR_NONE]                  = COMPOUND_STRING("{CLEAR 0x80}"),
-    [HELPBAR_MAP_ZOOMED_OUT]        = COMPOUND_STRING("{A_BUTTON}ズーム {B_BUTTON}やめる"),
-    [HELPBAR_MAP_ZOOMED_IN]         = COMPOUND_STRING("{A_BUTTON}ぜんたい {B_BUTTON}やめる"),
-    [HELPBAR_MAP_ZOOMED_OUT_CANFLY] = COMPOUND_STRING("{A_BUTTON}ズーム {B_BUTTON}やめる {R_BUTTON}そら"),
-    [HELPBAR_MAP_ZOOMED_IN_CANFLY]  = COMPOUND_STRING("{A_BUTTON}ぜんたい {B_BUTTON}やめる {R_BUTTON}そら"),
-    [HELPBAR_CONDITION_MON_LIST]    = COMPOUND_STRING("{A_BUTTON}コンディション {B_BUTTON}やめる"),
-    [HELPBAR_CONDITION_MON_STATUS]  = COMPOUND_STRING("{A_BUTTON}マーク {B_BUTTON}やめる"),
-    [HELPBAR_CONDITION_MARKINGS]    = COMPOUND_STRING("{A_BUTTON}マークえらぶ {B_BUTTON}やめる"),
-    [HELPBAR_MC_TRAINER_LIST]       = COMPOUND_STRING("{A_BUTTON}メニュー {B_BUTTON}やめる"),
-    [HELPBAR_MC_CALL_MENU]          = COMPOUND_STRING("{A_BUTTON}OK {B_BUTTON}やめる"),
-    [HELPBAR_MC_CHECK_PAGE]         = COMPOUND_STRING("{B_BUTTON}やめる"),
-    [HELPBAR_RIBBONS_MON_LIST]      = COMPOUND_STRING("{A_BUTTON}リボン {B_BUTTON}やめる"),
-    [HELPBAR_RIBBONS_LIST]          = COMPOUND_STRING("{A_BUTTON}みる {B_BUTTON}やめる"),
-    [HELPBAR_RIBBONS_CHECK]         = COMPOUND_STRING("{B_BUTTON}やめる"),
+    [HELPBAR_MAP_ZOOMED_OUT]        = COMPOUND_STRING("{JPN}{A_BUTTON}ズーム {B_BUTTON}やめる"),
+    [HELPBAR_MAP_ZOOMED_IN]         = COMPOUND_STRING("{JPN}{A_BUTTON}ぜんたい {B_BUTTON}やめる"),
+    [HELPBAR_MAP_ZOOMED_OUT_CANFLY] = COMPOUND_STRING("{JPN}{A_BUTTON}ズーム {B_BUTTON}やめる {R_BUTTON}そら"),
+    [HELPBAR_MAP_ZOOMED_IN_CANFLY]  = COMPOUND_STRING("{JPN}{A_BUTTON}ぜんたい {B_BUTTON}やめる {R_BUTTON}そら"),
+    [HELPBAR_CONDITION_MON_LIST]    = COMPOUND_STRING("{JPN}{A_BUTTON}コンディション {B_BUTTON}やめる"),
+    [HELPBAR_CONDITION_MON_STATUS]  = COMPOUND_STRING("{JPN}{A_BUTTON}マーク {B_BUTTON}やめる"),
+    [HELPBAR_CONDITION_MARKINGS]    = COMPOUND_STRING("{JPN}{A_BUTTON}マークえらぶ {B_BUTTON}やめる"),
+    [HELPBAR_MC_TRAINER_LIST]       = COMPOUND_STRING("{JPN}{A_BUTTON}メニュー {B_BUTTON}やめる"),
+    [HELPBAR_MC_CALL_MENU]          = COMPOUND_STRING("{JPN}{A_BUTTON}OK {B_BUTTON}やめる"),
+    [HELPBAR_MC_CHECK_PAGE]         = COMPOUND_STRING("{JPN}{B_BUTTON}やめる"),
+    [HELPBAR_RIBBONS_MON_LIST]      = COMPOUND_STRING("{JPN}{A_BUTTON}リボン {B_BUTTON}やめる"),
+    [HELPBAR_RIBBONS_LIST]          = COMPOUND_STRING("{JPN}{A_BUTTON}みる {B_BUTTON}やめる"),
+    [HELPBAR_RIBBONS_CHECK]         = COMPOUND_STRING("{JPN}{B_BUTTON}やめる"),
 };
 
 static const u8 sHelpBarTextColors[3] =

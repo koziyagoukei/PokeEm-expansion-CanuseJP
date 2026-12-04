@@ -5,6 +5,114 @@ LilycoveCity_ContestLobby_MapScripts::
 
 @ Some scripts for this room are split into data/scripts/contest_hall and data/scripts/berry_blender
 
+LilycoveCity_ContestLobby_EventScript_BpShop::
+	lock
+	faceplayer
+	special ShowBattlePointsWindow
+
+ContestShop_EventScript_Menu:
+	message ContestShop_Text_Welcome
+	waitmessage
+	multichoice 10, 0, MULTI_CONTEST_BP_SHOP, FALSE
+	switch VAR_RESULT
+	case 0, ContestShop_EventScript_RainbowPokeblock
+	case 1, ContestShop_EventScript_Scarves
+	case 2, ContestShop_EventScript_Help
+	goto ContestShop_EventScript_Goodbye
+
+ContestShop_EventScript_Help:
+	special CloseBattlePointsWindow
+	setvar VAR_0x8004, INFO_TIPS_CONTEST
+	@ Special_OpenInfoViewer has an implicit waitstate.
+	special Special_OpenInfoViewer
+	special ShowBattlePointsWindow
+	goto ContestShop_EventScript_Menu
+
+ContestShop_EventScript_Scarves:
+	message ContestShop_Text_ChooseScarf
+	waitmessage
+	multichoice 14, 0, MULTI_CONTEST_BP_SHOP_SCARVES, FALSE
+	goto_if_ge VAR_RESULT, 5, ContestShop_EventScript_Menu
+	copyvar VAR_0x8004, VAR_RESULT
+	addvar VAR_0x8004, CONTEST_SHOP_RED_SCARF
+	goto ContestShop_EventScript_Confirm
+
+ContestShop_EventScript_RainbowPokeblock:
+	setvar VAR_0x8004, CONTEST_SHOP_RAINBOW_POKEBLOCK
+	msgbox ContestShop_Text_RainbowEffect, MSGBOX_DEFAULT
+
+ContestShop_EventScript_Confirm:
+	specialvar VAR_RESULT, ContestShop_BufferProduct
+	goto_if_eq VAR_RESULT, FALSE, ContestShop_EventScript_Goodbye
+	msgbox ContestShop_Text_Confirm, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, ContestShop_EventScript_Menu
+	specialvar VAR_RESULT, ContestShop_Purchase
+	switch VAR_RESULT
+	case CONTEST_SHOP_NOT_ENOUGH_BP, ContestShop_EventScript_NotEnoughBP
+	case CONTEST_SHOP_NO_CASE, ContestShop_EventScript_NoCase
+	case CONTEST_SHOP_CASE_FULL, ContestShop_EventScript_CaseFull
+	case CONTEST_SHOP_BAG_FULL, ContestShop_EventScript_BagFull
+	case CONTEST_SHOP_INVALID, ContestShop_EventScript_Goodbye
+	special CloseBattlePointsWindow
+	special ShowBattlePointsWindow
+	playse SE_SHOP
+	waitse
+	msgbox ContestShop_Text_Received, MSGBOX_DEFAULT
+	goto_if_eq VAR_0x8004, CONTEST_SHOP_RAINBOW_POKEBLOCK, ContestShop_EventScript_Menu
+	goto ContestShop_EventScript_Scarves
+
+ContestShop_EventScript_NotEnoughBP:
+	msgbox ContestShop_Text_NotEnoughBP, MSGBOX_DEFAULT
+	goto ContestShop_EventScript_Menu
+
+ContestShop_EventScript_NoCase:
+	msgbox ContestShop_Text_NoCase, MSGBOX_DEFAULT
+	goto ContestShop_EventScript_Menu
+
+ContestShop_EventScript_CaseFull:
+	msgbox ContestShop_Text_CaseFull, MSGBOX_DEFAULT
+	goto ContestShop_EventScript_Menu
+
+ContestShop_EventScript_BagFull:
+	msgbox ContestShop_Text_BagFull, MSGBOX_DEFAULT
+	goto ContestShop_EventScript_Menu
+
+ContestShop_EventScript_Goodbye:
+	special CloseBattlePointsWindow
+	msgbox ContestShop_Text_Goodbye, MSGBOX_DEFAULT
+	release
+	end
+
+ContestShop_Text_Welcome:
+	.string "{JPN}コンテストの おともに いかが？\nどれも 1つ 10BPで こうかんするよ！$"
+
+ContestShop_Text_ChooseScarf:
+	.string "{JPN}どの バンダナに する？\n1まい 10BPだよ。$"
+
+ContestShop_Text_RainbowEffect:
+	.string "{JPN}5つの コンディションが\nそれぞれ 50 あがる ポロックだよ。\pなめらかさは 20。\nポロックケースに いれてあげるね。$"
+
+ContestShop_Text_Confirm:
+	.string "{JPN}{STR_VAR_1}を\n1つ 10BPで こうかんする？$"
+
+ContestShop_Text_Received:
+	.string "{JPN}{PLAYER}は\n{STR_VAR_1}を てにいれた！$"
+
+ContestShop_Text_NotEnoughBP:
+	.string "{JPN}BPが たりない みたいだね。$"
+
+ContestShop_Text_NoCase:
+	.string "{JPN}ポロックケースが ひつようだよ。\nコンテストの うけつけで もらってね。$"
+
+ContestShop_Text_CaseFull:
+	.string "{JPN}ポロックケースが いっぱいだよ。\nあきを つくってから また きてね。$"
+
+ContestShop_Text_BagFull:
+	.string "{JPN}バッグに はいらない みたいだね。\nあきを つくってから また きてね。$"
+
+ContestShop_Text_Goodbye:
+	.string "{JPN}また きてね！$"
+
 LilycoveCity_ContestLobby_OnTransition:
 	call LilycoveCity_ContestLobby_EventScript_TryShowContestReporter
 	call LilycoveCity_ContestLobby_EventScript_TryShowBlendMaster
@@ -753,7 +861,17 @@ LilycoveCity_ContestLobby_EventScript_TrySetUpLinkContest::
 	case 0, LilycoveCity_ContestLobby_EventScript_StartLinkContest
 	case 1, LilycoveCity_ContestLobby_EventScript_CancelLinkDifferentContest
 	case 2, LilycoveCity_ContestLobby_EventScript_CancelLinkTransmissionError
+	case LINKUP_INCOMPATIBLE, LilycoveCity_ContestLobby_EventScript_CancelIncompatibleContest
 	end
+
+LilycoveCity_ContestLobby_EventScript_CancelIncompatibleContest::
+	lockall
+	msgbox LilycoveCity_ContestLobby_Text_IncompatibleContest, MSGBOX_DEFAULT
+	releaseall
+	end
+
+LilycoveCity_ContestLobby_Text_IncompatibleContest:
+	.string "おなじ バージョンの ROMで\nコンテストに さんか してください。$"
 
 LilycoveCity_ContestLobby_EventScript_TryLinkEMode::
 	special TryContestEModeLinkup
@@ -877,6 +995,7 @@ LilycoveCity_ContestLobby_EventScript_TryJoinLinkGroup::
 LilycoveCity_ContestLobby_EventScript_LinkLeaderDecided::
 	messageinstant LilycoveCity_ContestLobby_Text_Transmitting
 	contestlinktransfer
+	goto_if_eq VAR_0x8004, LINKUP_INCOMPATIBLE, LilycoveCity_ContestLobby_EventScript_CancelIncompatibleContest
 	goto LilycoveCity_ContestLobby_EventScript_StartLinkContest
 	end
 
@@ -972,104 +1091,53 @@ LilycoveCity_ContestLobby_EventScript_LittleGirlHaveCase::
 	end
 
 LilycoveCity_ContestLobby_Text_LadyGaveMePokeblockCase:
-	.string "Yippee!\p"
-	.string "The lady at the reception counter\n"
-	.string "gave me a case for ポロックS!$"
+	.string "うわーい!\pうけつけの おねえちゃんから\nポロック いれる ケース もらった!$"
 
 LilycoveCity_ContestLobby_Text_MakePokeblocksDifferentBerries:
-	.string "Make ポロックS and put them in there.\p"
-	.string "When you make a ポロック, everyone\n"
-	.string "has to put in a different BERRY.$"
+	.string "ポロック つくって いれて!\pでね ポロック つくる ときは\nみんなが ちがう きのみで\lつくらないと ダメ なんだよ!$"
 
 LilycoveCity_ContestLobby_Text_YourPokemonSpurredMeToPaint:
-	.string "Congratulations!\p"
-	.string "I did a painting of your POKEMON to\n"
-	.string "commemorate its victory...\p"
-	.string "Well, your POKEMON's appeals were\n"
-	.string "so fantastic, it spurred me into\l"
-	.string "painting better than I usually do.\l"
-	.string "Look, see?$"
+	.string "ゆうしょう おめでとう!\pさっそく きねんに\nきみの ポケモンの えを\lかきあげたんだけど……\pなんだか きみの ポケモンの アピールが\nあまり にも すばらしくて\lいつもより うまく かけたんだ!\lほらっ これ!$"
 
 LilycoveCity_ContestLobby_Text_ShouldITakePaintingToMuseum:
-	.string "What do you think? I'm confident in\n"
-	.string "what I've done, but do you like it?\p"
-	.string "A work of this caliber, it wouldn't look\n"
-	.string "out of place in an art museum.\p"
-	.string "Huh? An art museum really is looking\n"
-	.string "for paintings?\p"
-	.string "Do you think I should take this there?$"
+	.string "どうかな? じしんさく なんだけど\nきにいったろ?\pこれくらいの でき なら\nびじゅつかんに かざられて いても\lふしぎじゃ ないね!\p……え ほんとに びじゅつかんで\nえを さがして いるって?\lじゃあ これ もっていって みようかな?$"
 
 LilycoveCity_ContestLobby_Text_IllTakePaintingToMuseum:
-	.string "What, really? Then, sure, I will take\n"
-	.string "this painting there right now.\p"
-	.string "I'll give it a proper title, too.\p"
-	.string "I hope they'll like it and consider\n"
-	.string "exhibiting this.\p"
-	.string "Please check if they did accept this.\n"
-	.string "Thank you!$"
+	.string "そ そうか!\nじゃ いますぐ もっていって みるよ\lタイトルも つけて おくからね!\pこれが きにいられて\nかざって もらえて いるか どうか\lきみも こんど みに いってね!\lじゃ ありがとう!$"
 
 LilycoveCity_ContestLobby_Text_TakeMementoOfPainting:
-	.string "Oh, that's right!\p"
-	.string "As a memento of me painting your\n"
-	.string "POKEMON, please take this.$"
+	.string "……あ そうだ\pポケモンを かかせて もらった きねんに\nこれを うけとってよ!$"
 
 LilycoveCity_ContestLobby_Text_ReceivedARibbon:
-	.string "{PLAYER} received a RIBBON.$"
+	.string "{PLAYER}は リボンを もらった!$"
 
 LilycoveCity_ContestLobby_Text_PutTheRibbonOnMon:
-	.string "{PLAYER} put the RIBBON on\n"
-	.string "{STR_VAR_1}.$"
+	.string "{PLAYER}は リボンを\n{STR_VAR_1}に つけて あげた!$"
 
 LilycoveCity_ContestLobby_Text_OkaySeeYou:
-	.string "Okay, see you!$"
+	.string "それじゃね!$"
 
 LilycoveCity_ContestLobby_Text_TakeHomeButIdLikeToTakeToMuseum:
-	.string "Oh... Then, I guess I'll just take\n"
-	.string "this home with me...\p"
-	.string "But, you know, I would like to take\n"
-	.string "this to the art museum... Okay?$"
+	.string "うーん…… じゃあ これは\nぼくが もってかえると するか……\pでも やっぱり もっていきたいな……\nいいだろ?$"
 
 LilycoveCity_ContestLobby_Text_FineThatsTheWayItIs:
-	.string "Oh, fine, that's the way it is.\n"
-	.string "I will hang this in my own house.\p"
-	.string "I'll just have to try harder next time.\n"
-	.string "Well, be seeing you.$"
+	.string "そっか しかたないね\nそれじゃ これは ぼくの\lいえに かざります\pつぎ がんばると するか……\nじゃあな$"
 
 LilycoveCity_ContestLobby_Text_MasterRankHereICome:
-	.string "Hoo, boy... Master Rank CONTESTS,\n"
-	.string "here I come.\p"
-	.string "The world will know that my dearest\n"
-	.string "POKEMON is the cutest being in all\l"
-	.string "existence. The time has come!\l"
-	.string "Uheheheh.$"
+	.string "いっ いよいよ\nマスターランクに でるぞ……\pおれの ポケモンちゃんが\nこのよで いちばん\lかわいいって ことを\lしょうめいする ときが きたんだ……\lうへへへへ$"
 
 LilycoveCity_ContestLobby_Text_WholeVarietyOfPokemonHere:
-	.string "You can see a whole variety of\n"
-	.string "POKEMON here.\p"
-	.string "That's why I make this place a regular\n"
-	.string "part of my daily stroll.$"
+	.string "ここに くれば\nポケモンを たくさん みられるから\lさんぽコースに してるの!$"
 
 LilycoveCity_ContestLobby_Text_ContestFeastForEyes:
-	.string "Wow, coming out to a CONTEST is\n"
-	.string "a feast for these eyes!\p"
-	.string "Would you look at all the POKEMON\n"
-	.string "that just scream to be painted?$"
+	.string "いやあ コンテストかいじょうに くると\nかきがいの ある ポケモンが\lいっぱい だね!$"
 
 LilycoveCity_ContestLobby_Text_ToughContestIsExtreme:
-	.string "The TOUGHNESS CONTEST is like\n"
-	.string "extreme, man!\p"
-	.string "Those muscular appeals...\n"
-	.string "Cascading sweat... I swoon!$"
+	.string "たくましさコンテストって\nさいこう だよな!\pちからづよい アピール……\nほとばしる あせ…… たまらん!$"
 
 LilycoveCity_ContestLobby_Text_LavishedCareOnMon:
-	.string "Day in and day out, I lavished my care\n"
-	.string "on this POKEMON.\p"
-	.string "Its condition is peaking.\n"
-	.string "Today, victory is mine!$"
+	.string "まいにち だいじに だいじに\nそだてあげた わしの ポケモン\lコンディションは カンペキ!\lきょうは かつぞおおおおおうう!$"
 
 LilycoveCity_ContestLobby_Text_MadePokeblocksWithFamily:
-	.string "I made ポロックS with Mom, Dad, and\n"
-	.string "Big Sister. They turned out great!\p"
-	.string "I bet you can make smoother, better\n"
-	.string "ポロックS if you have more people.$"
+	.string "ママと パパと おねえちゃんと\n4にんで ポロックを つくったら\lすごく いいやつが できたんだ!\pきっと おおぜいで つくれば つくるほど\nなめらかで いい ポロックが できるんだよ!$"
 

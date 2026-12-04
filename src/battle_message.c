@@ -67,92 +67,93 @@ EWRAM_DATA struct BattleMsgData *gBattleMsgDataPtr = NULL;
 
 // todo: make some of those names less vague: attacker/target vs pkmn, etc.
 
-static const u8 sText_EmptyString4[] = _("{JPN}");
+static const u8 sText_EmptyString4 [] = _("{JPN}");
 
-const u8 gText_PkmnShroudedInMist[] = _("{JPN}{B_ATK_TEAM1} ポケモンは\nしろいきりに つつまれた！");
-const u8 gText_PkmnGettingPumped[] = _("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nはりきっている!");
-const u8 gText_PkmnsXPreventsSwitching[] = _("{JPN}{B_BUFF1}の {B_LAST_ABILITY}で にげられない！\p");
-const u8 gText_StatSharply[] = _("{JPN} ぐーんと");
-const u8 gText_StatRose[] = _("{JPN}あがった！");
-const u8 gText_StatFell[] = _("{JPN}さがった！");
-const u8 gText_DefendersStatRose[] = _("{JPN}{B_DEF_NAME_WITH_PREFIX}の {B_BUFF1}が{B_BUFF2} あがった！");
-static const u8 sText_GotAwaySafely[] = _("{JPN}{PLAY_SE SE_FLEE}うまく にげきれた！\p");
-static const u8 sText_PlayerDefeatedLinkTrainer[] = _("{JPN}{B_LINK_OPPONENT1_NAME}に かった！");
-static const u8 sText_TwoLinkTrainersDefeated[] = _("{JPN}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}に かった！");
-static const u8 sText_PlayerLostAgainstLinkTrainer[] = _("{JPN}{B_LINK_OPPONENT1_NAME}に まけた！");
-static const u8 sText_PlayerLostToTwo[] = _("{JPN}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}に まけた！");
-static const u8 sText_PlayerBattledToDrawLinkTrainer[] = _("{JPN}{B_LINK_OPPONENT1_NAME}と ひきわけた！");
-static const u8 sText_PlayerBattledToDrawVsTwo[] = _("{JPN}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}と ひきわけた！");
-static const u8 sText_WildFled[] = _("{JPN}{PLAY_SE SE_FLEE}{B_LINK_OPPONENT1_NAME}は にげだした！"); //not in gen 5+, replaced with match was forfeited text
-static const u8 sText_TwoWildFled[] = _("{JPN}{PLAY_SE SE_FLEE}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}は にげだした！"); //not in gen 5+, replaced with match was forfeited text
-static const u8 sText_PlayerDefeatedLinkTrainerTrainer1[] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}に かった！\p");
-static const u8 sText_OpponentMon1Appeared[] = _("{JPN}あ！  {B_OPPONENT_MON1_NAME}が とびだしてきた！\p");
-static const u8 sText_WildPkmnAppeared[] = _("{JPN}あ！  やせいの\n{B_OPPONENT_MON1_NAME}が とびだしてきた!\p");
-static const u8 sText_LegendaryPkmnAppeared[] = _("{JPN}あ！  やせいの\n{B_OPPONENT_MON1_NAME}が あらわれた!\p");
-static const u8 sText_WildPkmnAppearedPause[] = _("{JPN}あ！  やせいの\n{B_OPPONENT_MON1_NAME}が とびだしてきた！{PAUSE 127}");
-static const u8 sText_TwoWildPkmnAppeared[] = _("{JPN}あ！  やせいの\n{B_OPPONENT_MON1_NAME}と {B_OPPONENT_MON2_NAME}が　とびだしてきた!\p");
-static const u8 sText_GhostAppearedCantId[] = _("{JPN}ゆうれいが あらわれた!\pだめだ! ゆうれい ポケモンの\nしょうたいが わからない!\p");
-static const u8 sText_TheGhostAppeared[] = _("{JPN}ゆうれいが あらわれた！\p");
-static const u8 sText_Trainer1WantsToBattle[] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}が\nしょうぶを しかけてきた！\p");
-static const u8 sText_LinkTrainerWantsToBattle[] = _("{JPN}{B_LINK_OPPONENT1_NAME}が\nしょうぶを しかけてきた！");
-static const u8 sText_TwoLinkTrainersWantToBattle[] = _("{JPN}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}が\nしょうぶを しかけてきた！");
-static const u8 sText_Trainer1SentOutPkmn[] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}は {B_OPPONENT_MON1_NAME}を くりだした！");
-static const u8 sText_Trainer1SentOutTwoPkmn[] = _("{JPN}{JPN}{B_TRAINER1_NAME_WITH_CLASS}は {B_OPPONENT_MON1_NAME}と\n{B_OPPONENT_MON2_NAME}を くりだした！");
-static const u8 sText_Trainer1SentOutPkmn2[] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}は {B_BUFF1}を くりだした！");
-static const u8 sText_LinkTrainerIntroSendOutPkmn[] = _("{JPN}{B_LINK_OPPONENT1_NAME}は {B_LINK_OPPONENT_MON1_NAME}を くりだした！");
-static const u8 sText_LinkTrainerSentOutPkmn[] = _("{JPN}{B_LINK_OPPONENT1_NAME}は {B_BUFF1}を くりだした！");
-static const u8 sText_LinkTrainer2SentOutPkmn2[] = _("{JPN}{B_LINK_OPPONENT2_NAME}は {B_BUFF1}を くりだした！");
-static const u8 sText_LinkTrainerSentOutTwoPkmn[] = _("{JPN}{B_LINK_OPPONENT1_NAME}は {B_OPPONENT_MON1_NAME}と\n{B_OPPONENT_MON2_NAME}を くりだした！");
-static const u8 sText_TwoLinkTrainersIntroSendOutPkmn[] = _("{JPN}{B_LINK_OPPONENT1_NAME}は {B_LINK_OPPONENT_MON1_NAME}を\nくりだした！ {B_LINK_OPPONENT2_NAME}は\n{B_LINK_OPPONENT_MON2_NAME}を くりだした！");
-static const u8 sText_LinkTrainerSentOutPkmn2[] = _("{JPN}{B_LINK_OPPONENT1_NAME}は {B_LINK_OPPONENT_MON2_NAME}を くりだした！");
-static const u8 sText_LinkTrainerMultiSentOutPkmn[] = _("{JPN}{B_LINK_SCR_TRAINER_NAME}は {B_BUFF1}を くりだした！");
-static const u8 sText_GoPkmn[] = _("{JPN}ゆけっ！ {B_PLAYER_MON1_NAME}！");
-static const u8 sText_GoTwoPkmn[] = _("{JPN}ゆけっ！ {B_PLAYER_MON1_NAME}と {B_PLAYER_MON2_NAME}！");
-static const u8 sText_GoPkmn2[] = _("{JPN}ゆけっ！ {B_BUFF1}！");
-static const u8 sText_DoItPkmn[] = _("{JPN}いってこい！ {B_BUFF1}！");
-static const u8 sText_GoForItPkmn[] = _("{JPN}がんばれ！ {B_BUFF1}！");
-static const u8 sText_JustALittleMorePkmn[] = _("{JPN}もうすこしだ！ がんばれ {B_BUFF1}！"); //currently unused, will require code changes
-static const u8 sText_YourFoesWeakGetEmPkmn[] = _("{JPN}あいてが よわっている!\nチャンスだ！ {B_BUFF1}！");
-static const u8 sText_LinkPartnerSentOutPkmn1GoPkmn[] = _("{JPN}{B_LINK_PARTNER_NAME}は {B_LINK_PLAYER_MON1_NAME}を\nくりだした！ ゆけっ！ {B_LINK_PLAYER_MON2_NAME}！");
-static const u8 sText_LinkPartnerSentOutPkmn2GoPkmn[] = _("{JPN}{B_LINK_PARTNER_NAME}は {B_LINK_PLAYER_MON2_NAME}を\nくりだした！ ゆけっ！ {B_LINK_PLAYER_MON1_NAME}！");
-static const u8 sText_LinkPartnerSentOutPkmn1[] = _("{JPN}{B_LINK_PARTNER_NAME}は\n{B_BUFF1}を くりだした！");
-static const u8 sText_LinkPartnerSentOutPkmn2[] = _("{JPN}{B_LINK_PARTNER_NAME}は\n{B_BUFF1}を くりだした！");
-static const u8 sText_LinkPartnerWithdrewPkmn1[] = _("{JPN}{B_LINK_PARTNER_NAME}は\n{B_LINK_PLAYER_MON1_NAME}を ひっこめた！");
-static const u8 sText_LinkPartnerWithdrewPkmn2[] = _("{JPN}{B_LINK_PARTNER_NAME}は\n{B_LINK_PLAYER_MON2_NAME}を ひっこめた！");
-static const u8 sText_PkmnSwitchOut[] = _("{JPN}こうたいだ！\n{B_BUFF1}！"); //currently unused, I believe its used for when you switch on a Pokemon in shift mode
-static const u8 sText_PkmnThatsEnough[] = _("{JPN}{B_BUFF1} もういい！\nもどれ！");
-static const u8 sText_PkmnComeBack[] = _("{JPN}{B_BUFF1}\nもどれ！");
-static const u8 sText_PkmnOkComeBack[] = _("{JPN}{B_BUFF1} いいぞ！\nもどれ！");
-static const u8 sText_PkmnGoodComeBack[] = _("{JPN}{B_BUFF1} よくやった！\nもどれ！");
-static const u8 sText_Trainer1WithdrewPkmn[] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}は {B_BUFF1}を ひっこめた！");
-static const u8 sText_Trainer2WithdrewPkmn[] = _("{JPN}{B_TRAINER2_NAME_WITH_CLASS}は {B_BUFF1}を ひっこめた！");
-static const u8 sText_LinkTrainer1WithdrewPkmn[] = _("{JPN}{B_LINK_OPPONENT1_NAME}は {B_BUFF1}を ひっこめた！");
-static const u8 sText_LinkTrainer2WithdrewPkmn[] = _("{JPN}{B_LINK_OPPONENT2_NAME}は {B_BUFF1}を ひっこめた！");
-static const u8 sText_WildPkmnPrefix[] = _("{JPN}やせいの ");
-static const u8 sText_FoePkmnPrefix[] = _("{JPN}あいての ");
-static const u8 sText_WildPkmnPrefixLower[] = _("{JPN}やせいの ");
-static const u8 sText_FoePkmnPrefixLower[] = _("{JPN}あいての ");
-static const u8 sText_EmptyString8[] = _("{JPN}");
-static const u8 sText_FoePkmnPrefix2[] = _("{JPN}あいての");
-static const u8 sText_AllyPkmnPrefix[] = _("{JPN}みかたの");
-static const u8 sText_FoePkmnPrefix3[] = _("{JPN}あいては");
-static const u8 sText_AllyPkmnPrefix2[] = _("{JPN}みかたは");
-static const u8 sText_FoePkmnPrefix4[] = _("{JPN}あいてを");
-static const u8 sText_AllyPkmnPrefix3[] = _("{JPN}みかたを");
-static const u8 sText_AttackerUsedX[] = _("{JPN}{B_ATK_NAME_WITH_PREFIX}の {B_BUFF3}！");
-static const u8 sText_ExclamationMark[] = _("{JPN}を つかった!");
-static const u8 sText_ExclamationMark2[] = _("{JPN}した!");
-static const u8 sText_ExclamationMark3[] = _("{JPN}を した!");
-static const u8 sText_ExclamationMark4[] = _("{JPN} こうげき!");
-static const u8 sText_ExclamationMark5[] = _("{JPN}！");
-static const u8 sText_HP[] = _("{JPN}たいりょく");
-static const u8 sText_Attack[] = _("{JPN}こうげき");
-static const u8 sText_Defense[] = _("{JPN}ぼうぎょ");
-static const u8 sText_Speed[] = _("{JPN}すばやさ");
-static const u8 sText_SpAttack[] = _("{JPN}とくこう");
-static const u8 sText_SpDefense[] = _("{JPN}とくぼう");
-static const u8 sText_Accuracy[] = _("{JPN}めいちゅうりつ");
-static const u8 sText_Evasiveness[] = _("{JPN}かいひりつ");
+const u8 gText_PkmnShroudedInMist [] = _("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nしろいきりに つつまれた!");
+const u8 gText_PkmnGettingPumped [] = _("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nはりきっている!");
+const u8 gText_PkmnsXPreventsSwitching [] = _("{JPN}{B_BUFF1}の {B_LAST_ABILITY}で にげられない！\p");
+const u8 gText_StatSharply [] = _("{JPN} ぐーんと");
+const u8 gText_StatRose [] = _("{JPN}あがった！");
+const u8 gText_StatFell [] = _("{JPN}さがった！");
+const u8 gText_DefendersStatRose [] = _("{JPN}{B_DEF_NAME_WITH_PREFIX}の {B_BUFF1}が{B_BUFF2} あがった！");
+static const u8 sText_GotAwaySafely [] = _("{JPN}{PLAY_SE SE_FLEE}うまく にげきれた！\p");
+static const u8 sText_PlayerDefeatedLinkTrainer [] = _("{JPN}{B_LINK_OPPONENT1_NAME}との\nしょうぶに かった！");
+static const u8 sText_TwoLinkTrainersDefeated [] = _("{JPN}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}との\nしょうぶに かった！");
+static const u8 sText_PlayerLostAgainstLinkTrainer [] = _("{JPN}{B_LINK_OPPONENT1_NAME}との\nしょうぶに まけた！");
+static const u8 sText_PlayerLostToTwo [] = _("{JPN}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}との\nしょうぶに まけた！");
+static const u8 sText_PlayerBattledToDrawLinkTrainer [] = _("{JPN}{B_LINK_OPPONENT1_NAME}との\nしょうぶに ひきわけた！");
+static const u8 sText_PlayerBattledToDrawVsTwo [] = _("{JPN}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}との\nしょうぶに ひきわけた！");
+static const u8 sText_WildFled [] = _("{JPN}{PLAY_SE SE_FLEE}{B_LINK_OPPONENT1_NAME}は にげだした！"); //not in gen 5+, replaced with match was forfeited text
+static const u8 sText_TwoWildFled [] = _("{JPN}{PLAY_SE SE_FLEE}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}は にげだした！"); //not in gen 5+, replaced with match was forfeited text
+static const u8 sText_PlayerDefeatedLinkTrainerTrainer1 [] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}\nとの しょうぶに かった!\p");
+static const u8 sText_OpponentMon1Appeared [] = _("{JPN}あ！  {B_OPPONENT_MON1_NAME}が とびだしてきた！\p");
+static const u8 sText_WildPkmnAppeared [] = _("{JPN}あ！  やせいの\n{B_OPPONENT_MON1_NAME}が とびだしてきた!\p");
+static const u8 sText_LegendaryPkmnAppeared [] = _("{JPN}あ！  やせいの\n{B_OPPONENT_MON1_NAME}が あらわれた!\p");
+static const u8 sText_WildPkmnAppearedPause [] = _("{JPN}あ！  やせいの\n{B_OPPONENT_MON1_NAME}が とびだしてきた！{PAUSE 127}");
+static const u8 sText_TwoWildPkmnAppeared [] = _("{JPN}あ！  やせいの\n{B_OPPONENT_MON1_NAME}と {B_OPPONENT_MON2_NAME}が　とびだしてきた!\p");
+static const u8 sText_GhostAppearedCantId [] = _("{JPN}ゆうれいが あらわれた!\pだめだ! ゆうれい ポケモンの\nしょうたいが わからない!\p");
+static const u8 sText_TheGhostAppeared [] = _("{JPN}ゆうれいが あらわれた！\p");
+static const u8 sText_Trainer1WantsToBattle [] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}が\nしょうぶを しかけてきた！\p");
+static const u8 sText_LinkTrainerWantsToBattle [] = _("{JPN}{B_LINK_OPPONENT1_NAME}が\nしょうぶを しかけてきた！");
+static const u8 sText_TwoLinkTrainersWantToBattle [] = _("{JPN}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}が\nしょうぶを しかけてきた！");
+static const u8 sText_Trainer1SentOutPkmn [] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}は\n{B_OPPONENT_MON1_NAME}を くりだした！");
+static const u8 sText_Trainer1SentOutTwoPkmn [] = _("{JPN}{JPN}{B_TRAINER1_NAME_WITH_CLASS}は {B_OPPONENT_MON1_NAME}と\n{B_OPPONENT_MON2_NAME}を くりだした！");
+static const u8 sText_Trainer1SentOutPkmn2 [] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}は\n{B_BUFF1}を くりだした！");
+static const u8 sText_LinkTrainerIntroSendOutPkmn [] = _("{JPN}{B_LINK_OPPONENT1_NAME}は\n{B_LINK_OPPONENT_MON1_NAME}を くりだした！");
+static const u8 sText_LinkTrainerSentOutPkmn [] = _("{JPN}{B_LINK_OPPONENT1_NAME}は\n{B_BUFF1}を くりだした！");
+static const u8 sText_LinkTrainer2SentOutPkmn2 [] = _("{JPN}{B_LINK_OPPONENT2_NAME}は\n{B_BUFF1}を くりだした！");
+static const u8 sText_LinkTrainerSentOutTwoPkmn [] = _("{JPN}{B_LINK_OPPONENT1_NAME}は {B_OPPONENT_MON1_NAME}と\n{B_OPPONENT_MON2_NAME}を くりだした！");
+static const u8 sText_TwoLinkTrainersIntroSendOutPkmn [] = _("{JPN}{B_LINK_OPPONENT1_NAME}は {B_LINK_OPPONENT_MON1_NAME}を\nくりだした！ {B_LINK_OPPONENT2_NAME}は\n{B_LINK_OPPONENT_MON2_NAME}を くりだした！");
+static const u8 sText_LinkTrainerSentOutPkmn2 [] = _("{JPN}{B_LINK_OPPONENT1_NAME}は {B_LINK_OPPONENT_MON2_NAME}を くりだした！");
+static const u8 sText_LinkTrainerMultiSentOutPkmn [] = _("{JPN}{B_LINK_SCR_TRAINER_NAME}は\n{B_BUFF1}を くりだした！");
+static const u8 sText_GoPkmn [] = _("{JPN}ゆけっ！ {B_PLAYER_MON1_NAME}！");
+static const u8 sText_GoTwoPkmn [] = _("{JPN}ゆけっ！ {B_PLAYER_MON1_NAME}と {B_PLAYER_MON2_NAME}！");
+static const u8 sText_GoPkmn2 [] = _("{JPN}ゆけっ！ {B_BUFF1}！");
+static const u8 sText_DoItPkmn [] = _("{JPN}いってこい！ {B_BUFF1}！");
+static const u8 sText_GoForItPkmn [] = _("{JPN}がんばれ！ {B_BUFF1}！");
+static const u8 sText_BeCarefulPkmn [] = _("{JPN}きをつけろ！ {B_PLAYER_MON1_NAME}！");
+static const u8 sText_JustALittleMorePkmn [] = _("{JPN}もうすこしだ！ がんばれ {B_BUFF1}！"); //currently unused, will require code changes
+static const u8 sText_YourFoesWeakGetEmPkmn [] = _("{JPN}あいてが よわっている!\nチャンスだ！ {B_BUFF1}！");
+static const u8 sText_LinkPartnerSentOutPkmn1GoPkmn [] = _("{JPN}{B_LINK_PARTNER_NAME}は {B_LINK_PLAYER_MON1_NAME}を\nくりだした！ ゆけっ！ {B_LINK_PLAYER_MON2_NAME}！");
+static const u8 sText_LinkPartnerSentOutPkmn2GoPkmn [] = _("{JPN}{B_LINK_PARTNER_NAME}は {B_LINK_PLAYER_MON2_NAME}を\nくりだした！ ゆけっ！ {B_LINK_PLAYER_MON1_NAME}！");
+static const u8 sText_LinkPartnerSentOutPkmn1 [] = _("{JPN}{B_LINK_PARTNER_NAME}は\n{B_BUFF1}を くりだした！");
+static const u8 sText_LinkPartnerSentOutPkmn2 [] = _("{JPN}{B_LINK_PARTNER_NAME}は\n{B_BUFF1}を くりだした！");
+static const u8 sText_LinkPartnerWithdrewPkmn1 [] = _("{JPN}{B_LINK_PARTNER_NAME}は\n{B_LINK_PLAYER_MON1_NAME}を ひっこめた！");
+static const u8 sText_LinkPartnerWithdrewPkmn2 [] = _("{JPN}{B_LINK_PARTNER_NAME}は\n{B_LINK_PLAYER_MON2_NAME}を ひっこめた！");
+static const u8 sText_PkmnSwitchOut [] = _("{JPN}こうたいだ！\n{B_BUFF1}！"); //currently unused, I believe its used for when you switch on a Pokemon in shift mode
+static const u8 sText_PkmnThatsEnough [] = _("{JPN}{B_BUFF1} もういい！\nもどれ！");
+static const u8 sText_PkmnComeBack [] = _("{JPN}{B_BUFF1}\nもどれ！");
+static const u8 sText_PkmnOkComeBack [] = _("{JPN}{B_BUFF1} いいぞ！\nもどれ！");
+static const u8 sText_PkmnGoodComeBack [] = _("{JPN}{B_BUFF1} よくやった！\nもどれ！");
+static const u8 sText_Trainer1WithdrewPkmn [] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}は {B_BUFF1}を ひっこめた！");
+static const u8 sText_Trainer2WithdrewPkmn [] = _("{JPN}{B_TRAINER2_NAME_WITH_CLASS}は {B_BUFF1}を ひっこめた！");
+static const u8 sText_LinkTrainer1WithdrewPkmn [] = _("{JPN}{B_LINK_OPPONENT1_NAME}は {B_BUFF1}を ひっこめた！");
+static const u8 sText_LinkTrainer2WithdrewPkmn [] = _("{JPN}{B_LINK_OPPONENT2_NAME}は {B_BUFF1}を ひっこめた！");
+static const u8 sText_WildPkmnPrefix [] = _("{JPN}やせいの ");
+static const u8 sText_FoePkmnPrefix [] = _("{JPN}あいての ");
+static const u8 sText_WildPkmnPrefixLower [] = _("{JPN}やせいの ");
+static const u8 sText_FoePkmnPrefixLower [] = _("{JPN}あいての ");
+static const u8 sText_EmptyString8 [] = _("{JPN}");
+static const u8 sText_FoePkmnPrefix2 [] = _("{JPN}あいての");
+static const u8 sText_AllyPkmnPrefix [] = _("{JPN}みかたの");
+static const u8 sText_FoePkmnPrefix3 [] = _("{JPN}あいては");
+static const u8 sText_AllyPkmnPrefix2 [] = _("{JPN}みかたは");
+static const u8 sText_FoePkmnPrefix4 [] = _("{JPN}あいてを");
+static const u8 sText_AllyPkmnPrefix3 [] = _("{JPN}みかたを");
+static const u8 sText_AttackerUsedX [] = _("{JPN}{B_ATK_NAME_WITH_PREFIX}の {B_BUFF3}！");
+static const u8 sText_ExclamationMark [] = _("{JPN}を つかった!");
+static const u8 sText_ExclamationMark2 [] = _("{JPN}した!");
+static const u8 sText_ExclamationMark3 [] = _("{JPN}を した!");
+static const u8 sText_ExclamationMark4 [] = _("{JPN} こうげき!");
+static const u8 sText_ExclamationMark5 [] = _("{JPN}！");
+static const u8 sText_HP [] = _("{JPN}たいりょく");
+static const u8 sText_Attack [] = _("{JPN}こうげき");
+static const u8 sText_Defense [] = _("{JPN}ぼうぎょ");
+static const u8 sText_Speed [] = _("{JPN}すばやさ");
+static const u8 sText_SpAttack [] = _("{JPN}とくこう");
+static const u8 sText_SpDefense [] = _("{JPN}とくぼう");
+static const u8 sText_Accuracy [] = _("{JPN}めいちゅうりつ");
+static const u8 sText_Evasiveness [] = _("{JPN}かいひりつ");
 
 const u8 *const gStatNamesTable[NUM_BATTLE_STATS] =
 {
@@ -174,56 +175,56 @@ const u8 *const gPokeblockWasTooXStringTable[FLAVOR_COUNT] =
     [FLAVOR_SOUR]   = COMPOUND_STRING("{JPN}すっぱすぎた！"),
 };
 
-static const u8 sText_Someones[] = _("{JPN}だれかの");
-static const u8 sText_Lanettes[] = _("{JPN}マユミの"); //no decapitalize until it is everywhere
-static const u8 sText_Bills[] = _("{JPN}マサキの");
-static const u8 sText_EnigmaBerry[] = _("{JPN}ナゾのみ"); //no decapitalize until it is everywhere
-static const u8 sText_BerrySuffix[] = _("{JPN}のみ"); //no decapitalize until it is everywhere
-const u8 gText_EmptyString3[] = _("{JPN}");
+static const u8 sText_Someones [] = _("{JPN}だれかの");
+static const u8 sText_Lanettes [] = _("{JPN}マユミの"); //no decapitalize until it is everywhere
+static const u8 sText_Bills [] = _("{JPN}マサキの");
+static const u8 sText_EnigmaBerry [] = _("{JPN}ナゾのみ"); //no decapitalize until it is everywhere
+static const u8 sText_BerrySuffix [] = _("{JPN}のみ"); //no decapitalize until it is everywhere
+const u8 gText_EmptyString3 [] = _("{JPN}");
 
-static const u8 sText_TwoInGameTrainersDefeated[] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}と {B_TRAINER2_NAME_WITH_CLASS}に\nまけた...…");
+static const u8 sText_TwoInGameTrainersDefeated [] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}と\n{B_TRAINER2_NAME_WITH_CLASS}\lとの しょうぶに かった!\p");
 
 // New battle strings.
-const u8 gText_drastically[] = _("{JPN} ぐぐーんと");
-const u8 gText_severely[] = _("{JPN} がくっと");
-static const u8 sText_TerrainReturnedToNormal[] = _("{JPN}フィールドが もとに もどった！"); // Unused
+const u8 gText_drastically [] = _("{JPN} ぐぐーんと");
+const u8 gText_severely [] = _("{JPN} がくっと");
+static const u8 sText_TerrainReturnedToNormal [] = _("{JPN}フィールドが もとに もどった！"); // Unused
 
 const u8 *const gBattleStringsTable[STRINGID_COUNT] =
 {
     [STRINGID_TRAINER1LOSETEXT]                     = COMPOUND_STRING("{JPN}{B_TRAINER1_LOSE_TEXT}"),
     [STRINGID_PKMNGAINEDEXP]                        = COMPOUND_STRING("{JPN}{B_BUFF1}は{B_BUFF2}\n{B_BUFF3}の けいけんちを もらった！\p"),
-    [STRINGID_PKMNGREWTOLV]                         = COMPOUND_STRING("{JPN}{B_BUFF1}は レベル{B_BUFF2} に あがった！{WAIT_SE}\p"),
-    [STRINGID_PKMNLEARNEDMOVE]                      = COMPOUND_STRING("{JPN}{B_BUFF1}は {B_BUFF2}を おぼえた！{WAIT_SE}\p"),
+    [STRINGID_PKMNGREWTOLV]                         = COMPOUND_STRING("{JPN}{B_BUFF1}は\nレベル{B_BUFF2} に あがった!{WAIT_SE}\p"),
+    [STRINGID_PKMNLEARNEDMOVE]                      = COMPOUND_STRING("{JPN}{B_BUFF1}は\n{B_BUFF2}を おぼえた!{WAIT_SE}\p"),
     [STRINGID_TRYTOLEARNMOVE1]                      = COMPOUND_STRING("{JPN}{B_BUFF1}は あたらしく\n{B_BUFF2}を　おぼえたい………!\p"),
     [STRINGID_TRYTOLEARNMOVE2]                      = COMPOUND_STRING("{JPN}しかし {B_BUFF1}は わざを 4つ\nおぼえるので せいいっぱいだ!\p"),
     [STRINGID_TRYTOLEARNMOVE3]                      = COMPOUND_STRING("{JPN}{B_BUFF2}の かわりに\nほかの わざを わすれさせますか?"),
     [STRINGID_PKMNFORGOTMOVE]                       = COMPOUND_STRING("{JPN}{B_BUFF1}は {B_BUFF2}の\nつかいかたを きれいに わすれた!\p"),
     [STRINGID_STOPLEARNINGMOVE]                     = COMPOUND_STRING("{JPN}{PAUSE 32}それでは…… {B_BUFF1}は {B_BUFF2}を\nおぼえるのを あきらめますか？"),
-    [STRINGID_DIDNOTLEARNMOVE]                      = COMPOUND_STRING("{JPN}{B_BUFF1}は {B_BUFF2}おぼえずに おわった!\p"),
-    [STRINGID_PKMNLEARNEDMOVE2]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_BUFF1}を おぼえた！"),
-    [STRINGID_PKMNPROTECTEDITSELF]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は まもりの たいせいに はいった！"),
-    [STRINGID_ITDOESNTAFFECT]                       = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}には\nこうかが ない ようだ……"),
+    [STRINGID_DIDNOTLEARNMOVE]                      = COMPOUND_STRING("{JPN}{B_BUFF1}は {B_BUFF2}を\nおぼえずに おわった!\p"),
+    [STRINGID_PKMNLEARNEDMOVE2]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\n{B_BUFF1}を おぼえた!"),
+    [STRINGID_PKMNPROTECTEDITSELF]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は こうげきから\nみを まもった!"),
+    [STRINGID_ITDOESNTAFFECT]                       = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}には\nこうかが ない みたいだ……"),
     [STRINGID_ITDOESNTAFFECTSCR]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX2}には\nこうかが ない みたいだ……\p"),
-    [STRINGID_BATTLERFAINTED]                       = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は たおれた！"),
-    [STRINGID_PLAYERGOTMONEY]                       = COMPOUND_STRING("{JPN}しょうきんとして {B_BUFF1}円 もらった！"),
-    [STRINGID_PLAYERWHITEOUT]                       = COMPOUND_STRING("{JPN}{PLAYER}の てもとには\nたたかえる ポケモンが いない!"),
-    [STRINGID_PLAYERWHITEOUT2_WILD]                 = COMPOUND_STRING("{JPN}あわてて {B_BUFF1}円を おとした……"),
-    [STRINGID_PLAYERWHITEOUT2_TRAINER]              = COMPOUND_STRING("{JPN}しょうきんとして {B_BUFF1}円 わたした……"),
+    [STRINGID_BATTLERFAINTED]                       = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は たおれた！\p"),
+    [STRINGID_PLAYERGOTMONEY]                       = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}は しょうきんとして\n{B_BUFF1}円 てにいれた！\p"),
+    [STRINGID_PLAYERWHITEOUT]                       = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}の てもとには\nたたかえる ポケモンが いない!\p"),
+    [STRINGID_PLAYERWHITEOUT2_WILD]                 = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}は あわてて\n{B_BUFF1}円を なくしてしまった……\p"),
+    [STRINGID_PLAYERWHITEOUT2_TRAINER]              = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}は しょうきんとして\n{B_BUFF1}円 しはらった……\p"),
     [STRINGID_PLAYERWHITEOUT3]                      = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}は\nめのまえが まっくらに なった！"),
-    [STRINGID_PREVENTSESCAPE]                       = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_SCR_ABILITY}で\nにげられない！"),
+    [STRINGID_PREVENTSESCAPE]                       = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_SCR_ABILITY}で\nにげられない!\p"),
     [STRINGID_HITXTIMES]                            = COMPOUND_STRING("{JPN}{B_BUFF1}かい あたった！"), //SV has dynamic plural here
     [STRINGID_PKMNFELLASLEEP]                       = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は\nねむってしまった！"),
     [STRINGID_PKMNMADESLEEP]                        = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_BUFF1}で\n{B_EFF_NAME_WITH_PREFIX2}は ねむってしまった！"), //not in gen 5+, ability popup
-    [STRINGID_PKMNALREADYASLEEP]                    = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は すでに ねむっている！"),
-    [STRINGID_PKMNALREADYASLEEP2]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は すでに ねむっている！"),
-    [STRINGID_PKMNWASPOISONED]                      = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は どくを あびた！"),
-    [STRINGID_PKMNPOISONEDBY]                       = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_BUFF1}で\n{B_EFF_NAME_WITH_PREFIX2}は どくを あびた！"), //not in gen 5+, ability popup
-    [STRINGID_PKMNHURTBYPOISON]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は どくの ダメージを うけている！"),
-    [STRINGID_PKMNALREADYPOISONED]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は すでに\nどくを あびている！"),
-    [STRINGID_PKMNBADLYPOISONED]                    = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は\nもうどくを あびた！"),
-    [STRINGID_PKMNENERGYDRAINED]                    = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}から\nたいりょくを すいとった!"),
-    [STRINGID_PKMNWASBURNED]                        = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は\nやけどを おった！"),
-    [STRINGID_PKMNBURNEDBY]                         = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_BUFF1}で\n{B_EFF_NAME_WITH_PREFIX2}は やけどを おった！"), //not in gen 5+, ability popup
+    [STRINGID_PKMNALREADYASLEEP]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は すでに\nねむっている"),
+    [STRINGID_PKMNALREADYASLEEP2]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は すでに\nねむっている"),
+    [STRINGID_PKMNWASPOISONED]                      = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は どくをあびた!"),
+    [STRINGID_PKMNPOISONEDBY]                       = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX2}の {B_BUFF1}で\n{B_EFF_NAME_WITH_PREFIX}は どくをあびた!"), //not in gen 5+, ability popup
+    [STRINGID_PKMNHURTBYPOISON]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nどくの ダメージを うけている!"),
+    [STRINGID_PKMNALREADYPOISONED]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は すでに\nどくを あびている"),
+    [STRINGID_PKMNBADLYPOISONED]                    = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は\nもうどくをあびた!"),
+    [STRINGID_PKMNENERGYDRAINED]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}から\nたいりょくを すいとった!"),
+    [STRINGID_PKMNWASBURNED]                        = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は\nやけどをおった!"),
+    [STRINGID_PKMNBURNEDBY]                         = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_BUFF1}で\n{B_EFF_NAME_WITH_PREFIX2}は やけどをおった!"), //not in gen 5+, ability popup
     [STRINGID_PKMNHURTBYBURN]                       = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nやけどの ダメージを うけている！"),
     [STRINGID_PKMNWASFROZEN]                        = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は\nこおりづけになった!"),
     [STRINGID_PKMNFROZENBY]                         = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_BUFF1}で\n{B_EFF_NAME_WITH_PREFIX2}は こおりづけになった!"), //not in gen 5+, ability popup
@@ -231,40 +232,40 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_PKMNWASDEFROSTED]                     = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\nこおりが とけた!"),
     [STRINGID_PKMNWASDEFROSTEDBY]                   = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の こおりが\n{B_CURRENT_MOVE}で とけた!"),
     [STRINGID_PKMNWASPARALYZED]                     = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は まひして\nわざが でにくくなった!"),
-    [STRINGID_PKMNWASPARALYZEDBY]                   = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_BUFF1}で\n{B_EFF_NAME_WITH_PREFIX2}\l\nまひして わざが でにくくなった!"), //not in gen 5+, ability popup
+    [STRINGID_PKMNWASPARALYZEDBY]                   = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX2}は\n{B_SCR_NAME_WITH_PREFIX}の {B_BUFF1}で\lまひして わざが でにくくなった!"), //not in gen 5+, ability popup
     [STRINGID_PKMNISPARALYZED]                      = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nからだが しびれて うごけない"),
     [STRINGID_PKMNISALREADYPARALYZED]               = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は すでに\nまひしている"),
     [STRINGID_PKMNHEALEDPARALYSIS]                  = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}の\nまひが なおった!"),
-    [STRINGID_STATSWONTINCREASE]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\n{B_BUFF1}は もう あがらない！"),
-    [STRINGID_STATSWONTDECREASE]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\n{B_BUFF1}は もう さがらない！"),
+    [STRINGID_STATSWONTINCREASE]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\n{B_BUFF1}は もうあがらない!"),
+    [STRINGID_STATSWONTDECREASE]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\n{B_BUFF1}は もうさがらない!"),
     [STRINGID_PKMNISCONFUSED]                       = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nこんらんしている!"),
     [STRINGID_PKMNHEALEDCONFUSION]                  = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}の\nこんらんが とけた!"),
     [STRINGID_PKMNWASCONFUSED]                      = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は\nこんらんした!"),
     [STRINGID_PKMNALREADYCONFUSED]                  = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nすでに こんらん している"),
-    [STRINGID_PKMNFELLINLOVE]                       = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}\nメロメロに なった!"),
-    [STRINGID_PKMNINLOVE]                           = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_SCR_NAME_WITH_PREFIX2}に メロメロだ!"),
+    [STRINGID_PKMNFELLINLOVE]                       = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nメロメロに なった!"),
+    [STRINGID_PKMNINLOVE]                           = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\n{B_SCR_NAME_WITH_PREFIX2}に メロメロだ!"),
     [STRINGID_PKMNIMMOBILIZEDBYLOVE]                = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は メロメロで\nわざが だせなかった!"),
     [STRINGID_PKMNCHANGEDTYPE]                      = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\n{B_BUFF1}タイプに なった！"),
     [STRINGID_PKMNFLINCHED]                         = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は ひるんで\nうごけなかった!"),
     [STRINGID_PKMNREGAINEDHEALTH]                   = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は たいりょくを\nかいふくした!"),
     [STRINGID_PKMNHPFULL]                           = COMPOUND_STRING("{JPN}しかし {B_DEF_NAME_WITH_PREFIX}の\nたいりょくは まんたんだ!"),
-    [STRINGID_PKMNRAISEDSPDEF]                      = COMPOUND_STRING("{JPN}ひかりのかべで {B_ATK_TEAM2}で\nとくこうに つよくなった!"),
-    [STRINGID_PKMNRAISEDDEF]                        = COMPOUND_STRING("{JPN}リフレクターで {B_ATK_TEAM2}で\nだげきこうげきに つよくなった！"),
+    [STRINGID_PKMNRAISEDSPDEF]                      = COMPOUND_STRING("{JPN}{B_ATK_TEAM2} ポケモンは ひかりのかべで\nとくこうに つよくなった!"),
+    [STRINGID_PKMNRAISEDDEF]                        = COMPOUND_STRING("{JPN}{B_ATK_TEAM2} ポケモンは リフレクターで\nだげきこうげきに つよくなった!"),
     [STRINGID_PKMNAURORAVEIL]                       = COMPOUND_STRING("{JPN}オーロラベールに {B_ATK_TEAM2} ポケモンはつつまれた！"),
-    [STRINGID_PKMNCOVEREDBYVEIL]                    = COMPOUND_STRING("{JPN}{B_ATK_TEAM1}ポケモンは\nしんぴの ベールに つつまれた！"),
-    [STRINGID_PKMNUSEDSAFEGUARD]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}ポケモンは\nしんぴのまもりに つつまれた！"),
-    [STRINGID_PKMNSAFEGUARDEXPIRED]                 = COMPOUND_STRING("{JPN}{B_ATK_TEAM1} ポケモンの つつんでいた\nしんぴの ベールが なくなった"),
-    [STRINGID_PKMNWENTTOSLEEP]                      = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}\nねむりはじめた!"), //not in gen 5+
+    [STRINGID_PKMNCOVEREDBYVEIL]                    = COMPOUND_STRING("{JPN}{B_ATK_TEAM1} ポケモンは\nしんぴのベールに つつまれた!"),
+    [STRINGID_PKMNUSEDSAFEGUARD]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は\nしんぴのベールに まもられている!"),
+    [STRINGID_PKMNSAFEGUARDEXPIRED]                 = COMPOUND_STRING("{JPN}{B_ATK_TEAM1} ポケモンを つつんでいた\nしんぴの ベールが なくなった!"),
+    [STRINGID_PKMNWENTTOSLEEP]                      = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nねむりはじめた!"), //not in gen 5+
     [STRINGID_PKMNSLEPTHEALTHY]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nけんこうになって ねむりはじめた!"),
     [STRINGID_PKMNWHIPPEDWHIRLWIND]                 = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}の まわりで\nくうきが うずを まく!"),
     [STRINGID_PKMNTOOKSUNLIGHT]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nひかりを きゅうしゅうした!"),
     [STRINGID_PKMNLOWEREDHEAD]                      = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nくびを ひっこめた!"),
     [STRINGID_PKMNFLEWHIGH]                         = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nそらたかく とびあがった!"),
-    [STRINGID_PKMNDUGHOLE]                          = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nあなをほって ちちゅうに もぐった!\n"),
+    [STRINGID_PKMNDUGHOLE]                          = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nあなをほって ちちゅうに もぐった!"),
     [STRINGID_PKMNSQUEEZEDBYBIND]                   = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は {B_SCR_NAME_WITH_PREFIX2}に\nしめつけられた!"),
     [STRINGID_PKMNTRAPPEDINVORTEX]                  = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は うずの なかに\nとじこめられた!"),
     [STRINGID_PKMNWRAPPEDBY]                        = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は {B_SCR_NAME_WITH_PREFIX2}に\nまきつかれた!"),
-    [STRINGID_PKMNCLAMPED]                          = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_EFF_NAME_WITH_PREFIX2}の\nからに はさまれた!\n"),
+    [STRINGID_PKMNCLAMPED]                          = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_EFF_NAME_WITH_PREFIX2}の\nからに はさまれた!"),
     [STRINGID_PKMNHURTBY]                           = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_BUFF1}の\nダメージを うけている"),
     [STRINGID_PKMNFREEDFROM]                        = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\n{B_BUFF1}から かいほうされた！"),
     [STRINGID_PKMNCRASHED]                          = COMPOUND_STRING("{JPN}いきおい あまって\n{B_ATK_NAME_WITH_PREFIX}は じめんに ぶつかった!"),
@@ -276,18 +277,18 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_PKMNBUFFETEDBYSANDSTORM]              = COMPOUND_STRING("{JPN}すなあらしが {B_ATK_NAME_WITH_PREFIX}を\nおそう!"),
     [STRINGID_PKMNPELTEDBYHAIL]                     = COMPOUND_STRING("{JPN}あられが {B_ATK_NAME_WITH_PREFIX}を\nおそう!"),
     [STRINGID_PKMNSEEDED]                           = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}に\nたねを うえつけた！"),
-    [STRINGID_PKMNAVOIDEDATTACK]                    = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nこうげきを かわした!"),
-    [STRINGID_BATTLERAVOIDEDATTACK]                 = COMPOUND_STRING("{JPN}やどりぎが {B_SCR_NAME_WITH_PREFIX}の\nたいりょくを うばう!"),
-    [STRINGID_PKMNSAPPEDBYLEECHSEED]                = COMPOUND_STRING("{JPN}やどりぎが {B_ATK_NAME_WITH_PREFIX}の\nたいりょくを うばう!"),
-    [STRINGID_PKMNFASTASLEEP]                       = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}\nぐうぐう ねむっている"),
+    [STRINGID_PKMNAVOIDEDATTACK]                    = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}には\nあたらなかった!"),
+    [STRINGID_BATTLERAVOIDEDATTACK]                 = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}には\nあたらなかった!"),
+    [STRINGID_PKMNSAPPEDBYLEECHSEED]                = COMPOUND_STRING("{JPN}やどりぎが {B_SCR_NAME_WITH_PREFIX}の\nたいりょくを うばう!"),
+    [STRINGID_PKMNFASTASLEEP]                       = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nぐうぐう ねむっている"),
     [STRINGID_PKMNWOKEUP]                           = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は めを さました！"),
     [STRINGID_PKMNWOKEUPINUPROAR]                   = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX2}は さわがしくて\nめが さめた!"),
     [STRINGID_PKMNCAUSEDUPROAR]                     = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は さわぎだした!"),
     [STRINGID_PKMNMAKINGUPROAR]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は さわいでいる!"),
     [STRINGID_PKMNCALMEDDOWN]                       = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nおとなしくなった"),
     [STRINGID_PKMNSTOCKPILED]                       = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_BUFF1}つたくわえた!"),
-    [STRINGID_PKMNCANTSLEEPINUPROAR2]               = COMPOUND_STRING("{JPN}しかし{B_DEF_NAME_WITH_PREFIX2}は\nさわいでいて ねむらない!"),
-    [STRINGID_UPROARKEPTPKMNAWAKE]                  = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}は さわがしくて\nめが さめた!"),
+    [STRINGID_PKMNCANTSLEEPINUPROAR2]               = COMPOUND_STRING("{JPN}しかし {B_DEF_NAME_WITH_PREFIX2}は\nさわいでいて ねむらない!"),
+    [STRINGID_UPROARKEPTPKMNAWAKE]                  = COMPOUND_STRING("{JPN}しかし {B_DEF_NAME_WITH_PREFIX2}は\nさわがしくて ねむれない!"),
     [STRINGID_PKMNSTAYEDAWAKEUSING]                 = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nねむらない！"),
     [STRINGID_PKMNSTORINGENERGY]                    = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は がまんしている"),
     [STRINGID_PKMNUNLEASHEDENERGY]                  = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}の\nがまんが とかれた!"),
@@ -303,20 +304,20 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_PKMNRAGEBUILDING]                     = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}の いかりの\nボルテージが あがっていく!"),
     [STRINGID_PKMNMOVEWASDISABLED]                  = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}の\n{B_BUFF1}を ふうじこめた!"),
     [STRINGID_PKMNMOVEISDISABLED]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は かなしばりで\n{B_CURRENT_MOVE}が だせない！\p"),
-    [STRINGID_PKMNMOVEDISABLEDNOMORE]               = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}のかなしばりがとけた！"),
+    [STRINGID_PKMNMOVEDISABLEDNOMORE]               = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\nかなしばりが とけた!"),
     [STRINGID_PKMNGOTENCORE]                        = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nアンコールを うけた!"),
     [STRINGID_PKMNGOTENCOREDMOVE]                   = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は\n{B_CURRENT_MOVE}しか だせない！\p"),
     [STRINGID_PKMNENCOREENDED]                      = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\nアンコールじょうたいが とけた!"),
     [STRINGID_PKMNTOOKAIM]                          = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_DEF_NAME_WITH_PREFIX2}に\nねらいを さだめた!"),
     [STRINGID_PKMNSKETCHEDMOVE]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\n{B_BUFF1}を スケッチした!"),
     [STRINGID_PKMNTRYINGTOTAKEFOE]                  = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は あいてを\nみちづれに しようとしている"),
-    [STRINGID_PKMNTOOKFOE]                          = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}を\nみちづれに した!"),
+    [STRINGID_PKMNTOOKFOE]                          = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nあいてを みちづれに した!"),
     [STRINGID_PKMNREDUCEDPP]                        = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}の\n{B_BUFF1}を {B_BUFF2}けずった!"),
-    [STRINGID_PKMNSTOLEITEM]                        = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_DEF_NAME_WITH_PREFIX2}から\n{B_LAST_ITEM}を うばいとった!"),
+    [STRINGID_PKMNSTOLEITEM]                        = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_BUFF2}から\n{B_LAST_ITEM}を うばいとった!"),
     [STRINGID_TARGETCANTESCAPENOW]                  = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nもう にげられない!"),
     [STRINGID_PKMNFELLINTONIGHTMARE]                = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nあくむを みはじめた!"),
     [STRINGID_PKMNLOCKEDINNIGHTMARE]                = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nあくむに うなされている!"),
-    [STRINGID_PKMNLAIDCURSE]                        = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は じぶんの たいりょくを\n\nけずって {B_DEF_NAME_WITH_PREFIX2}に のろいを かけた!"),
+    [STRINGID_PKMNLAIDCURSE]                        = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は じぶんの たいりょくを\nけずって {B_DEF_NAME_WITH_PREFIX2}に のろいを かけた!"),
     [STRINGID_PKMNAFFLICTEDBYCURSE]                 = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nのろわれている!"),
     [STRINGID_SPIKESSCATTERED]                      = COMPOUND_STRING("{JPN}{B_DEF_TEAM2} あしもとに\nまきびしが ちらばった!"),
     [STRINGID_PKMNHURTBYSPIKES]                     = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は まきびしの\nダメージを うけた!"),
@@ -326,7 +327,7 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_PKMNENDUREDHIT]                       = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は こうげきを\nこらえた!"),
     [STRINGID_MAGNITUDESTRENGTH]                    = COMPOUND_STRING("{JPN}マグニチュード{B_BUFF1}！！"),
     [STRINGID_PKMNCUTHPMAXEDATTACK]                 = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は たいりょくを けずって\nパワーぜんかいに なった!"),
-    [STRINGID_PKMNCOPIEDSTATCHANGES]                = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は たいりょくを けずって\nパワーぜんかいに なった!"),
+    [STRINGID_PKMNCOPIEDSTATCHANGES]                = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_EFF_NAME_WITH_PREFIX2}の\nほじょこうかを コピーした!"),
     [STRINGID_PKMNGOTFREE]                          = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\n{B_BUFF1}から かいほうされた!"),
     [STRINGID_PKMNSHEDLEECHSEED]                    = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nやどりぎのタネを ふきとばした!"),
     [STRINGID_PKMNBLEWAWAYSPIKES]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は まきびしを\nふきとばした!"), // Not in gen 5+
@@ -336,12 +337,12 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_PKMNATTACK]                           = COMPOUND_STRING("{JPN}{B_BUFF1}の こうげき!"), // Not in gen 5+
     [STRINGID_PKMNCENTERATTENTION]                  = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nちゅうもくの まとに なった!"),
     [STRINGID_PKMNCHARGINGPOWER]                    = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nじゅうでんを はじめた!"),
-    [STRINGID_NATUREPOWERTURNEDINTO]                = COMPOUND_STRING("{JPN}しぜんのちからは\n{B_CURRENT_MOVE}に なった!"),
+    [STRINGID_NATUREPOWERTURNEDINTO]                = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}の しぜんのちからは\n{B_CURRENT_MOVE}に なった!"),
     [STRINGID_PKMNSTATUSNORMAL]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}の じょうたいいじょうが\nなおった!"),
     [STRINGID_PKMNHASNOMOVESLEFT]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は だすことの できる\nわざが ない!\p"),
     [STRINGID_PKMNSUBJECTEDTOTORMENT]               = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nいちゃもんを つけられた!"),
     [STRINGID_PKMNCANTUSEMOVETORMENT]               = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は いちゃもんを つけられたので\nつづけて おなじ わざが　だせない!\p"),
-    [STRINGID_PKMNTIGHTENINGFOCUS]                  = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_ATK_NAME_WITH_PREFIX}に\nねらいを さだめた!"),
+    [STRINGID_PKMNTIGHTENINGFOCUS]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は\nしゅうちゅうりょくを たかめている!"),
     [STRINGID_PKMNFELLFORTAUNT]                     = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は \nちょうはつに のってしまった!"),
     [STRINGID_PKMNCANTUSEMOVETAUNT]                 = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は ちょうはつ されて\n{B_CURRENT_MOVE}が だせない!\p"),
     [STRINGID_PKMNREADYTOHELP]                      = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_DEF_NAME_WITH_PREFIX2}を\nてだすけ する たいせいに はいった!"),
@@ -350,37 +351,37 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_PKMNWISHCAMETRUE]                     = COMPOUND_STRING("{JPN}{B_BUFF1}の\nねがいごとが かなった!"),
     [STRINGID_PKMNPLANTEDROOTS]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は ねを はった!"),
     [STRINGID_PKMNABSORBEDNUTRIENTS]                = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は ねから\nようぶんを すいとった!"),
-    [STRINGID_PKMNANCHOREDITSELF]                   = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は ねを はって\nうごかない!"),
-    [STRINGID_PKMNWASMADEDROWSY]                    = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_DEF_NAME_WITH_PREFIX}の\nねむけを さそった!"),
-    [STRINGID_PKMNKNOCKEDOFF]                       = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_DEF_NAME_WITH_PREFIX}の\n {B_LAST_ITEM}を はたきおとした!"),
+    [STRINGID_PKMNANCHOREDITSELF]                   = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は ねを はって\nうごかない!"),
+    [STRINGID_PKMNWASMADEDROWSY]                    = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nねむけを さそわれた!"),
+    [STRINGID_PKMNKNOCKEDOFF]                       = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_EFF_NAME_WITH_PREFIX2}の\n{B_LAST_ITEM}を はたきおとした!"),
     [STRINGID_PKMNSWAPPEDABILITIES]                 = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は おたがいの\nとくせいを いれかえた!"),
     [STRINGID_PKMNSEALEDOPPONENTMOVE]               = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は あいての\nわざを ふういんした!"),
     [STRINGID_PKMNCANTUSEMOVESEALED]                = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は ふういんで\n{B_CURRENT_MOVE}が だせない!\p"),
     [STRINGID_PKMNWANTSGRUDGE]                      = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は あいてに\nおんねんを かけようと している!"),
     [STRINGID_PKMNLOSTPPGRUDGE]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}の {B_BUFF1}は\nおんねんで わざポイントが 0に なった!"),
-    [STRINGID_PKMNSHROUDEDITSELF]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\n{B_CURRENT_MOVE}に つつまれた!"),
-    [STRINGID_PKMNMOVEBOUNCED]                      = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}の {B_CURRENT_MOVE}は\nはねかえされた！"),
-    [STRINGID_PKMNWAITSFORTARGET]                   = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nあいての でかたを うかがっている!"),
+    [STRINGID_PKMNSHROUDEDITSELF]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nマジックコートに つつまれた!"),
+    [STRINGID_PKMNMOVEBOUNCED]                      = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}の {B_CURRENT_MOVE}は\nマジックコートに はねかえされた!"),
+    [STRINGID_PKMNWAITSFORTARGET]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nあいての でかたを うかがっている!"),
     [STRINGID_PKMNSNATCHEDMOVE]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_SCR_NAME_WITH_PREFIX2}の\nわざを よこどりした!"),
     [STRINGID_PKMNMADEITRAIN]                       = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_SCR_ABILITY}で\nあめが ふりはじめた!"), //not in gen 5+, ability popup
     [STRINGID_PKMNPROTECTEDBY]                      = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は {B_DEF_ABILITY}で\nきかなかった!"), //not in gen 5+, ability popup
-    [STRINGID_PKMNPREVENTSUSAGE]                    = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}の {B_DEF_ABILITY}で\n{B_CURRENT_MOVE}がつかえない！"), //not in gen 5+, ability popup
-    [STRINGID_PKMNRESTOREDHPUSING]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_SCR_ABILITY}で\nかいふくした！"),
-    [STRINGID_PKMNCHANGEDTYPEWITH]                  = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は {B_EFF_ABILITY}で\n{B_BUFF1}タイプに なった!"),
-    [STRINGID_PKMNPREVENTSROMANCEWITH]              = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}の {B_DEF_ABILITY}で\nメロメロに ならない!"), //not in gen 5+, ability popup
-    [STRINGID_PKMNPREVENTSCONFUSIONWITH]            = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_SCR_ABILITY}で\nこんらんしない!"),
-    [STRINGID_PKMNRAISEDFIREPOWERWITH]              = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_SCR_ABILITY}で\nほのおの いりょくが あがった!"),
-    [STRINGID_PKMNANCHORSITSELFWITH]                = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}の {B_DEF_ABILITY}で\nはりついている!"),
-    [STRINGID_PKMNPREVENTSSTATLOSSWITH]             = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_SCR_ABILITY}で\nのうりょくが さがらない!"),
-    [STRINGID_PKMNHURTSWITH]                        = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}の {B_BUFF1}で\n{B_ATK_NAME_WITH_PREFIX}は 　きずついた!"),
-    [STRINGID_PKMNTRACED]                           = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_BUFF1}の\n{B_BUFF2}を トレースした!"),
+    [STRINGID_PKMNPREVENTSUSAGE]                    = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}の {B_DEF_ABILITY}で\n{B_ATK_NAME_WITH_PREFIX2}は {B_CURRENT_MOVE}が できない!"), //not in gen 5+, ability popup
+    [STRINGID_PKMNRESTOREDHPUSING]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は たいりょくを\nかいふくした!"),
+    [STRINGID_PKMNCHANGEDTYPEWITH]                  = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は\n{B_BUFF1}タイプに なった!"),
+    [STRINGID_PKMNPREVENTSROMANCEWITH]              = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は {B_DEF_ABILITY}で\nメロメロに ならない!"), //not in gen 5+, ability popup
+    [STRINGID_PKMNPREVENTSCONFUSIONWITH]            = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は\nこんらんしない!"),
+    [STRINGID_PKMNRAISEDFIREPOWERWITH]              = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の ほのおの\nいりょくが あがった!"),
+    [STRINGID_PKMNANCHORSITSELFWITH]                = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は きゅうばんで\nはりついている!"),
+    [STRINGID_PKMNPREVENTSSTATLOSSWITH]             = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\nのうりょくは さがらない!"),
+    [STRINGID_PKMNHURTSWITH]                        = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}の {B_BUFF1}で\n{B_ATK_NAME_WITH_PREFIX}は きずついた!"),
+    [STRINGID_PKMNTRACED]                           = COMPOUND_STRING("{JPN}{B_BUFF1}の\n{B_BUFF2}を トレースした!"),
     [STRINGID_STATSHARPLY]                          = gText_StatSharply,
     [STRINGID_STATHARSHLY]                          = COMPOUND_STRING("{JPN} がくっと"),
     [STRINGID_STATROSE]                             = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\n{B_BUFF1}が{B_BUFF2} あがった！"),
     [STRINGID_STATFELL]                             = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\n{B_BUFF1}が{B_BUFF2} さがった！"),
     [STRINGID_CRITICALHIT]                          = COMPOUND_STRING("{JPN}きゅうしょに あたった！"),
     [STRINGID_ONEHITKO]                             = COMPOUND_STRING("{JPN}いちげき ひっさつ！"),
-    [STRINGID_123POOF]                              = COMPOUND_STRING("{JPN}1 {PAUSE 10}2の {PAUSE 10}…{PAUSE 10}…{PAUSE 20}… {PLAY_SE SE_BALL_BOUNCE_1}ポカン！\p"),
+    [STRINGID_123POOF]                              = COMPOUND_STRING("{JPN}{PAUSE 32}1 {PAUSE 15}2の {PAUSE 15}…{PAUSE 15}…{PAUSE 15}… {PAUSE 15}{PLAY_SE SE_BALL_BOUNCE_1}ポカン!\p"),
     [STRINGID_ANDELLIPSIS]                          = COMPOUND_STRING("{JPN}そして……!\p"),
     [STRINGID_NOTVERYEFFECTIVE]                     = COMPOUND_STRING("{JPN}こうかは いまひとつの ようだ"),
     [STRINGID_SUPEREFFECTIVE]                       = COMPOUND_STRING("{JPN}こうかは ばつぐんだ！"),
@@ -389,7 +390,7 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_NORUNNINGFROMTRAINERS]                = COMPOUND_STRING("{JPN}ダメだ! しょうぶの さいちゅうに\nあいてに せなかは みせられない！\p"),
     [STRINGID_CANTESCAPE]                           = COMPOUND_STRING("{JPN}にげることが できない！\p"),
     [STRINGID_DONTLEAVEBIRCH]                       = COMPOUND_STRING("{JPN}オダマキ『み みすてないでくれー!』\p"), //no decapitalize until it is everywhere
-    [STRINGID_BUTNOTHINGHAPPENED]                   = COMPOUND_STRING("{JPN}しかし なにも おこらなかった！"),
+    [STRINGID_BUTNOTHINGHAPPENED]                   = COMPOUND_STRING("{JPN}しかし なにもおこらない"),
     [STRINGID_BUTITFAILED]                          = COMPOUND_STRING("{JPN}しかし うまく きまらなかった！"),
     [STRINGID_ITHURTCONFUSION]                      = COMPOUND_STRING("{JPN}わけも わからず\nじぶんを こうげきした!"),
     [STRINGID_STARTEDTORAIN]                        = COMPOUND_STRING("{JPN}あめが ふりはじめた!"),
@@ -414,11 +415,10 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_FAINTINTHREE]                         = COMPOUND_STRING("{JPN}おたがいのポケモンは\n3ターンごに ほろびてしまう!"),
     [STRINGID_NOPPLEFT]                             = COMPOUND_STRING("{JPN}わざの のこりポイントが ない!\p"), //not in gen 5+
     [STRINGID_BUTNOPPLEFT]                          = COMPOUND_STRING("{JPN}しかし\nわざの のこりポイントが なかった!"),
-    [STRINGID_PLAYERUSEDITEM]                       = COMPOUND_STRING("{JPN}{B_LAST_ITEM}を つかった！"),
-    [STRINGID_WALLYUSEDITEM]                        = COMPOUND_STRING("{JPN}ミツルは {B_LAST_ITEM}を つかった！"), //no decapitalize until it is everywhere
+    [STRINGID_PLAYERUSEDITEM]                       = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}は \n{B_LAST_ITEM}を つかった!"),
     [STRINGID_TRAINERBLOCKEDBALL]                   = COMPOUND_STRING("{JPN}トレーナーに ボールを はじかれた!"),
     [STRINGID_DONTBEATHIEF]                         = COMPOUND_STRING("{JPN}ひとの ものを とったら どろぼう!"),
-    [STRINGID_ITDODGEDBALL]                         = COMPOUND_STRING("{JPN}ポケモンに\nうまく あたらなかった!"),
+    [STRINGID_ITDODGEDBALL]                         = COMPOUND_STRING("{JPN}よけられた!\nこいつは つかまりそうにないぞ!"),
     [STRINGID_PKMNBROKEFREE]                        = COMPOUND_STRING("{JPN}だめだ! ポケモンが\nボールから でてしまった!"),
     [STRINGID_ITAPPEAREDCAUGHT]                     = COMPOUND_STRING("{JPN}ああ!\nつかまえたと おもったのに!"),
     [STRINGID_AARGHALMOSTHADIT]                     = COMPOUND_STRING("{JPN}ざんねん!\nもうすこしで つかまえられたのに!"),
@@ -437,14 +437,14 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_PKMNWONTOBEY]                         = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は いうことを きかない!"),
     [STRINGID_PKMNTURNEDAWAY]                       = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は そっぽを むいた!"),
     [STRINGID_PKMNPRETENDNOTNOTICE]                 = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は しらんぷりした!"),
-    [STRINGID_ENEMYABOUTTOSWITCHPKMN]               = COMPOUND_STRING("{JPN}{B_TRAINER1_NAME_WITH_CLASS}は {B_BUFF2}を くりだそうと している\p{B_PLAYER_NAME}も ポケモンを\nいれかえますか?"),
+    [STRINGID_ENEMYABOUTTOSWITCHPKMN]               = COMPOUND_STRING("{JPN}{B_TRAINER1_NAME_WITH_CLASS}は\n{B_BUFF2}を くりだそうと している\p{B_PLAYER_NAME}も ポケモンを\nいれかえますか?"),
     [STRINGID_CREPTCLOSER]                          = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}は\n{B_OPPONENT_MON1_NAME}に ちかづいた!"), //safari
     [STRINGID_CANTGETCLOSER]                        = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}は\nこれいじょう ちかづけない!"), //safari
     [STRINGID_PKMNWATCHINGCAREFULLY]                = COMPOUND_STRING("{JPN}{B_OPPONENT_MON1_NAME}は\nこちらの ようすを うかがっている!"), //safari
     [STRINGID_PKMNCURIOUSABOUTX]                    = COMPOUND_STRING("{JPN}{B_OPPONENT_MON1_NAME}は {B_BUFF1}に\nきょうみを しめしている ようだ!"), //safari
     [STRINGID_PKMNENTHRALLEDBYX]                    = COMPOUND_STRING("{JPN}{B_OPPONENT_MON1_NAME}は {B_BUFF1}に\nむちゅうに なっている ようだ!"), //safari
     [STRINGID_PKMNIGNOREDX]                         = COMPOUND_STRING("{JPN}{B_OPPONENT_MON1_NAME}は {B_BUFF1}に\nみむきも しない ようだ!"), //safari
-    [STRINGID_THREWPOKEBLOCKATPKMN]                 = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}は {B_OPPONENT_MON1_NAME}に ポロックを なげた!"), //safari
+    [STRINGID_THREWPOKEBLOCKATPKMN]                 = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}は\n{B_OPPONENT_MON1_NAME}に ポロックを なげた!"), //safari
     [STRINGID_OUTOFSAFARIBALLS]                     = COMPOUND_STRING("{JPN}{PLAY_SE SE_DING_DONG}アナウンス『ピンポーン! サファリボールが\nなくなったので しゅうりょうでーす!\p"), //safari
     [STRINGID_PKMNSITEMCUREDPARALYSIS]              = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\nまひが なおった!"),
     [STRINGID_PKMNSITEMCUREDPOISON]                 = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\nどくが なおった!"),
@@ -452,60 +452,60 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_PKMNSITEMDEFROSTEDIT]                 = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\nこおりじょうたいが なおった!"),
     [STRINGID_PKMNSITEMWOKEIT]                      = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\nねむりから さめた!"),
     [STRINGID_PKMNSITEMSNAPPEDOUT]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\nこんらんが なおった!"),
-    [STRINGID_PKMNSITEMCUREDPROBLEM]                = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}\nで{B_BUFF1}じょうたいが なおった!"), // Not in Gen 5+
+    [STRINGID_PKMNSITEMCUREDPROBLEM]                = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\n{B_BUFF1}じょうたいが なおった!"), // Not in Gen 5+
     [STRINGID_PKMNSITEMRESTOREDHEALTH]              = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\nたいりょくを かいふくした!"),
-    [STRINGID_PKMNSITEMRESTOREDPP]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\nわざポイントを {B_BUFF1} かいふくした！"),
-    [STRINGID_PKMNSITEMRESTOREDSTATUS]              = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}\nステータスを もとに もどした!"),
+    [STRINGID_PKMNSITEMRESTOREDPP]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\n{B_BUFF1}の わざポイントを かいふくした!"),
+    [STRINGID_PKMNSITEMRESTOREDSTATUS]              = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\nステータスを もとに もどした!"),
     [STRINGID_PKMNSITEMRESTOREDHPALITTLE]           = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\nすこし かいふく"),
     [STRINGID_ITEMALLOWSONLYYMOVE]                  = COMPOUND_STRING("{JPN}{B_LAST_ITEM}の こうかで\n{B_CURRENT_MOVE}しか だすことができない!\p"),
     [STRINGID_PKMNHUNGONWITHX]                      = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\nもちこたえた!"),
     [STRINGID_EMPTYSTRING3]                         = gText_EmptyString3,
     [STRINGID_PKMNSXRESTOREDHPALITTLE2]             = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は たいりょくを\nかいふくした!"),
-    [STRINGID_PKMNSXWHIPPEDUPSANDSTORM]             = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は\nすなあらしを おこした！"), //not in gen 5+, ability popup
-    [STRINGID_PKMNSXPREVENTSYLOSS]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\n{B_BUFF1}は さがらない！ "),
+    [STRINGID_PKMNSXWHIPPEDUPSANDSTORM]             = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_SCR_ABILITY}で\nすなあらしに なった!"), //not in gen 5+, ability popup
+    [STRINGID_PKMNSXPREVENTSYLOSS]                  = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の\n{B_BUFF1}は さがらない!"),
     [STRINGID_PKMNSXINFATUATEDY]                    = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nメロメロに なった!"),
-    [STRINGID_PKMNSXMADEYINEFFECTIVE]               = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}でどうぐをはずせなち！"),
-    [STRINGID_ITSUCKEDLIQUIDOOZE]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nヘドロえきを すいとった!"),
+    [STRINGID_PKMNSXMADEYINEFFECTIVE]               = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の どうぐは\nはずせない!"),
+    [STRINGID_ITSUCKEDLIQUIDOOZE]                   = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は\nヘドロえきを すいとった!"),
     [STRINGID_PKMNTRANSFORMED]                      = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の すがたが\nへんかした!"),
     [STRINGID_ELECTRICITYWEAKENED]                  = COMPOUND_STRING("{JPN}でんきの いりょくが よわまった!"),
     [STRINGID_FIREWEAKENED]                         = COMPOUND_STRING("{JPN}ほのおの いりょくが よわまった!"),
     [STRINGID_PKMNHIDUNDERWATER]                    = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nすいちゅうに みをひそめた!"),
     [STRINGID_PKMNSPRANGUP]                         = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nとびはねた!"),
     [STRINGID_HMMOVESCANTBEFORGOTTEN]               = COMPOUND_STRING("{JPN}それは たいせつな わざです\nわすれさせることは できません!\p"),
-    [STRINGID_XFOUNDONEY]                           = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_LAST_ITEM}を みつけた！"),
+    [STRINGID_XFOUNDONEY]                           = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_LAST_ITEM}を\nひろってきた!"),
     [STRINGID_PLAYERDEFEATEDTRAINER1]               = sText_PlayerDefeatedLinkTrainerTrainer1,
     [STRINGID_SOOTHINGAROMA]                        = COMPOUND_STRING("{JPN}ここちよい かおりが ひろがった!"),
-    [STRINGID_ITEMSCANTBEUSEDNOW]                   = COMPOUND_STRING("{JPN}つかっても こうかがないよ{PAUSE 64}"), // Not present in Gen 5+
+    [STRINGID_ITEMSCANTBEUSEDNOW]                   = COMPOUND_STRING("{JPN}ここでは どうぐを つかうことは\nできません!{PAUSE 64}"), // Not present in Gen 5+
     [STRINGID_USINGITEMSTATOFPKMNROSE]              = COMPOUND_STRING("{JPN}{B_LAST_ITEM}で {B_SCR_NAME_WITH_PREFIX2}の\n{B_BUFF1}が {B_BUFF2} あがった！"),
     [STRINGID_USINGITEMSTATOFPKMNFELL]              = COMPOUND_STRING("{JPN}{B_LAST_ITEM}で {B_SCR_NAME_WITH_PREFIX2}の\n{B_BUFF1}が {B_BUFF2} さがった！"), // This string does not exist in Gen 5+. Used to print more info that's otherwise obscured such as using Room Service
     [STRINGID_PKMNUSEDXTOGETPUMPED]                 = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}を つかって\nはりきり だした!"),
-    [STRINGID_PKMNSXMADEYUSELESS]                   = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_SCR_ABILITY}で\n{B_CURRENT_MOVE}は きかない！"), //not in gen 5+, ability popup
-    [STRINGID_PKMNTRAPPEDBYSANDTOMB]                = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は すなじごくに\nとらわれた!\n"),
+    [STRINGID_PKMNSXMADEYUSELESS]                   = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_SCR_ABILITY}で\n{B_CURRENT_MOVE}は こうかが なかった!"), //not in gen 5+, ability popup
+    [STRINGID_PKMNTRAPPEDBYSANDTOMB]                = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は すなじごくに\nとらわれた!"),
     [STRINGID_EMPTYSTRING4]                         = COMPOUND_STRING("{JPN}"),
-    [STRINGID_ABOOSTED]                             = COMPOUND_STRING("{JPN} たくさんの"),
+    [STRINGID_ABOOSTED]                             = COMPOUND_STRING("{JPN} おおめに"),
     [STRINGID_PKMNSXINTENSIFIEDSUN]                 = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_SCR_ABILITY}で\nひざしが つよくなった!"), //not in gen 5+, ability popup
-    [STRINGID_YOUTHROWABALLNOWRIGHT]                = COMPOUND_STRING("{JPN}ここで ボールを なげるんだね\nぼく…… やってみるよ!\n"),
-    [STRINGID_PKMNSXTOOKATTACK]                     = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は {B_BUFF1}の\nこうげきを うけた！"),
-    [STRINGID_PKMNCHOSEXASDESTINY]                  = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_CURRENT_MOVE}を\nみらいに たくした!"),
-    [STRINGID_PKMNLOSTFOCUS]                        = COMPOUND_STRING("{JPN}しゅうちゅうりょくが\nとぎれて わざが だせなかった!"),
+    [STRINGID_YOUTHROWABALLNOWRIGHT]                = COMPOUND_STRING("{JPN}ここで ボールを なげるんだね\nぼく…… やってみるよ!"),
+    [STRINGID_PKMNSXTOOKATTACK]                     = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nこうげきを うけた!"),
+    [STRINGID_PKMNCHOSEXASDESTINY]                  = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は はめつのねがいを\nみらいに たくした!"),
+    [STRINGID_PKMNLOSTFOCUS]                        = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は しゅうちゅうりょくが\nとぎれて わざが だせなかった!"),
     [STRINGID_USENEXTPKMN]                          = COMPOUND_STRING("{JPN}つぎの ポケモンを つかいますか?"),
-    [STRINGID_PKMNFLEDUSINGITS]                     = COMPOUND_STRING("{JPN}{PLAY_SE SE_FLEE}{B_ATK_NAME_WITH_PREFIX}は\n{B_LAST_ITEM}を つかって にげた\p"),
-    [STRINGID_PKMNFLEDUSING]                        = COMPOUND_STRING("{JPN}{PLAY_SE SE_FLEE}{B_ATK_ABILITY}を つかって にげた\p"), //not in gen 5+
+    [STRINGID_PKMNFLEDUSINGITS]                     = COMPOUND_STRING("{JPN}{PLAY_SE SE_FLEE}{B_ATK_NAME_WITH_PREFIX}は もっていた\n{B_LAST_ITEM}を つかって にげた\p"),
+    [STRINGID_PKMNFLEDUSING]                        = COMPOUND_STRING("{JPN}{PLAY_SE SE_FLEE}{B_ATK_NAME_WITH_PREFIX}は\n{B_ATK_ABILITY}を つかって にげた\p"), //not in gen 5+
     [STRINGID_PKMNWASDRAGGEDOUT]                    = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は せんとうに\nひきずりだされた!\p"),
     [STRINGID_PKMNSITEMNORMALIZEDSTATUS]            = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\nじょうたいいじょうが なおった!"), // Not in Gen 5+
-    [STRINGID_TRAINER1USEDITEM]                     = COMPOUND_STRING("{JPN}{B_ATK_TRAINER_NAME_WITH_CLASS}は\n{B_LAST_ITEM}をつかった！"),
+    [STRINGID_TRAINER1USEDITEM]                     = COMPOUND_STRING("{JPN}{B_ATK_TRAINER_NAME_WITH_CLASS}は\n{B_LAST_ITEM}を つかった!"),
     [STRINGID_BOXISFULL]                            = COMPOUND_STRING("{JPN}ボックスが いっぱいで\nこれいじょう つかまえられない!\p"),
-    [STRINGID_PKMNSXMADEITINEFFECTIVE]              = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX} はこうかをうしなった！"),
+    [STRINGID_PKMNSXMADEITINEFFECTIVE]              = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の こうかで\nうまく きまらなかった!"),
     [STRINGID_PKMNSXPREVENTSFLINCHING]              = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}は {B_EFF_ABILITY}で\nひるまない!"), //not in gen 5+, ability popup
-    [STRINGID_PKMNALREADYHASBURN]                   = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\nやけどをおった!"),
-    [STRINGID_PKMNSXBLOCKSY]                        = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_SCR_ABILITY}で\n{B_CURRENT_MOVE}をふせいだ！"), //not in gen 5+, ability popup
-    [STRINGID_PKMNSXWOREOFF]                        = COMPOUND_STRING("{JPN}{B_ATK_TEAM1}の{B_BUFF1}の\nこうかが きれた!"),
+    [STRINGID_PKMNALREADYHASBURN]                   = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は すでに\nやけどを おっている"),
+    [STRINGID_PKMNSXBLOCKSY]                        = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_SCR_ABILITY}で\n{B_CURRENT_MOVE}を うけない!"), //not in gen 5+, ability popup
+    [STRINGID_PKMNSXWOREOFF]                        = COMPOUND_STRING("{JPN}{B_ATK_TEAM1} {B_BUFF1}の\nこうかが きれた!"),
     [STRINGID_THEWALLSHATTERED]                     = COMPOUND_STRING("{JPN}かべが こわれた!"), //not in gen5+, uses "your teams light screen wore off!" etc instead
-    [STRINGID_PKMNSXCUREDITSYPROBLEM]               = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_SCR_ABILITY}で\n{B_BUFF1}じょうたいが なおった!"), //not in gen 5+, ability popup
-    [STRINGID_ATTACKERCANTESCAPE]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nもう にげられない!"),
-    [STRINGID_PKMNOBTAINEDX]                        = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_BUFF1} うけとった"),
-    [STRINGID_PKMNOBTAINEDX2]                       = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は {B_BUFF2}を うけとった"),
-    [STRINGID_PKMNOBTAINEDXYOBTAINEDZ]              = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_BUFF1}を うけとった\n{B_DEF_NAME_WITH_PREFIX}は {B_BUFF2}を うけとった"),
+    [STRINGID_PKMNSXCUREDITSYPROBLEM]               = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_SCR_ABILITY}で\n{B_BUFF1}が なおった!"), //not in gen 5+, ability popup
+    [STRINGID_ATTACKERCANTESCAPE]                   = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は にげられない!"),
+    [STRINGID_PKMNOBTAINEDX]                        = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_BUFF1}を\nてに いれた!"),
+    [STRINGID_PKMNOBTAINEDX2]                       = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は {B_BUFF2}を\nてに いれた!"),
+    [STRINGID_PKMNOBTAINEDXYOBTAINEDZ]              = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_BUFF1}を\nてに いれた!\p{B_DEF_NAME_WITH_PREFIX}は {B_BUFF2}を\nてに いれた!"),
     [STRINGID_BUTNOEFFECT]                          = COMPOUND_STRING("{JPN}しかし こうかが なかった!"),
     [STRINGID_TWOENEMIESDEFEATED]                   = sText_TwoInGameTrainersDefeated,
     [STRINGID_TRAINER2LOSETEXT]                     = COMPOUND_STRING("{JPN}{B_TRAINER2_LOSE_TEXT}"),
@@ -516,18 +516,18 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_PKMNEAGERFORMORE]                     = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は まだまだ やるきだ!"),
     [STRINGID_DEFEATEDOPPONENTBYREFEREE]            = COMPOUND_STRING("{JPN}{B_PLAYER_MON1_NAME}は はんていで\nあいての {B_OPPONENT_MON1_NAME}に かった！"),
     [STRINGID_LOSTTOOPPONENTBYREFEREE]              = COMPOUND_STRING("{JPN}{B_PLAYER_MON1_NAME}は はんていで\nあいての {B_OPPONENT_MON1_NAME}に まけた！"),
-    [STRINGID_TIEDOPPONENTBYREFEREE]                = COMPOUND_STRING("{JPN}{B_PLAYER_MON1_NAME}は はんていで\nあいての {B_OPPONENT_MON1_NAME}と ひきまわけた！"),
-    [STRINGID_QUESTIONFORFEITMATCH]                 = COMPOUND_STRING("{JPN}こうさんしますか？"),
-    [STRINGID_FORFEITEDMATCH]                       = COMPOUND_STRING("{JPN}こうさんしました……"),
+    [STRINGID_TIEDOPPONENTBYREFEREE]                = COMPOUND_STRING("{JPN}{B_PLAYER_MON1_NAME}は はんていで\nあいての {B_OPPONENT_MON1_NAME}と ひきわけた!"),
+    [STRINGID_QUESTIONFORFEITMATCH]                 = COMPOUND_STRING("{JPN}しょうぶを あきらめて\nこうさん しますか?"),
+    [STRINGID_FORFEITEDMATCH]                       = COMPOUND_STRING("{JPN}{B_PLAYER_NAME}は\nしょうぶを あきらめた!"),
     [STRINGID_PKMNTRANSFERREDSOMEONESPC]            = gText_PkmnTransferredSomeonesPC,
     [STRINGID_PKMNTRANSFERREDLANETTESPC]            = gText_PkmnTransferredLanettesPC,
     [STRINGID_PKMNBOXSOMEONESPCFULL]                = gText_PkmnTransferredSomeonesPCBoxFull,
     [STRINGID_PKMNBOXLANETTESPCFULL]                = gText_PkmnTransferredLanettesPCBoxFull,
     [STRINGID_TRAINER1WINTEXT]                      = COMPOUND_STRING("{JPN}{B_TRAINER1_WIN_TEXT}"),
     [STRINGID_TRAINER2WINTEXT]                      = COMPOUND_STRING("{JPN}{B_TRAINER2_WIN_TEXT}"),
-    [STRINGID_ENDUREDSTURDY]                        = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は{B_DEF_ABILITY}でたえた！"),
-    [STRINGID_POWERHERB]                            = COMPOUND_STRING("{JPN}{B_LAST_ITEM}でちからがみなぎった！"),
-    [STRINGID_HURTBYITEM]                           = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は{B_LAST_ITEM}できずついた！"),
+    [STRINGID_ENDUREDSTURDY]                        = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX}は\n{B_DEF_ABILITY}で たえた！"),
+    [STRINGID_POWERHERB]                            = COMPOUND_STRING("{JPN}{B_LAST_ITEM}で\nちからが みなぎった！"),
+    [STRINGID_HURTBYITEM]                           = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\n{B_LAST_ITEM}で きずついた！"),
     [STRINGID_GRAVITYINTENSIFIED]                   = COMPOUND_STRING("{JPN}じゅうりょくがつよくなった！"),
     [STRINGID_TARGETWOKEUP]                         = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX}はめをさました！"),
     [STRINGID_TAILWINDBLEW]                         = COMPOUND_STRING("{JPN}おいかぜが{B_ATK_TEAM2}にふいた！"),
@@ -588,7 +588,7 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_SLOWSTARTENTERS]                      = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は スロースタートだ！"),
     [STRINGID_SLOWSTARTEND]                         = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は ちょうしを とりもどした！"),
     [STRINGID_SOLARPOWERHPDROP]                     = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_ATK_ABILITY}で\nHPを けずられた！"), // Not in Gen 5+
-    [STRINGID_AFTERMATHDMG]                         = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は ダメージを うけた！"),
+    [STRINGID_PKMNWASHURT]                          = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nきずついた！"),
     [STRINGID_ANTICIPATIONACTIVATES]                = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は みぶるいした！"),
     [STRINGID_FOREWARNACTIVATES]                    = COMPOUND_STRING("{JPN}{B_SCR_ABILITY}で\n{B_EFF_NAME_WITH_PREFIX2}の {B_BUFF1}を よちした！"),
     [STRINGID_ICEBODYHPGAIN]                        = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}の {B_ATK_ABILITY}で\nHPが すこし かいふくした！"), // Not in Gen 5+
@@ -754,7 +754,9 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_ATTACKERSWITCHEDSTATWITHTARGET]       = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\n{B_BUFF1}を あいてと いれかえた！"),
     [STRINGID_BEINGHITCHARGEDPKMNWITHPOWER]         = COMPOUND_STRING("{JPN}{B_EFF_NAME_WITH_PREFIX2}は\n{B_CURRENT_MOVE}を うけて じゅうでんした！"),
     [STRINGID_ORICHALCUMPULSEACTIVATES] = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は ひざしを つよめ\nこだいのこどうが あばれだす!!"),
+    [STRINGID_ORICHALCUMPULSEACTIVATESINSUN] = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は ひざしを あび\nこだいのこどうが あばれだす!!"),
     [STRINGID_HADRONENGINEACTIVATES] = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は エレキフィールドを はり\nみらいのきかんを やくどうさせる!!"),
+    [STRINGID_HADRONENGINEACTIVATESINTERRAIN] = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は エレキフィールドで\nみらいのきかんを やくどうさせる!!"),
     [STRINGID_SUNLIGHTACTIVATEDABILITY]             = COMPOUND_STRING("{JPN}つよい ひざしで{B_SCR_NAME_WITH_PREFIX2}の\nこだいかっせいが はつどうした！"),
     [STRINGID_STATWASHEIGHTENED]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の {B_BUFF1}が たかまった！"),
     [STRINGID_ELECTRICTERRAINACTIVATEDABILITY]      = COMPOUND_STRING("{JPN}エレキフィールドで {B_SCR_NAME_WITH_PREFIX2}の\nクォークチャージが はつどうした！"),
@@ -828,6 +830,7 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_BIZARREARENACREATED]                  = COMPOUND_STRING("{JPN}もちものの こうかが なくなる\nふしぎな くうかんが できた！"),
     [STRINGID_BIZARREAREACREATED]                   = COMPOUND_STRING("{JPN}ぼうぎょと とくぼうが いれかわる\nふしぎな くうかんが できた！"),
     [STRINGID_TIDYINGUPCOMPLETE]                    = COMPOUND_STRING("{JPN}おかたづけ かんりょう！"),
+    [STRINGID_TIMETOTERASTALLIZE]                   = COMPOUND_STRING("{JPN}ひかりかがやけ テラスタル！"),
     [STRINGID_PKMNTERASTALLIZEDINTO]                = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は {B_BUFF1}タイプに テラスタルした！"), // Does not exist, meant to mimic form change strings
     [STRINGID_BOOSTERENERGYACTIVATES]               = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}は {B_LAST_ITEM}で\n{B_SCR_ABILITY}を はつどうした！"),
     [STRINGID_FOGCREPTUP]                           = COMPOUND_STRING("{JPN}こい きりが たちこめた！"),
@@ -847,9 +850,10 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_ELECTRICCURRENTISRUNNING]             = COMPOUND_STRING("{JPN}あしもとに でんきが かけめぐる！"),
     [STRINGID_SEEMSWEIRD]                           = COMPOUND_STRING("{JPN}あたりが ふしぎな かんじに なった！"),
     [STRINGID_WAGGLINGAFINGER]                      = COMPOUND_STRING("{JPN}ゆびをふって {B_CURRENT_MOVE}が でた！"),
-    [STRINGID_BLOCKEDBYSLEEPCLAUSE]                 = COMPOUND_STRING("{JPN}しかし {B_DEF_NAME_WITH_PREFIX2}が\nさわいでいて ねむれなかった!"),
+    [STRINGID_BLOCKEDBYSLEEPCLAUSE]                 = COMPOUND_STRING("{JPN}ルールにより\n{B_DEF_NAME_WITH_PREFIX2}は ねむらなかった!"),
     [STRINGID_SUPEREFFECTIVETWOFOES]                = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}と {B_DEF_PARTNER_NAME}には こうかばつぐんだ！"),
     [STRINGID_NOTVERYEFFECTIVETWOFOES]              = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}と {B_DEF_PARTNER_NAME}には\nこうかは いまひとつだ..."),
+    [STRINGID_ITDOESNTAFFECTTWOFOES]                = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}と {B_DEF_PARTNER_NAME}には\nこうかが ない ようだ……"),
     [STRINGID_SENDCAUGHTMONPARTYORBOX]              = COMPOUND_STRING("{JPN}{B_DEF_NAME}を てもちに くわえますか？"),
     [STRINGID_PKMNSENTTOPCAFTERCATCH]               = gText_PkmnSentToPCAfterCatch,
     [STRINGID_PKMNDYNAMAXED]                        = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は ダイマックスした！"),
@@ -884,10 +888,23 @@ const u8 *const gBattleStringsTable[STRINGID_COUNT] =
     [STRINGID_PARTYCUREDFREEZE]                     = COMPOUND_STRING("{JPN}{B_BUFF1}の こおりが とけた！"),
     [STRINGID_PARTYCUREDFROSTBITE]                  = COMPOUND_STRING("{JPN}{B_BUFF1}の しもやけが なおった！"),
     [STRINGID_PKMNATKNOTLOWERED]                    = COMPOUND_STRING("{JPN}{B_SCR_NAME_WITH_PREFIX}の こうげきは さがらない！"),
+    [STRINGID_VICTORYCATCH]                         = COMPOUND_STRING("{JPN}{B_DEF_NAME}は よわっている！\nいまこそ ボールを なげる チャンス！"),
+    [STRINGID_CANTUSEMOVE]                          = COMPOUND_STRING("{JPN}この わざは つかえない！\p"),
     [STRINGID_REFLECTWOREOFF]                       = COMPOUND_STRING("{JPN}{B_DEF_TEAM1} リフレクター　がきえた！"),
     [STRINGID_LIGHTSCREENWOREOFF]                   = COMPOUND_STRING("{JPN}{B_DEF_TEAM1} ひかりのかべが　きえた！"),
     [STRINGID_AURORAVEILWOREOFF]                    = COMPOUND_STRING("{JPN}{B_DEF_TEAM1} オーロラベール　がきえた！"),
-    [STRINGID_STICKYWEBDISAPPEAREDFROMYOU]          = COMPOUND_STRING("{JPN}こちらの まわりの\nねばねばネットが きえた！"),
+    [STRINGID_MOSTLYINEFFECTIVE]                    = COMPOUND_STRING("{JPN}こうかは ほとんど ない……"),
+    [STRINGID_EXTREMELYEFFECTIVE]                   = COMPOUND_STRING("{JPN}こうかは ものすごく ばつぐんだ！"),
+    [STRINGID_NOTVERYEFFECTIVEONDEF]                = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}には\nこうかは いまひとつの ようだ"),
+    [STRINGID_SUPEREFFECTIVEONDEF]                  = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}には\nこうかは ばつぐんだ！"),
+    [STRINGID_MOSTLYINEFFECTIVEONDEF]               = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}には\nこうかが ほとんど ない……"),
+    [STRINGID_EXTREMELYEFFECTIVEONDEF]              = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}には\nこうかが ものすごく ばつぐんだ！"),
+    [STRINGID_EXTREMELYEFFECTIVETWOFOES]            = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}と {B_DEF_PARTNER_NAME}には\nこうかが ものすごく ばつぐんだ！"),
+    [STRINGID_MOSTLYINEFFECTIVETWOFOES]             = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}と {B_DEF_PARTNER_NAME}には\nこうかが ほとんど ない……"),
+    [STRINGID_CRITICALHITONDEF]                     = COMPOUND_STRING("{JPN}{B_DEF_NAME_WITH_PREFIX2}の\nきゅうしょに あたった！"),
+    [STRINGID_S]                                    = gText_EmptyString3,
+    [STRINGID_LOSTSOMEOFITSHP]                      = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は\nたいりょくを すこし うしなった！"),
+    [STRINGID_BELCHCANTUSE]                         = COMPOUND_STRING("{JPN}{B_ATK_NAME_WITH_PREFIX}は ゲップが でない！\p"),
 
 };
 
@@ -1066,8 +1083,8 @@ const u16 gProtectLikeUsedStringIds[] =
 
 const u16 gBrokeProtectionStringIds[] =
 {
-    [B_MSG_FEINT]           = STRINGID_FELLFORFEINT,
-    [B_MSG_HYPERSPACE_FURY] = STRINGID_BROKETHROUGHPROTECTION,
+    [B_MSG_FEINT]                 = STRINGID_FELLFORFEINT,
+    [B_MSG_BROKE_THROUGH_PROTECT] = STRINGID_BROKETHROUGHPROTECTION,
 };
 
 const u16 gReflectLightScreenSafeguardStringIds[] =
@@ -1438,7 +1455,7 @@ const u16 gPartyCureStatusStringIds[] =
 
 const u16 gHurtByStringIds[] =
 {
-    [B_MSG_HURT] = STRINGID_AFTERMATHDMG,
+    [B_MSG_HURT] = STRINGID_PKMNWASHURT,
     [B_MSG_HURT_BY_ITEM] = STRINGID_PKMNHURTSWITH,
 };
 
@@ -1449,52 +1466,53 @@ const u16 gBreakScreensStringIds[] =
     [B_MSG_BREAK_AURORA_VEIL] = STRINGID_AURORAVEILWOREOFF,
 };
 
-const u8 gText_PkmnIsEvolving[] = _("{JPN}……おや！？\n{STR_VAR_1}の　ようすが……！");
-const u8 gText_CongratsPkmnEvolved[] = _("{JPN}おめでとう！ {STR_VAR_1}は\n{STR_VAR_2}に しんかした！{WAIT_SE}\p");
-const u8 gText_PkmnStoppedEvolving[] = _("{JPN}おや？\n{STR_VAR_1}の へんかが とまった!\p");
-const u8 gText_EllipsisQuestionMark[] = _("{JPN}......?\p");
-const u8 gText_WhatWillPkmnDo[] = _("{JPN}{B_BUFF1}は どうする？");
-const u8 gText_WhatWillPkmnDo2[] = _("{JPN}{B_PLAYER_NAME}は どうする？");
-const u8 gText_WhatWillWallyDo[] = _("{JPN}ミツルは どうする？");
-const u8 gText_LinkStandby[] = _("{JPN}{PAUSE 16}つうしんたいきちゅう……");
-const u8 gText_BattleMenu[] = _("{JPN}たたかう{CLEAR_TO 56}バッグ\nポケモン{CLEAR_TO 56}にげる");
-const u8 gText_SafariZoneMenu[] = _("{JPN}ボール{CLEAR_TO 56}ポロック\nちかづく{CLEAR_TO 56}にげる");
-const u8 gText_SafariZoneMenuFrlg[] = _("{JPN}{PALETTE 5}{COLOR_HIGHLIGHT_SHADOW 13 14 15}ボール{CLEAR_TO 56}エサ\nいし{CLEAR_TO 56}にげる");
-const u8 gText_MoveInterfacePP[] = _("{JPN}PP ");
-const u8 gText_MoveInterfaceType[] = _("{JPN}タイプ/");
-const u8 gText_MoveInterfacePpType[] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}PP\nタイプ/");
-const u8 gText_MoveInterfaceDynamicColors[] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}");
-const u8 gText_WhichMoveToForget4[] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}どの わざを\nわすれますか？");
-const u8 gText_BattleYesNoChoice[] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}はい\nいいえ");
-const u8 gText_BattleSwitchWhich[] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}どのこに\nする？");
-const u8 gText_BattleSwitchWhich2[] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}");
-const u8 gText_BattleSwitchWhich3[] = _("{JPN}{UP_ARROW}");
-const u8 gText_BattleSwitchWhich4[] = _("{JPN}{ESCAPE 4}");
-const u8 gText_BattleSwitchWhich5[] = _("{JPN}-");
-const u8 gText_SafariBalls[] = _("{JPN}サファリボール");
-const u8 gText_SafariBallLeft[] = _("{JPN}のこり: $");
-const u8 gText_Sleep[] = _("{JPN}ねむり");
-const u8 gText_Poison[] = _("{JPN}どく");
-const u8 gText_Burn[] = _("{JPN}やけど");
-const u8 gText_Paralysis[] = _("{JPN}まひ");
-const u8 gText_Ice[] = _("{JPN}こおり");
-const u8 gText_Confusion[] = _("{JPN}こんらん");
-const u8 gText_Love[] = _("{JPN}メロメロ");
-const u8 gText_SpaceAndSpace[] = _("{JPN} と ");
-const u8 gText_CommaSpace[] = _("{JPN}, ");
-const u8 gText_Space2[] = _("{JPN} ");
-const u8 gText_LineBreak[] = _("{JPN}\l");
-const u8 gText_NewLine[] = _("{JPN}\n");
-const u8 gText_Are[] = _("{JPN}は");
-const u8 gText_Are2[] = _("{JPN}は");
-const u8 gText_BadEgg[] = _("{JPN}ダメタマゴ");
-const u8 gText_BattleWallyName[] = _("{JPN}ミツル");
-const u8 gText_Win[] = _("{JPN}{BACKGROUND TRANSPARENT}{ACCENT TRANSPARENT}かち");
-const u8 gText_Loss[] = _("{JPN}{BACKGROUND TRANSPARENT}{ACCENT TRANSPARENT}まけ");
-const u8 gText_Draw[] = _("{JPN}{BACKGROUND TRANSPARENT}{ACCENT TRANSPARENT}ひきわけ");
-static const u8 sText_SpaceIs[] = _("{JPN}は");
-static const u8 sText_ApostropheS[] = _("{JPN}の");
-const u8 gText_BattleTourney[] = _("{JPN}バトルトーナメント");
+const u8 gText_PkmnIsEvolving [] = _("{JPN}……おや！？\n{STR_VAR_1}の　ようすが……！");
+const u8 gText_CongratsPkmnEvolved [] = _("{JPN}おめでとう！ {STR_VAR_1}は\n{STR_VAR_2}に しんかした！{WAIT_SE}\p");
+const u8 gText_PkmnStoppedEvolving [] = _("{JPN}おや？\n{STR_VAR_1}の へんかが とまった!\p");
+const u8 gText_EllipsisQuestionMark [] = _("{JPN}……?\p");
+const u8 gText_WhatWillPkmnDo [] = _("{JPN}{B_BUFF1}は どうする？");
+const u8 gText_WhatWillPkmnDo2 [] = _("{JPN}{B_PLAYER_NAME}は どうする？");
+const u8 gText_WhatWillWallyDo [] = _("{JPN}ミツルは どうする？");
+const u8 gText_LinkStandby [] = _("{JPN}{PAUSE 16}つうしんたいきちゅう……");
+const u8 gText_BattleMenu [] = _("{JPN}たたかう{CLEAR_TO 56}バッグ\nポケモン{CLEAR_TO 56}にげる");
+const u8 gText_SafariZoneMenu [] = _("{JPN}ボール{CLEAR_TO 56}ポロック\nちかづく{CLEAR_TO 56}にげる");
+const u8 gText_SafariZoneMenuFrlg [] = _("{JPN}{PALETTE 5}{COLOR_HIGHLIGHT_SHADOW 13 14 15}ボール{CLEAR_TO 56}エサ\nいし{CLEAR_TO 56}にげる");
+const u8 gText_MoveInterfacePP [] = _("{JPN}PP ");
+const u8 gText_MoveInterfaceType [] = _("{JPN}タイプ/");
+const u8 gText_MoveInterfacePPType [] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}PP\nタイプ/");
+const u8 gText_MoveInterfaceDynamicColors [] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}");
+const u8 gText_WhichMoveToForget4 [] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}どの わざを\nわすれますか？");
+const u8 gText_BattleYesNoChoice [] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}はい\nいいえ");
+const u8 gText_BattleCatchOrNot [] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}つかまえる\nつかまえない");
+const u8 gText_BattleSwitchWhich [] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}どのこに\nする？");
+const u8 gText_BattleSwitchWhich2 [] = _("{JPN}{PALETTE 5}{BACKGROUND DYNAMIC_COLOR5}{TEXT_COLORS DYNAMIC_COLOR4 DYNAMIC_COLOR6 DYNAMIC_COLOR5}");
+const u8 gText_BattleSwitchWhich3 [] = _("{JPN}{UP_ARROW}");
+const u8 gText_BattleSwitchWhich4 [] = _("{JPN}{ESCAPE 4}");
+const u8 gText_BattleSwitchWhich5 [] = _("{JPN}-");
+const u8 gText_SafariBalls [] = _("サファリボール");
+const u8 gText_SafariBallLeft [] = _("{JPN}のこり: $");
+const u8 gText_Sleep [] = _("{JPN}ねむり");
+const u8 gText_Poison [] = _("{JPN}どく");
+const u8 gText_Burn [] = _("{JPN}やけど");
+const u8 gText_Paralysis [] = _("{JPN}まひ");
+const u8 gText_Ice [] = _("{JPN}こおり");
+const u8 gText_Confusion [] = _("{JPN}こんらん");
+const u8 gText_Love [] = _("{JPN}メロメロ");
+const u8 gText_SpaceAndSpace [] = _("{JPN} と ");
+const u8 gText_CommaSpace [] = _("{JPN}, ");
+const u8 gText_Space2 [] = _("{JPN} ");
+const u8 gText_LineBreak [] = _("{JPN}\l");
+const u8 gText_NewLine [] = _("{JPN}\n");
+const u8 gText_Are [] = _("{JPN}は");
+const u8 gText_Are2 [] = _("{JPN}は");
+const u8 gText_BadEgg [] = _("{JPN}ダメタマゴ");
+const u8 gText_BattleWallyName [] = _("{JPN}ミツル");
+const u8 gText_Win [] = _("{JPN}{BACKGROUND TRANSPARENT}{ACCENT TRANSPARENT}かち");
+const u8 gText_Loss [] = _("{JPN}{BACKGROUND TRANSPARENT}{ACCENT TRANSPARENT}まけ");
+const u8 gText_Draw [] = _("{JPN}{BACKGROUND TRANSPARENT}{ACCENT TRANSPARENT}ひきわけ");
+static const u8 sText_SpaceIs [] = _("{JPN}は");
+static const u8 sText_ApostropheS [] = _("{JPN}の");
+const u8 gText_BattleTourney [] = _("{JPN}バトルトーナメント");
 
 const u8 *const gRoundsStringTable[DOME_ROUNDS_COUNT] =
 {
@@ -1504,27 +1522,27 @@ const u8 *const gRoundsStringTable[DOME_ROUNDS_COUNT] =
     [DOME_FINAL]     = COMPOUND_STRING("{JPN}けっしょう"),
 };
 
-const u8 gText_TheGreatNewHope[] = _("{JPN}きたいの おおがた しんじん!\p");
-const u8 gText_WillChampionshipDreamComeTrue[] = _("{JPN}ひがんの はつ ゆうしょう なるか!?\p");
-const u8 gText_AFormerChampion[] = _("{JPN}もと チャンピオン!\p");
-const u8 gText_ThePreviousChampion[] = _("{JPN}ぜんかい チャンピオン!\p");
-const u8 gText_TheUnbeatenChampion[] = _("{JPN}むてきの チャンピオン!\p");
-const u8 gText_PlayerMon1Name[] = _("{JPN}{B_PLAYER_MON1_NAME}");
-const u8 gText_Vs[] = _("{JPN}VS");
-const u8 gText_OpponentMon1Name[] = _("{JPN}{B_OPPONENT_MON1_NAME}");
-const u8 gText_Mind[] = _("{JPN}こころ");
-const u8 gText_Skill[] = _("{JPN}わざ");
-const u8 gText_Body[] = _("{JPN}からだ");
-const u8 gText_Judgment[] = _("{JPN}{B_BUFF1}{CLEAR 13}はんてい{CLEAR 13}{B_BUFF2}");
-static const u8 sText_TwoTrainersSentPkmn[] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}は\n{B_OPPONENT_MON1_NAME}を くりだした！\p{B_TRAINER2_NAME_WITH_CLASS}は\n{B_OPPONENT_MON2_NAME}を くりだした！");
-static const u8 sText_Trainer2SentOutPkmn[] = _("{JPN}{B_TRAINER2_NAME_WITH_CLASS}は\n{B_BUFF1}を くりだした！\p");
-static const u8 sText_TwoTrainersWantToBattle[] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}と {B_TRAINER2_NAME_WITH_CLASS}が\nしょうぶを しかけてきた！\p");
-static const u8 sText_InGamePartnerSentOutZGoN[] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON2_NAME}を くりだした！ ゆけっ！ {B_PLAYER_MON1_NAME}！");
-static const u8 sText_InGamePartnerSentOutNGoZ[] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON1_NAME}を くりだした！ ゆけっ！ {B_PLAYER_MON2_NAME}！");
-static const u8 sText_InGamePartnerSentOutPkmn1[] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON1_NAME}を くりだした！");
-static const u8 sText_InGamePartnerSentOutPkmn2[] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON2_NAME}を くりだした！");
-static const u8 sText_InGamePartnerWithdrewPkmn1[] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON1_NAME}を ひっこめた！");
-static const u8 sText_InGamePartnerWithdrewPkmn2[] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON2_NAME}を ひっこめた！");
+const u8 gText_TheGreatNewHope [] = _("{JPN}きたいの おおがた しんじん!\p");
+const u8 gText_WillChampionshipDreamComeTrue [] = _("{JPN}ひがんの はつ ゆうしょう なるか!?\p");
+const u8 gText_AFormerChampion [] = _("{JPN}もと チャンピオン!\p");
+const u8 gText_ThePreviousChampion [] = _("{JPN}ぜんかい チャンピオン!\p");
+const u8 gText_TheUnbeatenChampion [] = _("{JPN}むてきの チャンピオン!\p");
+const u8 gText_PlayerMon1Name [] = _("{JPN}{B_PLAYER_MON1_NAME}");
+const u8 gText_Vs [] = _("{JPN}VS");
+const u8 gText_OpponentMon1Name [] = _("{JPN}{B_OPPONENT_MON1_NAME}");
+const u8 gText_Mind [] = _("{JPN}こころ");
+const u8 gText_Skill [] = _("{JPN}わざ");
+const u8 gText_Body [] = _("{JPN}からだ");
+const u8 gText_Judgment [] = _("{JPN}{B_BUFF1}{CLEAR 13}はんてい{CLEAR 13}{B_BUFF2}");
+static const u8 sText_TwoTrainersSentPkmn [] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}は\n{B_OPPONENT_MON1_NAME}を くりだした！\p{B_TRAINER2_NAME_WITH_CLASS}は\n{B_OPPONENT_MON2_NAME}を くりだした！");
+static const u8 sText_Trainer2SentOutPkmn [] = _("{JPN}{B_TRAINER2_NAME_WITH_CLASS}は\n{B_BUFF1}を くりだした！\p");
+static const u8 sText_TwoTrainersWantToBattle [] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}と\n{B_TRAINER2_NAME_WITH_CLASS}が\lしょうぶを しかけてきた！\p");
+static const u8 sText_InGamePartnerSentOutZGoN [] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON2_NAME}を くりだした！\lゆけっ！ {B_PLAYER_MON1_NAME}！");
+static const u8 sText_InGamePartnerSentOutNGoZ [] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON1_NAME}を くりだした！\lゆけっ！ {B_PLAYER_MON2_NAME}！");
+static const u8 sText_InGamePartnerSentOutPkmn1 [] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON1_NAME}を くりだした！");
+static const u8 sText_InGamePartnerSentOutPkmn2 [] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON2_NAME}を くりだした！");
+static const u8 sText_InGamePartnerWithdrewPkmn1 [] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON1_NAME}を ひっこめた！");
+static const u8 sText_InGamePartnerWithdrewPkmn2 [] = _("{JPN}{B_PARTNER_NAME_WITH_CLASS}は\n{B_PLAYER_MON2_NAME}を ひっこめた！");
 
 const u16 gBattlePalaceFlavorTextTable[] =
 {
@@ -1548,17 +1566,17 @@ const u8 *const gRefereeStringsTable[] =
 };
 
 static const u8 sText_Trainer1Fled[] = _( "{PLAY_SE SE_FLEE}{B_TRAINER1_NAME_WITH_CLASS}は\nにげだした！");
-static const u8 sText_PlayerLostAgainstTrainer1[] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}\nとの しょうぶに まけた!");
-static const u8 sText_PlayerBattledToDrawTrainer1[] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}\nとの しょうぶに ひきわけた!");
-const u8 gText_RecordBattleToPass[] = _("{JPN}いまの たたかいを フロンティアパスに\nきろく しますか?");
-const u8 gText_BattleRecordedOnPass[] = _("{JPN}{B_PLAYER_NAME}の たたかいが\nフロンティアパスに きろく された!");
-static const u8 sText_LinkTrainerWantsToBattlePause[] = _("{JPN}{B_LINK_OPPONENT1_NAME}が\nしょうぶを しかけてきた!\p");
-static const u8 sText_TwoLinkTrainersWantToBattlePause[] = _("{JPN}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}が\nしょうぶを しかけてきた！\p");
-static const u8 sText_Your1[] = _("{JPN}みかたの");
-static const u8 sText_Opposing1[] = _("{JPN}あいての");
-static const u8 sText_Your2[] = _("{JPN}みかたの");
-static const u8 sText_Opposing2[] = _("{JPN}あいての");
-static const u8 sText_EmptyStatus[] = _("{JPN}$$$$$$$");
+static const u8 sText_PlayerLostAgainstTrainer1 [] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}との\n しょうぶに まけた!");
+static const u8 sText_PlayerBattledToDrawTrainer1 [] = _("{JPN}{B_TRAINER1_NAME_WITH_CLASS}との\n しょうぶに ひきわけた!");
+const u8 gText_RecordBattleToPass [] = _("{JPN}いまの たたかいを フロンティアパスに\nきろく しますか?");
+const u8 gText_BattleRecordedOnPass [] = _("{JPN}{B_PLAYER_NAME}の たたかいが\nフロンティアパスに きろく された!");
+static const u8 sText_LinkTrainerWantsToBattlePause [] = _("{JPN}{B_LINK_OPPONENT1_NAME}が\nしょうぶを しかけてきた!\p");
+static const u8 sText_TwoLinkTrainersWantToBattlePause [] = _("{JPN}{B_LINK_OPPONENT1_NAME}と {B_LINK_OPPONENT2_NAME}が\nしょうぶを しかけてきた！\p");
+static const u8 sText_Your1 [] = _("{JPN}みかたの");
+static const u8 sText_Opposing1 [] = _("{JPN}あいての");
+static const u8 sText_Your2 [] = _("{JPN}みかたの");
+static const u8 sText_Opposing2 [] = _("{JPN}あいての");
+static const u8 sText_EmptyStatus [] = _("{JPN}$$$$$$$");
 
 static const struct BattleWindowText sTextOnWindowsInfo_Normal[] =
 {
@@ -1830,6 +1848,17 @@ static const struct BattleWindowText sTextOnWindowsInfo_Normal[] =
         .color.background = TEXT_DYNAMIC_COLOR_5,
         .color.accent = TEXT_DYNAMIC_COLOR_5,
         .color.shadow = TEXT_DYNAMIC_COLOR_6,
+    },
+    [B_CATCH_OR_NOT] = {
+        .fillValue = PIXEL_FILL(0xE),
+        .fontId = FONT_NORMAL,
+        .x = 0,
+        .y = 1,
+        .speed = 0,
+        .color.foreground = 13,
+        .color.background = 14,
+        .color.accent = 14,
+        .color.shadow = 15,
     },
 };
 
@@ -2492,10 +2521,9 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
         }
         break;
     case STRINGID_INTROSENDOUT: // poke first send-out
-        if (BattlerIsPlayer(battler) || BattlerIsPlayer(BATTLE_PARTNER(battler))
-         || BattlerIsWally(battler) || BattlerIsWally(BATTLE_PARTNER(battler)))
+        if (IsOnPlayerSide(battler))
         {
-            if (IsDoubleBattle() && IsValidForBattle(GetBattlerMon(BATTLE_PARTNER(battler))))
+            if (IsDoubleBattle() && IsValidForBattle(GetBattlerMon(GetPartnerBattler(battler))))
             {
                 if (gBattleTypeFlags & BATTLE_TYPE_MULTI && (gBattleTypeFlags & BATTLE_TYPE_RECORDED_LINK || gBattleTypeFlags & BATTLE_TYPE_LINK))
                 {
@@ -2511,6 +2539,10 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
                     else
                         stringPtr = sText_InGamePartnerSentOutNGoZ; // Partner on left
                 }
+                else if (gBattleTypeFlags & BATTLE_TYPE_RAID)
+                {
+                    stringPtr = sText_BeCarefulPkmn;
+                }
                 else
                 {
                     stringPtr = sText_GoTwoPkmn;
@@ -2523,7 +2555,7 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
         }
         else
         {
-            if (IsDoubleBattle() && IsValidForBattle(GetBattlerMon(BATTLE_PARTNER(battler))))
+            if (IsDoubleBattle() && IsValidForBattle(GetBattlerMon(GetPartnerBattler(battler))))
             {
                 if (gBattleTypeFlags & BATTLE_TYPE_RECORDED_LINK && BATTLE_TWO_VS_ONE_OPPONENT)
                     stringPtr = sText_LinkTrainerSentOutTwoPkmn;
@@ -2702,7 +2734,7 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
         if (gBattleTextBuff1[0] & B_OUTCOME_LINK_BATTLE_RAN)
         {
             gBattleTextBuff1[0] &= ~(B_OUTCOME_LINK_BATTLE_RAN);
-            if (!(BattlerIsPlayer(battler) || BattlerIsPlayer(BATTLE_PARTNER(battler))) && gBattleTextBuff1[0] != B_OUTCOME_DREW)
+            if (!(BattlerIsPlayer(battler) || BattlerIsPlayer(GetPartnerBattler(battler))) && gBattleTextBuff1[0] != B_OUTCOME_DREW)
                 gBattleTextBuff1[0] ^= (B_OUTCOME_LOST | B_OUTCOME_WON);
 
             if (gBattleTextBuff1[0] == B_OUTCOME_LOST || gBattleTextBuff1[0] == B_OUTCOME_DREW)
@@ -2714,7 +2746,7 @@ void BufferStringBattle(enum StringID stringID, enum BattlerId battler)
         }
         else
         {
-            if (!(BattlerIsPlayer(battler) || BattlerIsPlayer(BATTLE_PARTNER(battler))) && gBattleTextBuff1[0] != B_OUTCOME_DREW)
+            if (!(BattlerIsPlayer(battler) || BattlerIsPlayer(GetPartnerBattler(battler))) && gBattleTextBuff1[0] != B_OUTCOME_DREW)
                 gBattleTextBuff1[0] ^= (B_OUTCOME_LOST | B_OUTCOME_WON);
 
             if (gBattleTypeFlags & BATTLE_TYPE_MULTI)
@@ -3158,7 +3190,7 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
             case B_TXT_ATK_NAME_WITH_PREFIX_MON1: // Unused, to change into sth else.
                 break;
             case B_TXT_ATK_PARTNER_NAME: // attacker partner name
-                GetBattlerNick(BATTLE_PARTNER(gBattlerAttacker), text);
+                GetBattlerNick(GetPartnerBattler(gBattlerAttacker), text);
                 toCpy = text;
                 break;
             case B_TXT_ATK_NAME_WITH_PREFIX: // attacker name with prefix
@@ -3172,7 +3204,7 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
                 toCpy = text;
                 break;
             case B_TXT_DEF_PARTNER_NAME: // partner target name
-                GetBattlerNick(BATTLE_PARTNER(gBattlerTarget), text);
+                GetBattlerNick(GetPartnerBattler(gBattlerTarget), text);
                 toCpy = text;
                 break;
             case B_TXT_EFF_NAME_WITH_PREFIX: // effect battler name with prefix
@@ -3288,13 +3320,13 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
                 toCpy = gLinkPlayers[multiplayerId].name;
                 break;
             case B_TXT_LINK_PARTNER_NAME: // link partner name
-                toCpy = gLinkPlayers[GetBattlerMultiplayerId(BATTLE_PARTNER(gLinkPlayers[multiplayerId].id))].name;
+                toCpy = gLinkPlayers[GetBattlerMultiplayerId(GetPartnerPosition(gLinkPlayers[multiplayerId].id))].name;
                 break;
             case B_TXT_LINK_OPPONENT1_NAME: // link opponent 1 name
-                toCpy = gLinkPlayers[GetBattlerMultiplayerId(LEFT_FOE(gLinkPlayers[multiplayerId].id))].name;
+                toCpy = gLinkPlayers[GetBattlerMultiplayerId(GetBattlerLeftFoe(gLinkPlayers[multiplayerId].id))].name;
                 break;
             case B_TXT_LINK_OPPONENT2_NAME: // link opponent 2 name
-                toCpy = gLinkPlayers[GetBattlerMultiplayerId(RIGHT_FOE(gLinkPlayers[multiplayerId].id))].name;
+                toCpy = gLinkPlayers[GetBattlerMultiplayerId(GetBattlerRightFoe(gLinkPlayers[multiplayerId].id))].name;
                 break;
             case B_TXT_LINK_SCR_TRAINER_NAME: // link scripting active name
                 toCpy = gLinkPlayers[GetBattlerMultiplayerId(gBattleScripting.battler)].name;
@@ -3521,7 +3553,14 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst, u32 dstSize)
                 break;
             case B_TXT_ATK_TRAINER_NAME_WITH_CLASS:
                 toCpy = textStart;
-                if (GetBattlerPosition(gBattlerAttacker) == B_POSITION_PLAYER_LEFT)
+                if (gBattleTypeFlags & BATTLE_TYPE_CATCH_TUTORIAL)
+                {
+                    if (IS_FRLG)
+                        textStart = StringCopy(textStart, COMPOUND_STRING("{JPN}おじいさん"));
+                    else
+                        textStart = StringCopy(textStart, COMPOUND_STRING("{JPN}ミツル"));
+                }
+                else if (GetBattlerPosition(gBattlerAttacker) == B_POSITION_PLAYER_LEFT)
                 {
                     textStart = StringCopy(textStart, BattleStringGetTrainerName(textStart, multiplayerId, gBattlerAttacker));
                 }
@@ -3663,8 +3702,8 @@ static void IllusionNickHack(enum BattlerId battler, u32 partyId, u8 *dst)
 
     if (GetMonAbility(mon) == ABILITY_ILLUSION)
     {
-        if (IsBattlerAlive(BATTLE_PARTNER(battler)))
-            partnerMon = GetBattlerMon(BATTLE_PARTNER(battler));
+        if (IsBattlerAlive(GetPartnerBattler(battler)))
+            partnerMon = GetBattlerMon(GetPartnerBattler(battler));
         else
             partnerMon = mon;
 
@@ -3891,15 +3930,15 @@ void BattlePutTextOnWindow(const u8 *text, u8 windowId)
     }
 }
 
-void SetPpNumbersPaletteInMoveSelection(enum BattlerId battler)
+void SetPPNumbersPaletteInMoveSelection(enum BattlerId battler)
 {
     struct ChooseMoveStruct *chooseMoveStruct = (struct ChooseMoveStruct *)(&gBattleResources->bufferA[battler][4]);
     const u16 *palPtr = gPPTextPalette;
     u8 var;
 
     if (!gBattleStruct->zmove.viewing)
-        var = GetCurrentPpToMaxPpState(chooseMoveStruct->currentPp[gMoveSelectionCursor[battler]],
-                         chooseMoveStruct->maxPp[gMoveSelectionCursor[battler]]);
+        var = GetCurrentPPToMaxPPState(chooseMoveStruct->currentPP[gMoveSelectionCursor[battler]],
+                         chooseMoveStruct->maxPP[gMoveSelectionCursor[battler]]);
     else
         var = 3;
 
@@ -3910,33 +3949,33 @@ void SetPpNumbersPaletteInMoveSelection(enum BattlerId battler)
     CpuCopy16(&gPlttBufferUnfaded[BG_PLTT_ID(5) + 11], &gPlttBufferFaded[BG_PLTT_ID(5) + 11], PLTT_SIZEOF(1));
 }
 
-u8 GetCurrentPpToMaxPpState(u8 currentPp, u8 maxPp)
+u8 GetCurrentPPToMaxPPState(u8 currentPP, u8 maxPP)
 {
-    if (maxPp == currentPp)
+    if (maxPP == currentPP)
     {
         return 3;
     }
-    else if (maxPp <= 2)
+    else if (maxPP <= 2)
     {
-        if (currentPp > 1)
+        if (currentPP > 1)
             return 3;
         else
-            return 2 - currentPp;
+            return 2 - currentPP;
     }
-    else if (maxPp <= 7)
+    else if (maxPP <= 7)
     {
-        if (currentPp > 2)
+        if (currentPP > 2)
             return 3;
         else
-            return 2 - currentPp;
+            return 2 - currentPP;
     }
     else
     {
-        if (currentPp == 0)
+        if (currentPP == 0)
             return 2;
-        if (currentPp <= maxPp / 4)
+        if (currentPP <= maxPP / 4)
             return 1;
-        if (currentPp > maxPp / 2)
+        if (currentPP > maxPP / 2)
             return 3;
     }
 

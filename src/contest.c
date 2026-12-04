@@ -5,12 +5,17 @@
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_bg.h"
+#include "battle_gimmick.h"
+#include "battle_interface.h"
 #include "battle_main.h"
 #include "contest.h"
+#include "contest_npc.h"
+#include "frontier_util.h"
 #include "contest_link.h"
 #include "data.h"
 #include "decompress.h"
 #include "graphics.h"
+#include "image_processing_effects.h"
 #include "link.h"
 #include "m4a.h"
 #include "main.h"
@@ -50,7 +55,11 @@
 #include "constants/rgb.h"
 #include "constants/battle.h"
 #include "constants/battle_anim.h"
+#include "constants/script_menu.h"
 #include "constants/songs.h"
+#if TESTING
+#include "test/link.h"
+#endif
 
 // This file's functions.
 static void LoadContestPalettes(void);
@@ -73,6 +82,7 @@ static void Task_ShowMoveSelectScreen(u8 taskId);
 static void Task_HandleMoveSelectInput(u8 taskId);
 static void DrawMoveSelectArrow(s8);
 static void EraseMoveSelectArrow(s8);
+static void PrintContestMoveNames(void);
 static void PrintContestGimmickMessageHolder(enum Move move);
 static void ClearContestGimmickMessageHolder(void);
 static void Task_SelectedMove(u8 taskId);
@@ -142,17 +152,23 @@ static bool32 Contest_RunTextPrinters(void);
 static void Contest_SetBgCopyFlags(u32 flagIndex);
 static void CalculateFinalScores(void);
 static void CalculateAppealMoveImpact(u8);
+static void SetContestantStatusesForNextRound(void);
 static bool32 IsContestGimmickEnabled(void);
 static enum Move GetContestSafeEffectMove(u8 contestant, enum Move move);
 static enum Move GetContestAnimMove(u8 contestant, enum Move move);
 static enum Move GetContestTurnEffectMove(u8 contestant);
 static enum Move GetContestTurnAnimMove(u8 contestant);
 static void InitPlayerContestGimmickStatus(u8 partyIndex, u16 heldItem);
+static void InitLinkContestGimmickStatus(u8 contestant);
+static void InitNpcContestGimmickStatus(u8 contestant);
+static void TrySelectNpcContestGimmick(u8 contestant, enum Move move);
+static u8 GetNpcContestMoveChoice(u8 contestant);
 static enum ContestCategories GetContestMoveCategoryWithGimmick(u8 contestant, enum Move move);
 static s8 Contest_GetMoveExcitementForContestant(u8 contestant, enum Move move);
 static void CycleContestGimmickSelection(void);
 static void ActivateSelectedContestGimmick(u8 contestant);
 static void ApplyContestGimmickMoveImpact(u8 contestant);
+static void ApplyContestGimmickAppealBonus(u8 contestant);
 static void FinishContestGimmickMoveImpact(u8 contestant);
 static bool32 ContestGimmickSkipsMoveAnim(u8 contestant);
 static bool32 ContestGimmickShouldPlayIntro(u8 contestant);
@@ -182,6 +198,9 @@ static void SetMoveAnimAttackerData(u8);
 static void InitContestNormalViewState(void);
 static void CreateContestNormalViewSprites(void);
 static void DestroyContestNormalViewSprites(void);
+static void CreateContestGimmickIcons(void);
+static void DestroyContestGimmickIcons(void);
+static void SpriteCB_ContestGimmickIcon(struct Sprite *sprite);
 static void StartContestNormalMonBounce(u8 contestant);
 static bool8 ContestNormalMonBounceDone(u8 contestant);
 static void SpriteCB_ContestNormalMon(struct Sprite *sprite);
@@ -431,6 +450,7 @@ static EWRAM_DATA u8 sContestBgCopyFlags = 0;
 static EWRAM_DATA u8 sContestNormalMonSpriteIds[CONTESTANT_COUNT] = {0};
 static EWRAM_DATA enum Species sContestPendingGimmickSpecies[CONTESTANT_COUNT] = {0};
 static EWRAM_DATA bool8 sContestPendingGimmickSpeciesValid[CONTESTANT_COUNT] = {0};
+static EWRAM_DATA u8 sContestNpcPresetIds[CONTESTANT_COUNT] = {0};
 static EWRAM_DATA struct
 {
     enum Species attackerSpecies;
@@ -468,29 +488,40 @@ EWRAM_DATA u8 gCurContestWinnerSaveIdx = 0;
 COMMON_DATA rng_value_t gContestRngValue = {0};
 
 //Text
-const u8 gText_LinkStandby4[] = _("Link standby!");
+const u8 gText_LinkStandby4[] = _("{JPN}つうしん たいきちゅう!");
 
-const u8 gText_AppealNumWhichMoveWillBePlayed[] = _("Appeal no. {STR_VAR_1}!\nWhich move will be played?");
-const u8 gText_AppealNumButItCantParticipate[] = _("Appeal no. {STR_VAR_1}!\nBut it can't participate!");
-const u8 gText_MonAppealedWithMove[] = _("{STR_VAR_1} appealed with\n{STR_VAR_2}!");
-const u8 gText_MonWasWatchingOthers[] = _("{STR_VAR_1} was watching\nthe others.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_AllOutOfAppealTime[] = _("We're all out of\nAppeal Time!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_JudgeLookedAtMonExpectantly[] = _("The JUDGE looked at\n{STR_VAR_1} expectantly.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_AppealComboWentOverWell[] = _("The appeal combo went\nover well.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_AppealComboWentOverVeryWell[] = _("The appeal combo went\nover very well.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_AppealComboWentOverExcellently[] = _("The appeal combo went\nover excellently.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_MonWasTooNervousToMove[] = _("{STR_VAR_1} was too\nnervous to move.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_CouldntImproveItsCondition[] = _("But it couldn't improve\nits condition...{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_BadConditionResultedInWeakAppeal[] = _("Its bad condition\nresulted in a weak appeal.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_MonWasUnaffected[] = _("{STR_VAR_1} was\nunaffected.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_RepeatedAppeal[] = _("{STR_VAR_1} disappointed\nby repeating an appeal.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_MonsXWentOverGreat[] = _("{STR_VAR_1}'s {STR_VAR_3}\nwent over great.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_MonsXDidntGoOverWell[] = _("{STR_VAR_1}'s {STR_VAR_3}\ndidn't go over well here...{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_MonsXGotTheCrowdGoing[] = _("{STR_VAR_1}'s {STR_VAR_3}\ngot the crowd going.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_MonCantAppealNextTurn[] = _("{STR_VAR_1} can't appeal\nnext turn...{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_AttractedCrowdsAttention[] = _("It attracted the crowd's\nattention.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_CrowdContinuesToWatchMon[] = _("The crowd continues to\nwatch {STR_VAR_3}.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
-const u8 gText_MonsMoveIsIgnored[] = _("{STR_VAR_1}'s\n{STR_VAR_2} is ignored.{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_AppealNumWhichMoveWillBePlayed[] = _("{JPN}{STR_VAR_1}かいめの アピール!\nどの わざを だす?");
+const u8 gText_AppealNumButItCantParticipate[] = _("{JPN}{STR_VAR_1}かいめの アピール!\nしかし さんか できない!");
+const u8 gText_MonAppealedWithMove[] = _("{JPN}{STR_VAR_1}は\n{STR_VAR_2}で アピール!");
+const u8 gText_MonWasWatchingOthers[] = _("{JPN}{STR_VAR_1}は\nみんなを みていた!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_AllOutOfAppealTime[] = _("{JPN}アピールタイム しゅうりょう!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_JudgeLookedAtMonExpectantly[] = _("{JPN}しんさいんが きたいして\n{STR_VAR_1}を みつめた!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_AppealComboWentOverWell[] = _("{JPN}アピールの くみあわせが\nきに いって もらえた!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_AppealComboWentOverVeryWell[] = _("{JPN}アピールの くみあわせが\nかなり きに いられた!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_AppealComboWentOverExcellently[] = _("{JPN}アピールの くみあわせが\nものすごく きに いられた!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_MonWasTooNervousToMove[] = _("{JPN}{STR_VAR_1}は きんちょうして\nアピールが できなかった!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_CouldntImproveItsCondition[] = _("{JPN}でも ちょうしは\nあがらなかった…{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_BadConditionResultedInWeakAppeal[] = _("{JPN}ちょうしが よく なくて\nあまり うまく できなかった…{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_MonWasUnaffected[] = _("{JPN}{STR_VAR_1}は\nへいき だった!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_RepeatedAppeal[] = _("{JPN}{STR_VAR_1}は おなじアピールを\nつづけて がっかり された!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_MonsXWentOverGreat[] = _("{JPN}{STR_VAR_1}の {STR_VAR_3}が\nまわりに とても うけた!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_MonsXDidntGoOverWell[] = _("{JPN}{STR_VAR_1}の {STR_VAR_3}は\nここでは うけなかった…{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_MonsXGotTheCrowdGoing[] = _("{JPN}{STR_VAR_1}の {STR_VAR_3}に\nまわりが もりあがった!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_MonCantAppealNextTurn[] = _("{JPN}{STR_VAR_1}は つぎの アピールに\nさんか できなくなった!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_AttractedCrowdsAttention[] = _("{JPN}かんきゃくの\nちゅうもくを あつめた!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_CrowdContinuesToWatchMon[] = _("{JPN}かんきゃくは\n{STR_VAR_3}を みつづけている!{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+const u8 gText_MonsMoveIsIgnored[] = _("{JPN}{STR_VAR_1}の {STR_VAR_2}は\nめを むけられなかった…{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}{PAUSE 0x0F}");
+
+static const u32 sPictureFrameTiles_Cool[]     = INCGFX_U32("graphics/picture_frame/cool.png", ".4bpp.smol");
+static const u32 sPictureFrameTiles_Beauty[]   = INCGFX_U32("graphics/picture_frame/beauty.png", ".4bpp.smol");
+static const u32 sPictureFrameTiles_Cute[]     = INCGFX_U32("graphics/picture_frame/cute.png", ".4bpp.smol");
+static const u32 sPictureFrameTiles_Smart[]    = INCGFX_U32("graphics/picture_frame/smart.png", ".4bpp.smol");
+static const u32 sPictureFrameTiles_Tough[]    = INCGFX_U32("graphics/picture_frame/tough.png", ".4bpp.smol");
+static const u32 sPictureFrameTilemap_Cool[]   = INCGFX_U32("graphics/picture_frame/cool_map.bin", ".smolTM");
+static const u32 sPictureFrameTilemap_Beauty[] = INCGFX_U32("graphics/picture_frame/beauty_map.bin", ".smolTM");
+static const u32 sPictureFrameTilemap_Cute[]   = INCGFX_U32("graphics/picture_frame/cute_map.bin", ".smolTM");
+static const u32 sPictureFrameTilemap_Smart[]  = INCGFX_U32("graphics/picture_frame/smart_map.bin", ".smolTM");
+static const u32 sPictureFrameTilemap_Tough[]  = INCGFX_U32("graphics/picture_frame/tough_map.bin", ".smolTM");
 
 static const u8 sSliderHeartYPositions[CONTESTANT_COUNT] =
 {
@@ -566,22 +597,22 @@ static const struct CompressedSpriteSheet sSpriteSheet_NextTurn[CONTESTANT_COUNT
 {
     {
         .data = gContestNextTurnGfx,
-        .size = 0x100,
+        .size = 0xA0,
         .tag = TAG_NEXT_TURN_1_GFX
     },
     {
         .data = gContestNextTurnGfx,
-        .size = 0x100,
+        .size = 0xA0,
         .tag = TAG_NEXT_TURN_2_GFX
     },
     {
         .data = gContestNextTurnGfx,
-        .size = 0x100,
+        .size = 0xA0,
         .tag = TAG_NEXT_TURN_3_GFX
     },
     {
         .data = gContestNextTurnGfx,
-        .size = 0x100,
+        .size = 0xA0,
         .tag = TAG_NEXT_TURN_4_GFX
     }
 };
@@ -634,12 +665,12 @@ static const struct SpriteTemplate sSpriteTemplates_NextTurn[CONTESTANT_COUNT] =
 };
 
 /*    v-- Origin
-[0    +][1     ]   64x8
+[0    +][1]   40x8 (BPEJ: number at tile 2)
 */
 static const struct Subsprite sSubsprites_NextTurn[] =
 {
     {
-        .x = -28,
+        .x = -20,
         .y = -4,
         .shape = SPRITE_SHAPE(32x8),
         .size = SPRITE_SIZE(32x8),
@@ -647,10 +678,10 @@ static const struct Subsprite sSubsprites_NextTurn[] =
         .priority = 0
     },
     {
-        .x = 4,
+        .x = 12,
         .y = -4,
-        .shape = SPRITE_SHAPE(32x8),
-        .size = SPRITE_SIZE(32x8),
+        .shape = SPRITE_SHAPE(8x8),
+        .size = SPRITE_SIZE(8x8),
         .tileOffset = 4,
         .priority = 0
     }
@@ -776,7 +807,7 @@ static const struct SpriteTemplate sSpriteTemplate_JudgeSpeechBubble =
     .oam = &gOamData_AffineOff_ObjNormal_16x16,
 };
 
-static const u16 sText_Pal[] = INCGFX_U16("graphics/contest/text.pal", ".gbapal");
+static const u16 sText_Pal[] = INCBIN_U16("build/extracted_contest/contest/text.gbapal");
 
 #include "data/contest_text_tables.h"
 
@@ -784,52 +815,97 @@ const struct ContestCategory gContestCategoryInfo[CONTEST_CATEGORIES_COUNT + 1] 
 {
     [CONTEST_CATEGORY_COOL] =
     {
-        .name = COMPOUND_STRING("COOL"),
-        .condition = COMPOUND_STRING("coolness"),
-        .generic = COMPOUND_STRING("COOL Move"),
-        .negativeTrait = COMPOUND_STRING("shyness"),
+        .name = COMPOUND_STRING("{JPN}かっこよさ"),
+        .condition = COMPOUND_STRING("{JPN}かっこいい"),
+        .generic = COMPOUND_STRING("{JPN}かっこいい わざ"),
+        .negativeTrait = COMPOUND_STRING("{JPN}モジモジ"),
+        .ribbon = MON_DATA_COOL_RIBBON,
+        .imageEffect = IMAGE_EFFECT_OUTLINE_COLORED,
+        .paintingTiles = sPictureFrameTiles_Cool,
+        .paintingTilemap = sPictureFrameTilemap_Cool,
         .palette = 13,
         .tile = 0x4040,
+        .resultsTilemap = gContestResultsTitle_Cool_Tilemap,
+        .stdString = STDSTRING_COOL,
+        .text = gText_Cool,
+        .tvShowState = CONTESTLIVE_STATE_COOL,
+        .tvShowStateExciting = CONTESTLIVE_STATE_VERY_COOL,
     },
 
     [CONTEST_CATEGORY_BEAUTY] =
     {
-        .name = COMPOUND_STRING("BEAUTY"),
-        .condition = COMPOUND_STRING("beauty"),
-        .generic = COMPOUND_STRING("BEAUTY Move"),
-        .negativeTrait = COMPOUND_STRING("anxiety"),
+        .name = COMPOUND_STRING("{JPN}うつくしさ"),
+        .condition = COMPOUND_STRING("{JPN}うつくしい"),
+        .generic = COMPOUND_STRING("{JPN}うつくしい わざ"),
+        .negativeTrait = COMPOUND_STRING("{JPN}ドキドキ"),
+        .ribbon = MON_DATA_BEAUTY_RIBBON,
+        .imageEffect = IMAGE_EFFECT_SHIMMER,
+        .paintingTiles = sPictureFrameTiles_Beauty,
+        .paintingTilemap = sPictureFrameTilemap_Beauty,
         .palette = 14,
         .tile = 0x4045,
+        .resultsTilemap = gContestResultsTitle_Beauty_Tilemap,
+        .stdString = STDSTRING_BEAUTY,
+        .text = gText_Beauty,
+        .tvShowState = CONTESTLIVE_STATE_BEAUTIFUL,
+        .tvShowStateExciting = CONTESTLIVE_STATE_VERY_BEAUTIFUL,
     },
 
     [CONTEST_CATEGORY_CUTE] =
     {
-        .name = COMPOUND_STRING("CUTE"),
-        .condition = COMPOUND_STRING("cuteness"),
-        .generic = COMPOUND_STRING("CUTE Move"),
-        .negativeTrait = COMPOUND_STRING("laziness"),
+        .name = COMPOUND_STRING("{JPN}かわいさ"),
+        .condition = COMPOUND_STRING("{JPN}かわいい"),
+        .generic = COMPOUND_STRING("{JPN}かわいい わざ"),
+        .negativeTrait = COMPOUND_STRING("{JPN}デレデレ"),
+        .ribbon = MON_DATA_CUTE_RIBBON,
+        .imageEffect = IMAGE_EFFECT_POINTILLISM,
+        .paintingTiles = sPictureFrameTiles_Cute,
+        .paintingTilemap = sPictureFrameTilemap_Cute,
         .palette = 14,
         .tile = 0x404A,
+        .resultsTilemap = gContestResultsTitle_Cute_Tilemap,
+        .stdString = STDSTRING_CUTE,
+        .text = gText_Cute,
+        .tvShowState = CONTESTLIVE_STATE_CUTE,
+        .tvShowStateExciting = CONTESTLIVE_STATE_VERY_CUTE,
     },
 
     [CONTEST_CATEGORY_SMART] =
     {
-        .name = COMPOUND_STRING("SMART"),
-        .condition = COMPOUND_STRING("smartness"),
-        .generic = COMPOUND_STRING("SMART Move"),
-        .negativeTrait = COMPOUND_STRING("hesitancy"),
+        .name = COMPOUND_STRING("{JPN}かしこさ"),
+        .condition = COMPOUND_STRING("{JPN}かしこい"),
+        .generic = COMPOUND_STRING("{JPN}かしこい わざ"),
+        .negativeTrait = COMPOUND_STRING("{JPN}オロオロ"),
+        .ribbon = MON_DATA_SMART_RIBBON,
+        .imageEffect = IMAGE_EFFECT_CHARCOAL,
+        .paintingTiles = sPictureFrameTiles_Smart,
+        .paintingTilemap = sPictureFrameTilemap_Smart,
         .palette = 15,
         .tile = 0x406A,
+        .resultsTilemap = gContestResultsTitle_Smart_Tilemap,
+        .stdString = STDSTRING_SMART,
+        .text = gText_Smart,
+        .tvShowState = CONTESTLIVE_STATE_SMART,
+        .tvShowStateExciting = CONTESTLIVE_STATE_VERY_SMART,
     },
 
     [CONTEST_CATEGORY_TOUGH] =
     {
-        .name = COMPOUND_STRING("TOUGH"),
-        .condition = COMPOUND_STRING("toughness"),
-        .generic = COMPOUND_STRING("TOUGH Move"),
-        .negativeTrait = COMPOUND_STRING("fear"),
+        .name = COMPOUND_STRING("{JPN}たくましさ"),
+        .condition = COMPOUND_STRING("{JPN}たくましい"),
+        .generic = COMPOUND_STRING("{JPN}たくましい わざ"),
+        .negativeTrait = COMPOUND_STRING("{JPN}ビクビク"),
+        .ribbon = MON_DATA_TOUGH_RIBBON,
+        .imageEffect = IMAGE_EFFECT_GRAYSCALE_LIGHT,
+        .paintingTiles = sPictureFrameTiles_Tough,
+        .paintingTilemap = sPictureFrameTilemap_Tough,
         .palette = 13,
         .tile = 0x408A,
+        .resultsTilemap = gContestResultsTitle_Tough_Tilemap,
+        .stdString = STDSTRING_TOUGH,
+        .text = gText_Tough,
+        .tvShowState = CONTESTLIVE_STATE_TOUGH,
+        .tvShowStateExciting = CONTESTLIVE_STATE_VERY_TOUGH,
     },
 
     [CONTEST_CATEGORIES_COUNT] =
@@ -841,12 +917,12 @@ const struct ContestCategory gContestCategoryInfo[CONTEST_CATEGORIES_COUNT + 1] 
 // Takes the .attentionLevel of a contestant as an index.
 static const u8 *const sRoundResultTexts[] =
 {
-    COMPOUND_STRING("{STR_VAR_1} failed to\nstand out at all...{PAUSE_UNTIL_PRESS}"),
-    COMPOUND_STRING("{STR_VAR_1} didn't stand\nout very much...{PAUSE_UNTIL_PRESS}"),
-    COMPOUND_STRING("{STR_VAR_1} caught a\nlittle attention.{PAUSE_UNTIL_PRESS}"),
-    COMPOUND_STRING("{STR_VAR_1} attracted a\nlot of attention.{PAUSE_UNTIL_PRESS}"),
-    COMPOUND_STRING("{STR_VAR_1} commanded\ntotal attention.{PAUSE_UNTIL_PRESS}"),
-    COMPOUND_STRING("{STR_VAR_1} hasn't made\nits appeal.{PAUSE_UNTIL_PRESS}"),
+    COMPOUND_STRING("{JPN}{STR_VAR_1}は\nぜんぜん めだたなかった…{PAUSE_UNTIL_PRESS}"),
+    COMPOUND_STRING("{JPN}{STR_VAR_1}は\nあんまり めだたなかった…{PAUSE_UNTIL_PRESS}"),
+    COMPOUND_STRING("{JPN}{STR_VAR_1}は\nまあまあ めだった!{PAUSE_UNTIL_PRESS}"),
+    COMPOUND_STRING("{JPN}{STR_VAR_1}は\nかなり めだった!{PAUSE_UNTIL_PRESS}"),
+    COMPOUND_STRING("{JPN}{STR_VAR_1}は\nものすごく めだった!{PAUSE_UNTIL_PRESS}"),
+    COMPOUND_STRING("{JPN}{STR_VAR_1}は\nアピール していない!{PAUSE_UNTIL_PRESS}"),
 };
 
 static const struct BgTemplate sContestBgTemplates[] =
@@ -1043,6 +1119,7 @@ static const struct WindowTemplate sContestWindowTemplates[] =
 };
 
 #include "data/contest_opponents.h"
+#include "data/contest_npc_presets.h"
 
 static const struct CompressedSpriteSheet sSpriteSheets_ContestantsTurnBlinkEffect[CONTESTANT_COUNT] =
 {
@@ -1236,12 +1313,12 @@ static const struct ContestGMaxMove sContestGMaxMoveTable[] =
     {SPECIES_URSHIFU_RAPID_STRIKE_GMAX,       TYPE_WATER,      MOVE_G_MAX_RAPID_FLOW},
 };
 
-static const u8 sText_ContestGimmickNone[] = _("SELECT:NONE");
-static const u8 sText_ContestGimmickMega[] = _("SELECT:MEGA");
-static const u8 sText_ContestGimmickUltra[] = _("SELECT:ULTRA BURST");
-static const u8 sText_ContestGimmickZ[] = _("SELECT:Z");
-static const u8 sText_ContestGimmickTera[] = _("SELECT:TERA");
-static const u8 sText_ContestGimmickDynamax[] = _("SELECT:DYNAMAX");
+static const u8 sText_ContestGimmickNone[] = _("{JPN}{SELECT_BUTTON}:なし");
+static const u8 sText_ContestGimmickMega[] = _("{JPN}{SELECT_BUTTON}:メガシンカ");
+static const u8 sText_ContestGimmickUltra[] = _("{JPN}{SELECT_BUTTON}:ウルトラバースト");
+static const u8 sText_ContestGimmickZ[] = _("{JPN}{SELECT_BUTTON}:Zワザ");
+static const u8 sText_ContestGimmickTera[] = _("{JPN}{SELECT_BUTTON}:テラスタル");
+static const u8 sText_ContestGimmickDynamax[] = _("{JPN}{SELECT_BUTTON}:ダイマックス");
 
 static const u8 *const sContestGimmickNames[CONTEST_GIMMICK_COUNT] =
 {
@@ -1255,7 +1332,7 @@ static const u8 *const sContestGimmickNames[CONTEST_GIMMICK_COUNT] =
 
 static bool32 IsContestGimmickEnabled(void)
 {
-    return !(gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK);
+    return TRUE;
 }
 
 static bool32 IsContestHeldItemMegaStone(enum Item item)
@@ -1340,7 +1417,7 @@ static enum Move GetContestZMove(u8 contestant, enum Move move)
     struct ContestGimmickStatus *gimmick = &eContestGimmickStatus[contestant];
     enum Move zMove;
 
-    if (move == MOVE_NONE || !IsContestHeldItemZCrystal(gimmick->heldItem))
+    if (move == MOVE_NONE || move >= MOVES_COUNT || !IsContestHeldItemZCrystal(gimmick->heldItem))
         return MOVE_NONE;
 
     zMove = GetSignatureZMove(move, gContestMons[contestant].species, gimmick->heldItem);
@@ -1444,15 +1521,16 @@ static bool32 ContestGimmickCanSelect(u8 contestant, enum ContestGimmick selecte
 
     if (selected == CONTEST_GIMMICK_NONE)
         return TRUE;
-    if (!IsContestGimmickEnabled() || contestant != gContestPlayerMonIndex || move == MOVE_NONE)
+    if (!IsContestGimmickEnabled() || move == MOVE_NONE)
         return FALSE;
     if (gimmick->usedGimmick != CONTEST_GIMMICK_NONE)
     {
-        return selected == CONTEST_GIMMICK_Z_APPEAL
+        return (!(gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK) || contestant < gNumLinkContestPlayers)
+            && selected == CONTEST_GIMMICK_Z_APPEAL
             && gimmick->usedGimmick == CONTEST_GIMMICK_ULTRA_BURST
             && gimmick->ultraActive
             && !gimmick->zUsed
-            && IsContestHeldItemZCrystal(gimmick->heldItem);
+            && GetContestZMove(contestant, move) != MOVE_NONE;
     }
 
     switch (selected)
@@ -1465,7 +1543,7 @@ static bool32 ContestGimmickCanSelect(u8 contestant, enum ContestGimmick selecte
     case CONTEST_GIMMICK_ULTRA_BURST:
         return GetContestGimmickFormTarget(contestant, FORM_CHANGE_BATTLE_ULTRA_BURST) != gContestMons[contestant].species;
     case CONTEST_GIMMICK_Z_APPEAL:
-        return !gimmick->zUsed && IsContestHeldItemZCrystal(gimmick->heldItem);
+        return !gimmick->zUsed && GetContestZMove(contestant, move) != MOVE_NONE;
     case CONTEST_GIMMICK_TERA:
         return !gimmick->teraActive && IsContestTeraTypeValid(gimmick->teraType);
     case CONTEST_GIMMICK_DYNAMAX:
@@ -1498,6 +1576,7 @@ static void CycleContestGimmickSelection(void)
         if (ContestGimmickCanSelect(gContestPlayerMonIndex, selected, move))
         {
             eContestGimmickStatus[gContestPlayerMonIndex].selected = selected;
+            PrintContestMoveNames();
             PrintContestMoveDescription(move);
             PrintContestGimmickMessageHolder(move);
             PlaySE(SE_SELECT);
@@ -1519,6 +1598,156 @@ static void InitPlayerContestGimmickStatus(u8 partyIndex, u16 heldItem)
     sContestPendingGimmickSpecies[gContestPlayerMonIndex] = SPECIES_NONE;
     sContestPendingGimmickSpeciesValid[gContestPlayerMonIndex] = FALSE;
     SetContestCutawayPendingAttackerSpecies(SPECIES_NONE);
+}
+
+static void InitLinkContestGimmickStatus(u8 contestant)
+{
+    struct ContestGimmickStatus *gimmick = &eContestGimmickStatus[contestant];
+
+    *gimmick = (struct ContestGimmickStatus){};
+    gimmick->heldItem = gContestMons[contestant].heldItem;
+    gimmick->teraType = gContestMons[contestant].teraType;
+    gimmick->dynamaxLevel = gContestMons[contestant].dynamaxLevel;
+    gimmick->gmaxFactor = gContestMons[contestant].gmaxFactor;
+    gimmick->originalSpecies = gContestMons[contestant].species;
+    sContestPendingGimmickSpecies[contestant] = SPECIES_NONE;
+    sContestPendingGimmickSpeciesValid[contestant] = FALSE;
+}
+
+void Contest_GetLinkGimmickState(u8 contestant, struct LinkContestGimmickState *state)
+{
+    const struct ContestGimmickStatus *gimmick = &eContestGimmickStatus[contestant];
+
+    *state = (struct LinkContestGimmickState)
+    {
+        .species = gContestMons[contestant].species,
+        .originalSpecies = gimmick->originalSpecies,
+        .pendingSpecies = sContestPendingGimmickSpeciesValid[contestant] ? sContestPendingGimmickSpecies[contestant] : SPECIES_NONE,
+        .heldItem = gimmick->heldItem,
+        .extraAppeal = gimmick->extraAppeal,
+        .selected = gimmick->selected,
+        .moveGimmick = gimmick->moveGimmick,
+        .usedGimmick = gimmick->usedGimmick,
+        .teraType = gimmick->teraType,
+        .dynamaxLevel = gimmick->dynamaxLevel,
+        .dynamaxTurns = gimmick->dynamaxTurns,
+        .gmaxFactor = gimmick->gmaxFactor,
+        .megaActive = gimmick->megaActive,
+        .ultraActive = gimmick->ultraActive,
+        .teraActive = gimmick->teraActive,
+        .gigantamaxActive = gimmick->gigantamaxActive,
+        .zUsed = gimmick->zUsed,
+        .stellarBoostUsed = gimmick->stellarBoostUsed,
+        .jammedSinceLastAppeal = gimmick->jammedSinceLastAppeal,
+        .showGimmickIntro = gimmick->showGimmickIntro,
+    };
+}
+
+void Contest_SetLinkGimmickState(u8 contestant, const struct LinkContestGimmickState *state)
+{
+    struct ContestGimmickStatus *gimmick = &eContestGimmickStatus[contestant];
+
+    gContestMons[contestant].species = state->species;
+    gimmick->originalSpecies = state->originalSpecies;
+    sContestPendingGimmickSpecies[contestant] = state->pendingSpecies;
+    sContestPendingGimmickSpeciesValid[contestant] = state->pendingSpecies != SPECIES_NONE;
+    gimmick->heldItem = state->heldItem;
+    gimmick->extraAppeal = state->extraAppeal;
+    gimmick->selected = state->selected;
+    gimmick->moveGimmick = state->moveGimmick;
+    gimmick->usedGimmick = state->usedGimmick;
+    gimmick->teraType = state->teraType;
+    gimmick->dynamaxLevel = state->dynamaxLevel;
+    gimmick->dynamaxTurns = state->dynamaxTurns;
+    gimmick->gmaxFactor = state->gmaxFactor;
+    gimmick->megaActive = state->megaActive;
+    gimmick->ultraActive = state->ultraActive;
+    gimmick->teraActive = state->teraActive;
+    gimmick->gigantamaxActive = state->gigantamaxActive;
+    gimmick->zUsed = state->zUsed;
+    gimmick->stellarBoostUsed = state->stellarBoostUsed;
+    gimmick->jammedSinceLastAppeal = state->jammedSinceLastAppeal;
+    gimmick->showGimmickIntro = state->showGimmickIntro;
+}
+
+#if TESTING
+bool32 Test_ContestGimmickCanSelect(u8 contestant, enum ContestGimmick selected, enum Move move)
+{
+    return ContestGimmickCanSelect(contestant, selected, move);
+}
+
+void Test_CalculateAppealMoveImpact(u8 contestant)
+{
+    CalculateAppealMoveImpact(contestant);
+}
+
+enum Move Test_ContestGetAnimMove(u8 contestant)
+{
+    return GetContestTurnAnimMove(contestant);
+}
+
+void Test_ContestAdvanceRound(void)
+{
+    SetContestantStatusesForNextRound();
+}
+
+void Test_ContestPrepareMoveAnimData(u8 contestant, enum Move effectMove)
+{
+    SetMoveSpecificAnimData(contestant, effectMove);
+}
+#endif
+
+static void InitNpcContestGimmickStatus(u8 contestant)
+{
+    struct ContestGimmickStatus *gimmick = &eContestGimmickStatus[contestant];
+    enum Species species = SanitizeSpecies(gContestMons[contestant].species);
+
+    *gimmick = (struct ContestGimmickStatus){};
+    if (gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK)
+    {
+        // Linked NPCs retain their legacy data and do not select gimmicks.
+        gimmick->teraType = GetSpeciesType(species, 0);
+        gimmick->dynamaxLevel = MAX_DYNAMAX_LEVEL;
+        gimmick->gmaxFactor = TRUE;
+    }
+    else
+    {
+        gimmick->heldItem = gContestMons[contestant].heldItem;
+        gimmick->teraType = gContestMons[contestant].teraType;
+        gimmick->dynamaxLevel = gContestMons[contestant].dynamaxLevel;
+        gimmick->gmaxFactor = gContestMons[contestant].gmaxFactor;
+    }
+    gimmick->originalSpecies = species;
+    sContestPendingGimmickSpecies[contestant] = SPECIES_NONE;
+    sContestPendingGimmickSpeciesValid[contestant] = FALSE;
+}
+
+static void TrySelectNpcContestGimmick(u8 contestant, enum Move move)
+{
+    struct ContestGimmickStatus *gimmick = &eContestGimmickStatus[contestant];
+    const struct ContestNpcPreset *preset = Contest_GetNpcPreset(sContestNpcPresetIds[contestant]);
+    enum ContestGimmick candidate;
+
+    gimmick->selected = CONTEST_GIMMICK_NONE;
+    if (!IsContestGimmickEnabled()
+        || (gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK)
+        || contestant == gContestPlayerMonIndex
+        || preset == NULL
+        || move == MOVE_NONE)
+        return;
+
+    candidate = preset->gimmick;
+    if (gimmick->usedGimmick == CONTEST_GIMMICK_ULTRA_BURST && gimmick->ultraActive)
+    {
+        candidate = CONTEST_GIMMICK_Z_APPEAL;
+        if (eContest.appealNumber + 1 < max(3, preset->activationTurn + 1))
+            return;
+    }
+    else if (eContest.appealNumber + 1 < preset->activationTurn)
+        return;
+
+    if (ContestGimmickCanSelect(contestant, candidate, move))
+        gimmick->selected = candidate;
 }
 
 static enum ContestCategories GetContestMoveCategoryWithGimmick(u8 contestant, enum Move move)
@@ -1596,6 +1825,11 @@ static void ActivateSelectedContestGimmick(u8 contestant)
     enum ContestGimmick selected = GetSelectedContestGimmick(contestant, eContestantStatus[contestant].currMove);
 
     gimmick->moveGimmick = selected;
+    gimmick->showGimmickIntro = selected != CONTEST_GIMMICK_NONE;
+    if (selected == CONTEST_GIMMICK_NONE && gimmick->dynamaxTurns != 0
+        && eContestantStatus[contestant].currMove != MOVE_NONE
+        && !eContestantStatus[contestant].nervous)
+        gimmick->moveGimmick = CONTEST_GIMMICK_DYNAMAX;
     sContestPendingGimmickSpecies[contestant] = SPECIES_NONE;
     sContestPendingGimmickSpeciesValid[contestant] = FALSE;
     SetContestCutawayPendingAttackerSpecies(SPECIES_NONE);
@@ -1678,9 +1912,6 @@ static void ApplyContestGimmickMoveImpact(u8 contestant)
     if (selected == CONTEST_GIMMICK_Z_APPEAL)
     {
         eContestantStatus[contestant].baseAppeal += 30;
-        eContestantStatus[contestant].appeal += 30;
-        if (IsContestSignatureZMove(contestant, move))
-            eContestantStatus[contestant].appeal += 10;
     }
     else if (gimmick->dynamaxTurns != 0)
     {
@@ -1690,20 +1921,41 @@ static void ApplyContestGimmickMoveImpact(u8 contestant)
         eContestantStatus[contestant].appeal = eContestantStatus[contestant].baseAppeal;
         eContestAppealResults.jam = 0;
         eContestAppealResults.jam2 = 0;
-        eContestantStatus[contestant].immune = TRUE;
     }
     else
     {
-        if ((gimmick->megaActive || gimmick->ultraActive)
-            && eContestantStatus[contestant].moveCategory == gSpecialVar_ContestCategory
-            && !gimmick->jammedSinceLastAppeal)
-            eContestantStatus[contestant].appeal += 20;
         if (gimmick->teraActive && gimmick->teraType == TYPE_STELLAR && !gimmick->stellarBoostUsed)
         {
-            eContestantStatus[contestant].appeal += 10;
             eContestAppealResults.jam += 10;
             eContestAppealResults.jam2 = eContestAppealResults.jam;
-            gimmick->stellarBoostUsed = TRUE;
+        }
+    }
+}
+
+static void ApplyContestGimmickAppealBonus(u8 contestant)
+{
+    struct ContestGimmickStatus *gimmick = &eContestGimmickStatus[contestant];
+
+    // Variable-appeal effects may replace appeal, so add gimmick hearts afterward.
+    if (!eContestantStatus[contestant].nervous)
+    {
+        if (gimmick->moveGimmick == CONTEST_GIMMICK_Z_APPEAL)
+        {
+            eContestantStatus[contestant].appeal += 30;
+            if (IsContestSignatureZMove(contestant, eContestantStatus[contestant].currMove))
+                eContestantStatus[contestant].appeal += 10;
+        }
+        else if (gimmick->dynamaxTurns == 0)
+        {
+            if ((gimmick->megaActive || gimmick->ultraActive)
+                && eContestantStatus[contestant].moveCategory == gSpecialVar_ContestCategory
+                && !gimmick->jammedSinceLastAppeal)
+                eContestantStatus[contestant].appeal += 20;
+            if (gimmick->teraActive && gimmick->teraType == TYPE_STELLAR && !gimmick->stellarBoostUsed)
+            {
+                eContestantStatus[contestant].appeal += 10;
+                gimmick->stellarBoostUsed = TRUE;
+            }
         }
     }
     gimmick->jammedSinceLastAppeal = FALSE;
@@ -1717,18 +1969,14 @@ static void FinishContestGimmickMoveImpact(u8 contestant)
     if (!IsContestGimmickEnabled())
         return;
 
-    if (gimmick->dynamaxTurns != 0)
+    if (gimmick->moveGimmick == CONTEST_GIMMICK_DYNAMAX
+        && eContestantStatus[contestant].currMove != MOVE_NONE
+        && !eContestantStatus[contestant].nervous)
     {
         for (i = 0; i < CONTESTANT_COUNT; i++)
         {
             if (i != contestant)
                 eContestGimmickStatus[i].extraAppeal += 10;
-        }
-        gimmick->dynamaxTurns--;
-        if (gimmick->dynamaxTurns == 0 && gimmick->gigantamaxActive)
-        {
-            gContestMons[contestant].species = gimmick->originalSpecies;
-            gimmick->gigantamaxActive = FALSE;
         }
     }
 }
@@ -1744,7 +1992,7 @@ static bool32 ContestGimmickShouldPlayIntro(u8 contestant)
 {
     struct ContestGimmickStatus *gimmick = &eContestGimmickStatus[contestant];
 
-    if (!IsContestGimmickEnabled() || gimmick->moveGimmick == CONTEST_GIMMICK_NONE)
+    if (!IsContestGimmickEnabled() || !gimmick->showGimmickIntro)
         return FALSE;
     if (eContestantStatus[contestant].nervous)
         return FALSE;
@@ -1865,28 +2113,128 @@ static bool32 IsContestGMaxMove(u8 contestant, enum Move move)
     return FALSE;
 }
 
+bool32 ContestGimmick_IsDynamaxed(u8 contestant)
+{
+    if (!IsContestGimmickEnabled() || contestant >= CONTESTANT_COUNT)
+        return FALSE;
+    return eContestGimmickStatus[contestant].dynamaxTurns != 0;
+}
+
 void ContestGimmick_RecordJammed(u8 contestant, u8 jam)
 {
     if (jam != 0 && IsContestGimmickEnabled())
         eContestGimmickStatus[contestant].jammedSinceLastAppeal = TRUE;
 }
 
-
 static void InitContestNormalViewState(void)
 {
     u8 i;
 
     for (i = 0; i < CONTESTANT_COUNT; i++)
+    {
         sContestNormalMonSpriteIds[i] = SPRITE_NONE;
+        eContestGimmickStatus[i].tabIconSpriteId = SPRITE_NONE;
+    }
 }
 
+static void SpriteCB_ContestGimmickIcon(struct Sprite *sprite)
+{
+    u8 row = gContestantTurnOrder[sprite->data[0]];
+
+    sprite->x = 148;
+    sprite->y = 24 + row * 40;
+    sprite->invisible = gBattle_BG0_Y == DISPLAY_HEIGHT && row >= 2;
+    sprite->oam.priority = GetGpuReg(REG_OFFSET_BG0CNT) & 3;
+}
+
+static void DestroyContestGimmickIcons(void)
+{
+    u16 tileTags[CONTESTANT_COUNT];
+    u16 paletteTags[CONTESTANT_COUNT];
+    u8 i, count = 0;
+
+    for (i = 0; i < CONTESTANT_COUNT; i++)
+    {
+        u8 spriteId = eContestGimmickStatus[i].tabIconSpriteId;
+
+        if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse
+            && gSprites[spriteId].callback == SpriteCB_ContestGimmickIcon)
+        {
+            tileTags[count] = GetSpriteTileTagByTileStart(gSprites[spriteId].oam.tileNum);
+            paletteTags[count++] = GetSpritePaletteTagByPaletteNum(gSprites[spriteId].oam.paletteNum);
+            DestroySprite(&gSprites[spriteId]);
+        }
+        eContestGimmickStatus[i].tabIconSpriteId = SPRITE_NONE;
+    }
+    // Multiple entrants can share indicator tiles and palettes. Release them only
+    // after every icon is gone, without dereferencing the factory's local template.
+    for (i = 0; i < count; i++)
+    {
+        if (tileTags[i] != TAG_NONE)
+            FreeSpriteTilesByTag(tileTags[i]);
+        if (paletteTags[i] != TAG_NONE)
+            FreeSpritePaletteByTag(paletteTags[i]);
+    }
+}
+
+static void CreateContestGimmickIcons(void)
+{
+    u8 i;
+
+    if (gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK)
+        return;
+
+    for (i = 0; i < CONTESTANT_COUNT; i++)
+    {
+        struct ContestGimmickStatus *status = &eContestGimmickStatus[i];
+        enum Gimmick gimmick = GIMMICK_NONE;
+        u8 spriteId;
+
+        if (status->megaActive)
+            gimmick = GIMMICK_MEGA;
+        else if (status->teraActive)
+            gimmick = GIMMICK_TERA;
+        else if (status->dynamaxTurns != 0)
+            gimmick = GIMMICK_DYNAMAX;
+        if (gimmick == GIMMICK_NONE)
+            continue;
+
+        // Do not load graphics when no OBJ slot is available.
+        for (spriteId = 0; spriteId < MAX_SPRITES; spriteId++)
+            if (!gSprites[spriteId].inUse)
+                break;
+        if (spriteId == MAX_SPRITES)
+            break;
+
+        spriteId = CreateGimmickIndicatorSpriteAt(gimmick, status->teraType, 148, 24, 0);
+        if (spriteId >= MAX_SPRITES)
+            continue;
+        status->tabIconSpriteId = spriteId;
+        gSprites[spriteId].data[0] = i;
+        gSprites[spriteId].callback = SpriteCB_ContestGimmickIcon;
+        SpriteCB_ContestGimmickIcon(&gSprites[spriteId]);
+    }
+}
+
+#if TESTING
+void Test_ContestRefreshGimmickIcons(void)
+{
+    DestroyContestGimmickIcons();
+    CreateContestGimmickIcons();
+}
+
+void Test_ContestDestroyGimmickIcons(void)
+{
+    DestroyContestGimmickIcons();
+}
+#endif
 static u8 CreateContestNormalMonSprite(u8 contestant)
 {
     enum Species species = SanitizeSpecies(gContestMons[contestant].species);
     u32 personality = gContestMons[contestant].personality;
     u8 spriteId;
-    static const s16 sNormalMonX[CONTESTANT_COUNT] = {40, 82, 40, 82};
-    static const s16 sNormalMonY[CONTESTANT_COUNT] = {48, 48, 96, 96};
+    static const s16 sNormalMonX[CONTESTANT_COUNT] = {22, 56, 90, 124};
+    static const s16 sNormalMonY[CONTESTANT_COUNT] = {100, 100, 100, 100};
 
     LoadMonIconPalettePersonality(species, personality);
     spriteId = CreateMonIcon(species, SpriteCB_ContestNormalMon, sNormalMonX[contestant], sNormalMonY[contestant], 8, personality);
@@ -1911,12 +2259,14 @@ static void CreateContestNormalViewSprites(void)
     DestroyContestNormalViewSprites();
     for (i = 0; i < CONTESTANT_COUNT; i++)
         sContestNormalMonSpriteIds[i] = CreateContestNormalMonSprite(i);
+    CreateContestGimmickIcons();
 }
 
 static void DestroyContestNormalViewSprites(void)
 {
     u8 i;
 
+    DestroyContestGimmickIcons();
     for (i = 0; i < CONTESTANT_COUNT; i++)
     {
         if (sContestNormalMonSpriteIds[i] < MAX_SPRITES)
@@ -2317,6 +2667,7 @@ static void ContestCutawaySyncAnimState(u8 contestant, bool8 targetSelf)
 {
     enum Species species = sContestCutawayAnimSandbox.attackerSpecies;
 
+    targetSelf |= gBattlerTarget == gBattlerAttacker;
     SetContestCutawayBattlers();
     if (species == SPECIES_NONE)
         species = gContestResources->moveAnim->species;
@@ -2499,7 +2850,10 @@ static void SetupContestCutawayAnimContext(u8 contestant, enum Move effectMove, 
     sContestCutawayAnimSandbox.animMove = GetContestAnimMove(contestant, effectMove);
 
     memset(gContestResources->moveAnim, 0, sizeof(*gContestResources->moveAnim));
-    SetMoveSpecificAnimData(contestant, effectMove);
+    if (targetSelf)
+        ClearBattleAnimationVars();
+    else
+        SetMoveSpecificAnimData(contestant, effectMove);
     SetMoveAnimAttackerData(contestant);
 
     if (targetSelf)
@@ -2670,9 +3024,25 @@ static void InitContestResources(void)
     eContestAI = (struct ContestAIInfo){};
     *gContestResources->excitement = (struct ContestExcitement){};
     memset(eContestGimmickStatus, 0, CONTESTANT_COUNT * sizeof(struct ContestGimmickStatus));
-    if (!(gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK))
+    if (gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK)
+    {
+        for (i = 0; i < CONTESTANT_COUNT; i++)
+        {
+            if (i < gNumLinkContestPlayers)
+                InitLinkContestGimmickStatus(i);
+            else
+                InitNpcContestGimmickStatus(i);
+        }
+    }
+    else
     {
         u16 heldItem = GetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_HELD_ITEM);
+
+        for (i = 0; i < CONTESTANT_COUNT; i++)
+        {
+            if (i != gContestPlayerMonIndex)
+                InitNpcContestGimmickStatus(i);
+        }
         InitPlayerContestGimmickStatus(gContestMonPartyIndex, heldItem);
     }
     memset(eContestGfxState, 0, CONTESTANT_COUNT * sizeof(struct ContestGraphicsState));
@@ -2717,6 +3087,7 @@ static void AllocContestResources(void)
 
 static void FreeContestResources(void)
 {
+    DestroyContestNormalViewSprites();
     FREE_AND_SET_NULL(gContestResources->contest);
     FREE_AND_SET_NULL(gContestResources->status);
     FREE_AND_SET_NULL(gContestResources->appealResults);
@@ -3083,18 +3454,34 @@ static void Task_TryShowMoveSelectScreen(u8 taskId)
 
 static void Task_ShowMoveSelectScreen(u8 taskId)
 {
-    u8 i;
-    u8 moveName[32];
-
     gBattle_BG0_Y = DISPLAY_HEIGHT;
     gBattle_BG2_Y = DISPLAY_HEIGHT;
+
+    PrintContestMoveNames();
+
+    DrawMoveSelectArrow(eContest.playerMoveChoice);
+    PrintContestMoveDescription(gContestMons[gContestPlayerMonIndex].moves[eContest.playerMoveChoice]);
+    PrintContestGimmickMessageHolder(gContestMons[gContestPlayerMonIndex].moves[eContest.playerMoveChoice]);
+    gTasks[taskId].func = Task_HandleMoveSelectInput;
+}
+
+static void PrintContestMoveNames(void)
+{
+    u8 i;
+    u8 moveName[32];
 
     for (i = 0; i < MAX_MON_MOVES; i++)
     {
         enum Move move = gContestMons[gContestPlayerMonIndex].moves[i];
         u8 *moveNameBuffer = moveName;
 
-        if (eContestantStatus[gContestPlayerMonIndex].prevMove != MOVE_NONE
+        if (i == eContest.playerMoveChoice
+            && GetSelectedContestGimmick(gContestPlayerMonIndex, move) == CONTEST_GIMMICK_Z_APPEAL)
+        {
+            // Make the base move selected for Z-Power unambiguous.
+            moveNameBuffer = StringCopy(moveName, COMPOUND_STRING("{COLOR RED}{SHADOW LIGHT_RED}"));
+        }
+        else if (eContestantStatus[gContestPlayerMonIndex].prevMove != MOVE_NONE
             && IsContestantAllowedToCombo(gContestPlayerMonIndex)
             && AreMovesContestCombo(eContestantStatus[gContestPlayerMonIndex].prevMove, move)
             && eContestantStatus[gContestPlayerMonIndex].hasJudgesAttention)
@@ -3114,11 +3501,6 @@ static void Task_ShowMoveSelectScreen(u8 taskId)
         FillWindowPixelBuffer(i + MOVE_WINDOWS_START, PIXEL_FILL(0));
         Contest_PrintTextToBg0WindowAt(i + MOVE_WINDOWS_START, moveName, 5, 1, GetFontIdToFit(moveName, FONT_NARROW, 0, WindowWidthPx(i + MOVE_WINDOWS_START) - 11));
     }
-
-    DrawMoveSelectArrow(eContest.playerMoveChoice);
-    PrintContestMoveDescription(gContestMons[gContestPlayerMonIndex].moves[eContest.playerMoveChoice]);
-    PrintContestGimmickMessageHolder(gContestMons[gContestPlayerMonIndex].moves[eContest.playerMoveChoice]);
-    gTasks[taskId].func = Task_HandleMoveSelectInput;
 }
 
 static void Task_HandleMoveSelectInput(u8 taskId)
@@ -3171,6 +3553,7 @@ static void Task_HandleMoveSelectInput(u8 taskId)
                 eContest.playerMoveChoice = numMoves - 1;
             else
                 eContest.playerMoveChoice--;
+            PrintContestMoveNames();
             DrawMoveSelectArrow(eContest.playerMoveChoice);
             PrintContestMoveDescription(gContestMons[gContestPlayerMonIndex].moves[eContest.playerMoveChoice]);
             PrintContestGimmickMessageHolder(gContestMons[gContestPlayerMonIndex].moves[eContest.playerMoveChoice]);
@@ -3183,6 +3566,7 @@ static void Task_HandleMoveSelectInput(u8 taskId)
                 eContest.playerMoveChoice = 0;
             else
                 eContest.playerMoveChoice++;
+            PrintContestMoveNames();
             DrawMoveSelectArrow(eContest.playerMoveChoice);
             PrintContestMoveDescription(gContestMons[gContestPlayerMonIndex].moves[eContest.playerMoveChoice]);
             PrintContestGimmickMessageHolder(gContestMons[gContestPlayerMonIndex].moves[eContest.playerMoveChoice]);
@@ -3195,13 +3579,13 @@ static void Task_HandleMoveSelectInput(u8 taskId)
 
 static void DrawMoveSelectArrow(s8 moveIndex)
 {
-    ContestBG_FillBoxWithIncrementingTile(2, 55, 0, 31 + moveIndex * 2, 2, 2, 17, 1);
+    // BPEJ uses tiles 1/2 for an 8x16 arrow; the English 2x2 layout reads other UI tiles.
+    ContestBG_FillBoxWithIncrementingTile(2, 1, 1, 31 + moveIndex * 2, 1, 2, 17, 1);
 }
 
 static void EraseMoveSelectArrow(s8 moveIndex)
 {
-    ContestBG_FillBoxWithIncrementingTile(2, 11, 0, 31 + moveIndex * 2, 2, 1, 17, 1);
-    ContestBG_FillBoxWithIncrementingTile(2, 11, 0, 32 + moveIndex * 2, 2, 1, 17, 1);
+    ContestBG_FillBoxWithTile(2, 12, 1, 31 + moveIndex * 2, 1, 2, 17);
 }
 
 static void PrintContestGimmickMessageHolder(enum Move move)
@@ -3458,7 +3842,6 @@ static void Task_DoAppeals(u8 taskId)
                 gTasks[taskId].tState = APPEALSTATE_CUTAWAY_FADE_IN_RETURN;
                 return;
             }
-            SetupContestCutawayAnimContext(eContest.currentContestant, effectMove, FALSE);
             BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
             gTasks[taskId].tCounter = 0;
             gTasks[taskId].tState = APPEALSTATE_CUTAWAY_FADE_IN;
@@ -3505,7 +3888,8 @@ static void Task_DoAppeals(u8 taskId)
             else
             {
                 ApplyContestCutawayPendingForm(contestant);
-                gTasks[taskId].tState = APPEALSTATE_MOVE_ANIM;
+                gTasks[taskId].tCounter = 0;
+                gTasks[taskId].tState = APPEALSTATE_CUTAWAY_PRE_WAIT;
             }
         }
         return;
@@ -3926,7 +4310,7 @@ static void Task_DoAppeals(u8 taskId)
             }
             else
             {
-                StringCopy(gStringVar3, gContestCategoryInfo[GetMoveContestCategory(eContestantStatus[contestant].currMove)].condition);
+                StringCopy(gStringVar3, gContestCategoryInfo[eContestantStatus[contestant].moveCategory].condition);
             }
 
             if (r3 > 0 && eContestantStatus[contestant].repeatedMove)
@@ -4536,7 +4920,10 @@ void CreateContestMonFromParty(u8 partyIndex)
     gContestMons[gContestPlayerMonIndex].isShiny = GetMonData(&gParties[B_TRAINER_PLAYER][partyIndex], MON_DATA_IS_SHINY);
 
     heldItem = GetMonData(&gParties[B_TRAINER_PLAYER][partyIndex], MON_DATA_HELD_ITEM);
-    InitPlayerContestGimmickStatus(partyIndex, heldItem);
+    gContestMons[gContestPlayerMonIndex].heldItem = heldItem;
+    gContestMons[gContestPlayerMonIndex].teraType = GetMonData(&gParties[B_TRAINER_PLAYER][partyIndex], MON_DATA_TERA_TYPE);
+    gContestMons[gContestPlayerMonIndex].dynamaxLevel = GetMonData(&gParties[B_TRAINER_PLAYER][partyIndex], MON_DATA_DYNAMAX_LEVEL);
+    gContestMons[gContestPlayerMonIndex].gmaxFactor = GetMonData(&gParties[B_TRAINER_PLAYER][partyIndex], MON_DATA_GIGANTAMAX_FACTOR);
     cool   = gContestMons[gContestPlayerMonIndex].cool;
     beauty = gContestMons[gContestPlayerMonIndex].beauty;
     cute   = gContestMons[gContestPlayerMonIndex].cute;
@@ -4569,42 +4956,96 @@ void CreateContestMonFromParty(u8 partyIndex)
     gContestMons[gContestPlayerMonIndex].tough = tough;
 }
 
+const struct ContestNpcPreset *Contest_GetNpcPreset(u32 opponent)
+{
+    if (opponent >= ARRAY_COUNT(sContestNpcPresets))
+        return NULL;
+    return &sContestNpcPresets[opponent];
+}
+
+u32 Contest_GetNpcPresetCount(void)
+{
+    return ARRAY_COUNT(sContestNpcPresets);
+}
+
+const struct ContestPokemon *Contest_GetNpcTemplate(u32 opponent)
+{
+    if (opponent < ARRAY_COUNT(gContestOpponents))
+        return &gContestOpponents[opponent];
+    opponent -= ARRAY_COUNT(gContestOpponents);
+    if (opponent < ARRAY_COUNT(sContestExtraOpponents))
+        return &sContestExtraOpponents[opponent];
+    return NULL;
+}
+
+static void LoadContestNpcPreset(u8 contestant, u16 opponent, enum ContestCategories category)
+{
+    static const enum Type sCategoryTeraTypes[CONTEST_CATEGORIES_COUNT] =
+    {
+        TYPE_FIRE, TYPE_WATER, TYPE_NORMAL, TYPE_POISON, TYPE_FIGHTING,
+    };
+    const struct ContestNpcPreset *preset = Contest_GetNpcPreset(opponent);
+    struct ContestPokemon *mon = &gContestMons[contestant];
+
+    *mon = *Contest_GetNpcTemplate(opponent);
+    mon->species = preset->species;
+    if (opponent < ARRAY_COUNT(sContestNpcNicknameOverrides) && sContestNpcNicknameOverrides[opponent][0] != 0)
+        StringCopy(mon->nickname, sContestNpcNicknameOverrides[opponent]);
+    memcpy(mon->moves, preset->moves, sizeof(mon->moves));
+    mon->heldItem = preset->heldItem;
+    mon->teraType = preset->teraType;
+    if (preset->gimmick == CONTEST_GIMMICK_TERA && mon->teraType != TYPE_STELLAR
+        && GetContestCategoryFromTeraType(mon->teraType) != category)
+        mon->teraType = sCategoryTeraTypes[category];
+    mon->dynamaxLevel = MAX_DYNAMAX_LEVEL;
+    mon->gmaxFactor = preset->gmaxFactor;
+    mon->aiPool_Cool = !!(preset->categories & (1 << CONTEST_CATEGORY_COOL));
+    mon->aiPool_Beauty = !!(preset->categories & (1 << CONTEST_CATEGORY_BEAUTY));
+    mon->aiPool_Cute = !!(preset->categories & (1 << CONTEST_CATEGORY_CUTE));
+    mon->aiPool_Smart = !!(preset->categories & (1 << CONTEST_CATEGORY_SMART));
+    mon->aiPool_Tough = !!(preset->categories & (1 << CONTEST_CATEGORY_TOUGH));
+    mon->cool = mon->aiPool_Cool ? preset->condition : preset->condition / 2;
+    mon->beauty = mon->aiPool_Beauty ? preset->condition : preset->condition / 2;
+    mon->cute = mon->aiPool_Cute ? preset->condition : preset->condition / 2;
+    mon->smart = mon->aiPool_Smart ? preset->condition : preset->condition / 2;
+    mon->tough = mon->aiPool_Tough ? preset->condition : preset->condition / 2;
+    mon->sheen = min(255, preset->condition + 40);
+    sContestNpcPresetIds[contestant] = opponent;
+}
+
 void SetContestants(enum ContestCategories contestType, u8 rank)
 {
     s32 i;
     u8 opponentsCount = 0;
-    u8 opponents[100];
+    u8 opponents[ARRAY_COUNT(sContestNpcPresets) + 1];
     bool8 allowPostgameContestants = FALSE;
 
     TryPutPlayerLast();
+    memset(sContestNpcPresetIds, CONTESTANT_NONE, sizeof(sContestNpcPresetIds));
 
     if (FlagGet(FLAG_SYS_GAME_CLEAR) && !(gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK))
         allowPostgameContestants = TRUE;
 
     // Find all suitable opponents
-    for (i = 0; i < ARRAY_COUNT(gContestOpponents); i++)
+    for (i = 0; i < ARRAY_COUNT(sContestNpcPresets); i++)
     {
-        if (rank == gContestOpponents[i].whichRank)
+        const struct ContestPokemon *opponent = Contest_GetNpcTemplate(i);
+
+        if (IsFrontierSpeciesBannedByCurrentRules(sContestNpcPresets[i].species))
+            continue;
+        if (rank == opponent->whichRank)
         {
             if (allowPostgameContestants == TRUE)
             {
-                if (gContestOpponents[i].filter == CONTEST_FILTER_NO_POSTGAME)
+                if (opponent->filter == CONTEST_FILTER_NO_POSTGAME)
                     continue;
             }
             else
             {
-                if (gContestOpponents[i].filter == CONTEST_FILTER_ONLY_POSTGAME)
+                if (opponent->filter == CONTEST_FILTER_ONLY_POSTGAME)
                     continue;
             }
-            if      (contestType == CONTEST_CATEGORY_COOL && gContestOpponents[i].aiPool_Cool)
-                opponents[opponentsCount++] = i;
-            else if (contestType == CONTEST_CATEGORY_BEAUTY && gContestOpponents[i].aiPool_Beauty)
-                opponents[opponentsCount++] = i;
-            else if (contestType == CONTEST_CATEGORY_CUTE && gContestOpponents[i].aiPool_Cute)
-                opponents[opponentsCount++] = i;
-            else if (contestType == CONTEST_CATEGORY_SMART && gContestOpponents[i].aiPool_Smart)
-                opponents[opponentsCount++] = i;
-            else if (contestType == CONTEST_CATEGORY_TOUGH && gContestOpponents[i].aiPool_Tough)
+            if (sContestNpcPresets[i].categories & (1 << contestType))
                 opponents[opponentsCount++] = i;
         }
     }
@@ -4616,7 +5057,7 @@ void SetContestants(enum ContestCategories contestType, u8 rank)
         u16 rnd = Random() % opponentsCount;
         s32 j;
 
-        gContestMons[i] = gContestOpponents[opponents[rnd]];
+        LoadContestNpcPreset(i, opponents[rnd], contestType);
         for (j = rnd; opponents[j] != CONTESTANT_NONE; j++)
             opponents[j] = opponents[j + 1];
         opponentsCount--;
@@ -4709,6 +5150,34 @@ static void DrawContestantWindowText(void)
     }
 }
 
+u8 *Contest_CopyDisplayName(u8 *dest, const u8 *name)
+{
+    bool32 explicitMode = FALSE;
+
+    // Stored names have no room for font controls. Add them only for rendering.
+    while (*name != EOS)
+    {
+        if (*name == EXT_CTRL_CODE_BEGIN)
+        {
+            u32 length = name[1] == EXT_CTRL_CODE_AUTO ? 2 : GetExtCtrlCodeLength(name[1]) + 1;
+            if (name[1] == EXT_CTRL_CODE_JPN || name[1] == EXT_CTRL_CODE_ENG)
+                explicitMode = TRUE;
+            while (length--)
+                *dest++ = *name++;
+        }
+        else
+        {
+            if (!explicitMode)
+                dest = StringCopy(dest, COMPOUND_STRING("{AUTO}"));
+            u8 chr = *name++;
+            *dest++ = chr;
+            if (chr == CHAR_EXTRA_SYMBOL || chr == CHAR_KEYPAD_ICON)
+                *dest++ = *name++;
+        }
+    }
+    return StringCopy(dest, COMPOUND_STRING("{AUTO}"));
+}
+
 static u8 *Contest_CopyStringWithColor(const u8 *string, u8 color)
 {
     u8 *ptr = StringCopy(gDisplayedStringBattle, COMPOUND_STRING("{BACKGROUND TRANSPARENT}{ACCENT TRANSPARENT}{COLOR TRANSPARENT}"));
@@ -4725,16 +5194,17 @@ static void PrintContestantTrainerName(u8 contestant)
 
 static void PrintContestantTrainerNameWithColor(u8 contestant, u8 color)
 {
-    u8 buffer[32];
+    u8 buffer[3 * PLAYER_NAME_LENGTH + 4];
     s32 offset;
+    u32 fontId;
 
-    StringCopy(buffer, gText_Slash);
-    StringAppend(buffer, gContestMons[contestant].trainerName);
+    Contest_CopyDisplayName(StringCopy(buffer, gText_Slash), gContestMons[contestant].trainerName);
     Contest_CopyStringWithColor(buffer, color);
-    offset = GetStringRightAlignXOffset(FONT_NARROW, gDisplayedStringBattle, 0x60);
+    fontId = GetFontIdToFit(gDisplayedStringBattle, FONT_NARROW, 0, 0x60 - 55);
+    offset = GetStringRightAlignXOffset(fontId, gDisplayedStringBattle, 0x60);
     if (offset > 55)
         offset = 55;
-    Contest_PrintTextToBg0WindowAt(gContestantTurnOrder[contestant], gDisplayedStringBattle, offset, 1, FONT_NARROW);
+    Contest_PrintTextToBg0WindowAt(gContestantTurnOrder[contestant], gDisplayedStringBattle, offset, 1, fontId);
 }
 
 static void PrintContestantMonName(u8 contestant)
@@ -4744,8 +5214,10 @@ static void PrintContestantMonName(u8 contestant)
 
 static void PrintContestantMonNameWithColor(u8 contestant, u8 color)
 {
-    Contest_CopyStringWithColor(gContestMons[contestant].nickname, color);
-    Contest_PrintTextToBg0WindowAt(gContestantTurnOrder[contestant], gDisplayedStringBattle, 5, 1, GetFontIdToFit(gContestMons[contestant].nickname, FONT_NARROW, 0, 50));
+    u8 buffer[3 * POKEMON_NAME_LENGTH + 3];
+    Contest_CopyDisplayName(buffer, gContestMons[contestant].nickname);
+    Contest_CopyStringWithColor(buffer, color);
+    Contest_PrintTextToBg0WindowAt(gContestantTurnOrder[contestant], gDisplayedStringBattle, 5, 1, GetFontIdToFit(buffer, FONT_NARROW, 0, 50));
 }
 
 static u16 CalculateContestantRound1Points(u8 who, enum ContestCategories contestCategory)
@@ -5037,7 +5509,8 @@ static bool8 DrawStatusSymbol(u8 contestant)
     if (eContestantStatus[contestant].resistant
      || eContestantStatus[contestant].immune
      || eContestantStatus[contestant].jamSafetyCount != 0
-     || eContestantStatus[contestant].jamReduction != 0)
+     || eContestantStatus[contestant].jamReduction != 0
+     || ContestGimmick_IsDynamaxed(contestant))
         symbolOffset = GetStatusSymbolTileOffset(STAT_SYMBOL_CIRCLE);
     else if (eContestantStatus[contestant].nervous)
         symbolOffset = GetStatusSymbolTileOffset(STAT_SYMBOL_WAVE);
@@ -5084,12 +5557,111 @@ static enum Move GetChosenMove(u8 contestant)
     else
     {
         u8 moveChoice;
+        enum Move move;
 
-        ContestAI_ResetAI(contestant);
-        moveChoice = ContestAI_GetActionToUse();
-        return gContestMons[contestant].moves[moveChoice];
+        moveChoice = GetNpcContestMoveChoice(contestant);
+        move = gContestMons[contestant].moves[moveChoice];
+        TrySelectNpcContestGimmick(contestant, move);
+        return move;
     }
 }
+
+static u8 GetNpcContestMoveChoice(u8 contestant)
+{
+    struct ContestGimmickStatus *gimmick = &eContestGimmickStatus[contestant];
+    u8 choice, count = 0;
+    s16 bestScore = -32768;
+    bool32 hasZMove = FALSE;
+
+    ContestAI_ResetAI(contestant);
+    choice = ContestAI_GetActionToUse();
+    if (gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK)
+        return choice;
+
+    // A planned Z turn must select a compatible base move, not just any high AI score.
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
+        TrySelectNpcContestGimmick(contestant, gContestMons[contestant].moves[i]);
+        if (gimmick->selected == CONTEST_GIMMICK_Z_APPEAL)
+            hasZMove = TRUE;
+    }
+
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+    {
+        enum Move move = gContestMons[contestant].moves[i];
+        enum ContestGimmick selected;
+        enum ContestCategories category;
+        s16 score = eContestAI.moveScores[i];
+
+        if (move == MOVE_NONE)
+            continue;
+        TrySelectNpcContestGimmick(contestant, move);
+        selected = gimmick->selected;
+        if (hasZMove && selected != CONTEST_GIMMICK_Z_APPEAL)
+            continue;
+        category = GetContestMoveCategoryWithGimmick(contestant, move);
+        score += ContestAI_GetTacticalScore(contestant, move, category,
+                                           Contest_GetMoveExcitementForContestant(contestant, move));
+        if (selected != CONTEST_GIMMICK_NONE || gimmick->teraActive
+            || gimmick->megaActive || gimmick->ultraActive || gimmick->dynamaxTurns != 0)
+        {
+            if (category == gSpecialVar_ContestCategory)
+                score += 12;
+            if (gimmick->teraActive || selected == CONTEST_GIMMICK_TERA)
+            {
+                // Remove the old category's excitement bias after category replacement.
+                score += 10 * (sContestExcitementTable[gSpecialVar_ContestCategory][category]
+                            - sContestExcitementTable[gSpecialVar_ContestCategory][GetMoveContestCategory(move)]);
+            }
+            if (selected == CONTEST_GIMMICK_Z_APPEAL)
+            {
+                score += gContestEffects[GetMoveContestEffect(move)].appeal / 2;
+                if (IsContestSignatureZMove(contestant, move))
+                    score += 15;
+            }
+            else if (selected == CONTEST_GIMMICK_DYNAMAX || gimmick->dynamaxTurns != 0)
+            {
+                const struct ContestEffect *effect = &gContestEffects[GetMoveContestEffect(move)];
+                // Max appeals replace the original appeal and cannot jam.
+                score -= (effect->appeal == 0xFF ? 0 : effect->appeal / 2)
+                       + (effect->jam == 0xFF ? 0 : effect->jam / 4);
+                if (IsContestGMaxMove(contestant, move))
+                    score += 15;
+            }
+            else if ((selected == CONTEST_GIMMICK_MEGA || gimmick->megaActive || gimmick->ultraActive)
+                     && category == gSpecialVar_ContestCategory && !gimmick->jammedSinceLastAppeal)
+                score += 10;
+        }
+        if (score > bestScore)
+        {
+            bestScore = score;
+            choice = i;
+            count = 1;
+        }
+        else if (score == bestScore && Random() % ++count == 0)
+            choice = i;
+    }
+    TrySelectNpcContestGimmick(contestant, gContestMons[contestant].moves[choice]);
+    return choice;
+}
+
+#if TESTING
+void Test_ContestLoadNpc(u8 contestant, u16 opponent, enum ContestCategories category)
+{
+    LoadContestNpcPreset(contestant, opponent, category);
+    InitNpcContestGimmickStatus(contestant);
+}
+
+u8 Test_ContestChooseNpcMove(u8 contestant)
+{
+    return GetNpcContestMoveChoice(contestant);
+}
+
+void Test_ContestActivateGimmick(u8 contestant)
+{
+    ActivateSelectedContestGimmick(contestant);
+}
+#endif
 
 static void GetAllChosenMoves(void)
 {
@@ -5188,6 +5760,19 @@ static void SetContestantStatusesForNextRound(void)
 
     for (i = 0; i < CONTESTANT_COUNT; i++)
     {
+        struct ContestGimmickStatus *gimmick = &eContestGimmickStatus[i];
+
+        // Keep the last Max appeal and its protection alive until every entrant has acted.
+        if (gimmick->dynamaxTurns != 0 && gimmick->moveGimmick == CONTEST_GIMMICK_DYNAMAX
+            && eContestantStatus[i].currMove != MOVE_NONE && !eContestantStatus[i].nervous)
+        {
+            gimmick->dynamaxTurns--;
+            if (gimmick->dynamaxTurns == 0 && gimmick->gigantamaxActive)
+            {
+                gContestMons[i].species = gimmick->originalSpecies;
+                gimmick->gigantamaxActive = FALSE;
+            }
+        }
         eContestantStatus[i].appeal = 0;
         eContestantStatus[i].baseAppeal = 0;
         eContestGimmickStatus[i].extraAppeal = 0;
@@ -5227,6 +5812,10 @@ static void SetContestantStatusesForNextRound(void)
         eContest.excitementHistory[eContest.appealNumber][i] = Contest_GetMoveExcitementForContestant(i, eContestantStatus[i].currMove);
         eContestantStatus[i].currMove = MOVE_NONE;
         eContestGimmickStatus[i].moveGimmick = CONTEST_GIMMICK_NONE;
+        eContestGimmickStatus[i].showGimmickIntro = FALSE;
+        eContestGimmickStatus[i].baseMove = MOVE_NONE;
+        eContestGimmickStatus[i].effectMove = MOVE_NONE;
+        eContestGimmickStatus[i].animMove = MOVE_NONE;
     }
     eContestExcitement.frozen = FALSE;
 }
@@ -6175,6 +6764,8 @@ static void CalculateAppealMoveImpact(u8 contestant)
         && eContestGimmickStatus[contestant].moveGimmick != CONTEST_GIMMICK_ULTRA_BURST)
         gContestEffects[effect].function();
 
+    ApplyContestGimmickAppealBonus(contestant);
+
     if (eContestantStatus[contestant].conditionMod == CONDITION_GAIN)
         eContestantStatus[contestant].appeal += eContestantStatus[contestant].condition - 10;
     else if (eContestantStatus[contestant].appealTripleCondition)
@@ -6279,7 +6870,7 @@ static void PrintAppealMoveResultText(u8 contestant, u8 stringId)
 {
     StringCopy(gStringVar1, gContestMons[contestant].nickname);
     StringCopy(gStringVar2, GetMoveName(eContestantStatus[contestant].currMove));
-    StringCopy(gStringVar3, gContestCategoryInfo[GetMoveContestCategory(eContestantStatus[eContestAppealResults.contestant].currMove)].negativeTrait);
+    StringCopy(gStringVar3, gContestCategoryInfo[eContestantStatus[eContestAppealResults.contestant].moveCategory].negativeTrait);
     StringExpandPlaceholders(gStringVar4, sAppealResultTexts[stringId]);
     ContestClearGeneralTextWindow();
     Contest_StartTextPrinter(gStringVar4, TRUE);
@@ -6719,7 +7310,7 @@ static void ShowHideNextTurnGfx(bool8 show)
     {
         if (eContestantStatus[i].turnOrderMod != 0 && show)
         {
-            CpuCopy32(GetTurnOrderNumberGfx(i), (void *)(OBJ_VRAM0 + (gSprites[eContestGfxState[i].nextTurnSpriteId].oam.tileNum + 6) * 32), 32);
+            CpuCopy32(GetTurnOrderNumberGfx(i), (void *)(OBJ_VRAM0 + (gSprites[eContestGfxState[i].nextTurnSpriteId].oam.tileNum + 2) * 32), 32);
             gSprites[eContestGfxState[i].nextTurnSpriteId].y = sNextTurnSpriteYPositions[gContestantTurnOrder[i]];
             gSprites[eContestGfxState[i].nextTurnSpriteId].invisible = FALSE;
         }
@@ -6890,6 +7481,7 @@ static void Task_ResetForNextRound(u8 taskId)
             gTasks[taskId].data[0] = 3;
         break;
     case 3:
+        CreateContestNormalViewSprites();
         DrawStatusSymbols();
         SwapMoveDescAndContestTilemaps();
         gTasks[taskId].data[0] = 0;
@@ -7045,6 +7637,8 @@ static void SetMoveSpecificAnimData(u8 contestant, enum Move effectMove)
     case MOVE_RAZOR_WIND:
     case MOVE_SKULL_BASH:
     case MOVE_SKY_ATTACK:
+        if (GetContestTurnAnimMove(contestant) != move)
+            break;
         if (eContest.moveAnimTurnCount == 0)
         {
             eContest.moveAnimTurnCount = 2;
@@ -7290,6 +7884,7 @@ bool8 SaveContestWinner(u8 rank)
         // but excludes the temporary save used by the artist
         u8 id = GetContestWinnerSaveIdx(rank, TRUE);
         gSaveBlock1Ptr->contestWinners[id].personality = gContestMons[i].personality;
+        gSaveBlock1Ptr->contestWinners[id].isShiny = gContestMons[i].isShiny;
         gSaveBlock1Ptr->contestWinners[id].species = gContestMons[i].species;
         gSaveBlock1Ptr->contestWinners[id].trainerId = gContestMons[i].otId;
         StringCopyN(gSaveBlock1Ptr->contestWinners[id].monName, gContestMons[i].nickname, VANILLA_POKEMON_NAME_LENGTH);
@@ -7638,32 +8233,6 @@ static void SetConestLiveUpdateTVData(void)
     ContestLiveUpdates_SetWinnerAppealFlag(winnerFlag);
     ContestLiveUpdates_SetWinnerMoveUsed(gContestResources->tv[winner].move);
     ContestLiveUpdates_SetLoserData(loserFlag, loser);
-}
-
-// Unused
-void ContestDebugToggleBitfields(bool8 loserFlags)
-{
-    if (eContestDebugMode == CONTEST_DEBUG_MODE_OFF)
-    {
-        if (!loserFlags)
-            eContestDebugMode = CONTEST_DEBUG_MODE_PRINT_WINNER_FLAGS;
-        else
-            eContestDebugMode = CONTEST_DEBUG_MODE_PRINT_LOSER_FLAGS;
-    }
-    else
-    {
-        eContestDebugMode = CONTEST_DEBUG_MODE_OFF;
-    }
-
-    if (eContestDebugMode == CONTEST_DEBUG_MODE_OFF)
-    {
-        DrawContestantWindowText();
-        SwapMoveDescAndContestTilemaps();
-    }
-    else
-    {
-        ContestDebugPrintBitStrings();
-    }
 }
 
 static void ContestDebugPrintBitStrings(void)

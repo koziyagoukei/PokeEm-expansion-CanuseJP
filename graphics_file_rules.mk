@@ -6,7 +6,6 @@ BATTRANSGFXDIR := graphics/battle_transitions
 TYPESGFXDIR := graphics/types
 ROULETTEGFXDIR := graphics/roulette
 SLOTMACHINEGFXDIR := graphics/slot_machine
-PKNAVOPTIONSGFXDIR := graphics/pokenav/options
 WALLPAPERGFXDIR := graphics/pokemon_storage/wallpapers
 JPCONTESTGFXDIR := graphics/contest/japanese
 TITLESCREENGFXDIR := graphics/title_screen
@@ -63,6 +62,16 @@ $(UNUSEDGFXDIR)/redyellowgreen_frame.bin: $(UNUSEDGFXDIR)/red_frame.bin \
 $(BATINTGFXDIR)/ability_pop_up.4bpp: %.4bpp: %.png
 	$(GFX) $< $@ -mwidth 8 -mheight 4
 
+# All four healthboxes share a palette. Each sheet must use its battler's own
+# status-color entry even when a localized PNG uses identical source indices.
+HEALTHBOX_STATUS_GFX := $(addprefix $(BATINTGFXDIR)/,status.4bpp status2.4bpp status3.4bpp status4.4bpp)
+$(BATINTGFXDIR)/status.4bpp: private STATUS_BATTLER := 0
+$(BATINTGFXDIR)/status2.4bpp: private STATUS_BATTLER := 1
+$(BATINTGFXDIR)/status3.4bpp: private STATUS_BATTLER := 2
+$(BATINTGFXDIR)/status4.4bpp: private STATUS_BATTLER := 3
+$(HEALTHBOX_STATUS_GFX): %.4bpp: %.png tools/build_healthbox_status.py
+	python3 tools/build_healthbox_status.py --gfx $(GFX) --battler $(STATUS_BATTLER) $< $@
+
 $(JPCONTESTGFXDIR)/composite_1.4bpp: $(JPCONTESTGFXDIR)/frame_1.4bpp \
                                      $(JPCONTESTGFXDIR)/floor.4bpp \
                                      $(JPCONTESTGFXDIR)/frame_2.4bpp \
@@ -95,7 +104,8 @@ $(BTLANMSPRGFXDIR)/spark.4bpp: $(BTLANMSPRGFXDIR)/spark_0.4bpp \
                                $(BTLANMSPRGFXDIR)/spark_1.4bpp
 	@cat $^ >$@
 
-$(TYPESGFXDIR)/move_types.4bpp: $(types:%=$(TYPESGFXDIR)/%.4bpp) $(contest_types:%=$(TYPESGFXDIR)/contest_%.4bpp)
+# Keep every Expansion type; replace only the five Japanese contest badges.
+$(TYPESGFXDIR)/move_types.4bpp: $(types:%=$(TYPESGFXDIR)/%.4bpp) $(contest_types:%=$(BPEJ_EXTRACTED_CONTEST_DIR)/types/contest_%.4bpp)
 	@cat $^ >$@
 
 $(TYPESGFXDIR)/move_types.gbapal: $(TYPESGFXDIR)/move_types_1.gbapal \
@@ -291,23 +301,4 @@ $(WALLPAPERGFXDIR)/ludicolo/tiles.4bpp: $(WALLPAPERGFXDIR)/friends_frame2.4bpp $
 	@cat $^ >$@
 
 $(WALLPAPERGFXDIR)/whiscash/tiles.4bpp: $(WALLPAPERGFXDIR)/friends_frame2.4bpp $(WALLPAPERGFXDIR)/whiscash/bg.4bpp
-	@cat $^ >$@
-
-
-
-### Pokenav ###
-
-$(PKNAVOPTIONSGFXDIR)/options.4bpp: $(PKNAVOPTIONSGFXDIR)/hoenn_map.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/condition.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/match_call.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/ribbons.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/switch_off.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/party.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/search.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/cool.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/beauty.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/cute.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/smart.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/tough.4bpp \
-                                    $(PKNAVOPTIONSGFXDIR)/cancel.4bpp
 	@cat $^ >$@

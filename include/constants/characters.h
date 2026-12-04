@@ -55,6 +55,7 @@
 #define CHAR_BARD_WORD_DELIMIT 0x37 // Empty space to separate words in Bard's song
 #define CHAR_V_D_ARROW         0x38
 #define CHAR_NBSP              0x00
+#define CHAR_ZWS               0x3A // Zero-width space
 #define CHAR_INV_QUESTION_MARK 0x51
 #define CHAR_INV_EXCL_MARK     0x52
 #define CHAR_PK                0x53
@@ -207,6 +208,8 @@
 #define CHAR_ID            0x07
 #define CHAR_NO            0x08
 #define CHAR_UNDERSCORE    0x09
+#define CHAR_JPN_PERIOD    0x1B // "。", drawn with the Japanese sheet's CHAR_PERIOD glyph in any text mode
+#define GLYPH_JPN_PERIOD   (0x100 | CHAR_JPN_PERIOD)
 
 #define EXT_CTRL_CODE_COLOR                  0x01
 #define EXT_CTRL_CODE_HIGHLIGHT              0x02
@@ -237,6 +240,12 @@
 #define EXT_CTRL_CODE_BACKGROUND             0x1B
 #define EXT_CTRL_CODE_TEXT_COLORS            0x1C
 #define EXT_CTRL_CODE_AUTO                   0x1D
+#define EXT_CTRL_CODE_KANJI                  0x1E
+#define EXT_CTRL_CODE_KANJI_GLYPH            0x1F
+// Kanji are FC <bank> <xx>: banks 1F..27, xx 01..F6. Codes come from charmap_kanji.txt.
+#define EXT_CTRL_CODE_KANJI_GLYPH_LAST       0x27
+#define KANJI_GLYPHS_PER_BANK                0xF6
+#define IS_KANJI_GLYPH_CODE(code) ((code) >= EXT_CTRL_CODE_KANJI_GLYPH && (code) <= EXT_CTRL_CODE_KANJI_GLYPH_LAST)
 
 #define TEXT_COLOR_TRANSPARENT  0x0
 #define TEXT_COLOR_WHITE        0x1

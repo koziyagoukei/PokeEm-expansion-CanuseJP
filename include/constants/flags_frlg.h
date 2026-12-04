@@ -1491,6 +1491,44 @@
 
 #define FLAGS_COUNT (FLAG_0x8FF + 1)
 
+// Expansion feature flags (as in Emerald's flags.h, where they use unused event flags): FireRed and LeafGreen
+// have no unused event flags to spare, so they take the unused system flags from 0x8C3.
+#define FLAG_EXPANSION_INVERSE_BATTLE                FLAG_0x8C3
+#define FLAG_EXPANSION_AI_VS_AI_BATTLE               FLAG_0x8C4
+#define FLAG_EXPANSION_DYNAMAX_BATTLE                FLAG_0x8C5
+#define FLAG_EXPANSION_TERA_ORB_CHARGED              FLAG_0x8C6
+#define FLAG_EXPANSION_TERA_ORB_NO_COST              FLAG_0x8C7
+#define FLAG_EXPANSION_SLEEP_CLAUSE                  FLAG_0x8C8
+#define FLAG_EXPANSION_NO_WHITEOUT                   FLAG_0x8C9
+#define FLAG_EXPANSION_EXP_SHARE                     FLAG_0x8CA
+#define FLAG_EXPANSION_FORCE_SHINY                   FLAG_0x8CB
+#define FLAG_EXPANSION_FORCE_NO_SHINY                FLAG_0x8CC
+#define FLAG_EXPANSION_FOLLOWERS_DISABLED            FLAG_0x8CD
+#define FLAG_EXPANSION_FOLLOWER_HEAL_AFTER_BATTLE    FLAG_0x8CE
+#define FLAG_EXPANSION_FOLLOWER_PARTNER_WILD_BATTLES FLAG_0x8CF
+#define FLAG_EXPANSION_DEXNAV_SEARCHING              FLAG_0x8D0
+#define FLAG_EXPANSION_DEXNAV_GET                    FLAG_0x8D1
+#define FLAG_EXPANSION_DEXNAV_DETECTOR_MODE          FLAG_0x8D2
+#define FLAG_EXPANSION_VS_SEEKER_CHARGING            FLAG_0x8D3
+#define FLAG_EXPANSION_ORAS_DOWSING                  FLAG_0x8D4
+#define FLAG_EXPANSION_SUMMARY_SCREEN_IV_EV_INFO     FLAG_0x8D5
+#define FLAG_EXPANSION_EGG_MOVE_RELEARNER            FLAG_0x8D6
+#define FLAG_EXPANSION_TUTOR_MOVE_RELEARNER          FLAG_0x8D7
+#define FLAG_EXPANSION_NO_TRAINER_SEE                FLAG_0x8D8
+#define FLAG_EXPANSION_NO_COLLISION                  FLAG_0x8D9
+#define FLAG_EXPANSION_POKE_RIDER                    FLAG_0x8DA
+
+// Compatibility aliases for the verification ROM/debug menu wording (as in Emerald's flags.h).
+#define FLAG_EXPANSION_DEXNAV_DISPLAY                 FLAG_EXPANSION_DEXNAV_GET
+#define FLAG_EXPANSION_DEXNAV_DETECT                  FLAG_EXPANSION_DEXNAV_DETECTOR_MODE
+#define FLAG_EXPANSION_FOLLOWING_MON_DISABLED         FLAG_EXPANSION_FOLLOWERS_DISABLED
+#define FLAG_EXPANSION_DISABLE_SHINY                  FLAG_EXPANSION_FORCE_NO_SHINY
+#define FLAG_EXPANSION_TRAINER_SEE_DISABLED           FLAG_EXPANSION_NO_TRAINER_SEE
+#define FLAG_EXPANSION_COLLISION_DISABLED             FLAG_EXPANSION_NO_COLLISION
+
+// Lets the Battle Frontier pools take banned species (Emerald: SYSTEM_FLAGS + 0x86)
+#define FLAG_FRONTIER_ALLOW_BANNED_SPECIES            FLAG_0x8DB
+
 // Special Flags (Stored in EWRAM (sSpecialFlags, not in the SaveBlock)
 #define SPECIAL_FLAGS_START           0x4000
 #define FLAG_HIDE_MAP_NAME_POPUP                (SPECIAL_FLAGS_START + 0x0)
@@ -2674,6 +2712,7 @@
 #define FLAG_DAILY_SOOTOPOLIS_RECEIVED_BERRY        0
 #define FLAG_UNUSED_0x933                           0
 #define FLAG_DAILY_APPRENTICE_LEAVES                0
+#define FLAG_DAILY_PARTY_ROAMER_PARK_NORMAN_GIFT    0
 
 // Special Flags (Stored in EWRAM (sSpecialFlags), not in the SaveBlock)
 #define SPECIAL_FLAGS_START                     0x4000

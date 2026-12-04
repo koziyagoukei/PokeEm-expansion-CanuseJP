@@ -102,81 +102,66 @@ Route109_SeashoreHouse_EventScript_TrainersNotCompleted::
 	end
 
 Route109_SeashoreHouse_Text_SeashoreHouseIntro:
-	.string "I'm the owner of the SEASHORE HOUSE.\n"
-	.string "But you can call me MR. SEA!\p"
-	.string "What I love above all is to see hot\n"
-	.string "POKEMON battles.\p"
-	.string "Let me see that your heart burns hot!\p"
-	.string "If you can defeat all the TRAINERS\n"
-	.string "here, I'll reward your efforts.$"
+	.string "わし うみのいえ の オヤジ!\nひとよんで うみサン!\pとにかく あつい ポケモンしょうぶを\nみることが だいすき なんだよねー!\pキミもねー あつーい ハートで\nここに いる トレーナーぜんいんに\lかてたら いいものを あげるよー$"
 
 Route109_SeashoreHouse_Text_ShowMeSomeHotMatches:
-	.string "Show me some hot matches!\p"
-	.string "I run this SEASHORE HOUSE just for\n"
-	.string "that reason alone!$"
+	.string "あつーい しょうぶ みせてくれー!\pそのためだけに わし\nこの うみのいえを やってるんだねー!$"
 
 Route109_SeashoreHouse_Text_TakeTheseSodaPopBottles:
-	.string "You're scorching hot!\n"
-	.string "Those battles blazed!\l"
-	.string "I'm more than just satisfied!\p"
-	.string "As thanks for showing me your hot\n"
-	.string "streak, I want you to take these.\p"
-	.string "It's half a dozen bottles of SODA POP!$"
+	.string "きみ すごいねー!\nあつい ポケモンしょうぶ だったー\lわし だいまんぞく だよー!\pこれは あつい しょうぶを みせてくれた\nきみへの おれい だよー\pサイコソーダ はんダース もっていきなよー$"
 
 Route109_SeashoreHouse_Text_BagFull:
-	.string "Oh, but hey, your BAG's jammed full.\n"
-	.string "I'll hang on to these for you.$"
+	.string "と おもったけど バッグ いっぱいかー\nじゃあ あずかっておくよー$"
 
 Route109_SeashoreHouse_Text_WantToBuySodaPop:
-	.string "Want to buy some SODA POP?\n"
-	.string "POKEMON love it!\p"
-	.string "Just ¥300 a bottle!\n"
-	.string "Buy some!$"
+	.string "ポケモンも だいすき サイコソーダ\n"
+	.string "いっぽん 300えん だよー\l"
+	.string "かって いきなよー！$"
 
 Route109_SeashoreHouse_Text_HereYouGo:
-	.string "Here you go!$"
+	.string "はいよー$"
 
 Route109_SeashoreHouse_Text_NotEnoughMoney:
-	.string "You don't have the money.$"
+	.string "おかねが ないよー$"
 
 Route109_SeashoreHouse_Text_ThatsTooBad:
-	.string "No?\n"
-	.string "That's too bad.$"
+	.string "それは ざんねん だねー$"
 
 Route109_SeashoreHouse_Text_DwayneIntro:
-	.string "If you're looking for a battle in the\n"
-	.string "SEASHORE HOUSE, you'll find no\l"
-	.string "hotter TRAINER than me, matey!$"
+	.string "この うみのいえで いちばん\n"
+	.string "あつい ポケモンしょうぶが できるのは\l"
+	.string "この オレさま だぜ！！$"
 
 Route109_SeashoreHouse_Text_DwayneDefeated:
-	.string "That was a hot battle!\n"
-	.string "I can accept that loss, matey!$"
+	.string "たしかに あつい しょうぶ だった\n"
+	.string "まけて なっとく って かんじ だぜ！$"
 
 Route109_SeashoreHouse_Text_DwaynePostBattle:
-	.string "Whenever I'm in SLATEPORT, I enjoy\n"
-	.string "hot battles and ice-cold SODA POP!$"
+	.string "オレは カイナに くるたびに\n"
+	.string "ここで あつい しょうぶと\l"
+	.string "つめたい サイコソーダを たのしむんだ！$"
 
 Route109_SeashoreHouse_Text_JohannaIntro:
-	.string "Boring battles aren't worth the effort.\p"
-	.string "Fiery hot battles are what toughen up\n"
-	.string "TRAINERS and POKEMON!$"
+	.string "たいくつな しょうぶ なんて ムダ！\p"
+	.string "もえあがるような しょうぶ こそ\n"
+	.string "トレーナーと ポケモンを きたえるのよ！$"
 
 Route109_SeashoreHouse_Text_JohannaDefeated:
-	.string "That's hot!$"
+	.string "あつい じゃない！$"
 
 Route109_SeashoreHouse_Text_JohannaPostBattle:
-	.string "Whew, I'm all thirsty.\n"
-	.string "Maybe I'll have a SODA POP.$"
+	.string "あーあ のどが かわいちゃった\n"
+	.string "サイコソーダ のもうかな？$"
 
 Route109_SeashoreHouse_Text_SimonIntro:
-	.string "I'm going to show you how great\n"
-	.string "my POKEMON are, but don't cry!$"
+	.string "ぼくの ポケモンの すごいところ\n"
+	.string "みせちゃうけど なかないでよ！$"
 
 Route109_SeashoreHouse_Text_SimonDefeated:
-	.string "...I lost, but I won't cry...$"
+	.string "……まけたけど なかないぞ$"
 
 Route109_SeashoreHouse_Text_SimonPostBattle:
-	.string "If one of my POKEMON knew the move\n"
-	.string "for carrying me across water on its\l"
-	.string "back, I could get rid of this inner tube.$"
+	.string "ポケモンが ぼくを のせて\n"
+	.string "みずの うえを すすむ わざを つかえたら\l"
+	.string "うきわも いらなくなるのに$"
 

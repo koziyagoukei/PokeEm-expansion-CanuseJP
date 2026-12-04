@@ -53,14 +53,14 @@ static u32 GetGlyphWidth_Narrower(u16, bool32);
 static u32 GetGlyphWidth_SmallNarrower(u16, bool32);
 static u32 GetGlyphWidth_ShortNarrow(u16, bool32);
 static u32 GetGlyphWidth_ShortNarrower(u16, bool32);
-static bool32 StringStartsWithJapaneseGlyph(const u8 *str);
-static bool32 StringContainsJapaneseGlyph(const u8 *str);
+bool32 StringContainsJapaneseGlyph(const u8 *str);
 static struct TextPrinter *AllocateTextPrinter(void);
 static u32 GetNumTextPrinters(void);
 static void FreeFinishedTextPrinters(void);
 static void SpriteCB_TextCursor(struct Sprite *sprite);
-static bool32 StringHasExplicitJapaneseModePrefix(const u8 *str);
 static bool32 TextAutoModeFromNextChar(const u8 *str);
+
+#define MAX_TEXT_PLACEHOLDER_DEPTH 8
 
 
 static EWRAM_DATA struct TextPrinter *sFirstTextPrinter = NULL;
@@ -69,7 +69,7 @@ static EWRAM_DATA u16 sFontHalfRowLookupTable[0x100];
 static EWRAM_DATA union TextColor sLastTextColor;
 
 EWRAM_DATA const struct FontInfo *gFonts = NULL;
-EWRAM_DATA bool8 gDisableTextPrinters = 0;
+EWRAM_DATA bool8 gDisableTextPrinters = FALSE;
 EWRAM_DATA TextFlags gTextFlags = {0};
 IWRAM_DATA struct TextGlyph gCurGlyph = {0};
 
@@ -101,230 +101,101 @@ static bool32 IsJapaneseGlyph(u16 glyphId)
 
     return (glyphId >= JAPANESE_HIRAGANA_START && glyphId <= JAPANESE_HIRAGANA_END)
         || (glyphId >= JAPANESE_KATAKANA_START && glyphId <= JAPANESE_KATAKANA_END)
-        || glyphId == JAPANESE_CHAR_VU;
+        || glyphId == JAPANESE_CHAR_VU
+        || glyphId == GLYPH_JPN_PERIOD;
 }
 
-static bool32 StringHasExplicitJapaneseModePrefix(const u8 *str)
+static bool32 ShouldUseJapaneseGlyph(u16 glyphId, bool32 isJapanese)
 {
-    return str != NULL
-        && str[0] == EXT_CTRL_CODE_BEGIN
-        && str[1] == EXT_CTRL_CODE_JPN;
+    // UI numbers and "." ("1.5", "Lv.", "1. パパ") keep their Latin glyphs/metrics
+    // without changing the mode used by the surrounding kana and Japanese punctuation.
+    // "。" has its own code, CHAR_JPN_PERIOD.
+    return isJapanese && glyphId < 0x100
+        && !(glyphId >= CHAR_0 && glyphId <= CHAR_9)
+        && glyphId != CHAR_PERIOD;
 }
 
-static bool32 TextAutoModeFromNextChar(const u8 *str)
+static bool32 ResolveTextMode(const u8 *str, bool32 automatic)
 {
     const u8 *bufferPointer;
+    const u8 *returnPointers[MAX_TEXT_PLACEHOLDER_DEPTH];
+    u32 depth = 0;
 
-    while (*str != EOS)
+    while (str != NULL)
     {
         switch (*str)
         {
+        case EOS:
+            if (depth == 0)
+                return !automatic && TEXT_JAPANESE_BY_DEFAULT;
+            str = returnPointers[--depth];
+            continue;
+
         case CHAR_SPACE:
         case CHAR_NEWLINE:
             str++;
             continue;
 
         case PLACEHOLDER_BEGIN:
-            bufferPointer = NULL;
-            switch (*++str)
-            {
-            case PLACEHOLDER_ID_STRING_VAR_1:
-                bufferPointer = gStringVar1;
-                break;
-            case PLACEHOLDER_ID_STRING_VAR_2:
-                bufferPointer = gStringVar2;
-                break;
-            case PLACEHOLDER_ID_STRING_VAR_3:
-                bufferPointer = gStringVar3;
-                break;
-            }
-
-            return StringHasExplicitJapaneseModePrefix(bufferPointer);
-
         case CHAR_DYNAMIC:
-            bufferPointer = DynamicPlaceholderTextUtil_GetPlaceholderPtr(*++str);
-            return StringHasExplicitJapaneseModePrefix(bufferPointer);
+            bufferPointer = *str == PLACEHOLDER_BEGIN
+                ? GetExpandedPlaceholder(str[1])
+                : DynamicPlaceholderTextUtil_GetPlaceholderPtr(str[1]);
+            str += 2;
+            if (bufferPointer != NULL)
+            {
+                if (depth == MAX_TEXT_PLACEHOLDER_DEPTH)
+                    return !automatic && TEXT_JAPANESE_BY_DEFAULT;
+                returnPointers[depth++] = str;
+                str = bufferPointer;
+            }
+            continue;
 
         case EXT_CTRL_CODE_BEGIN:
-            str++;
-            switch (*str)
+            switch (str[1])
             {
             case EXT_CTRL_CODE_JPN:
+            case EXT_CTRL_CODE_KANJI:
+            case EXT_CTRL_CODE_KANJI_GLYPH ... EXT_CTRL_CODE_KANJI_GLYPH_LAST:
                 return TRUE;
             case EXT_CTRL_CODE_ENG:
                 return FALSE;
             case EXT_CTRL_CODE_AUTO:
-                str++;
-                continue;
-
-            case EXT_CTRL_CODE_COLOR_HIGHLIGHT_SHADOW:
-                str += 4;
-                continue;
-            case EXT_CTRL_CODE_TEXT_COLORS:
-                str += 4;
-                continue;
-            case EXT_CTRL_CODE_PLAY_BGM:
-            case EXT_CTRL_CODE_PLAY_SE:
-                str += 3;
-                continue;
-
-            case EXT_CTRL_CODE_BACKGROUND:
-            case EXT_CTRL_CODE_COLOR:
-            case EXT_CTRL_CODE_SHADOW:
-            case EXT_CTRL_CODE_ACCENT:
-            case EXT_CTRL_CODE_HIGHLIGHT:
-            case EXT_CTRL_CODE_PALETTE:
-            case EXT_CTRL_CODE_FONT:
-            case EXT_CTRL_CODE_PAUSE:
+                automatic = TRUE;
+                break;
             case EXT_CTRL_CODE_ESCAPE:
-            case EXT_CTRL_CODE_SHIFT_RIGHT:
-            case EXT_CTRL_CODE_SHIFT_DOWN:
-            case EXT_CTRL_CODE_CLEAR:
-            case EXT_CTRL_CODE_SKIP:
-            case EXT_CTRL_CODE_CLEAR_TO:
-            case EXT_CTRL_CODE_MIN_LETTER_SPACING:
-                str += 2;
-                continue;
-
-            case EXT_CTRL_CODE_RESET_FONT:
-            case EXT_CTRL_CODE_PAUSE_UNTIL_PRESS:
-            case EXT_CTRL_CODE_WAIT_SE:
-            case EXT_CTRL_CODE_FILL_WINDOW:
-            case EXT_CTRL_CODE_PAUSE_MUSIC:
-            case EXT_CTRL_CODE_RESUME_MUSIC:
-            case EXT_CTRL_CODE_SPEAKER:
-                str += 1;
-                continue;
-
-            default:
-                str++;
-                continue;
+                return !automatic && TEXT_JAPANESE_BY_DEFAULT;
             }
-
-        case CHAR_EXTRA_SYMBOL:
-        case CHAR_KEYPAD_ICON:
-            return FALSE;
-
-        default:
-            return IsJapaneseGlyph(*str);
-        }
-    }
-
-    return FALSE;
-}
-
-static bool32 StringStartsWithJapaneseGlyph(const u8 *str)
-{
-    const u8 *bufferPointer;
-
-    while (*str != EOS)
-    {
-        switch (*str)
-        {
-        case CHAR_SPACE:
-        case CHAR_NEWLINE:
-            str++;
+            // Control payloads can contain bytes equal to a language code or EOS.
+            str += 1 + max(1, GetExtCtrlCodeLength(str[1]));
             continue;
 
-case PLACEHOLDER_BEGIN:
-    bufferPointer = NULL;
-    switch (*++str)
-    {
-    case PLACEHOLDER_ID_STRING_VAR_1:
-        bufferPointer = gStringVar1;
-        break;
-    case PLACEHOLDER_ID_STRING_VAR_2:
-        bufferPointer = gStringVar2;
-        break;
-    case PLACEHOLDER_ID_STRING_VAR_3:
-        bufferPointer = gStringVar3;
-        break;
-    }
-
-    if (StringHasExplicitJapaneseModePrefix(bufferPointer))
-        return TRUE;
-
-    str++;
-    continue;
-
-case CHAR_DYNAMIC:
-    bufferPointer = DynamicPlaceholderTextUtil_GetPlaceholderPtr(*++str);
-
-    if (StringHasExplicitJapaneseModePrefix(bufferPointer))
-        return TRUE;
-
-    str++;
-    continue;
-
-        case EXT_CTRL_CODE_BEGIN:
-            str++;
-            switch (*str)
-            {
-            case EXT_CTRL_CODE_JPN:
-                return TRUE;
-            case EXT_CTRL_CODE_ENG:
-                return FALSE;
-
-            case EXT_CTRL_CODE_COLOR_HIGHLIGHT_SHADOW:
-                str += 4;
-                continue;
-            case EXT_CTRL_CODE_TEXT_COLORS:
-                str += 4;
-                continue;
-            case EXT_CTRL_CODE_PLAY_BGM:
-            case EXT_CTRL_CODE_PLAY_SE:
-                str += 3;
-                continue;
-
-            case EXT_CTRL_CODE_BACKGROUND:
-            case EXT_CTRL_CODE_COLOR:
-            case EXT_CTRL_CODE_SHADOW:
-            case EXT_CTRL_CODE_ACCENT:
-            case EXT_CTRL_CODE_HIGHLIGHT:
-            case EXT_CTRL_CODE_PALETTE:
-            case EXT_CTRL_CODE_FONT:
-            case EXT_CTRL_CODE_PAUSE:
-            case EXT_CTRL_CODE_ESCAPE:
-            case EXT_CTRL_CODE_SHIFT_RIGHT:
-            case EXT_CTRL_CODE_SHIFT_DOWN:
-            case EXT_CTRL_CODE_CLEAR:
-            case EXT_CTRL_CODE_SKIP:
-            case EXT_CTRL_CODE_CLEAR_TO:
-            case EXT_CTRL_CODE_MIN_LETTER_SPACING:
-                str += 2;
-                continue;
-
-            case EXT_CTRL_CODE_RESET_FONT:
-            case EXT_CTRL_CODE_PAUSE_UNTIL_PRESS:
-            case EXT_CTRL_CODE_WAIT_SE:
-            case EXT_CTRL_CODE_FILL_WINDOW:
-            case EXT_CTRL_CODE_PAUSE_MUSIC:
-            case EXT_CTRL_CODE_RESUME_MUSIC:
-            case EXT_CTRL_CODE_SPEAKER:
-                str += 1;
-                continue;
-
-            default:
-                str++;
-                continue;
-            }
-
         case CHAR_EXTRA_SYMBOL:
+            if (IsJapaneseGlyph(str[1] | 0x100))
+                return TRUE;
+            // fallthrough
         case CHAR_KEYPAD_ICON:
-            return FALSE;
+            return !automatic && TEXT_JAPANESE_BY_DEFAULT;
 
         default:
-            // ここが超重要。
-            // 最初の実文字が英字・記号なら即FALSE。
-            // 後ろのéや/まで探しに行かない。
-            return IsJapaneseGlyph(*str);
+            return (!automatic && TEXT_JAPANESE_BY_DEFAULT) || IsJapaneseGlyph(*str);
         }
     }
 
-    return FALSE;
+    return !automatic && TEXT_JAPANESE_BY_DEFAULT;
 }
 
-static bool32 StringContainsJapaneseGlyph(const u8 *str)
+bool32 IsJapaneseTextMode(const u8 *str)
+{
+    return ResolveTextMode(str, FALSE);
+}
+
+static bool32 TextAutoModeFromNextChar(const u8 *str)
+{
+    return ResolveTextMode(str, TRUE);
+}
+
+bool32 StringContainsJapaneseGlyph(const u8 *str)
 {
     const u8 *bufferPointer;
 
@@ -358,6 +229,8 @@ static bool32 StringContainsJapaneseGlyph(const u8 *str)
             switch (*++str)
             {
             case EXT_CTRL_CODE_JPN:
+            case EXT_CTRL_CODE_KANJI:
+            case EXT_CTRL_CODE_KANJI_GLYPH ... EXT_CTRL_CODE_KANJI_GLYPH_LAST:
                 return TRUE;
             case EXT_CTRL_CODE_COLOR_HIGHLIGHT_SHADOW:
             case EXT_CTRL_CODE_TEXT_COLORS:
@@ -447,6 +320,51 @@ struct
 static const u8 sKeypadIconTiles[] = INCGFX_U8("graphics/fonts/keypad_icons.png", ".4bpp");
 
 static u8 sCurGlyphAdvance;
+
+#define KANJI_NORMAL_WIDTH 12
+#define KANJI_SMALL_WIDTH 12
+
+// Generated by tools/kanji/kanji_gen.py: glyphs of the kanji used by the game's
+// text, and a slot per ledger code (0 = blank glyph).
+static const u16 sKanjiGlyphs[] = INCBIN_U16("build/generated/kanji/kanji_glyphs.fwjpnfont");
+static const u16 sKanjiGlyphSlots[] = INCBIN_U16("build/generated/kanji/kanji_slots.bin");
+
+static bool32 IsSmallKanjiFont(u8 fontId)
+{
+    return fontId == FONT_SMALL || fontId == FONT_SMALL_NARROW
+        || fontId == FONT_SMALL_NARROWER || fontId == FONT_SHORT
+        || fontId == FONT_SHORT_COPY_1 || fontId == FONT_SHORT_COPY_2
+        || fontId == FONT_SHORT_COPY_3 || fontId == FONT_SHORT_NARROW
+        || fontId == FONT_SHORT_NARROWER;
+}
+
+static u32 GetKanjiGlyphSlot(u8 code, u8 payload)
+{
+    u32 number;
+
+    if (!IS_KANJI_GLYPH_CODE(code) || payload == 0 || payload > KANJI_GLYPHS_PER_BANK)
+        return 0;
+    number = (code - EXT_CTRL_CODE_KANJI_GLYPH) * KANJI_GLYPHS_PER_BANK + payload;
+    if (number >= ARRAY_COUNT(sKanjiGlyphSlots))
+        return 0;
+    return sKanjiGlyphSlots[number];
+}
+
+static void DecompressKanjiGlyph(u8 code, u8 payload, u8 fontId)
+{
+    const u16 *glyphs;
+    bool32 small = IsSmallKanjiFont(fontId);
+    u32 slot = GetKanjiGlyphSlot(code, payload);
+
+    glyphs = sKanjiGlyphs + 0x100 * (slot >> 3) + 0x10 * (slot & 7);
+    DecompressGlyphTile(glyphs, gCurGlyph.gfxBufferTop);
+    DecompressGlyphTile(glyphs + 8, gCurGlyph.gfxBufferTop + 8);
+    DecompressGlyphTile(glyphs + 0x80, gCurGlyph.gfxBufferBottom);
+    DecompressGlyphTile(glyphs + 0x88, gCurGlyph.gfxBufferBottom + 8);
+    gCurGlyph.width = small ? KANJI_SMALL_WIDTH : KANJI_NORMAL_WIDTH;
+    gCurGlyph.height = small ? 12 : 15;
+    sCurGlyphAdvance = gCurGlyph.width;
+}
 
 #define CHAR_JP_VU 0xF1
 
@@ -733,7 +651,7 @@ void DeactivateAllTextPrinters(void)
     FreeFinishedTextPrinters();
 }
 
-u16 AddTextPrinterParameterized(u8 windowId, u8 fontId, const u8 *str, u8 x, u8 y, u8 speed, void (*callback)(struct TextPrinterTemplate *, u16))
+bool16 AddTextPrinterParameterized(u8 windowId, u8 fontId, const u8 *str, u8 x, u8 y, u8 speed, TextPrinterCallback callback)
 {
     struct TextPrinterTemplate printerTemplate;
 
@@ -751,7 +669,7 @@ u16 AddTextPrinterParameterized(u8 windowId, u8 fontId, const u8 *str, u8 x, u8 
     return AddTextPrinter(&printerTemplate, speed, callback);
 }
 
-u16 AddSpriteTextPrinterParameterized(u8 spriteId, u8 fontId, const u8 *str, u8 x, u8 y, u8 speed, void (*callback)(struct TextPrinterTemplate *, u16))
+bool16 AddSpriteTextPrinterParameterized(u8 spriteId, u8 fontId, const u8 *str, u8 x, u8 y, u8 speed, TextPrinterCallback callback)
 {
     struct TextPrinterTemplate printerTemplate;
 
@@ -844,7 +762,7 @@ bool32 AddTextPrinter(struct TextPrinterTemplate *printerTemplate, u8 speed, voi
     sTempTextPrinter.printerTemplate = *printerTemplate;
     sTempTextPrinter.callback = callback;
     sTempTextPrinter.textSpeed = speed;
-    sTempTextPrinter.japanese = StringStartsWithJapaneseGlyph(printerTemplate->currentChar);
+    sTempTextPrinter.japanese = IsJapaneseTextMode(printerTemplate->currentChar);
 
     if (printerTemplate->type == SPRITE_TEXT_PRINTER)
     {
@@ -929,6 +847,8 @@ void RunTextPrinters(void)
                         case SPRITE_TEXT_PRINTER:
                             break;
                         }
+                        if (currentPrinter->callback != NULL)
+                            currentPrinter->callback(&currentPrinter->printerTemplate, renderState);
                         break;
                     case RENDER_UPDATE:
                         if (currentPrinter->callback != NULL)
@@ -1362,7 +1282,8 @@ static void PrintGlyph(struct TextPrinter *textPrinter)
         if (textPrinter->minLetterSpacing)
         {
             textPrinter->printerTemplate.currentX += glyphAdvance;
-            u32 width = textPrinter->minLetterSpacing - glyphAdvance;
+            u32 width = textPrinter->minLetterSpacing > glyphAdvance
+                ? textPrinter->minLetterSpacing - glyphAdvance : 0;
             if (width > 0)
             {
                 ClearTextSpan(textPrinter, width);
@@ -1721,8 +1642,10 @@ static u16 RenderText(struct TextPrinter *textPrinter)
         else
             textPrinter->delayCounter = textPrinter->textSpeed;
 
-        currChar = *textPrinter->printerTemplate.currentChar;
-        textPrinter->printerTemplate.currentChar++;
+        do {
+            currChar = *textPrinter->printerTemplate.currentChar;
+            textPrinter->printerTemplate.currentChar++;
+        } while (!textPrinter->japanese && currChar == CHAR_ZWS);
 
         switch (currChar)
         {
@@ -1889,8 +1812,13 @@ static u16 RenderText(struct TextPrinter *textPrinter)
                 textPrinter->minLetterSpacing = *textPrinter->printerTemplate.currentChar++;
                 return RENDER_REPEAT;
             case EXT_CTRL_CODE_JPN:
+            case EXT_CTRL_CODE_KANJI:
                 textPrinter->japanese = TRUE;
                 return RENDER_REPEAT;
+            case EXT_CTRL_CODE_KANJI_GLYPH ... EXT_CTRL_CODE_KANJI_GLYPH_LAST:
+                DecompressKanjiGlyph(currChar, *textPrinter->printerTemplate.currentChar++, textPrinter->fontId);
+                PrintGlyph(textPrinter);
+                return RENDER_PRINT;
             case EXT_CTRL_CODE_ENG:
                 textPrinter->japanese = FALSE;
                 return RENDER_REPEAT;
@@ -1951,7 +1879,14 @@ static u16 RenderText(struct TextPrinter *textPrinter)
             return RENDER_FINISH;
         }
 
-        bool32 useJapanese = textPrinter->japanese;
+        // Extended symbols and EMOJI use the Latin sheet even in Japanese text,
+        // except "。", which is the Japanese sheet's CHAR_PERIOD in any mode.
+        bool32 useJapanese = ShouldUseJapaneseGlyph(currChar, textPrinter->japanese);
+        if (currChar == GLYPH_JPN_PERIOD)
+        {
+            currChar = CHAR_PERIOD;
+            useJapanese = TRUE;
+        }
         sCurGlyphAdvance = 0;
 
         switch (textPrinter->fontId)
@@ -2126,6 +2061,7 @@ static u32 UNUSED GetStringWidthFixedWidthFont(const u8 *str, u8 fontId, u8 lett
             case EXT_CTRL_CODE_CLEAR_TO:
             case EXT_CTRL_CODE_MIN_LETTER_SPACING:
             case EXT_CTRL_CODE_SPEAKER:
+            case EXT_CTRL_CODE_KANJI_GLYPH ... EXT_CTRL_CODE_KANJI_GLYPH_LAST:
                 ++strPos;
                 break;
             case EXT_CTRL_CODE_RESET_FONT:
@@ -2178,27 +2114,33 @@ static u32 (*GetFontWidthFunc(u8 fontId))(u16, bool32)
 
 s32 GetGlyphWidth(u16 glyphId, bool32 isJapanese, u8 fontId)
 {
+    if (!isJapanese && glyphId == CHAR_ZWS)
+        return 0;
+
     u32 (*func)(u16 fontId, bool32 isJapanese);
 
     func = GetFontWidthFunc(fontId);
     if (func == NULL)
         return 0;
-    return func(glyphId, isJapanese);
+    if (glyphId == GLYPH_JPN_PERIOD)
+        return func(CHAR_PERIOD, TRUE);
+    return func(glyphId, ShouldUseJapaneseGlyph(glyphId, isJapanese));
 }
 
 s32 GetStringWidth(u8 fontId, const u8 *str, s16 letterSpacing)
 {
-    bool32 isJapanese;
-    int minGlyphWidth;
+    bool32 isJapanese = IsJapaneseTextMode(str);
+    u8 currentFontId = fontId;
+    int minGlyphWidth = 0;
     u32 (*func)(u16 fontId, bool32 isJapanese);
     int localLetterSpacing;
-    u32 lineWidth;
+    u32 lineWidth = 0;
     const u8 *bufferPointer;
+    const u8 *returnPointers[MAX_TEXT_PLACEHOLDER_DEPTH];
+    u32 depth = 0;
+    int pendingSpacing = 0;
     int glyphWidth;
-    s32 width;
-
-    isJapanese = StringContainsJapaneseGlyph(str);
-    minGlyphWidth = 0;
+    s32 width = 0;
 
     func = GetFontWidthFunc(fontId);
     if (func == NULL)
@@ -2209,160 +2151,122 @@ s32 GetStringWidth(u8 fontId, const u8 *str, s16 letterSpacing)
     else
         localLetterSpacing = letterSpacing;
 
-    width = 0;
-    lineWidth = 0;
-    bufferPointer = 0;
-
-    while (*str != EOS)
+    for (;;)
     {
-        switch (*str)
+        u16 currChar = *str++;
+        bool32 useLetterSpacing = isJapanese;
+
+        switch (currChar)
         {
+        case EOS:
+            if (depth != 0)
+            {
+                str = returnPointers[--depth];
+                continue;
+            }
+            return max(width, lineWidth);
+
         case CHAR_NEWLINE:
             if (lineWidth > width)
                 width = lineWidth;
             lineWidth = 0;
-            break;
-        case PLACEHOLDER_BEGIN:
-            switch (*++str)
-            {
-            case PLACEHOLDER_ID_STRING_VAR_1:
-                bufferPointer = gStringVar1;
-                break;
-            case PLACEHOLDER_ID_STRING_VAR_2:
-                bufferPointer = gStringVar2;
-                break;
-            case PLACEHOLDER_ID_STRING_VAR_3:
-                bufferPointer = gStringVar3;
-                break;
-            default:
-                return 0;
-            }
-        case CHAR_DYNAMIC:
-            if (bufferPointer == NULL)
-                bufferPointer = DynamicPlaceholderTextUtil_GetPlaceholderPtr(*++str);
-            while (*bufferPointer != EOS)
-            {
-                glyphWidth = func(*bufferPointer++, isJapanese);
-                if (minGlyphWidth > 0)
-                {
-                    if (glyphWidth < minGlyphWidth)
-                        glyphWidth = minGlyphWidth;
-                    lineWidth += glyphWidth;
-                }
-                else
-                {
-                    lineWidth += glyphWidth;
-                    if (isJapanese && str[1] != EOS)
-                        lineWidth += localLetterSpacing;
-                }
-            }
-            bufferPointer = 0;
-            break;
-        case EXT_CTRL_CODE_BEGIN:
-            switch (*++str)
-            {
-            case EXT_CTRL_CODE_COLOR_HIGHLIGHT_SHADOW:
-            case EXT_CTRL_CODE_TEXT_COLORS:
-                ++str;
-            case EXT_CTRL_CODE_PLAY_BGM:
-            case EXT_CTRL_CODE_PLAY_SE:
-                ++str;
-            case EXT_CTRL_CODE_BACKGROUND:
-            case EXT_CTRL_CODE_COLOR:
-            case EXT_CTRL_CODE_SHADOW:
-            case EXT_CTRL_CODE_ACCENT:
-            case EXT_CTRL_CODE_HIGHLIGHT:
-            case EXT_CTRL_CODE_PALETTE:
-            case EXT_CTRL_CODE_PAUSE:
-            case EXT_CTRL_CODE_ESCAPE:
-            case EXT_CTRL_CODE_SHIFT_RIGHT:
-            case EXT_CTRL_CODE_SHIFT_DOWN:
-            case EXT_CTRL_CODE_SPEAKER:
-                ++str;
-                break;
-            case EXT_CTRL_CODE_FONT:
-                func = GetFontWidthFunc(*++str);
-                if (func == NULL)
-                    return 0;
-                if (letterSpacing == -1)
-                    localLetterSpacing = GetFontAttribute(*str, FONTATTR_LETTER_SPACING);
-                break;
-            case EXT_CTRL_CODE_CLEAR:
-                glyphWidth = *++str;
-                lineWidth += glyphWidth;
-                break;
-            case EXT_CTRL_CODE_SKIP:
-                lineWidth = *++str;
-                break;
-            case EXT_CTRL_CODE_CLEAR_TO:
-                if (*++str > lineWidth)
-                    lineWidth = *str;
-                break;
-            case EXT_CTRL_CODE_MIN_LETTER_SPACING:
-                minGlyphWidth = *++str;
-                break;
-            case EXT_CTRL_CODE_JPN:
-                isJapanese = 1;
-                break;
-            case EXT_CTRL_CODE_ENG:
-                isJapanese = 0;
-                break;
-            case EXT_CTRL_CODE_AUTO:
-                isJapanese = TextAutoModeFromNextChar(str);
-                break;
-            case EXT_CTRL_CODE_RESET_FONT:
-            case EXT_CTRL_CODE_PAUSE_UNTIL_PRESS:
-            case EXT_CTRL_CODE_WAIT_SE:
-            case EXT_CTRL_CODE_FILL_WINDOW:
-            default:
-                break;
-            }
-            break;
-        case CHAR_KEYPAD_ICON:
-        case CHAR_EXTRA_SYMBOL:
-            if (*str == CHAR_EXTRA_SYMBOL)
-                glyphWidth = func(*++str | 0x100, isJapanese);
-            else
-                glyphWidth = GetKeypadIconWidth(*++str);
+            pendingSpacing = 0;
+            continue;
 
-            if (minGlyphWidth > 0)
+        case PLACEHOLDER_BEGIN:
+        case CHAR_DYNAMIC:
+            bufferPointer = currChar == PLACEHOLDER_BEGIN
+                ? GetExpandedPlaceholder(*str++)
+                : DynamicPlaceholderTextUtil_GetPlaceholderPtr(*str++);
+            if (bufferPointer != NULL)
             {
-                if (glyphWidth < minGlyphWidth)
-                    glyphWidth = minGlyphWidth;
-                lineWidth += glyphWidth;
+                if (depth == MAX_TEXT_PLACEHOLDER_DEPTH)
+                    return 0;
+                returnPointers[depth++] = str;
+                str = bufferPointer;
             }
-            else
+            continue;
+
+        case EXT_CTRL_CODE_BEGIN:
             {
-                lineWidth += glyphWidth;
-                if (isJapanese && str[1] != EOS)
-                    lineWidth += localLetterSpacing;
+                u8 code = *str++;
+                const u8 *args = str;
+                str += max(1, GetExtCtrlCodeLength(code)) - 1;
+
+                if (code == EXT_CTRL_CODE_ESCAPE)
+                {
+                    glyphWidth = func(args[0] | 0x100, FALSE);
+                    break;
+                }
+                if (IS_KANJI_GLYPH_CODE(code))
+                {
+                    glyphWidth = IsSmallKanjiFont(currentFontId) ? KANJI_SMALL_WIDTH : KANJI_NORMAL_WIDTH;
+                    break;
+                }
+
+                switch (code)
+                {
+                case EXT_CTRL_CODE_FONT:
+                    currentFontId = args[0];
+                    func = GetFontWidthFunc(args[0]);
+                    if (func == NULL)
+                        return 0;
+                    if (letterSpacing == -1)
+                        localLetterSpacing = GetFontAttribute(args[0], FONTATTR_LETTER_SPACING);
+                    break;
+                case EXT_CTRL_CODE_CLEAR:
+                    lineWidth += pendingSpacing + args[0];
+                    pendingSpacing = 0;
+                    break;
+                case EXT_CTRL_CODE_SKIP:
+                case EXT_CTRL_CODE_SHIFT_RIGHT:
+                    lineWidth = args[0];
+                    pendingSpacing = 0;
+                    break;
+                case EXT_CTRL_CODE_CLEAR_TO:
+                    lineWidth = max(lineWidth + pendingSpacing, args[0]);
+                    pendingSpacing = 0;
+                    break;
+                case EXT_CTRL_CODE_MIN_LETTER_SPACING:
+                    minGlyphWidth = args[0];
+                    break;
+                case EXT_CTRL_CODE_JPN:
+                case EXT_CTRL_CODE_KANJI:
+                    isJapanese = TRUE;
+                    break;
+                case EXT_CTRL_CODE_ENG:
+                    isJapanese = FALSE;
+                    break;
+                case EXT_CTRL_CODE_AUTO:
+                    isJapanese = TextAutoModeFromNextChar(str);
+                    break;
+                }
+                continue;
             }
+
+        case CHAR_KEYPAD_ICON:
+            glyphWidth = GetKeypadIconWidth(*str++);
+            useLetterSpacing = TRUE;
+            break;
+        case CHAR_EXTRA_SYMBOL:
+            currChar = *str++ | 0x100;
+            glyphWidth = currChar == GLYPH_JPN_PERIOD ? func(CHAR_PERIOD, TRUE) : func(currChar, FALSE);
             break;
         case CHAR_PROMPT_SCROLL:
         case CHAR_PROMPT_CLEAR:
-            break;
+            continue;
         default:
-            glyphWidth = func(*str, isJapanese);
-            if (minGlyphWidth > 0)
-            {
-                if (glyphWidth < minGlyphWidth)
-                    glyphWidth = minGlyphWidth;
-                lineWidth += glyphWidth;
-            }
-            else
-            {
-                lineWidth += glyphWidth;
-                if (isJapanese && str[1] != EOS)
-                    lineWidth += localLetterSpacing;
-            }
+            if (!isJapanese && currChar == CHAR_ZWS)
+                continue;
+            glyphWidth = func(currChar, ShouldUseJapaneseGlyph(currChar, isJapanese));
             break;
         }
-        ++str;
-    }
 
-    if (lineWidth > width)
-        return lineWidth;
-    return width;
+        // Defer spacing so trailing mode codes and placeholder boundaries do
+        // not add a phantom character or an extra trailing gap.
+        lineWidth += pendingSpacing + max(glyphWidth, minGlyphWidth);
+        pendingSpacing = minGlyphWidth == 0 && useLetterSpacing ? localLetterSpacing : 0;
+    }
 }
 
 s32 GetStringLineWidth(u8 fontId, const u8 *str, s16 letterSpacing, u32 lineNum, u32 strSize)
@@ -2464,6 +2368,7 @@ u8 RenderTextHandleBold(u8 *pixels, u8 fontId, u8 *str)
             case EXT_CTRL_CODE_CLEAR_TO:
             case EXT_CTRL_CODE_MIN_LETTER_SPACING:
             case EXT_CTRL_CODE_SPEAKER:
+            case EXT_CTRL_CODE_KANJI_GLYPH ... EXT_CTRL_CODE_KANJI_GLYPH_LAST:
                 ++strPos;
                 break;
             case EXT_CTRL_CODE_RESET_FONT:
@@ -2495,7 +2400,7 @@ u8 RenderTextHandleBold(u8 *pixels, u8 fontId, u8 *str)
                 break;
             case FONT_NORMAL:
             default:
-                DecompressGlyph_Normal(temp, TRUE);
+                DecompressGlyph_Normal(temp, ShouldUseJapaneseGlyph(temp, TRUE));
                 break;
             }
             CpuCopy32(gCurGlyph.gfxBufferTop, pixels, 0x20);
@@ -2526,19 +2431,9 @@ u8 DrawKeypadIcon(u8 windowId, u8 keypadIconId, u16 x, u16 y)
     return sKeypadIcons[keypadIconId].width;
 }
 
-u8 GetKeypadIconTileOffset(u8 keypadIconId)
-{
-    return sKeypadIcons[keypadIconId].tileOffset;
-}
-
 u8 GetKeypadIconWidth(u8 keypadIconId)
 {
     return sKeypadIcons[keypadIconId].width;
-}
-
-u8 GetKeypadIconHeight(u8 keypadIconId)
-{
-    return sKeypadIcons[keypadIconId].height;
 }
 
 void SetDefaultFontsPointer(void)

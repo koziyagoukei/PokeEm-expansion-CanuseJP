@@ -112,6 +112,10 @@ struct ContestPokemon
     u32 personality;
     u32 otId;
     u8 filter;
+    u16 heldItem;
+    u8 teraType;
+    u8 dynamaxLevel;
+    bool8 gmaxFactor;
 };
 
 struct ContestTempSave
@@ -322,6 +326,31 @@ struct ContestGimmickStatus
     bool8 showGimmickIntro:1;
 };
 
+// Link state contains gameplay data only, never local sprite IDs or anim caches.
+struct LinkContestGimmickState
+{
+    u16 species;
+    u16 originalSpecies;
+    u16 pendingSpecies;
+    u16 heldItem;
+    s16 extraAppeal;
+    u8 selected;
+    u8 moveGimmick;
+    u8 usedGimmick;
+    u8 teraType;
+    u8 dynamaxLevel;
+    u8 dynamaxTurns;
+    bool8 gmaxFactor:1;
+    bool8 megaActive:1;
+    bool8 ultraActive:1;
+    bool8 teraActive:1;
+    bool8 gigantamaxActive:1;
+    bool8 zUsed:1;
+    bool8 stellarBoostUsed:1;
+    bool8 jammedSinceLastAppeal:1;
+    bool8 showGimmickIntro:1;
+};
+
 struct ContestResources
 {
     struct Contest *contest;
@@ -347,8 +376,17 @@ struct ContestCategory
     const u8 *condition;
     const u8 *generic;
     const u8 *negativeTrait;
+    u8 ribbon;
+    u8 imageEffect;
+    const u32 *paintingTiles;
+    const u32 *paintingTilemap;
     u8 palette;
     u16 tile;
+    const u16 *resultsTilemap;
+    u8 stdString;
+    const u8 *text;
+    u8 tvShowState;
+    u8 tvShowStateExciting;
 };
 
 extern const struct ContestCategory gContestCategoryInfo[CONTEST_CATEGORIES_COUNT + 1];
@@ -388,10 +426,13 @@ extern u8 gCurContestWinnerSaveIdx;
 extern rng_value_t gContestRngValue;
 
 // contest.c
+void Contest_GetLinkGimmickState(u8 contestant, struct LinkContestGimmickState *state);
+void Contest_SetLinkGimmickState(u8 contestant, const struct LinkContestGimmickState *state);
 void ResetLinkContestBoolean(void);
 void LoadContestBgAfterMoveAnim(void);
 void CB2_StartContest(void);
 void CreateContestMonFromParty(u8 partyIndex);
+u8 *Contest_CopyDisplayName(u8 *dest, const u8 *name);
 void SetContestants(enum ContestCategories contestType, u8 rank);
 void SetLinkAIContestants(enum ContestCategories contestType, u8 rank, bool32 isPostgame);
 u8 GetContestEntryEligibility(struct Pokemon *pkmn);
@@ -405,6 +446,7 @@ void SetContestantEffectStringID2(u8 contestant, u8 effectStringId);
 void SetStartledString(u8 contestant, u8 jam);
 void MakeContestantNervous(u8 p);
 s8 Contest_GetMoveExcitement(enum Move move);
+bool32 ContestGimmick_IsDynamaxed(u8 contestant);
 void ContestGimmick_RecordJammed(u8 contestant, u8 jam);
 void ContestCutawayApplyPendingFormForAnim(void);
 bool8 IsContestantAllowedToCombo(u8 contestant);

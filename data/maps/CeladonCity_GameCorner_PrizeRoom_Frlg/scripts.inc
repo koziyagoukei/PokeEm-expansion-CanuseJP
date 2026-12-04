@@ -13,7 +13,7 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkMons::
 	lock
 	faceplayer
 	goto_if_unset FLAG_GOT_COIN_CASE, CeladonCity_GameCorner_PrizeRoom_EventScript_NeedCoinCase
-	showcoinsbox 1, 1
+	showcoinsbox 0, 0
 	msgbox CeladonCity_GameCorner_PrizeRoom_Text_WeExchangeCoinsForPrizes
 	goto CeladonCity_GameCorner_PrizeRoom_EventScript_ChoosePrizeMon
 	end
@@ -33,7 +33,7 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_ChoosePrizeMon::
 	end
 
 CeladonCity_GameCorner_PrizeRoom_EventScript_EndPrizeExchange::
-	hidecoinsbox 0, 0
+	hidecoinsbox
 	release
 	end
 
@@ -181,7 +181,7 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_CheckReceivedMon::
 CeladonCity_GameCorner_PrizeRoom_EventScript_PartyFull::
 	textcolor NPC_TEXT_COLOR_NEUTRAL
 	msgbox gText_NoMoreRoomForPokemon
-	hidecoinsbox 0, 0
+	hidecoinsbox
 	release
 	end
 
@@ -206,7 +206,7 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_NotEnoughCoins::
 
 CeladonCity_GameCorner_PrizeRoom_EventScript_ReceivedMonParty::
 	removecoins VAR_TEMP_2
-	updatecoinsbox 0, 5
+	updatecoinsbox
 	bufferspeciesname STR_VAR_1, VAR_TEMP_1
 	playfanfare MUS_LEVEL_UP
 	message gText_PlayerObtainedTheMon
@@ -219,7 +219,7 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_ReceivedMonParty::
 
 CeladonCity_GameCorner_PrizeRoom_EventScript_ReceivedMonPC::
 	removecoins VAR_TEMP_2
-	updatecoinsbox 0, 5
+	updatecoinsbox
 	bufferspeciesname STR_VAR_1, VAR_TEMP_1
 	playfanfare MUS_LEVEL_UP
 	message gText_PlayerObtainedTheMon
@@ -240,7 +240,7 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkTMs::
 	lock
 	faceplayer
 	goto_if_unset FLAG_GOT_COIN_CASE, CeladonCity_GameCorner_PrizeRoom_EventScript_NeedCoinCase
-	showcoinsbox 1, 1
+	showcoinsbox 0, 0
 	msgbox CeladonCity_GameCorner_PrizeRoom_Text_WeExchangeCoinsForPrizes
 	goto CeladonCity_GameCorner_PrizeRoom_EventScript_ChoosePrizeTM
 	end
@@ -314,7 +314,7 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_TryGivePrize::
 	checkitemspace VAR_TEMP_1
 	goto_if_eq VAR_RESULT, FALSE, CeladonCity_GameCorner_PrizeRoom_EventScript_BagFull
 	removecoins VAR_TEMP_2
-	updatecoinsbox 0, 5
+	updatecoinsbox
 	giveitem VAR_TEMP_1
 	goto CeladonCity_GameCorner_PrizeRoom_EventScript_EndPrizeExchange
 	end
@@ -322,7 +322,7 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_TryGivePrize::
 CeladonCity_GameCorner_PrizeRoom_EventScript_BagFull::
 	textcolor NPC_TEXT_COLOR_NEUTRAL
 	msgbox gText_TooBadBagIsFull
-	hidecoinsbox 0, 0
+	hidecoinsbox
 	release
 	end
 
@@ -330,7 +330,7 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkItems::
 	lock
 	faceplayer
 	goto_if_unset FLAG_GOT_COIN_CASE, CeladonCity_GameCorner_PrizeRoom_EventScript_NeedCoinCase
-	showcoinsbox 1, 1
+	showcoinsbox 0, 0
 	msgbox CeladonCity_GameCorner_PrizeRoom_Text_WeExchangeCoinsForPrizes
 	goto CeladonCity_GameCorner_PrizeRoom_EventScript_ChoosePrizeItem
 	end
@@ -380,35 +380,38 @@ CeladonCity_GameCorner_PrizeRoom_EventScript_YellowFlute::
 	end
 
 CeladonCity_GameCorner_PrizeRoom_Text_FancyThatPorygon::
-	.string "I sure do fancy that PORYGON!\n"
-	.string "But, it's hard to win at slots!$"
+	.string "{JPN}うーん…! どうにか して\n"
+	.string "あの ポリゴンが ほしいなあ!\p"
+	.string "しかし スロット ゲームで\n"
+	.string "かつ のは たいへんだ!$"
 
 CeladonCity_GameCorner_PrizeRoom_Text_RakedItInToday::
-	.string "Gahaha! I raked it in today!\n"
-	.string "If only every day were like this...$"
+	.string "{JPN}がはは! もうけた もうけた…!\n"
+	.string "まいにち こんな だと いいわい$"
 
 CeladonCity_GameCorner_PrizeRoom_Text_CoinCaseRequired::
-	.string "A COIN CASE is required...$"
+	.string "{JPN}コインケースを もっていない!$"
 
 CeladonCity_GameCorner_PrizeRoom_Text_WeExchangeCoinsForPrizes::
-	.string "We exchange your COINS for prizes.$"
+	.string "{JPN}コインを\n"
+	.string "けいひんと こうかんするよ$"
 
 CeladonCity_GameCorner_PrizeRoom_Text_WhichPrize::
-	.string "Which prize would you like?$"
+	.string "{JPN}なにと こうかんする?$"
 
 CeladonCity_GameCorner_PrizeRoom_Text_HereYouGo::
 	.string "はい どうぞ$"
 
 CeladonCity_GameCorner_PrizeRoom_Text_YouWantPrize::
-	.string "So, you want the {STR_VAR_1}?$"
+	.string "{JPN}{STR_VAR_1}で\n"
+	.string "いいんだね?$"
 
 CeladonCity_GameCorner_PrizeRoom_Text_YouWantTM::
-	.string "Okay, a TM of {STR_VAR_2}\n"
-	.string "is what you want?$"
+	.string "{JPN}わざマシン「{STR_VAR_2}」で\n"
+	.string "いいんだね?$"
 
 CeladonCity_GameCorner_PrizeRoom_Text_NeedMoreCoins::
-	.string "Sorry, you'll need more COINS\n"
-	.string "than that.$"
+	.string "{JPN}おきゃくさん コイン たりないよ$"
 
 CeladonCity_GameCorner_PrizeRoom_Text_OopsNotEnoughRoom::
 	.string "おきゃくさん もう もてないよ$"

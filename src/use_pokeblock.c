@@ -159,7 +159,7 @@ static void SpriteCB_Condition(struct Sprite *);
 static const u8 sText_GetsAPokeBlockQuestion[] = _("{JPN}に ポロックを あげますか?");
 static const u8 sText_WasEnhanced[] = _("{JPN}に みがきが かかった");
 static const u8 sText_NothingChanged[] = _("{JPN}なにも かわらなかった!");
-static const u8 sText_WontEatAnymore[] = _("{JPN}もう これいじょう たべない みたい…");
+static const u8 sText_WontEatAnymore[] = _("もう これいじょう たべない みたい…");
 static const u8 sText_NatureSlash[] = _("{JPN}せいかく/");
 
 extern const u16 gConditionGraphData_Pal[];
@@ -177,10 +177,10 @@ static EWRAM_DATA u8 *sGraph_Gfx = NULL;
 static EWRAM_DATA u8 *sMonFrame_TilemapPtr = NULL;
 static EWRAM_DATA struct UsePokeblockMenu *sMenu = NULL;
 
-static const u32 sMonFrame_Pal[] = INCBIN_U32("graphics/pokeblock/use_screen/mon_frame_pal.bin");
-static const u32 sMonFrame_Gfx[] = INCGFX_U32("graphics/pokeblock/use_screen/mon_frame.png", ".4bpp");
-static const u32 sMonFrame_Tilemap[] = INCGFX_U32("graphics/pokeblock/use_screen/mon_frame.bin", ".smolTM");
-static const u32 sGraphData_Tilemap[] = INCGFX_U32("graphics/pokeblock/use_screen/graph_data.bin", ".smolTM");
+static const u32 sMonFrame_Pal[] = INCBIN_U32("build/extracted_contest/pokeblock/use_screen/mon_frame_pal.bin");
+static const u32 sMonFrame_Gfx[] = INCBIN_U32("build/extracted_contest/pokeblock/use_screen/mon_frame.4bpp");
+static const u32 sMonFrame_Tilemap[] = INCBIN_U32("build/extracted_contest/pokeblock/use_screen/mon_frame.bin.lz");
+static const u32 sGraphData_Tilemap[] = INCBIN_U32("build/extracted_contest/pokeblock/use_screen/graph_data.bin.lz");
 
 // The condition/flavors aren't listed in their normal order in this file, they're listed as shown on the graph going counter-clockwise
 // Normally they would go Cool/Spicy, Beauty/Dry, Cute/Sweet, Smart/Bitter, Tough/Sour (also graph order, but clockwise)
@@ -1109,11 +1109,6 @@ static u8 GetSelectionIdFromPartyId(u8 partyId)
     return partyId - numEggs;
 }
 
-static u8 UNUSED GetPartyIdFromSelectionId_(u8 selectionId)
-{
-    return GetPartyIdFromSelectionId(selectionId);
-}
-
 static void LoadAndCreateUpDownSprites(void)
 {
     u16 i;
@@ -1126,7 +1121,7 @@ static void LoadAndCreateUpDownSprites(void)
     {
         if (sInfo->enhancements[i] != 0)
         {
-            u16 spriteId = CreateSprite(&sSpriteTemplate_UpDown, sUpDownCoordsOnGraph[i][0], sUpDownCoordsOnGraph[i][1], 0);
+            u16 spriteId = CreateSpriteUnchecked(&sSpriteTemplate_UpDown, sUpDownCoordsOnGraph[i][0], sUpDownCoordsOnGraph[i][1], 0);
             if (spriteId != MAX_SPRITES)
             {
                 if (sInfo->enhancements[i] != 0) // Always true here
@@ -1223,7 +1218,7 @@ static void UpdateMonPic(u8 loadId)
         spritePal.data = sMenu->partyPalettes[loadId];
         sMenu->curMonPalette = LoadSpritePalette(&spritePal);
         sMenu->curMonSheet = LoadSpriteSheet(&spriteSheet);
-        spriteId = CreateSprite(&spriteTemplate, 38, 104, 0);
+        spriteId = CreateSpriteUnchecked(&spriteTemplate, 38, 104, 0);
         sMenu->curMonSpriteId = spriteId;
         if (spriteId == MAX_SPRITES)
         {
@@ -1263,7 +1258,7 @@ static void LoadAndCreateSelectionIcons(void)
     // Fill Poke Ball selection icons up to number in party
     for (i = 0; i < sMenu->info.numSelections - 1; i++)
     {
-        spriteId = CreateSprite(&spriteTemplate, 226, (i * 20) + 8, 0);
+        spriteId = CreateSpriteUnchecked(&spriteTemplate, 226, (i * 20) + 8, 0);
         if (spriteId != MAX_SPRITES)
         {
             sMenu->selectionIconSpriteIds[i] = spriteId;
@@ -1280,7 +1275,7 @@ static void LoadAndCreateSelectionIcons(void)
     spriteTemplate.tileTag = TAG_CONDITION_BALL_PLACEHOLDER;
     for (; i < PARTY_SIZE; i++)
     {
-        spriteId = CreateSprite(&spriteTemplate, 230, (i * 20) + 8, 0);
+        spriteId = CreateSpriteUnchecked(&spriteTemplate, 230, (i * 20) + 8, 0);
         if (spriteId != MAX_SPRITES)
         {
             sMenu->selectionIconSpriteIds[i] = spriteId;
@@ -1295,7 +1290,7 @@ static void LoadAndCreateSelectionIcons(void)
     // Add cancel selection icon at bottom
     spriteTemplate.tileTag = TAG_CONDITION_CANCEL;
     spriteTemplate.callback = SpriteCB_SelectionIconCancel;
-    spriteId = CreateSprite(&spriteTemplate, 222, (i * 20) + 8, 0);
+    spriteId = CreateSpriteUnchecked(&spriteTemplate, 222, (i * 20) + 8, 0);
     if (spriteId != MAX_SPRITES)
     {
         sMenu->selectionIconSpriteIds[i] = spriteId;
@@ -1330,7 +1325,7 @@ static bool8 LoadUsePokeblockMenuGfx(void)
         SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(11, 4));
         break;
     case 1:
-        sGraph_Gfx = Alloc(6656);
+        sGraph_Gfx = Alloc(GetDecompressedDataSize(gUsePokeblockGraph_Gfx));
         sGraph_Tilemap = Alloc(1280);
         sMonFrame_TilemapPtr = Alloc(1280);
         break;
@@ -1355,11 +1350,11 @@ static bool8 LoadUsePokeblockMenuGfx(void)
         LoadPalette(gUsePokeblockGraph_Pal, BG_PLTT_ID(2), PLTT_SIZE_4BPP);
         break;
     case 8:
-        LoadBgTiles(1, sGraph_Gfx, 6656, 160 << 2);
+        LoadBgTiles(1, sGraph_Gfx, GetDecompressedDataSize(gUsePokeblockGraph_Gfx), 160 << 2);
         break;
     case 9:
         SetBgTilemapBuffer(1, sGraph_Tilemap);
-        CopyToBgTilemapBufferRect(1, gUsePokeblockNatureWin_Pal, 0, 13, 12, 4);
+        CopyToBgTilemapBufferRect(1, gUsePokeblockNatureWin_Pal, 0, 13, 11, 4);
         CopyBgTilemapBufferToVram(1);
         break;
     case 10:
@@ -1630,7 +1625,7 @@ static void CreateConditionSprite(void)
 
     for (i = 0, xDiff = 64, xStart = -96; i < 2; i++)
     {
-        u8 spriteId = CreateSprite(template, i * xDiff + xStart, yStart, 0);
+        u8 spriteId = CreateSpriteUnchecked(template, i * xDiff + xStart, yStart, 0);
         if (spriteId != MAX_SPRITES)
         {
             gSprites[spriteId].sSpeed = speed;

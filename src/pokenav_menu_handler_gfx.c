@@ -13,6 +13,7 @@
 #include "gym_leader_rematch.h"
 #include "window.h"
 #include "strings.h"
+#include "international_string_util.h"
 #include "scanline_effect.h"
 #include "constants/songs.h"
 #include "constants/rgb.h"
@@ -99,16 +100,16 @@ static void InitMenuOptionGlow(void);
 static void Task_CurrentMenuOptionGlow(u8);
 static void SetMenuOptionGlow(void);
 
-static const u16 sPokenavBgDotsPal[] = INCGFX_U16("graphics/pokenav/bg_dots.png", ".gbapal");
-static const u32 sPokenavBgDotsTiles[] = INCGFX_U32("graphics/pokenav/bg_dots.png", ".4bpp.smol");
-static const u32 sPokenavBgDotsTilemap[] = INCGFX_U32("graphics/pokenav/bg_dots.bin", ".smolTM");
-static const u16 sPokenavDeviceBgPal[] = INCGFX_U16("graphics/pokenav/device_outline.png", ".gbapal");
-static const u32 sPokenavDeviceBgTiles[] = INCGFX_U32("graphics/pokenav/device_outline.png", ".4bpp.smol", "-num_tiles 53 -Wnum_tiles");
-static const u32 sPokenavDeviceBgTilemap[] = INCGFX_U32("graphics/pokenav/device_outline_map.bin", ".smolTM");
-static const u16 sMatchCallBlueLightPal[] = INCGFX_U16("graphics/pokenav/blue_light.png", ".gbapal");
-static const u32 sMatchCallBlueLightTiles[] = INCGFX_U32("graphics/pokenav/blue_light.png", ".4bpp.smol");
+static const u16 sPokenavBgDotsPal[] = INCBIN_U16("build/extracted_pokenav/bg_dots.gbapal");
+static const u32 sPokenavBgDotsTiles[] = INCBIN_U32("build/extracted_pokenav/bg_dots.4bpp.lz");
+static const u32 sPokenavBgDotsTilemap[] = INCBIN_U32("build/extracted_pokenav/bg_dots.bin.lz");
+static const u16 sPokenavDeviceBgPal[] = INCBIN_U16("build/extracted_pokenav/device_outline.gbapal");
+static const u32 sPokenavDeviceBgTiles[] = INCBIN_U32("build/extracted_pokenav/device_outline.4bpp.lz");
+static const u32 sPokenavDeviceBgTilemap[] = INCBIN_U32("build/extracted_pokenav/device_outline_map.bin.lz");
+static const u16 sMatchCallBlueLightPal[] = INCBIN_U16("build/extracted_pokenav/blue_light.gbapal");
+static const u32 sMatchCallBlueLightTiles[] = INCBIN_U32("build/extracted_pokenav/blue_light.4bpp.lz");
 
-static const u8 gText_NoRibbonWinners[] = _("There are no RIBBON winners.");
+static const u8 gText_NoRibbonWinners[] = _("{JPN}リボンを もっている ポケモンが いません");
 
 static const struct BgTemplate sPokenavMainMenuBgTemplates[] = {
     {
@@ -259,9 +260,10 @@ struct
 static const struct WindowTemplate sOptionDescWindowTemplate =
 {
     .bg = 1,
-    .tilemapLeft = 3,
+    // Keep the text window inside the narrower BPEJ message-box border.
+    .tilemapLeft = 4,
     .tilemapTop = 17,
-    .width = 24,
+    .width = 22,
     .height = 2,
     .paletteNum = 1,
     .baseBlock = 8
@@ -269,20 +271,20 @@ static const struct WindowTemplate sOptionDescWindowTemplate =
 
 static const u8 *const sPageDescriptions[] =
 {
-    [POKENAV_MENUITEM_MAP]                     = COMPOUND_STRING("Check the map of the HOENN region"),
-    [POKENAV_MENUITEM_CONDITION]               = COMPOUND_STRING("Check POKEMON in detail."),
-    [POKENAV_MENUITEM_MATCH_CALL]              = COMPOUND_STRING("Call a registered TRAINER."),
-    [POKENAV_MENUITEM_RIBBONS]                 = COMPOUND_STRING("Check obtained RIBBONS."),
-    [POKENAV_MENUITEM_SWITCH_OFF]              = COMPOUND_STRING("Put away the POKeNAV."),
-    [POKENAV_MENUITEM_CONDITION_PARTY]         = COMPOUND_STRING("Check party POKEMON in detail."),
-    [POKENAV_MENUITEM_CONDITION_SEARCH]        = COMPOUND_STRING("Check all POKEMON in detail."),
-    [POKENAV_MENUITEM_CONDITION_CANCEL]        = COMPOUND_STRING("Return to the POKeNAV menu."),
-    [POKENAV_MENUITEM_CONDITION_SEARCH_COOL]   = COMPOUND_STRING("Find cool POKEMON."),
-    [POKENAV_MENUITEM_CONDITION_SEARCH_BEAUTY] = COMPOUND_STRING("Find beautiful POKEMON."),
-    [POKENAV_MENUITEM_CONDITION_SEARCH_CUTE]   = COMPOUND_STRING("Find cute POKEMON."),
-    [POKENAV_MENUITEM_CONDITION_SEARCH_SMART]  = COMPOUND_STRING("Find smart POKEMON."),
-    [POKENAV_MENUITEM_CONDITION_SEARCH_TOUGH]  = COMPOUND_STRING("Find tough POKEMON."),
-    [POKENAV_MENUITEM_CONDITION_SEARCH_CANCEL] = COMPOUND_STRING("Return to the CONDITION menu.")
+    [POKENAV_MENUITEM_MAP]                     = COMPOUND_STRING("{JPN}ホウエンちほうの マップを みます"),
+    [POKENAV_MENUITEM_CONDITION]               = COMPOUND_STRING("{JPN}ポケモンを くわしく しらべます"),
+    [POKENAV_MENUITEM_MATCH_CALL]              = COMPOUND_STRING("{JPN}とうろくした ひとを よびだします"),
+    [POKENAV_MENUITEM_RIBBONS]                 = COMPOUND_STRING("{JPN}てにいれた きねんリボンを みます"),
+    [POKENAV_MENUITEM_SWITCH_OFF]              = COMPOUND_STRING("{JPN}ポケナビを しまいます"),
+    [POKENAV_MENUITEM_CONDITION_PARTY]         = COMPOUND_STRING("{JPN}てもちポケモンを くわしく しらべます"),
+    [POKENAV_MENUITEM_CONDITION_SEARCH]        = COMPOUND_STRING("{JPN}すべてのポケモンを くわしく しらべます"),
+    [POKENAV_MENUITEM_CONDITION_CANCEL]        = COMPOUND_STRING("{JPN}ポケナビの メニューに もどります"),
+    [POKENAV_MENUITEM_CONDITION_SEARCH_COOL]   = COMPOUND_STRING("{JPN}かっこいい ポケモンを みつけます"),
+    [POKENAV_MENUITEM_CONDITION_SEARCH_BEAUTY] = COMPOUND_STRING("{JPN}うつくしい ポケモンを みつけます"),
+    [POKENAV_MENUITEM_CONDITION_SEARCH_CUTE]   = COMPOUND_STRING("{JPN}かわいい ポケモンを みつけます"),
+    [POKENAV_MENUITEM_CONDITION_SEARCH_SMART]  = COMPOUND_STRING("{JPN}かしこい ポケモンを みつけます"),
+    [POKENAV_MENUITEM_CONDITION_SEARCH_TOUGH]  = COMPOUND_STRING("{JPN}たくましい ポケモンを みつけます"),
+    [POKENAV_MENUITEM_CONDITION_SEARCH_CANCEL] = COMPOUND_STRING("{JPN}コンディションの メニューに もどります")
 };
 
 static const u8 sOptionDescTextColors[]  = {TEXT_COLOR_GREEN, TEXT_COLOR_BLUE, TEXT_COLOR_LIGHT_GREEN};
@@ -1222,9 +1224,9 @@ static void PrintCurrentOptionDescription(void)
     struct Pokenav_MenuGfx *gfx = GetSubstructPtr(POKENAV_SUBSTRUCT_MENU_GFX);
     int menuItem = GetCurrentMenuItemId();
     const u8 *desc = sPageDescriptions[menuItem];
-    u32 width = GetStringWidth(FONT_NORMAL, desc, -1);
+    u32 width = GetWindowAttribute(gfx->optionDescWindowId, WINDOW_WIDTH) * 8;
     FillWindowPixelBuffer(gfx->optionDescWindowId, PIXEL_FILL(6));
-    AddTextPrinterParameterized3(gfx->optionDescWindowId, FONT_NORMAL, (192 - width) / 2, 1, sOptionDescTextColors, 0, desc);
+    AddTextPrinterParameterized3(gfx->optionDescWindowId, FONT_NORMAL, GetStringCenterAlignXOffset(FONT_NORMAL, desc, width), 1, sOptionDescTextColors, 0, desc);
 }
 
 // Printed when Ribbons is selected if no PC/party mons have ribbons
@@ -1233,9 +1235,9 @@ static void PrintNoRibbonWinners(void)
 {
     struct Pokenav_MenuGfx *gfx = GetSubstructPtr(POKENAV_SUBSTRUCT_MENU_GFX);
     const u8 *s = gText_NoRibbonWinners;
-    u32 width = GetStringWidth(FONT_NORMAL, s, -1);
+    u32 width = GetWindowAttribute(gfx->optionDescWindowId, WINDOW_WIDTH) * 8;
     FillWindowPixelBuffer(gfx->optionDescWindowId, PIXEL_FILL(6));
-    AddTextPrinterParameterized3(gfx->optionDescWindowId, FONT_NORMAL, (192 - width) / 2, 1, sOptionDescTextColors2, 0, s);
+    AddTextPrinterParameterized3(gfx->optionDescWindowId, FONT_NORMAL, GetStringCenterAlignXOffset(FONT_NORMAL, s, width), 1, sOptionDescTextColors2, 0, s);
 }
 
 static bool32 IsDma3ManagerBusyWithBgCopy_(void)

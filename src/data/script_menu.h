@@ -816,6 +816,15 @@ static const struct MenuAction MultichoiceList_BerryPlot[] =
     {gText_Exit},
 };
 
+static const struct MenuAction MultichoiceList_PartyRoamerPokeblockFlavor[] =
+{
+    {COMPOUND_STRING("{JPN}からい")},
+    {COMPOUND_STRING("{JPN}あまい")},
+    {COMPOUND_STRING("{JPN}にがい")},
+    {COMPOUND_STRING("{JPN}しぶい")},
+    {COMPOUND_STRING("{JPN}すっぱい")},
+};
+
 static const struct MenuAction sMultichoiceList_BikeShop[] = {
     {COMPOUND_STRING("じてんしゃ{CLEAR_TO 73}{FONT_SMALL}1,000,000円")},
     {COMPOUND_STRING("いりません")}
@@ -1135,6 +1144,24 @@ static const struct MenuAction MultichoiceList_FrontierAiLevel[] =
     { gText_Exit },
 };
 
+static const struct MenuAction sMultichoiceList_ContestBpShop[] =
+{
+    {COMPOUND_STRING("{JPN}にじいろポロック")},
+    {COMPOUND_STRING("{JPN}コンテストの スカーフ")},
+    {COMPOUND_STRING("{JPN}コンテストの ヘルプ")},
+    {gText_Exit},
+};
+
+static const struct MenuAction sMultichoiceList_ContestBpShopScarves[] =
+{
+    {COMPOUND_STRING("{JPN}あかいバンダナ")},
+    {COMPOUND_STRING("{JPN}あおいバンダナ")},
+    {COMPOUND_STRING("{JPN}ピンクのバンダナ")},
+    {COMPOUND_STRING("{JPN}みどりのバンダナ")},
+    {COMPOUND_STRING("{JPN}きいろのバンダナ")},
+    {gText_Exit},
+};
+
 struct MultichoiceListStruct
 {
     const struct MenuAction *list;
@@ -1302,6 +1329,9 @@ static const struct MultichoiceListStruct sMultichoiceLists[] =
     [MULTI_HOF_VICTORIES_QUIT]                         = MULTICHOICE(sMultichoiceList_HOF_Victories_Quit),
     [MULTI_EGGS_VICTORIES_QUIT]                        = MULTICHOICE(sMultichoiceList_Eggs_Victories_Quit),
     [MULTI_HOF_EGGS_VICTORIES_QUIT]                    = MULTICHOICE(sMultichoiceList_HOF_Eggs_Victories_Quit),
+    [MULTI_PARTY_ROAMER_POKEBLOCK_FLAVOR]              = MULTICHOICE(MultichoiceList_PartyRoamerPokeblockFlavor),
+    [MULTI_CONTEST_BP_SHOP]                          = MULTICHOICE(sMultichoiceList_ContestBpShop),
+    [MULTI_CONTEST_BP_SHOP_SCARVES]                  = MULTICHOICE(sMultichoiceList_ContestBpShopScarves),
     [MULTI_FRONTIER_AI_LEVEL]                          = MULTICHOICE(MultichoiceList_FrontierAiLevel),
 };
 

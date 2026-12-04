@@ -3,7 +3,7 @@
   "name": "ultra_frontie_hub",
   "layout": "LAYOUT_ULTRA_FRONTIE_HUB",
   "music": "MUS_VS_FRONTIER_BRAIN",
-  "region_map_section": "MAPSEC_SPECIAL_AREA",
+  "region_map_section": "MAPSEC_ULTRA_FRONTIE_HUB",
   "requires_flash": false,
   "weather": "WEATHER_NONE",
   "map_type": "MAP_TYPE_UNDERGROUND",

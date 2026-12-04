@@ -68,6 +68,15 @@ enum {
 };
 
 enum {
+    PARTY_ROAMER_POKEBLOCK_SPICY,
+    PARTY_ROAMER_POKEBLOCK_SWEET,
+    PARTY_ROAMER_POKEBLOCK_BITTER,
+    PARTY_ROAMER_POKEBLOCK_DRY,
+    PARTY_ROAMER_POKEBLOCK_SOUR,
+    PARTY_ROAMER_POKEBLOCK_FLAVOR_COUNT,
+};
+
+enum {
     BLENDER_MISTER,
     BLENDER_LADDIE,
     BLENDER_LASSIE,
@@ -159,7 +168,7 @@ struct BerryBlender
     u16 canceledPlayerId;
     u16 playAgainState;
     u8 slowdownTimer;
-    u16 chosenItemId[BLENDER_MAX_PLAYERS];
+    enum Item chosenItemId[BLENDER_MAX_PLAYERS];
     u8 numPlayers;
     u8 unused2[16];
     u16 arrowIdToPlayerId[BLENDER_MAX_PLAYERS];
@@ -245,50 +254,66 @@ static s16 sDebug_GameTimeStage;
 
 COMMON_DATA u8 gInGameOpponentsNo = 0;
 
-static const u16 sBlenderCenter_Pal[] = INCGFX_U16("graphics/berry_blender/center.png", ".gbapal");
-static const u8 sBlenderCenter_Tilemap[] = INCBIN_U8("graphics/berry_blender/center_map.bin");
-static const u16 sBlenderOuter_Pal[] = INCGFX_U16("graphics/berry_blender/outer.png", ".gbapal");
+static const u16 sBlenderCenter_Pal[] = INCBIN_U16("build/extracted_berry/blender/sBlenderCenter_Pal.gbapal");
+static const u8 sBlenderCenter_Tilemap[] = INCBIN_U8("build/extracted_berry/blender/sBlenderCenter_Tilemap.bin");
+static const u16 sBlenderOuter_Pal[] = INCBIN_U16("build/extracted_berry/blender/sBlenderOuter_Pal.gbapal");
 
-static const u16 sUnused_Pal[] = INCGFX_U16("graphics/berry_blender/unused.pal", ".gbapal");
+static const u16 sUnused_Pal[] = INCBIN_U16("build/extracted_berry/blender/sUnused_Pal.gbapal");
 static const u16 sEmpty_Pal[16 * 14] = {0};
 
-static const u8 sText_BerryBlenderStart[] = _("きのみブレンダーを きどうします。\pバッグから ブレンダーにいれる\nきのみを えらんでください。\p");
+static const u8 sText_BerryBlenderStart[] = _("{JPN}きのみブレンダーを きどうします\pバッグから きのみブレンダーに いれる\nきのみを えらんでください\p");
 static const u8 sText_NewParagraph[] = _("\p");
-static const u8 sText_WasMade[] = _("が できました！");
+static const u8 sText_WasMade[] = _("{JPN} ができた！");
 
 static const u8 *const sBlenderOpponentsNames[] =
 {
-    [BLENDER_MISTER] = COMPOUND_STRING("ミスター"),
-    [BLENDER_LADDIE] = COMPOUND_STRING("しょうねん"),
-    [BLENDER_LASSIE] = COMPOUND_STRING("しょうじょ"),
-    [BLENDER_MASTER] = COMPOUND_STRING("マスター"),
-    [BLENDER_DUDE]   = COMPOUND_STRING("おにいさん"),
-    [BLENDER_MISS]   = COMPOUND_STRING("おねえさん"),
+    [BLENDER_MISTER] = COMPOUND_STRING(" おじさん"),
+    [BLENDER_LADDIE] = COMPOUND_STRING(" おとこのこ"),
+    [BLENDER_LASSIE] = COMPOUND_STRING("おんなのこ"),
+    [BLENDER_MASTER] = COMPOUND_STRING("めいじん"),
+    [BLENDER_DUDE]   = COMPOUND_STRING(" おにいさん"),
+    [BLENDER_MISS]   = COMPOUND_STRING("おばさん"),
 };
 
-static const u8 sText_CommunicationStandby[] = _("つうしんたいきちゅう...");
-static const u8 sText_WouldLikeToBlendAnotherBerry[] = _("もういちど きのみを まぜますか？");
-static const u8 sText_RunOutOfBerriesForBlending[] = _("ブレンダーに いれる\nきのみが ありません。\p");
-static const u8 sText_YourPokeblockCaseIsFull[] = _("ポロックケースが いっぱいです。\p");
-static const u8 sText_HasNoBerriesToPut[] = _("は ブレンダーにいれる\nきのみを もっていません。");
-static const u8 sText_ApostropheSPokeblockCaseIsFull[] = _("の ポロックケースが いっぱいです。\p");
-static const u8 sText_BlendingResults[] = _("ブレンドけっか");
-static const u8 sText_SpaceBerry[] = _(" きのみ");
+static const u8 sText_CommunicationStandby[] = _("{JPN}つうしんたいきちゅうです");
+static const u8 sText_WouldLikeToBlendAnotherBerry[] = _("{JPN}もういちど きのみを まぜますか？\n");
+static const u8 sText_RunOutOfBerriesForBlending[] = _("{JPN}きのみブレンダーに いれる きのみが\nないので これいじょう できません\p");
+static const u8 sText_YourPokeblockCaseIsFull[] = _("{JPN}ポロックケースが いっぱいの ようです\p");
+static const u8 sText_HasNoBerriesToPut[] = _("{JPN}は きのみブレンダーに\nいれる きのみがないようです");
+static const u8 sText_ApostropheSPokeblockCaseIsFull[] = _("{JPN}は ポロックケースが\nいっぱいの ようです\p");
+static const u8 sText_BlendingResults[] = _("{JPN}まぜたけっか");
+static const u8 sText_SpaceBerry[] = _("のみ");
 static const u8 sText_Time[] = _("じかん:");
-static const u8 sText_Min[] = _("ふん ");
+static const u8 sText_Min[] = _("ふん");
 static const u8 sText_Sec[] = _("びょう");
 static const u8 sText_MaximumSpeed[] = _("さいこうそくど");
-static const u8 sText_RPM[] = _(" RPM");
+static const u8 sText_RPM[] = _("{JPN}rpm");
+static const u8 sPartyRoamerBlenderMomName[] = _("{JPN}ママ");
+static const u8 sPartyRoamerBlenderDadName[] = _("{JPN}パパ");
+
+static const enum Item sPartyRoamerBlenderBerries[PARTY_ROAMER_POKEBLOCK_FLAVOR_COUNT][2] =
+{
+    [PARTY_ROAMER_POKEBLOCK_SPICY]  = {ITEM_TAMATO_BERRY, ITEM_BABIRI_BERRY},
+    [PARTY_ROAMER_POKEBLOCK_SWEET]  = {ITEM_MAGOST_BERRY, ITEM_SALAC_BERRY},
+    [PARTY_ROAMER_POKEBLOCK_BITTER] = {ITEM_RABUTA_BERRY, ITEM_HABAN_BERRY},
+    [PARTY_ROAMER_POKEBLOCK_DRY]    = {ITEM_CORNN_BERRY,  ITEM_CHARTI_BERRY},
+    [PARTY_ROAMER_POKEBLOCK_SOUR]   = {ITEM_NOMEL_BERRY,  ITEM_YACHE_BERRY},
+};
+
+static EWRAM_DATA bool8 sPartyRoamerBlenderActive = FALSE;
+static EWRAM_DATA u8 sPartyRoamerBlenderFlavor = 0;
+static EWRAM_DATA bool8 sPartyRoamerBlenderCompleted = FALSE;
+
 static const u8 sText_Dot[] = _(".");
 static const u8 sText_NewLine[] = _("\n");
 static const u8 sText_Ranking[] = _("ランキング");
-static const u8 sText_TheLevelIs[] = _("レベルは ");
-static const u8 sText_TheFeelIs[] = _(" なめらかさは ");
-static const u8 sText_Dot2[] = _(".");
+static const u8 sText_TheLevelIs[] = _("レベル");
+static const u8 sText_TheFeelIs[] = _("で なめらかさは");
+static const u8 sText_Dot2[] = _("だ");
 
-static const u8 sText_SavingDontTurnOff2[] = _("レポートちゅう...\nでんげんを きらないでください。");
-static const u8 sText_BlenderMaxSpeedRecord[] = _("きのみブレンダー\nさいこうそくど きろく！");
-static const u8 sText_234Players[] = _("2にん\n3にん\n4にん");
+static const u8 sText_SavingDontTurnOff2[] = _("{JPN}ポケモンレポートに かきこんでいます    \nでんげんを きらないで ください      ");
+static const u8 sText_BlenderMaxSpeedRecord[] = _("きのみブレンダー\nさいこうそくど ランキング！");
+static const u8 sText_234Players[] = _("ふたり\nさんにん\nよにん");
 
 static const struct BgTemplate sBgTemplates[3] =
 {
@@ -864,7 +889,7 @@ static const u8 sOpponentBerrySets[][3] =
 
 // Berry master's berries follow the same rules as above, but instead of explicitly listing
 // the alternate sets if the player chooses one of these berries, it implicitly uses these berries - 5, i.e. Tamato - Nomel
-static const u8 sBerryMasterBerries[] = {
+static const enum BerryId sBerryMasterBerries[] = {
     BERRY_ID_SPELON,
     BERRY_ID_PAMTRE,
     BERRY_ID_WATMEL,
@@ -939,7 +964,8 @@ static bool8 LoadBerryBlenderGfx(void)
     case 1:
         CopyToBgTilemapBuffer(2, sBlenderCenter_Tilemap, 0x400, 0);
         CopyBgTilemapBufferToVram(2);
-        LoadPalette(sBlenderCenter_Pal, BG_PLTT_ID(0), 8 * PLTT_SIZE_4BPP);
+        // The 8bpp tiles use only indices 0..15; the source palette is one bank.
+        LoadPalette(sBlenderCenter_Pal, BG_PLTT_ID(0), sizeof(sBlenderCenter_Pal));
         sBerryBlender->loadGfxState++;
         break;
     case 2:
@@ -1028,6 +1054,32 @@ void DoBerryBlending(void)
 
     InitLocalPlayers(gSpecialVar_0x8004);
     SetMainCallback2(CB2_LoadBerryBlender);
+}
+
+void SetPartyRoamerParkBerryBlenderFlavor(void)
+{
+    sPartyRoamerBlenderCompleted = FALSE;
+
+    if (gSpecialVar_0x8005 < PARTY_ROAMER_POKEBLOCK_FLAVOR_COUNT)
+    {
+        sPartyRoamerBlenderActive = TRUE;
+        sPartyRoamerBlenderFlavor = gSpecialVar_0x8005;
+    }
+    else
+    {
+        sPartyRoamerBlenderActive = FALSE;
+        sPartyRoamerBlenderFlavor = 0;
+    }
+}
+
+bool32 DidPartyRoamerParkBerryBlenderComplete(void)
+{
+    bool32 completed = sPartyRoamerBlenderCompleted;
+
+    sPartyRoamerBlenderCompleted = FALSE;
+    sPartyRoamerBlenderActive = FALSE;
+    sPartyRoamerBlenderFlavor = 0;
+    return completed;
 }
 
 // Show the blender screen initially and prompt to choose a berry
@@ -1234,8 +1286,16 @@ static void InitLocalPlayers(u8 opponentsNum)
         gInGameOpponentsNo = 2;
         sBerryBlender->numPlayers = 3;
         StringCopy(gLinkPlayers[0].name, gSaveBlock2Ptr->playerName);
-        StringCopy(gLinkPlayers[1].name, sBlenderOpponentsNames[BLENDER_DUDE]);
-        StringCopy(gLinkPlayers[2].name, sBlenderOpponentsNames[BLENDER_LASSIE]);
+        if (sPartyRoamerBlenderActive)
+        {
+            StringCopy(gLinkPlayers[1].name, sPartyRoamerBlenderMomName);
+            StringCopy(gLinkPlayers[2].name, sPartyRoamerBlenderDadName);
+        }
+        else
+        {
+            StringCopy(gLinkPlayers[1].name, sBlenderOpponentsNames[BLENDER_DUDE]);
+            StringCopy(gLinkPlayers[2].name, sBlenderOpponentsNames[BLENDER_LASSIE]);
+        }
 
         gLinkPlayers[0].language = GAME_LANGUAGE;
         gLinkPlayers[1].language = GAME_LANGUAGE;
@@ -1528,12 +1588,19 @@ static u8 GetArrowProximity(u16 arrowPos, u8 playerId)
     return PROXIMITY_MISS;
 }
 
-static void SetOpponentsBerryData(u16 playerBerryItemId, u8 playersNum, struct BlenderBerry *playerBerry)
+static void SetOpponentsBerryData(enum Item playerBerryItemId, u8 playersNum, struct BlenderBerry *playerBerry)
 {
     u16 opponentSetId = 0;
-    u16 opponentBerryId;
+    enum BerryId opponentBerryId;
     u16 berryMasterDiff;
     u16 i;
+
+    if (sPartyRoamerBlenderActive && sPartyRoamerBlenderFlavor < PARTY_ROAMER_POKEBLOCK_FLAVOR_COUNT && playersNum == 3)
+    {
+        SetPlayerBerryData(1, sPartyRoamerBlenderBerries[sPartyRoamerBlenderFlavor][0]);
+        SetPlayerBerryData(2, sPartyRoamerBlenderBerries[sPartyRoamerBlenderFlavor][1]);
+        return;
+    }
 
     if (playerBerryItemId == ITEM_ENIGMA_BERRY_E_READER)
     {
@@ -2475,11 +2542,6 @@ static void CalculatePokeblock(struct BlenderBerry *berries, struct Pokeblock *p
         flavors[i] = sPokeblockFlavors[i];
 }
 
-static void UNUSED Debug_CalculatePokeblock(struct BlenderBerry *berries, struct Pokeblock *pokeblock, u8 numPlayers, u8 *flavors, u16 maxRPM)
-{
-    CalculatePokeblock(berries, pokeblock, numPlayers, flavors, maxRPM);
-}
-
 static void Debug_SetStageVars(void)
 {
     u32 frames = (u16)(sBerryBlender->gameFrameTime);
@@ -2957,9 +3019,15 @@ static void CB2_CheckPlayAgainLocal(void)
         if (!gPaletteFade.active)
         {
             if (sBerryBlender->playAgainState == PLAY_AGAIN_YES)
+            {
                 SetMainCallback2(DoBerryBlending);
+            }
             else
+            {
+                sPartyRoamerBlenderActive = FALSE;
+                sPartyRoamerBlenderFlavor = 0;
                 SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
+            }
 
             FreeAllWindowBuffers();
             UnsetBgTilemapBuffer(2);
@@ -3444,7 +3512,6 @@ static bool8 PrintBlendingResults(void)
     struct Pokeblock pokeblock;
     enum Flavor flavors[FLAVOR_COUNT + 1];
     u8 text[40];
-    u16 UNUSED berryIds[4];
 
     switch (sBerryBlender->mainState)
     {
@@ -3538,8 +3605,6 @@ static bool8 PrintBlendingResults(void)
 
         for (i = 0; i < BLENDER_MAX_PLAYERS; i++)
         {
-            if (sBerryBlender->chosenItemId[i] != 0)
-                berryIds[i] = ItemIdToBerryType(sBerryBlender->chosenItemId[i]);
             if (sBerryBlender->arrowIdToPlayerId[i] != NO_PLAYER)
             {
                 PutWindowTilemap(i);
@@ -3557,6 +3622,8 @@ static bool8 PrintBlendingResults(void)
 
         RemoveBagItem(gSpecialVar_ItemId, 1);
         AddPokeblock(&pokeblock);
+        if (sPartyRoamerBlenderActive)
+            sPartyRoamerBlenderCompleted = TRUE;
 
         sBerryBlender->textState = 0;
         sBerryBlender->mainState++;

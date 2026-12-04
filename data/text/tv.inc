@@ -1,2997 +1,1206 @@
-LilycoveCity_ContestLobby_Text_InterviewRequest:
-	.string "Oh, hello! You were in a POKEMON\n"
-	.string "CONTEST, weren't you?\l"
-	.string "It's easy to tell from your POKEMON.\p"
-	.string "I'm a reporter. I'm working on a story\n"
-	.string "on POKEMON CONTESTS.\p"
-	.string "If I may, would you be willing to answer\n"
-	.string "a few questions?$"
-
-LilycoveCity_ContestLobby_Text_DescribeContest:
-	.string "Oh, you will?\n"
-	.string "Thank you.\p"
-	.string "Briefly, how would you describe the\n"
-	.string "CONTEST you just entered?$"
-
-LilycoveCity_ContestLobby_Text_WhatImageWhenYouHearX:
-	.string "Ah, I see.\n"
-	.string "That's a very edifying comment.\p"
-	.string "You get a good feel for what\n"
-	.string "the CONTEST was like.\p"
-	.string "I've got one last question.\p"
-	.string "When you hear the word {STR_VAR_2},\n"
-	.string "what image do you get?$"
-
-LilycoveCity_ContestLobby_Text_ThatsAllForInterview:
-	.string "I see!\p"
-	.string "So that's how you imagine the concept\n"
-	.string "of {STR_VAR_2} to be.\p"
-	.string "Thank you!\n"
-	.string "You've given me some good ideas.\p"
-	.string "I think I can write a good story on\n"
-	.string "POKEMON CONTESTS now.\p"
-	.string "Maybe, just maybe, this story will even\n"
-	.string "make it to television.\l"
-	.string "I hope you'll look forward to it!$"
-
-LilycoveCity_ContestLobby_Text_PleaseDoShareStoryWithMe:
-	.string "Oh, too bad...\p"
-	.string "Well, if you come across a good story,\n"
-	.string "please do share it with me.$"
-
-LilycoveCity_ContestLobby_Text_LookingForwardToNextContest:
-	.string "I'll be looking forward to your next\n"
-	.string "POKEMON CONTEST.$"
-
 gTVBravoTrainerText00::
-	.string "Yeah!\n"
-	.string "It's BRAVO TRAINER time!\p"
-	.string "Today, we're going to profile a POKEMON\n"
-	.string "belonging to {STR_VAR_1}.\p"
-	.string "Now, this POKEMON boasts a {STR_VAR_3}\n"
-	.string "Rank in the {STR_VAR_2} Category.$"
+	.string "イヤー!\n『ブラボー トレーナー』の じかんだ!\pきょうは {STR_VAR_3}クラスの\n{STR_VAR_2}を ほこる\l{STR_VAR_1}さんの ポケモン!$"
 
 gTVBravoTrainerText01::
-	.string "Introducing {STR_VAR_2} the\n"
-	.string "{STR_VAR_1}!\p"
-	.string "The nickname {STR_VAR_2}...\p"
-	.string "Even the nickname exudes an air that\n"
-	.string "proclaims {STR_VAR_3}!$"
+	.string "{STR_VAR_1} の 「{STR_VAR_2}」の\nしょうかいだー!\p「{STR_VAR_2}」か……\pもう ニックネーム からして\n{STR_VAR_3}が にじみ でているぜ!$"
 
 gTVBravoTrainerText02::
-	.string "Anyway, when the TRAINER {STR_VAR_1}\n"
-	.string "entered the POKEMON in a CONTEST,\l"
-	.string "we managed to get a few impassioned\l"
-	.string "quotes about the trusty partner.$"
+	.string "さーて この {STR_VAR_1}さんが\nポケモンコンテストに さんか したとき\pじぶんの ポケモンに ついて\nあつく はなして くれたぞ!$"
 
 gTVBravoTrainerText03::
-	.string "Asked about the CONTEST afterwards,\n"
-	.string "{STR_VAR_1} happily replied with a huge\l"
-	.string "grin, {STR_VAR_2}!\p"
-	.string "Well, sure, {STR_VAR_1}'s POKEMON came in\n"
-	.string "number {STR_VAR_3} in the CONTEST.\p"
-	.string "That line perfectly suits {STR_VAR_1}\n"
-	.string "right now, I'd say!$"
+	.string "コンテストを したあとの\nかんそうを きくと\lすごく うれしそうに\p「{STR_VAR_2}」って\nこたえて くれたぞ!\pまあ コンテストでは\n{STR_VAR_3}ばん でした からねー!\pいまの {STR_VAR_1}さんには\nぴったりの セリフだよ まったく!$"
 
 gTVBravoTrainerText04::
-	.string "Asked about the CONTEST afterwards,\n"
-	.string "{STR_VAR_1} replied with a tinge of\l"
-	.string "bitterness, {STR_VAR_2}.\p"
-	.string "Well, sure, {STR_VAR_1}'s POKEMON came in\n"
-	.string "number {STR_VAR_3} in the CONTEST.\p"
-	.string "{STR_VAR_1}'s disappointment comes across\n"
-	.string "loud and clear, I'd say!$"
+	.string "コンテストを したあとの\nかんそうを きくと\lびみょうに くやしがり ながら\p「{STR_VAR_2}」って\nこたえて くれたぞ!\pまあ コンテストでは\n{STR_VAR_3}ばん でした からねー!\pこの ことばに {STR_VAR_1}さんの\nくやしさが みえかくれ するねー$"
 
 gTVBravoTrainerText05::
-	.string "Wouldn't you also like to know what\n"
-	.string "{STR_VAR_1} imagines {STR_VAR_2} to be?\p"
-	.string "You bet we did!\n"
-	.string "So we asked, of course!\p"
-	.string "The answer is all perfectly condensed:\n"
-	.string "{STR_VAR_3}!\p"
-	.string "That's what the concept of {STR_VAR_2}\n"
-	.string "represents to {STR_VAR_1}!$"
+	.string "ところで {STR_VAR_1}さんの めざしてる\n{STR_VAR_2}って いったい なんだろう?\lきいて みたいねー!\pもちろん きいて きました!\pそれは つぎの ひとことに\nすべてが つまって います!\pそれは 「{STR_VAR_3}!」\pそれこそ {STR_VAR_1}さんの\n{STR_VAR_2}の すべて なんです!$"
 
 gTVBravoTrainerText06::
-	.string "The last move {STR_VAR_2} used by\n"
-	.string "the {STR_VAR_1} is entirely about\l"
-	.string "{STR_VAR_3}!$"
+	.string "さいごに {STR_VAR_1}が\nつかった {STR_VAR_2}も\lすべて 「{STR_VAR_3}」 なんです!$"
 
 gTVBravoTrainerText07::
-	.string "Bravo, {STR_VAR_1}!\n"
-	.string "Bravo, {STR_VAR_2}!\p"
-	.string "I hope we can count on seeing\n"
-	.string "{STR_VAR_1} scale even greater heights!\p"
-	.string "That's all the time we have!\n"
-	.string "Until next time, see you!$"
+	.string "ブラボー! {STR_VAR_1}\nブラボー!! {STR_VAR_2}\pこんごの {STR_VAR_1}さんの かつやくに\nきたい したいねー!\pそれじゃあ また じかいの\nほうそうで あいましょー!$"
 
 gTVBravoTrainerText08::
-	.string "Introducing the TRAINER's {STR_VAR_1}!$"
+	.string "{STR_VAR_1} の しょうかいだー!$"
 
 BattleFrontier_BattleTowerLobby_Text_InterviewRequest::
-	.string "Hello! You're the TRAINER who just had\n"
-	.string "a battle, right?\p"
-	.string "I'm gathering interviews with TRAINERS\n"
-	.string "all over the place.\p"
-	.string "May I get a few words from you about\n"
-	.string "your impressions on battling?$"
+	.string "あ! いま たたかっていた\nトレーナーの かたですね!\pわたし いま いろんな トレーナーの\nはなしを きいて まわってるんだけど\pたたかいおわった かんそうを\nすこしだけ きかせて もらえませんか?$"
 
 BattleFrontier_BattleTowerLobby_Text_HowDidBattleTowerTurnOut::
-	.string "You will? Really?\n"
-	.string "Thank you!\l"
-	.string "Then, uh...\p"
-	.string "How did things turn out in\n"
-	.string "the BATTLE TOWER today?\p"
-	.string "Were you satisfied with the battle?\n"
-	.string "Or are you unhappy?$"
+	.string "ほんと!?\nありがとう!\lえっと それじゃあねぇ……\pこんかいの バトルタワーの\nたいせんは どうでしたか\pまんぞく でしたか!\nそれとも ふまん ですか!?$"
 
 BattleFrontier_BattleTowerLobby_Text_SorryWeDisturbedYou::
-	.string "Oh...\n"
-	.string "Sorry we disturbed you.\p"
-	.string "Please give us an interview the next\n"
-	.string "time you visit the BATTLE TOWER.$"
+	.string "あぁ!\nごめんなさい\pじゃあ またこんど バトルタワーに きたら\nきかせて くださいね$"
 
 BattleFrontier_BattleTowerLobby_Text_ObviousYouHadGreatBattle::
-	.string "Well, of course!\p"
-	.string "That unmistakable look of satisfaction\n"
-	.string "on your face...\p"
-	.string "It's obvious that you've had a great\n"
-	.string "battle.$"
+	.string "さっすが!\pその まんぞくした かおを みれば\nどんなに いいしあいだったか\lわかりますよ!$"
 
 BattleFrontier_BattleTowerLobby_Text_DifficultToMakeBattleTurnOutAsPlanned::
-	.string "Oh, I see...\p"
-	.string "Well, it certainly is difficult to make a\n"
-	.string "battle turn out exactly as planned.$"
+	.string "うーん そうですか……\pおもいどおりに しょうぶを するのって\nなかなか むずかしい ですからね……$"
 
 BattleFrontier_BattleTowerLobby_Text_DescribeYourBattle::
-	.string "Oh, oh, may I ask one more question?\p"
-	.string "If you were to describe your\n"
-	.string "impressions about this battle with\l"
-	.string "one saying, what would it be?$"
+	.string "あぁっ あと\nもう ひとつだけ いいですか?\pこの たたかいの かんそうを\nひとことで ビシッと きかせてください!$"
 
 BattleFrontier_BattleTowerLobby_Text_ThatsGreatLine::
-	.string "Oh, that is stunningly cool!\p"
-	.string "That's a great line!\n"
-	.string "I hope you'll do great next time, too.\p"
-	.string "I hope to see you again!$"
+	.string "かっこいー!!\pいい きめゼリフ ですね\nつぎの たたかいも きたい してますよ\pそれでは また!$"
 
 BattleFrontier_BattleTowerLobby_Text_SilentType::
-	.string "Oh, I see...\p"
-	.string "Still, being the silent type is also\n"
-	.string "cool, isn't it?\p"
-	.string "I hope you'll give me the opportunity\n"
-	.string "to share your thoughts again!$"
+	.string "そうですか……\pでも なにも いわないのも\nまた かっこいいですね!\pそれじゃあ またの きかいに\nかんそうを きかせて ください!$"
 
 BattleFrontier_BattleTowerLobby_Text_LookingForwardToNextBattle::
-	.string "I'll be looking forward to your\n"
-	.string "next battle!$"
+	.string "つぎの たたかいも\nきたい してますよ$"
 
 BravoTrainerBattleTower_Text_Intro::
-	.string "Yeah!\n"
-	.string "It's BRAVO TRAINER time!\p"
-	.string "Today, we're going to profile {STR_VAR_1},\n"
-	.string "who took the BATTLE TOWER challenge!\p"
-	.string "For the challenge, {STR_VAR_1} entered\n"
-	.string "one wicked {STR_VAR_2}.$"
+	.string "イヤー!\n『ブラボー トレーナー』の じかんだ!\pきょうは バトルタワーに ちょうせんした\n{STR_VAR_1}さんの しょうかいだー!\p{STR_VAR_1}さんは {STR_VAR_2}を\nつかった たたかいをして$"
 
 BravoTrainerBattleTower_Text_NewRecord::
-	.string "The pair set a new record of {STR_VAR_2} wins\n"
-	.string "in a row in {STR_VAR_1} competition!\l"
-	.string "Bravo, TRAINER!$"
+	.string "なんと {STR_VAR_1}の へやで\n{STR_VAR_2}れんしょう という\lきろくを うちたてたぞ!$"
 
 BravoTrainerBattleTower_Text_Lost::
-	.string "The twosome finally succumbed to\n"
-	.string "{STR_VAR_1} in match number {STR_VAR_2}.\l"
-	.string "Nice try, TRAINER!\p"
-	.string "But, hey, it's just bad luck to run into\n"
-	.string "{STR_VAR_1} so early in the challenge.\p"
-	.string "We asked the TRAINER for impressions\n"
-	.string "on the match with {STR_VAR_1}.$"
+	.string "おしくも {STR_VAR_2}にんめで たたかった\n{STR_VAR_1}さんに まけて しまいました\lうーん! ざんねんだねぇ\pでも こんなはじめに {STR_VAR_1}さんに\nあたるとは うんがないとしか いえないよ\pさて その {STR_VAR_1}さんとの\nしょうぶの かんそうを きいたところ$"
 
 BravoTrainerBattleTower_Text_Won::
-	.string "The twosome won it all by defeating\n"
-	.string "{STR_VAR_1}'s {STR_VAR_2} thoroughly.\l"
-	.string "Bravo, TRAINER!\p"
-	.string "Knocking off even {STR_VAR_1}...\n"
-	.string "It defies belief! Simply astounding!\p"
-	.string "We asked the TRAINER for impressions\n"
-	.string "on the moment of glory.$"
+	.string "さいごには {STR_VAR_1}さんの\n{STR_VAR_2}を みごとに たおして\lしょうり したんですねぇ\pいや {STR_VAR_1}さんに かつなんて\nすごいとしか いいようがないよ まったく\pさて そのしょうりを つかんだ\nしゅんかんの かんそうを きいたところ$"
 
 BravoTrainerBattleTower_Text_LostFinal::
-	.string "After a string of wins, the pair finally\n"
-	.string "succumbed to {STR_VAR_1}'s {STR_VAR_2},\l"
-	.string "their final hurdle.\p"
-	.string "Nice try, TRAINER!\p"
-	.string "Still, you have to give credit.\n"
-	.string "You don't see many famous combinations\l"
-	.string "like {STR_VAR_1} and {STR_VAR_2}.\p"
-	.string "We asked the TRAINER for impressions\n"
-	.string "on battling the celebrity pair.$"
+	.string "しかし さいごに とうじょうした\n{STR_VAR_1}さんの {STR_VAR_2}に\lついに まけて しまったんですねぇ\pまあ 「{STR_VAR_1}の {STR_VAR_2}」\nといえば ゆうめいな コンビ ですからね\p……さて その ゆうめいじんとの\nしょうぶの かんそうを きいたところ$"
 
 BravoTrainerBattleTower_Text_Satisfied::
-	.string "This is what the TRAINER had to say:\n"
-	.string "I'm satisfied!\p"
-	.string "Now isn't that a refreshing reply?\n"
-	.string "Bravo, TRAINER!\p"
-	.string "Isn't it out-and-out awesome to be\n"
-	.string "able to battle to full satisfaction?\p"
-	.string "I found out exactly how satisfied\n"
-	.string "when I heard the TRAINER say this:$"
+	.string "まんぞく した!!\pと すがすがしく こたえてくれたよ\nさすがだぜ!\pまんぞくいく たたかいが できるなんて\nほんと すごいよねぇ まったく!\pその まんぞくかんは つぎの ひとことを\nきいたとき すべて わかったよ$"
 
 BravoTrainerBattleTower_Text_Unsatisfied::
-	.string "This is what the TRAINER had to say:\n"
-	.string "I'm not satisfied...\p"
-	.string "Our TRAINER was obviously a little down\n"
-	.string "when that was uttered.\p"
-	.string "Still, it's not easy to be able to battle\n"
-	.string "with complete satisfaction, am I right?\p"
-	.string "Anyway, I found out how dissatisfied\n"
-	.string "our TRAINER was when I heard this:$"
+	.string "ふまんだった……\pと びみょうに おちこみながら\nこたえて くれたよ\p……まあ まんぞくいく たたかいって\nなかなかできる もんじゃないからねー\pそのときの くやしさは\nつぎの ひとことが よくあらわしてるよ$"
 
 BravoTrainerBattleTower_Text_None1::
-	.string "None$"
+	.string "なし$"
 
 BravoTrainerBattleTower_Text_None2::
-	.string "None$"
+	.string "なし$"
 
 BravoTrainerBattleTower_Text_None3::
-	.string "None$"
+	.string "なし$"
 
 BravoTrainerBattleTower_Text_None4::
-	.string "None$"
+	.string "なし$"
 
 BravoTrainerBattleTower_Text_Response::
-	.string "{STR_VAR_1}.$"
+	.string "その ことばは\n「{STR_VAR_1}!」$"
 
 BravoTrainerBattleTower_Text_ResponseSatisfied::
-	.string "{STR_VAR_1}.\n"
-	.string "Now isn't that great?\p"
-	.string "It really expresses {STR_VAR_2}'s joy,\n"
-	.string "I'd say.\p"
-	.string "That battle with {STR_VAR_3} at the\n"
-	.string "end... It really was what you'd call\l"
-	.string "{STR_VAR_1}!$"
+	.string "「{STR_VAR_1}!」\nうーん  いい ことばだねぇ!!\p{STR_VAR_2}さんの うれしさを\nこのことばが よく あらわしているよ!\pたしかに {STR_VAR_3}さんとの たたかいは\nまさに 「{STR_VAR_1}」 という\lかんじ だったからねぇ!$"
 
 BravoTrainerBattleTower_Text_ResponseUnsatisfied::
-	.string "{STR_VAR_1}.\n"
-	.string "Now isn't that fitting?\p"
-	.string "That battle with {STR_VAR_3} at the\n"
-	.string "end... You can't describe it as anything\l"
-	.string "else but {STR_VAR_1}!\p"
-	.string "{STR_VAR_2}'s disappointment comes across\n"
-	.string "loud and clear, I'd say!$"
+	.string "「{STR_VAR_1}!」\nなるほどねぇ\pたしかに {STR_VAR_3}さんとの たたかいは\n「{STR_VAR_1}」 としか いいようがない\lたたかい でしたからねぇ\p{STR_VAR_2}さんの くやしさが\nよく つたわってくるよ! くー!$"
 
 BravoTrainerBattleTower_Text_Outro::
-	.string "Bravo, {STR_VAR_1}!\n"
-	.string "Bravo, {STR_VAR_2}!\p"
-	.string "I hope we can count on seeing\n"
-	.string "{STR_VAR_1} scale even greater heights!\p"
-	.string "That's all the time we have!\n"
-	.string "Until next time, see you!$"
-
-SlateportCity_PokemonFanClub_Text_InterviewRequestHasName:
-	.string "Wow!\p"
-	.string "It's plain to see that you lavish your\n"
-	.string "love on your {STR_VAR_1}.\p"
-	.string "Okay, it's named {STR_VAR_2}.\p"
-	.string "Can I ask you a favor?\p"
-	.string "I'm a TV reporter, and I'm running\n"
-	.string "a survey on POKEMON.\p"
-	.string "Would you be willing to answer a few\n"
-	.string "simple questions for me?$"
-
-SlateportCity_PokemonFanClub_Text_HereGoesQuickAnswers:
-	.string "Great! Thank you!\p"
-	.string "Okay, here goes.\n"
-	.string "I just need quick answers, okay?$"
-
-SlateportCity_PokemonFanClub_Text_DescribeFeelingsFirstMetMon:
-	.string "When you first met {STR_VAR_1},\n"
-	.string "what did you feel?\p"
-	.string "How would you describe your feelings\n"
-	.string "at the time?$"
-
-SlateportCity_PokemonFanClub_Text_LikenMonToSomethingYouLike:
-	.string "Your {STR_VAR_1} is cared for lovingly.\p"
-	.string "If you were to liken it to something\n"
-	.string "that you like, what would it be?$"
-
-SlateportCity_PokemonFanClub_Text_WhatAttractedYouAboutMon:
-	.string "This question also relates to your\n"
-	.string "beloved {STR_VAR_1}.\p"
-	.string "What was it about {STR_VAR_1} that\n"
-	.string "attracted you?$"
-
-SlateportCity_PokemonFanClub_Text_WhatDoPokemonMeanToYou:
-	.string "Okay, that makes sense.\p"
-	.string "The next question might be a little\n"
-	.string "on the tough side.\p"
-	.string "Here goes...\p"
-	.string "What do POKEMON mean to you?$"
-
-SlateportCity_PokemonFanClub_Text_ThatsAllForInterview:
-	.string "I see!\p"
-	.string "Hmhm...\p"
-	.string "Okay!\n"
-	.string "Thanks for helping me out.\p"
-	.string "It was fun and enlightening\n"
-	.string "chatting with you.\p"
-	.string "It's possible that our interview will\n"
-	.string "end up on TV. Tune in and check!\p"
-	.string "Okay, that's all.\n"
-	.string "Bye-bye!$"
-
-SlateportCity_PokemonFanClub_Text_HereIfYouGetUrgeToTellMe:
-	.string "Oh, okay...\p"
-	.string "Well, if you get the urge to tell me\n"
-	.string "about POKEMON, I'll be here!$"
-
-SlateportCity_PokemonFanClub_Text_EnjoyDoingInterviews:
-	.string "I enjoy this job--you get to learn\n"
-	.string "about POKEMON by doing interviews.$"
-
-SlateportCity_PokemonFanClub_Text_InterviewRequest:
-	.string "Hi, you seem to be very close to your\n"
-	.string "{STR_VAR_1}.\p"
-	.string "Do you know what?\n"
-	.string "I'm a TV reporter.\p"
-	.string "I travel around interviewing people\n"
-	.string "about POKEMON.\p"
-	.string "I'm wondering if you'd be willing to tell\n"
-	.string "me a little about your {STR_VAR_1}?$"
-
-SlateportCity_PokemonFanClub_Text_TellMeAnythingAboutYourMon:
-	.string "Wow, thank you!\p"
-	.string "Okay, then, please tell me anything\n"
-	.string "you'd like about your {STR_VAR_1}.$"
-
-SlateportCity_PokemonFanClub_Text_ThatsAllForInterview2:
-	.string "Wow...\n"
-	.string "That's an interesting account.\p"
-	.string "You really are tight with {STR_VAR_1},\n"
-	.string "aren't you?\p"
-	.string "I get the feeling that your account\n"
-	.string "will make a great TV story.\p"
-	.string "I promise that I'll turn this into\n"
-	.string "an entertaining show.\l"
-	.string "Keep your eyes out for it.\p"
-	.string "Okay, that's all.\n"
-	.string "Bye-bye!$"
+	.string "ブラボー! {STR_VAR_1}\nブラボー!! {STR_VAR_2}\pこんごの {STR_VAR_1}さんの かつやくに\nきたい したいねぇ!\pそれじゃあ また じかいの\nほうそうで あいましょー!$"
 
 gTVFanClubOpinionsText00::
-	.string "WE ARE THE POKEMON FAN CLUB!\p"
-	.string "We're on the air!\p"
-	.string "On this program, we get your opinions,\n"
-	.string "and I shout them out on your behalf!\l"
-	.string "Isn't it a fantastic program concept?\p"
-	.string "Today, we bring you this report from\n"
-	.string "our reporter, who we sent out to the\l"
-	.string "POKEMON FAN CLUB.\p"
-	.string "So, just who is today's featured\n"
-	.string "POKEMON fan?\p"
-	.string "... ... ... ... ... ... ... ...\p"
-	.string "{STR_VAR_1}!\p"
-	.string "So, let's hear what {STR_VAR_1} has to\n"
-	.string "say about {STR_VAR_3} the {STR_VAR_2}.\p"
-	.string "And, I will shout those words of love\n"
-	.string "out loud on TV!\p"
-	.string "Hoo-hah!\p"
-	.string "Let's shout!$"
+	.string "『ぼくたち!\nポケモン だいすきクラブ!』\pはい はじまりました!\pこのばんぐみは みなさんの\nいけんを このわたしが\lかわりに さけんで しまおう!\lという すごい ばんぐみ!!\pさて きょうは ポケモンだいすきクラブ に\nいって いろんな はなしを きいてきた\lリポーターからの じょうほうだ!\pさて きょうの\nポケモンだいすき にんげんは?\pんー……\p{STR_VAR_1}さんだー!!\pそれでは ごじぶんの ポケモン\p{STR_VAR_2}の 「{STR_VAR_3}」に\nついての あつい きもちを\pかわりに この わたくしが テレビに\nむかって さけんで あげましょう!\pうー!!\pレッツ シャウト!!!$"
 
 gTVFanClubOpinionsText01::
-	.string "We asked {STR_VAR_1}, When you first\n"
-	.string "laid eyes on your {STR_VAR_2}, what was\l"
-	.string "your initial thought?\p"
-	.string "{STR_VAR_3}!\p"
-	.string "Yeahah! That's a mighty fine shout!\p"
-	.string "Doesn't it bring back memories of those\n"
-	.string "days long gone by?$"
+	.string "さて {STR_VAR_1}さんが はじめて\n{STR_VAR_2}と あったとき ちょっかんてきに\lおもった ことは……\l……\p「{STR_VAR_3}!!」\pんー いい さけびだ!\pまるで そのときの おもいでが\nよみがえる ようだー!!$"
 
 gTVFanClubOpinionsText02::
-	.string "We asked {STR_VAR_1}, If you were to\n"
-	.string "liken your {STR_VAR_2} to something,\l"
-	.string "it would be...\p"
-	.string "... ... ... ... ... ... ... ...\p"
-	.string "{STR_VAR_3}!\p"
-	.string "Whoah-oh, now that's an original idea!\p"
-	.string "You sure can sense the intensity of\n"
-	.string "feeling the TRAINER has for\l"
-	.string "{STR_VAR_2}.$"
+	.string "さて {STR_VAR_1}さんの だいすきな\n{STR_VAR_2}を なにかに たとえると したら\l……\p「{STR_VAR_3}!!」\pんー すごい はっそうだ!!\pはげしい {STR_VAR_2}への おもいこみが\nかんじられるねー!$"
 
 gTVFanClubOpinionsText03::
-	.string "And let's see...\n"
-	.string "What was it about that {STR_VAR_2}\l"
-	.string "that so attracted {STR_VAR_1}?\p"
-	.string "... ... ... ... ... ... ... ...\p"
-	.string "{STR_VAR_3}!\p"
-	.string "Whoa! Such a spectacular declaration!\p"
-	.string "The TRAINER's love for the {STR_VAR_2}\n"
-	.string "comes across loud and clear!$"
+	.string "さて {STR_VAR_1}さんが {STR_VAR_2}に\nひかれた りゆうは……\l……\p「{STR_VAR_3}!!」\pおー!! すんばらしい いけんだー!\p{STR_VAR_2}を どんなに すきか\nビンビン つたわって くるねー!$"
 
 gTVFanClubOpinionsText04::
-	.string "Hm? Oh, there's still more.\n"
-	.string "Let's check it out!\p"
-	.string "Let me see, now...\p"
-	.string "We asked {STR_VAR_1}, What do POKEMON\n"
-	.string "mean to you?\p"
-	.string "... ... ... ... ... ...\p"
-	.string "{STR_VAR_3}!\p"
-	.string "Bravo!\p"
-	.string "That's the best shout I've had all day!\p"
-	.string "{STR_VAR_3}!\p"
-	.string "It makes you want to shout it out loud\n"
-	.string "again and again!\p"
-	.string "Now that we've had a great shout, it's\n"
-	.string "time to say good-bye until next time!\p"
-	.string "So, let's all have one last shout!\n"
-	.string "All together now...\p"
-	.string "{STR_VAR_3}!$"
+	.string "んー? まだ つづきが ありますねー\nよんで みましょう!\pえーと……\p{STR_VAR_1}さんに とって ポケモンを\nひとことで たとえると すれば それは!\l……\p「{STR_VAR_3}!!」\pブラボー!!\pいままでの なかで いちばん\nいい さけび だったー!\p「{STR_VAR_3}!!」\pなんども さけびたくなる ことばだねー!\pそれでは いいさけびと であった ところで\nまた じかい おあいしましょう!\pさいごに もういちど\nみんなで さけびましょう!\p「{STR_VAR_3}!!」$"
 
 gTVFanClubText00::
-	.string "WE ARE THE POKEMON FAN CLUB!\p"
-	.string "We're on the air!\p"
-	.string "Today, we'll get rolling with the\n"
-	.string "POKEMON SURVEY CORNER.\p"
-	.string "Out of all the tales woven by POKEMON\n"
-	.string "and TRAINERS, what startling new drama\l"
-	.string "will grab our attention today?\p"
-	.string "Let me see...\p"
-	.string "This one!\p"
-	.string "We'll start with this letter!\p"
-	.string "It's a letter from {STR_VAR_1} about a\n"
-	.string "beloved {STR_VAR_2}.\p"
-	.string "Let's see how passionately our writer\n"
-	.string "can express love for the {STR_VAR_2}!\l"
-	.string "Hmhm...$"
+	.string "『ぼくたち!\nポケモン だいすきクラブ!』\pはい はじまりました!\pじゃあ きょうは ポケモンアンケートの\nコーナーから!\pかずある ポケモンと トレーナーの\nはなしの なかから\pきょうは どんな はなしが\nとびだして くるのでしょうか!?\lさて きょうの はなしは?\pんー……\pこれだ!\pでは てがみの しょうかい から!!\p{STR_VAR_2}の ことに ついて\n{STR_VAR_1}さん からの おてがみだー\pでは どれだけ {STR_VAR_2}への\nあつい いけんが かいてあるか\lよませて もらいましょう!\lえーと……$"
 
 gTVFanClubText01::
-	.string "Whoah!\n"
-	.string "What an amazing letter!$"
+	.string "おー!!\nなんて すばらしい てがみなんだ!!$"
 
 gTVFanClubText02::
-	.string "I loved it, so here it is again!$"
+	.string "きにいったから もういちど!$"
 
 gTVFanClubText03::
-	.string "A great letter bears reading over\n"
-	.string "and over!$"
+	.string "いい てがみは\nなんど きいても いいねー!!$"
 
 gTVFanClubText04::
-	.string "The bit {STR_VAR_3}, that really\n"
-	.string "accentuates emotional impact!\p"
-	.string "It's a great letter that has real\n"
-	.string "heartfelt depth!$"
+	.string "「{STR_VAR_3}」 っていう ことばの\nおかげで グッと こころに つたわってくる\lいい てがみに なっているねー!!$"
 
 gTVFanClubText05::
-	.string "Especially that {STR_VAR_3} bit!\p"
-	.string "I love how {STR_VAR_3} is used!$"
+	.string "とくに「{STR_VAR_3}」って ところ!\p「{STR_VAR_3}」っていう ところが\nきにいったぞー!$"
 
 gTVFanClubText06::
-	.string "By the way, and it's not important,\n"
-	.string "but {STR_VAR_3} is a great saying.\p"
-	.string "I've been using {STR_VAR_3} a lot\n"
-	.string "in conversations lately.$"
+	.string "ところで あんまり かんけい ないけど\n「{STR_VAR_3}」って いいことば だよね\pじつは おれも 「{STR_VAR_3}」って\nことば さいきん よく つかうんだよね$"
 
 gTVFanClubText07::
-	.string "If I had to score this letter,\n"
-	.string "I'd give it {STR_VAR_3} points.\p"
-	.string "Next time, I'll be expecting an even\n"
-	.string "better letter, {STR_VAR_1}!\p"
-	.string "A-whoops, will you look at the time?\n"
-	.string "Time to say good-bye until next time!$"
-
-SlateportCity_OceanicMuseum_1F_Text_InterviewRequest:
-	.string "Oh?\n"
-	.string "Do you perhaps like POKEMON?\p"
-	.string "I'm on assignment with the TV network.\p"
-	.string "I'm gathering stories on POKEMON and\n"
-	.string "TRAINERS that occurred recently.\p"
-	.string "If you don't mind, could you tell me\n"
-	.string "something about yourself?$"
-
-SlateportCity_OceanicMuseum_1F_Text_InterviewRequestShort:
-	.string "I'm gathering stories on POKEMON and\n"
-	.string "TRAINERS that occurred recently.\p"
-	.string "If you don't mind, could you tell me\n"
-	.string "something about yourself?$"
-
-SlateportCity_OceanicMuseum_1F_Text_TellMeExperienceInvolvingPokemon:
-	.string "Oh, you will?\n"
-	.string "Thank you!\p"
-	.string "Then, please, tell me anything of\n"
-	.string "interest that you experienced recently\l"
-	.string "involving POKEMON.$"
-
-SlateportCity_OceanicMuseum_1F_Text_LetMeKnowIfYouHaveStory:
-	.string "Oh, I see...\p"
-	.string "Well, if you do have an interesting\n"
-	.string "story to tell, please let me know.$"
-
-SlateportCity_OceanicMuseum_1F_Text_ThatsAllForInterview:
-	.string "Oh, what an uplifting story!\p"
-	.string "I'll be sure to get your story told\n"
-	.string "on television.\p"
-	.string "It should be aired sometime, I think,\n"
-	.string "so please look forward to it.$"
-
-SlateportCity_OceanicMuseum_1F_Text_BetterWriteUpStory:
-	.string "Hmmm...\n"
-	.string "I've got a good story for a TV program.\p"
-	.string "I'd better write it up in a hurry!$"
+	.string "このてがみ じぶんてきには\n{STR_VAR_3}てん ていう かんじかなー!\pつぎは もっと いい てがみを\nきたい してるよ! {STR_VAR_1}さん!!\pおっと もう こんなじかんだ!\nそれでは また じかい\lみなさま おあい しましょう!!$"
 
 gTVRecentHappeningsText00::
-	.string "Hello, it's time for RECENT HAPPENINGS.\p"
-	.string "For POKEMON TRAINERS, every day\n"
-	.string "is a storybook tale.\p"
-	.string "What we want to do is to introduce you\n"
-	.string "to some of these POKEMON tales.\p"
-	.string "Today, we bring you the story\n"
-	.string "of the TRAINER {STR_VAR_1}.\p"
-	.string "What did {STR_VAR_1} experience recently?\n"
-	.string "Let's find out.\p"
-	.string "Let's see...$"
+	.string "『さいきんの できごと』\pポケモントレーナーに とって\nまいにちが ものがたりです\lその ものがたりを すこしでも\lしょうかい できたら うれしいですね\pさて きょうは トレーナーの\n{STR_VAR_1}さんの おはなしです\p{STR_VAR_1}さん さいきん\nどんなことが あったんで しょうか?\lさっそく みてみることに しましょう\pえーと……$"
 
 gTVRecentHappeningsText01::
-	.string "Wasn't that enlightening?\p"
-	.string "The story gives you a clear idea of what\n"
-	.string "{STR_VAR_1} has experienced recently.\l"
-	.string "It's as if we were there as witnesses!$"
+	.string "なるほど {STR_VAR_1}さんの\nまわりで さいきん おきている ことが\lてに とるように わかりますね$"
 
 gTVRecentHappeningsText02::
-	.string "{STR_VAR_3}. That\n"
-	.string "accents the tale and gives it depth.$"
+	.string "「{STR_VAR_3}」という ことばが\nおはなしに ストーリーを かんじさせますね$"
 
 gTVRecentHappeningsText03::
-	.string "{STR_VAR_3}.\n"
-	.string "That gives the tale a sense of place.\l"
-	.string "It lets us envision the tale's setting.$"
+	.string "「{STR_VAR_3}」という ことばの\nおかげで まるで じょうけいが\lうかんで くるようですね$"
 
 gTVRecentHappeningsText04::
-	.string "The {STR_VAR_3}\n"
-	.string "section of the tale is very expressive.$"
+	.string "このおはなしは 「{STR_VAR_3}」という\nぶぶんが とても いんしょうてき ですね$"
 
 gTVRecentHappeningsText05::
-	.string "{STR_VAR_1} has recounted a wonderful\n"
-	.string "tale involving POKEMON.\p"
-	.string "And now {STR_VAR_1}'s tale is indelibly\n"
-	.string "etched into your soul, too.\p"
-	.string "That's it for today.\n"
-	.string "Please tune in next time.$"
+	.string "{STR_VAR_1}さんは とても いい\nおはなしを きかせて くれましたね\pこれで あなたの こころにも\n{STR_VAR_1}さん という ストーリーが\lきざみ こまれましたよ\pそれでは また じかいの\nほうそうで おあいしましょう$"
 
 gTVMassOutbreakText00::
-	.string "Greetings!\n"
-	.string "It's time for POKEMON NEWS.\p"
-	.string "We've just received word of a very\n"
-	.string "rare occurrence.\p"
-	.string "There have been reports of a mass\n"
-	.string "outbreak of {STR_VAR_2} in the vicinity\l"
-	.string "of {STR_VAR_1}.\p"
-	.string "{STR_VAR_2}, as you're probably aware,\n"
-	.string "is known as a POKEMON that's rare\l"
-	.string "and hard to find.\p"
-	.string "It sounds like a rare opportunity to\n"
-	.string "see the mystifying outbreak of\l"
-	.string "{STR_VAR_2} in the wild.\p"
-	.string "That's the news on POKEMON NEWS.$"
+	.string "こんにちは\n『ポケモン ニュース』の じかんです\pたいへん めずらしい ニュースが\nはいって きました\p{STR_VAR_1}で\n{STR_VAR_2}が たいりょうはっせい した\lという ほうこくが ありました!\p{STR_VAR_2}と いえば\nなかなか みつけることが むずかしい\lポケモンとしても ゆうめい ですね\pあなたも このしんぴてきな\n{STR_VAR_2}の たいりょうはっせいを\lみにいっては いかが でしょうか?\pいじょう\n『ポケモン ニュース』でした$"
 
 gTV3CheersForPokeblocksText00::
-	.string "MC: We hope you're in good cheer,\n"
-	.string "3 CHEERS FOR ポロックS is here!\p"
-	.string "Today, we examine the ポロック blended\n"
-	.string "by {STR_VAR_1} and associates.\p"
-	.string "Without any delay, let me feed it\n"
-	.string "to my gourmet POKEMON GULPIN.\p"
-	.string "... ... ... ... ... ...\n"
-	.string "... ... ... ... ... ...$"
+	.string "しかい『ごきげん いかがですか?\n『ポロック バンザイ!』の おじかんです\pきょうの ポロックは\n{STR_VAR_1}さんと その おなかまが\lブレンドした ポロックです\pさっそく わたしの グルメな ポケモン\nゴクリンちゃんに たべさせて みましょう!\p…… …… …… ……\n…… …… …… ……$"
 
 gTV3CheersForPokeblocksText01::
-	.string "GULPIN: Gubi! Gubii!\p"
-	.string "MC: And the verdict is very {STR_VAR_1}!\n"
-	.string "GULPIN says it tastes {STR_VAR_2}!\p"
-	.string "Thank you so much, {STR_VAR_3}!$"
+	.string "ゴクリン『グビィ! グビィ!\pしかい『おお! とっても {STR_VAR_1}くて\n「{STR_VAR_2}!」と いってますね\pきっと これは {STR_VAR_3}さんが\nがんばって まわした おかげですね!\p{STR_VAR_3}さん!\nごちそうさま でした!$"
 
 gTV3CheersForPokeblocksText02::
-	.string "{STR_VAR_1}'s blending performance\n"
-	.string "left something to be desired.\p"
-	.string "If this TRAINER could blend better,\n"
-	.string "the ポロック would be much tastier.$"
+	.string "こんかい いまいち だった\n{STR_VAR_1}さんが\lもっと じょうずに まわすことが できれば\lさらに おいしく なるかも しれませんよ!$"
 
 gTV3CheersForPokeblocksText03::
-	.string "GULPIN: Gubi! Gubii!\p"
-	.string "MC: Hmm... It's too {STR_VAR_1}.\n"
-	.string "GULPIN says it tastes {STR_VAR_2}!\p"
-	.string "It looks like {STR_VAR_3}'s errors\n"
-	.string "hurt the blending quality...$"
+	.string "ゴクリン『グビィ! グビィ!\pしかい『うーん…… ちょっと {STR_VAR_1}すぎて\n「{STR_VAR_2}!」と いってますね……\pやっぱり {STR_VAR_3}さんの しっぱいが\nいたかった ですね……$"
 
 gTV3CheersForPokeblocksText04::
-	.string "It's too bad that {STR_VAR_1}'s\n"
-	.string "leading effort went to waste.\p"
-	.string "Let's hope {STR_VAR_2} can turn in\n"
-	.string "a better showing next time!$"
+	.string "こんかい いちばん がんばっていた\n{STR_VAR_1}さんが かわいそうです……\p……{STR_VAR_2}さん!\nつぎは がんばって ください!$"
 
 gTV3CheersForPokeblocksText05::
-	.string "Tune in next time!\n"
-	.string "Our slogan is 3 CHEERS FOR ポロックS!$"
+	.string "では また おあいしましょう!\nあいことばは 『ポロック バンザイ!』$"
 
 LilycoveCity_PokemonTrainerFanClub_Text_WhatsYourOpinionOfTrainer::
-	.string "Hi, there!\p"
-	.string "I'm a big fan of {STR_VAR_1}.\n"
-	.string "What's your opinion of {STR_VAR_1}?$"
+	.string "やあ!\pボク {STR_VAR_1}の ファン なんだけど\n{STR_VAR_1} って どう おもう?$"
 
 LilycoveCity_PokemonTrainerFanClub_Text_ThatsWhatYouThink::
-	.string "I see, I see. That's what you think\n"
-	.string "about the TRAINER.$"
+	.string "なるほどねー\nそんな ふうに おもっているんだね!$"
 
 LilycoveCity_PokemonTrainerFanClub_Text_HaveYouForgottenTrainer::
-	.string "Have you completely forgotten\n"
-	.string "about {STR_VAR_1}?$"
+	.string "{STR_VAR_1}の こと\nわすれちゃったの……?$"
 
 LilycoveCity_PokemonTrainerFanClub_Text_WhatsYourOpinionOfTrainer2::
-	.string "I'm a big fan of {STR_VAR_1}.\n"
-	.string "What's your opinion of {STR_VAR_1}?$"
+	.string "ボク {STR_VAR_1}の ファン なんだけど\n{STR_VAR_1} って どうおもう?$"
 
 LilycoveCity_PokemonTrainerFanClub_Text_HowStrongRateTrainer::
-	.string "How strong would you rate {STR_VAR_1}\n"
-	.string "on a scale of one hundred?$"
+	.string "じゃあ こんどは\n{STR_VAR_1}の つよさを\lてんすうで おしえてくれる?$"
 
 LilycoveCity_PokemonTrainerFanClub_Text_HaveYouForgottenTrainer2::
-	.string "Have you completely forgotten\n"
-	.string "about {STR_VAR_1}?$"
+	.string "{STR_VAR_1}の こと\nわすれちゃったの……?$"
 
 LilycoveCity_PokemonTrainerFanClub_Text_YouShouldMeetTrainer::
-	.string "Oh, I see!\n"
-	.string "You should meet {STR_VAR_1} sometime.\l"
-	.string "I'm sure you'll become a fan, too!$"
+	.string "そっか!\nこんど {STR_VAR_1}に あってみてよ!\lきみも きっと ファンに なっちゃうよ!$"
 
 LilycoveCity_PokemonTrainerFanClub_Text_ThankYouIllShareThisInfo::
-	.string "I see, I see.\p"
-	.string "Thank you!\n"
-	.string "That's very useful to know.\p"
-	.string "I'll share this information with other\n"
-	.string "{STR_VAR_1} fans and discuss it.$"
+	.string "そうなんだー!\pありがとう!\nとっても さんこうに なったよ!\pさっそく {STR_VAR_1}の ファン みんなで\nこの ことに ついて はなしあって みるよ!$"
 
 LilycoveCity_PokemonTrainerFanClub_HopeYouCatchTVSpecial::
-	.string "There's going to be a TV special on\n"
-	.string "{STR_VAR_1} very soon.\p"
-	.string "I hope you catch it!$"
+	.string "もうすぐ {STR_VAR_1}に ついての\nテレビ ばんぐみが ほうそう されるんだ!\pきみも ぜひ みてね!$"
 
 gTVTrainerFanClubSpecialText00::
-	.string "TRAINER FAN CLUB\n"
-	.string "{STR_VAR_1} SPECIAL!\p"
-	.string "This is a special presentation for\n"
-	.string "the fans of {STR_VAR_1} all over HOENN!\p"
-	.string "Today, we ask the question, What do\n"
-	.string "people think of {STR_VAR_1}?\p"
-	.string "We posed the question to {STR_VAR_2}\n"
-	.string "as the TRAINER representative.\p"
-	.string "We asked, In one word, how would\n"
-	.string "you describe {STR_VAR_1}?\p"
-	.string "The reply: {STR_VAR_3}.\p"
-	.string "Kudos to {STR_VAR_2}!\n"
-	.string "What a perceptive opinion!\p"
-	.string "{STR_VAR_3} {STR_VAR_1}.\n"
-	.string "It has such a nice ring to it!\p"
-	.string "{STR_VAR_2} also scored {STR_VAR_1}'s\n"
-	.string "strength from 0 to 100.$"
+	.string "『トレーナー ファンクラブ\n {STR_VAR_1} スペシャル!』\pホウエン かくちに いらっしゃる\n{STR_VAR_1}ファンの みなさま\lおまたせしました!\pきょうは {STR_VAR_1}さんが\n「どのように おもわれているか?」を\lいっしょに かんがえて いきましょう!\pほかの トレーナーさんを だいひょうして\n{STR_VAR_2}さん から ごいけんを\lいただきました!\pまず {STR_VAR_1}さんを\nひとことで いい あらわすと……\p「{STR_VAR_3}」\pさすが {STR_VAR_2}さん!\nよく みて いらっしゃいますね!\p「{STR_VAR_3} {STR_VAR_1}!」\nいいですねー\pつづいて {STR_VAR_1}さんの つよさに\nてんすうを つけると……$"
 
 gTVTrainerFanClubSpecialText01::
-	.string "The score was {STR_VAR_3} points!\n"
-	.string "That is a very high score indeed!\p"
-	.string "{STR_VAR_2} must obviously hold\n"
-	.string "{STR_VAR_1} in very high esteem.$"
+	.string "「{STR_VAR_3}てん!」\pすごい こうとくてん ですね\n{STR_VAR_2}さんは {STR_VAR_1}さんを\lとっても そんけい していますね$"
 
 gTVTrainerFanClubSpecialText02::
-	.string "The score was {STR_VAR_3} points!\n"
-	.string "That is quite a good score.\p"
-	.string "{STR_VAR_2} must consider\n"
-	.string "{STR_VAR_1} to be a rival.$"
+	.string "「{STR_VAR_3}てん!」\pいい てんすう ですね\n{STR_VAR_2}さんは {STR_VAR_1}さんを\lライバル として みていますね$"
 
 gTVTrainerFanClubSpecialText03::
-	.string "The score was {STR_VAR_3} points!\n"
-	.string "That's a rather weak score.\p"
-	.string "{STR_VAR_2} must consider\n"
-	.string "{STR_VAR_1} to be a mere sidekick.$"
+	.string "「{STR_VAR_3}てん!」\pちょっと いまいち ですね\n{STR_VAR_2}さんは {STR_VAR_1}さんを\lじぶんの こぶん として みていますね$"
 
 gTVTrainerFanClubSpecialText04::
-	.string "The score was {STR_VAR_3} point(s)!\n"
-	.string "That's a terrible score.\p"
-	.string "{STR_VAR_2} must consider\n"
-	.string "{STR_VAR_1} to be an underling.$"
+	.string "「{STR_VAR_3}てん!」\pひどい てんすう ですね\n{STR_VAR_2}さんは {STR_VAR_1}さんを\lしたっぱ として みていますね$"
 
 gTVTrainerFanClubSpecialText05::
-	.string "There you have it, folks!\p"
-	.string "I think we all learned something\n"
-	.string "new about {STR_VAR_1}.\p"
-	.string "In closing, I'll leave you with\n"
-	.string "{STR_VAR_2}'s words.\p"
-	.string "{STR_VAR_3} {STR_VAR_1}!$"
+	.string "いやー なるほど!\p{STR_VAR_1}さんに ついて\nあたらしい はっけんが ありましたね!\pでは さいごに {STR_VAR_2}さんの\nことばで おわかれ しましょう!\p{STR_VAR_1} {STR_VAR_3}!$"
 
 gTVNameRaterText00::
-	.string "And now, it's time for...\n"
-	.string "THE NAME RATER SHOW.\p"
-	.string "I tell your POKEMON's fortune from\n"
-	.string "the nickname you've bestowed.\p"
-	.string "Advice is what I have to give, and it is\n"
-	.string "helpful advice that I offer.\p"
-	.string "Today, I shall do a reading of\n"
-	.string "the nickname {STR_VAR_3} of {STR_VAR_1}'s\l"
-	.string "POKEMON {STR_VAR_2}.\p"
-	.string "Hmhm...\p"
-	.string "Hmm...\n"
-	.string "This nickname is...$"
+	.string "『せいめい はんだん』の\nじかんが やって まいりました\pあなたの つけた ニックネームから\nポケモンの ことを\lうらなって さしあげます\pすこしでも アドバイスに\nなれば よいと おもいますな\pきょうは {STR_VAR_1}さんの ポケモン\n{STR_VAR_2}の 「{STR_VAR_3}」の\lニックネームを うらなって みますかな\pふむふむ……\pうーむ\nこの ニックネームは……$"
 
 gTVNameRaterText01::
-	.string "A nickname that hints at talent in many\n"
-	.string "different ways.\p"
-	.string "I urge this TRAINER to take courage\n"
-	.string "and take on many challenges.$"
+	.string "いろいろな ところで さいのうを\nはっき できる ニックネーム ですなぁ!\pこんご いろいろな ことに\nチャレンジ すると よいと おもいますよ$"
 
 gTVNameRaterText02::
-	.string "A nickname that perfectly complements\n"
-	.string "{STR_VAR_1}, the TRAINER's name.\p"
-	.string "It suggests that you will forge a fine\n"
-	.string "partnership with precise timing.$"
+	.string "{STR_VAR_1}さん との あいしょうが\nとても よい ニックネーム ですなぁ!\pいきの ぴったり あった\nよい コンビに なると おもいますよ$"
 
 gTVNameRaterText03::
-	.string "A nickname fit for a unique individual\n"
-	.string "of a POKEMON!\p"
-	.string "If raised properly, this POKEMON's\n"
-	.string "uniqueness will bloom excessively!$"
+	.string "とても こせいてきな ポケモンに\nなる ニックネーム ですなぁ!\pきちんと そだてて やれば その こせいが\nおおきく はな ひらくと おもいますよ$"
 
 gTVNameRaterText04::
-	.string "A nickname that will nurture the caring\n"
-	.string "and compassionate side of POKEMON.\p"
-	.string "If raised properly, this POKEMON will\n"
-	.string "come to exhibit real warmth!$"
+	.string "とても おもいやりの ある\nポケモンに なる ニックネーム ですなぁ!\pきちんと そだてて やれば\nそれに こたえて くれると おもいますよ$"
 
 gTVNameRaterText05::
-	.string "A very fine nickname that hints at\n"
-	.string "greatness to come.\p"
-	.string "I am intrigued about what the future\n"
-	.string "holds in store for this POKEMON.$"
+	.string "しょうらい おおものに なる\nとても よい ニックネーム ですなぁ!\pしょうらいが とても\nたのしみな ポケモン ですな$"
 
 gTVNameRaterText06::
-	.string "A good nickname that should make the\n"
-	.string "POKEMON hale and hearty!\p"
-	.string "That POKEMON should remain fit and\n"
-	.string "robust for a long, long time.$"
+	.string "とても けんこうてきな ポケモンに\nなる よい ニックネーム ですなぁ!\pいつまでも げんきで\nいて くれる でしょう$"
 
 gTVNameRaterText07::
-	.string "A good nickname that should make the\n"
-	.string "POKEMON very active!\p"
-	.string "I should think that this POKEMON will be\n"
-	.string "a strong performer in battles.$"
+	.string "とても かつどうてきな ポケモンに\nなる よい ニックネーム ですなぁ!\pポケモンしょうぶ では\nおおいに かつやく すると おもいますよ$"
 
 gTVNameRaterText08::
-	.string "An appealing nickname that should make\n"
-	.string "the POKEMON very charming!\p"
-	.string "I don't doubt that this POKEMON will be\n"
-	.string "quite the charmer in POKEMON CONTESTS.$"
+	.string "とても あいきょうの ある\nポケモンになる ニックネーム ですなぁ!\pポケモンコンテスト では\nとても かつやく できると おもいますよ$"
 
 gTVNameRaterText09::
-	.string "The nickname {STR_VAR_1} is rooted by\n"
-	.string "the letter {STR_VAR_3}.\p"
-	.string "That letter is supported by the first\n"
-	.string "letter {STR_VAR_2}, which gives it a solid sense\l"
-	.string "of presence as a nickname.$"
+	.string "この 「{STR_VAR_1}」という ニックネームは\n「{STR_VAR_3}」の もじを ちゅうしん として\lこれに 「{STR_VAR_2}」が つくことで\pどっしり とした\nよい ニックネームに なっていますな$"
 
 gTVNameRaterText10::
-	.string "The nickname {STR_VAR_1} is very\n"
-	.string "shapely in a pleasing manner.\p"
-	.string "The presence of the letters {STR_VAR_2} and\n"
-	.string "{STR_VAR_3}--now that is remarkably good!$"
+	.string "この 「{STR_VAR_1}」という ニックネームは\nとても かたちの よい\lニックネーム ですなぁ\pニックネームに 「{STR_VAR_2}」と 「{STR_VAR_3}」が\nはいって いるのが とても よい!$"
 
 gTVNameRaterText11::
-	.string "The nickname {STR_VAR_1}--it has a\n"
-	.string "sublime, flowing feel to it.\p"
-	.string "The flow from the initial letter {STR_VAR_2} to\n"
-	.string "{STR_VAR_3} is especially wonderful.$"
+	.string "この 「{STR_VAR_1}」という ニックネームは\nとても ながれの よい\lニックネーム ですなぁ\p「{STR_VAR_2}」の もじの あとに\n「{STR_VAR_3}」がくる ながれが とても よい!$"
 
 gTVNameRaterText12::
-	.string "Let's examine other examples of fine\n"
-	.string "nicknames, shall we?$"
+	.string "……さて そのほかに\nよい ニックネームの れい として$"
 
 gTVNameRaterText13::
-	.string "Try this example. Take a part of the\n"
-	.string "TRAINER name of {STR_VAR_1}, and end\l"
-	.string "up with the fine nickname {STR_VAR_2}{STR_VAR_3}.$"
+	.string "トレーナーの {STR_VAR_1}さんの\nなまえを もってきて\p「{STR_VAR_2}{STR_VAR_3}」と いうのも\nとても よい ニックネーム ですなぁ$"
 
 gTVNameRaterText14::
-	.string "The nickname {STR_VAR_2}{STR_VAR_3} would also work\n"
-	.string "quite well.$"
+	.string "もしくは 「{STR_VAR_2}{STR_VAR_3}」と\nいうのも よい ニックネーム ですな$"
 
 gTVNameRaterText15::
-	.string "The POKEMON's species name of\n"
-	.string "{STR_VAR_2} could be used as the basis\l"
-	.string "for making the nickname {STR_VAR_1}{STR_VAR_3}.$"
+	.string "もとの ポケモンの なまえ\n{STR_VAR_2}から すこし もらって\p「{STR_VAR_1}{STR_VAR_3}」や$"
 
 gTVNameRaterText16::
-	.string "{STR_VAR_1}{STR_VAR_3} would also be an effective\n"
-	.string "nickname.$"
+	.string "「{STR_VAR_1}{STR_VAR_3}」と いうのも\nよい ニックネーム ですなぁ$"
 
 gTVNameRaterText17::
-	.string "What should always be avoided is using\n"
-	.string "another POKEMON species name.\p"
-	.string "For instance, avoid taking the name of\n"
-	.string "{STR_VAR_2} to make the nickname {STR_VAR_1}{STR_VAR_3}.\l"
-	.string "That is unacceptable.$"
+	.string "まちがっても ほかの ポケモンの なまえ\nたとえば {STR_VAR_2}の なまえを つけて\p「{STR_VAR_1}{STR_VAR_3}」の ような\nニックネームに しては いけませんな$"
 
 gTVNameRaterText18::
-	.string "I must say that {STR_VAR_1} is quite\n"
-	.string "a good nickname.\p"
-	.string "I hope that the TRAINER will continue\n"
-	.string "to treat {STR_VAR_1} with love.\p"
-	.string "That's it for today's show.\n"
-	.string "May we meet again.$"
+	.string "うむ それにしても 「{STR_VAR_1}」は\nなかなか よい ニックネーム ですな\pこれからも 「{STR_VAR_1}」の ことを\nたいせつに して ほしい ものですなぁ\pそれでは また\nごえんが あれば$"
 
 gTVPokemonAnglerText00::
-	.string "{STR_VAR_2} ANGLER\p"
-	.string "ANNOUNCER: Hello! Today, we'll get tips\n"
-	.string "on fishing for {STR_VAR_2}.\p"
-	.string "GURU, what advice can you give for\n"
-	.string "catching {STR_VAR_2}?\p"
-	.string "GURU: Hm? Catching {STR_VAR_2}?\n"
-	.string "Well, let me tell you, be patient and\l"
-	.string "wait. That's the bottom line.\p"
-	.string "Do you see {STR_VAR_1} over there?\n"
-	.string "That TRAINER makes a good example.\p"
-	.string "That TRAINER's already had\n"
-	.string "{STR_VAR_3} POKEMON get away.\p"
-	.string "But there {STR_VAR_1} waits. No giving up.\n"
-	.string "That's the law for catching {STR_VAR_2}.\p"
-	.string "ANNOUNCER: I see...\p"
-	.string "Oh! {STR_VAR_1} has finally landed an\n"
-	.string "elusive {STR_VAR_2}!\p"
-	.string "The TRAINER appears close to tears\n"
-	.string "out of sheer joy!\p"
-	.string "Seeing that elated look, I'm getting\n"
-	.string "the itch to go fishing, too!\p"
-	.string "Viewers, why not take this as a cue to\n"
-	.string "try some {STR_VAR_2} fishing?\p"
-	.string "Until our next broadcast, farewell and\n"
-	.string "good fishing to you all!$"
+	.string "『{STR_VAR_2}を つる』\pアナウンサー「こんにちは! きょうは\n{STR_VAR_2}つりを おそわりに きました\pさて せんせい {STR_VAR_2}を つるには\nどんな コツが いるのですか?\pせんせい「ん?\n{STR_VAR_2}を つる コツかい\lそれはね じーっと まつことだね\pほら あそこにいる {STR_VAR_1}さん\nなんて いい みほん じゃないか?\pもう かれこれ……\n{STR_VAR_3}かいは にげられて いるけど\pあきらめず じーっと まちつづけて いるよ\nあれが {STR_VAR_2}つりの ごくいだね\pアナウンサー「なるほど……\pあ! {STR_VAR_1}さん\nやっと {STR_VAR_2}を つりました!\lなきそうな かおして よろこんで ますよ!\p…わたしも あんな うれしそうな\nかおを みたら つりをしたく なりました!\pみなさんも これを きに {STR_VAR_2}つりを\nしてみては いかがですか?\pそれでは また じかいの\nほうそうで あいましょう$"
 
 gTVPokemonAnglerText01::
-	.string "{STR_VAR_2} ANGLER\p"
-	.string "ANNOUNCER: Hello! Today, we'll get tips\n"
-	.string "on fishing for {STR_VAR_2}.\p"
-	.string "GURU, what advice can you give for\n"
-	.string "catching {STR_VAR_2}?\p"
-	.string "GURU: Hm? Catching {STR_VAR_2}?\n"
-	.string "Well, let me tell you, use your fishing\l"
-	.string "ROD with vigor!\p"
-	.string "Do you see {STR_VAR_1} over there?\n"
-	.string "See how the ROD is handled?\p"
-	.string "That TRAINER's already caught\n"
-	.string "{STR_VAR_3} in a row.\p"
-	.string "ANNOUNCER: It's incredible!\n"
-	.string "It looks like a storm...\p"
-	.string "Seeing technique of that caliber, I'm\n"
-	.string "getting the itch to go fishing, too.\p"
-	.string "Viewers, why not take this as a cue to\n"
-	.string "try some {STR_VAR_2} fishing?\p"
-	.string "Until our next broadcast, farewell and\n"
-	.string "good fishing to you all!$"
+	.string "『{STR_VAR_2}を つる』\pインタビュアー『こんにちは! きょうは\n{STR_VAR_2}つりを おそわりに きました\pさて せんせい {STR_VAR_2}を つるには\nどんな コツが いるのですか?\pせんせい『ん?\n{STR_VAR_2}を つる コツかい\lそれはね つりざおを あらしの ごとく\nあつかう ことだね!\pほら あそこにいる {STR_VAR_1}さんの\nつりざお さばきを みてみなさい!\pもう {STR_VAR_3}ひきは れんぞくで\nつって いるぞ!\pインタビュアー『すっ すごい!\nまさに あらしの ようね……\p……あんなに すごい わざを みたら\nわたしも つりを したくなって きました!\pみなさんも これを きに {STR_VAR_2}つりを\nしてみては いかがですか?\pそれでは また じかいの\nほうそうで あいましょう$"
 
 gTVPokemonTodayFailedText00::
-	.string "Hello!\p"
-	.string "It's time for POKEMON TODAY!\p"
-	.string "BIG SIS: Hi! Is everyone peachy and\n"
-	.string "perky today?\p"
-	.string "Today, we're going to look at {STR_VAR_1}'s\n"
-	.string "POKEMON {STR_VAR_2}!\p"
-	.string "BIG BRO: Yeah! That's what we're going\n"
-	.string "to do!$"
+	.string "こんにちはー!\p『きょうの ポケモン』の\nじかんだよー!!\pおねえさん『こんにちは みんな げんき!\nきょうは {STR_VAR_1}さんの ポケモン\l{STR_VAR_2}の しょうかいを するよ!\pおにいさん『するぞー!$"
 
 gTVPokemonTodayFailedText01::
-	.string "Oh!\n"
-	.string "Speaking of {STR_VAR_1}...\p"
-	.string "BIG SIS, I saw the TRAINER with my very\n"
-	.string "own eyes!\p"
-	.string "BIG SIS: Oh, what did you see?\p"
-	.string "BIG BRO: Well, I had to go on a trip to\n"
-	.string "{STR_VAR_2}.\p"
-	.string "That's when I happened to come across\n"
-	.string "{STR_VAR_1}, who was trying to catch the\l"
-	.string "POKEMON {STR_VAR_3}, but...$"
+	.string "あ!\n{STR_VAR_1}さん といえば……\pおねえさん このまえ\nぼく みちゃった!!\pおねえさん『みちゃった って\nなにを みちゃったの?\pおにいさん『このまえ\n{STR_VAR_2}に でかけたとき\l{STR_VAR_1}さんを みかけたんだ\pちょうど {STR_VAR_3}を つかまえてる\nところ だったん だけど……$"
 
 gTVPokemonTodayFailedText02::
-	.string "The POKEMON managed to get away!\p"
-	.string "It ended up wasting this many\n"
-	.string "POKe BALLS: {STR_VAR_2}!\p"
-	.string "You should have seen the expression\n"
-	.string "of frustration on {STR_VAR_1}'s face when\l"
-	.string "the POKEMON took off!$"
+	.string "とちゅうで ポケモンに\nにげられ ちゃったんだよ!!\pボールを {STR_VAR_2}こも なげたのに\nぜんぶ むだ……\pポケモンに にげられた ときの\n{STR_VAR_1}さんの くやしがった かお\lすごかったなぁ……$"
 
 gTVPokemonTodayFailedText03::
-	.string "But {STR_VAR_1} goofed and made the\n"
-	.string "POKEMON faint!\p"
-	.string "It ended up wasting this many\n"
-	.string "POKe BALLS: {STR_VAR_2}!\p"
-	.string "You should have seen the expression\n"
-	.string "of stunned dismay on {STR_VAR_1}'s face\l"
-	.string "when the POKEMON fainted!$"
+	.string "とちゅうで まちがって ポケモンを\nたおし ちゃったんだよ!!\pボールを {STR_VAR_2}こも なげたのに\nぜんぶ むだ……\pポケモンを たおしちゃった ときの\n{STR_VAR_1}さんの あぜんと した かお\lなんとも いえなかったなぁ……$"
 
 gTVPokemonTodayFailedText04::
-	.string "BIG SIS: Hey, there!\n"
-	.string "That's not nice!\p"
-	.string "You shouldn't be laughing at other\n"
-	.string "people's misfortune!\p"
-	.string "Oh, poor {STR_VAR_1}.\n"
-	.string "What a shame!\p"
-	.string "BIG BRO: That's true!\n"
-	.string "Sorry for laughing.$"
+	.string "おねえさん『こらこらっ!\nたにんの ふこうを わらっちゃ だめだよ\pあぁ {STR_VAR_1}さん\nとっても かわいそう……\pおにいさん『はーい!\nわらって すいませーん$"
 
 gTVPokemonTodayFailedText05::
-	.string "BIG SIS: Bufufu...\p"
-	.string "BIG BRO: Hey!\n"
-	.string "You just laughed, too!\p"
-	.string "BIG SIS: Huh?!\p"
-	.string "I didn't laugh!\n"
-	.string "Honestly, I didn't!\p"
-	.string "Oh, poor {STR_VAR_1}.\n"
-	.string "What a shame!\p"
-	.string "BIG BRO: ...$"
+	.string "おねえさん『プッ!\pおにいさん『あ! いま\nわらったでしょ!?\pおねえさん『え!?\pわらってない\nわらってないよ!\pあぁ {STR_VAR_1}さん\nとっても かわいそう……\pおにいさん『……$"
 
 gTVPokemonTodayFailedText06::
-	.string "BIG SIS: That's enough silliness!\n"
-	.string "Let's look at today's POKEMON...\p"
-	.string "Huh?\n"
-	.string "We're out of time already?\p"
-	.string "Aww!\n"
-	.string "We couldn't profile a POKEMON today!\p"
-	.string "BIG BRO: See you again next time!\p"
-	.string "BIG SIS: Hey, don't end the show\n"
-	.string "without me!$"
+	.string "おねえさん『じゃあ きを とりなおして\nポケモンの しょうかいを……\pえ?\nもう じかんが ない?\pもう! ポケモンの しょうかいが\nできなかった じゃない!\pおにいさん『また じかい あおうぜ!\pおねえさん『かってに しめるなー!!$"
 
 gTVPokemonTodaySuccessfulText00::
-	.string "Hello!\p"
-	.string "It's time for POKEMON TODAY!\p"
-	.string "BIG SIS: Hi! Is everyone peachy and\n"
-	.string "perky today?\p"
-	.string "Today, we're going to look at {STR_VAR_1}'s\n"
-	.string "POKEMON {STR_VAR_2}!\p"
-	.string "BIG BRO: Yeah! That's what we're going\n"
-	.string "to do!$"
+	.string "こんにちはー!\p『きょうの ポケモン』の\nじかんだよー!!\pおねえさん『こんにちは みんな げんき!\nきょうは {STR_VAR_1}さんの ポケモン\l{STR_VAR_2}の しょうかいを するよ!\pおにいさん『するぞー!$"
 
 gTVPokemonTodaySuccessfulText01::
-	.string "BIG SIS: {STR_VAR_1} gave the nickname\n"
-	.string "{STR_VAR_3} to the {STR_VAR_2}!\p"
-	.string "It sounds like {STR_VAR_3} is getting\n"
-	.string "good, loving care!$"
+	.string "おねえさん『{STR_VAR_1}さんは\n{STR_VAR_2}に 「{STR_VAR_3}」って\pニックネームを つけて たいせつに\nそだてて るんだって!$"
 
 gTVPokemonTodaySuccessfulText02::
-	.string "BIG BRO: The TRAINER had to throw this\n"
-	.string "many POKe BALLS to catch it: {STR_VAR_3}!\p"
-	.string "It finally took a single {STR_VAR_2}\n"
-	.string "to catch it!$"
+	.string "おにいさん『ちなみに\nボールを ぜんぶで {STR_VAR_3}こ なげて\pさいごは {STR_VAR_2}で\nつかまえたって うわさだよ!$"
 
 gTVPokemonTodaySuccessfulText03::
-	.string "BIG SIS: If it was that easy to catch,\n"
-	.string "it must have been destiny that brought\l"
-	.string "{STR_VAR_1} and the {STR_VAR_2} together!$"
+	.string "おねえさん『そんなに かんたんに\nつかまえる なんて\p{STR_VAR_1}さんと {STR_VAR_2}の\nであいは きっと うんめい だったのよ!$"
 
 gTVPokemonTodaySuccessfulText04::
-	.string "BIG SIS: Wow! That's so neat!\p"
-	.string "But you know what they say, a POKEMON\n"
-	.string "that takes a lot of effort to catch\l"
-	.string "earns the love of its TRAINER!$"
+	.string "おねえさん『くろうして やっと\nつかまえた ポケモンは\lだいじに されるって いうしね!$"
 
 gTVPokemonTodaySuccessfulText05::
-	.string "BIG SIS: {STR_VAR_1}'s {STR_VAR_2} is a\n"
-	.string "memorable POKEMON because it took an\l"
-	.string "invaluable MASTER BALL to catch!\p"
-	.string "BIG BRO: Wow! That's mega-awesome!\p"
-	.string "BIG SIS: {STR_VAR_1} must have really\n"
-	.string "wanted that {STR_VAR_2}, for sure!$"
+	.string "おねえさん『{STR_VAR_1}さんの\n{STR_VAR_2}は だいじな マスターボールを\pつかって やっと つかまえた\nおもいでの ポケモン なんだって!\pおにいさん『えー! すごいねー!\pおねえさん『{STR_VAR_1}さん ほんとうに\n{STR_VAR_2}を つかまえ たかったんだね!$"
 
 gTVPokemonTodaySuccessfulText06::
-	.string "BIG BRO: Then to give the nickname\n"
-	.string "{STR_VAR_3} to that {STR_VAR_2}...\p"
-	.string "You really get a good idea about\n"
-	.string "{STR_VAR_1}'s TRAINER sense.\p"
-	.string "BIG SIS: I second that notion!$"
+	.string "おにいさん『でも その\n{STR_VAR_2}に 「{STR_VAR_3}」って\pニックネームを つけるあたり\n{STR_VAR_1}さんの センスが わかるね!\pおねえさん『そうだねー$"
 
 gTVPokemonTodaySuccessfulText07::
-	.string "If it were me, I'd give that nickname\n"
-	.string "to something like this {STR_VAR_3}!\p"
-	.string "BIG BRO: Whoa! That could be the start\n"
-	.string "of something new!$"
+	.string "わたしなら {STR_VAR_3} とかに\nそのニックネームを つけちゃう けどね!\pおにいさん『おー!\nそれ なかなか あたらしいかも!$"
 
 gTVPokemonTodaySuccessfulText08::
-	.string "{STR_VAR_2} the {STR_VAR_1}?\n"
-	.string "Doesn't that sound perfect?\p"
-	.string "The letters and everything--they\n"
-	.string "sound just right for the POKEMON\l"
-	.string "{STR_VAR_1}!\p"
-	.string "BIG BRO: Yeah, true, that!$"
+	.string "「{STR_VAR_2}」かー\nまさに {STR_VAR_1}って かんじよね!\pほら! もじの ふんいきとか なんとなく\n{STR_VAR_1}って かんじが するもの!\pおにいさん『……そうだね$"
 
 gTVPokemonTodaySuccessfulText09::
-	.string "As far as I know, no TRAINER has ever\n"
-	.string "given the nickname {STR_VAR_2} to their\l"
-	.string "{STR_VAR_1}!\p"
-	.string "BIG BRO: That just goes to show what\n"
-	.string "great taste the TRAINER has in picking\l"
-	.string "nicknames!$"
+	.string "わたしの しってるかぎり {STR_VAR_1}に\n「{STR_VAR_2}」って ニックネームを\lつけている トレーナーなんて いないよ!\pおにいさん『それだけ ニックネームをつける\nセンスが いいって ことだよ!$"
 
 gTVPokemonTodaySuccessfulText10::
-	.string "The next time I catch a POKEMON,\n"
-	.string "I should give it the name {STR_VAR_2}.\p"
-	.string "BIG BRO: Huh? Me, too!\n"
-	.string "I'll use the nickname {STR_VAR_2}, too!$"
+	.string "わたしも こんど ポケモンを つかまえたら\n「{STR_VAR_2}」って つけて みようかな?\pおにいさん『え? じゃあ ぼくも\n「{STR_VAR_2}」って つけよー!$"
 
 gTVPokemonTodaySuccessfulText11::
-	.string "BIG SIS: Oh, no!\n"
-	.string "Look at the time!\p"
-	.string "Well, gang, this is it for today.\n"
-	.string "See you again next time!\p"
-	.string "BIG BRO: Remember, it could be your\n"
-	.string "POKEMON in the spotlight next time!$"
+	.string "おねえさん『あ! もう こんなじかん!\pそれでは また じかいの\nほうそうで おあいしましょう\pおにいさん『つぎは あなたの ポケモンを\nしょうかい するかもよ!$"
 
 SmartShopper_Text_Intro::
-	.string "Hello!\p"
-	.string "It's time for TODAY'S SMART SHOPPER.\p"
-	.string "INTERVIEWER: How are you, viewers?\p"
-	.string "Today we're visiting a shop\n"
-	.string "in {STR_VAR_2}.\p"
-	.string "Let's check on what the hot sellers\n"
-	.string "have been recently.$"
+	.string "こんにちは\p『きょうの かいもの じょうず』の\nじかん です\pインタビュアー『みなさん おげんきですか?\pきょうは {STR_VAR_2}の\nおみせに きています\pさいきん なにが うれているのか\nチェック してみましょう!$"
 
 SmartShopper_Text_ClerkNormal::
-	.string "Let's interview the clerk to get the\n"
-	.string "lowdown.\p"
-	.string "Hi, how's your business?\p"
-	.string "CLERK: Oh, we're doing excellent.\p"
-	.string "Recently, {STR_VAR_2} has been\n"
-	.string "selling especially strongly.\p"
-	.string "Why, just the other day a TRAINER\n"
-	.string "named {STR_VAR_1} bought {STR_VAR_3}.$"
+	.string "それでは てんいんさんに\nインタビュー してみましょう\lどうですか うれて いますか?\pてんいん『はい おかげさまで\pとくに {STR_VAR_2}が\nいま うれて いるんですよ\pこのまえも {STR_VAR_1}さん という\nかたが {STR_VAR_3}こも かって いかれました$"
 
 SmartShopper_Text_RandomComment1::
-	.string "INTERVIEWER: The TRAINER bought\n"
-	.string "{STR_VAR_3} {STR_VAR_2}S? That's a haul!\p"
-	.string "If I may say so, {STR_VAR_1} must have\n"
-	.string "been stocking up for a long journey\l"
-	.string "to far-off places.\p"
-	.string "For traveling, {STR_VAR_2}S are so\n"
-	.string "important!$"
+	.string "インタビュアー『{STR_VAR_2}を\n{STR_VAR_3}こも かうなんて すごいですね!\pもしかしたら {STR_VAR_1}さんは\nこれから とおくまで いくための\lたびじたくを していたのかも しれませんね\pやっぱり たびには {STR_VAR_2}ですね!$"
 
 SmartShopper_Text_RandomComment2::
-	.string "INTERVIEWER: Speaking of the item\n"
-	.string "{STR_VAR_2}, I just bought {STR_VAR_3} of\l"
-	.string "them recently.\p"
-	.string "After all, {STR_VAR_2}'s a great item!$"
+	.string "インタビュアー『{STR_VAR_2} といえば\nわたし なんか このまえ\l{STR_VAR_3}こも かいましたよ!\p{STR_VAR_2}って いいですからねー!$"
 
 SmartShopper_Text_RandomComment3::
-	.string "INTERVIEWER: {STR_VAR_2}?!\n"
-	.string "But {STR_VAR_3} of them?!\p"
-	.string "I didn't think there would be anyone\n"
-	.string "buying that many.\p"
-	.string "My goodness, I can only afford one or\n"
-	.string "two at a time...$"
+	.string "インタビュアー『{STR_VAR_2}を!!\n{STR_VAR_3}こも!?\p……そんなに かうひとが\nいるなんて しらなかったわ\pわたし なんか せいぜい 1こか 2こしか\nかわないから……$"
 
 SmartShopper_Text_RandomComment4::
-	.string "INTERVIEWER: One time, I bought\n"
-	.string "a whole lot of the item {STR_VAR_2}.\p"
-	.string "But it turned out to be too many.\n"
-	.string "I ended up regretting it...\p"
-	.string "Since then, I only buy strictly what\n"
-	.string "I absolutely need...\p"
-	.string "Oops!\p"
-	.string "There's no point talking about me!$"
+	.string "インタビュアー『わたしも むかし\n{STR_VAR_2}を たくさん かったことが\lあったん ですけど\pあまって しまって\nこうかい したわ……\pそれからと いうもの ひつような\nぶんだけ かうように してるの……\pおっと!\pわたしの ことを はなしても\nしょうがない ですね!$"
 
 SmartShopper_Text_SecondItem::
-	.string "CLERK: {STR_VAR_1} also bought the item\n"
-	.string "{STR_VAR_2} in bulk, taking {STR_VAR_3}.\p"
-	.string "INTERVIEWER: Oh, that's smart.\n"
-	.string "{STR_VAR_2}'s a very good item, too.$"
+	.string "てんいん『{STR_VAR_1}さんは そのほかにも\n{STR_VAR_2}を {STR_VAR_3}こ\lまとめて かわれましたよ\pインタビュアー『おー {STR_VAR_2}も\nなかなか よい ですもんね!$"
 
 SmartShopper_Text_ThirdItem::
-	.string "CLERK: And, the TRAINER also bought\n"
-	.string "{STR_VAR_3} of the item {STR_VAR_2}.$"
+	.string "てんいん『ついでに {STR_VAR_2}も\n{STR_VAR_3}こ かわれて いきました$"
 
 SmartShopper_Text_DuringSale::
-	.string "CLERK: Plus, it was during a big sale.\n"
-	.string "That's smart shopping.$"
+	.string "てんいん『しかも おおやすうりの とき\nですから さすが ですよね!$"
 
 SmartShopper_Text_OutroNormal::
-	.string "INTERVIEWER: Hmm... {STR_VAR_1} sounds like\n"
-	.string "quite the shrewd bargain hunter!\p"
-	.string "In total, {STR_VAR_1}'s purchases came to...\p"
-	.string "¥{STR_VAR_2}?!\n"
-	.string "What an amazing sum!\p"
-	.string "Oops! We're out of time!\n"
-	.string "See you on our next broadcast!$"
+	.string "インタビュアー『うーん……\n{STR_VAR_1}さんって かなりの\lかいものじょうず なのかも しれませんね!\pこれで ごうけいは……\p{STR_VAR_2}えん!?\nさすが ですね!\pおっと それでは またじかいの\nほうそうで おあい しましょう!$"
 
 SmartShopper_Text_IsVIP::
-	.string "CLERK: {STR_VAR_1} is a VIP customer,\n"
-	.string "no doubt about it.$"
+	.string "てんいん『{STR_VAR_1}さんは ほんとうに\nだいじな おきゃくさま ですよ$"
 
 SmartShopper_Text_ClerkMax::
-	.string "Let's interview the clerk to get the\n"
-	.string "lowdown.\p"
-	.string "Hi, how's your business?\p"
-	.string "CLERK: Oh, we're doing unbelievable\n"
-	.string "business. It's almost overwhelming.\p"
-	.string "Recently, a TRAINER named {STR_VAR_1}\n"
-	.string "bought the item {STR_VAR_2} in bulk.\p"
-	.string "The TRAINER almost cleared out our\n"
-	.string "entire stock of {STR_VAR_2}S.\p"
-	.string "I never dreamt that any customer\n"
-	.string "would ever need so many {STR_VAR_2}S.\l"
-	.string "It's just unheard of!\p"
-	.string "INTERVIEWER: So that would be like 100\n"
-	.string "or 200 sold?\p"
-	.string "CLERK: Oh, no, much more than that!\p"
-	.string "INTERVIEWER: Oh, my goodness!\n"
-	.string "{STR_VAR_1} must be a special shopper!\p"
-	.string "CLERK: {STR_VAR_1} is a VIP customer,\n"
-	.string "no doubt about it.$"
+	.string "それでは てんいんさんに\nインタビュー して みましょう\lどうですか うれて ますか?\pてんいん『はい おかげさまで\nうれてうれて こまって ますよ!\pこのまえ {STR_VAR_1}さん というかたが\n{STR_VAR_2}を たくさん かわれまして\pみせのなかに {STR_VAR_2}が\nなくなって しまいそう だったんですよ!\pわたくしも {STR_VAR_2}を そんなに\nかう おきゃくさまが いるなんて\lゆめにも おもいません でした からね!\pインタビュアー『と いうことは……\n100こ とか 200こ とか ですか?\pてんいん『いや もっと でしたよ!\pインタビュアー『うひゃー!\n{STR_VAR_1}さんって すごい ですね!\pてんいん『{STR_VAR_1}さんは ほんとうに\nだいじな おきゃくさま ですよ$"
 
 SmartShopper_Text_OutroMax::
-	.string "INTERVIEWER: Hmm...\n"
-	.string "That is amazing.\p"
-	.string "But why would the TRAINER need to buy\n"
-	.string "so many?\p"
-	.string "... ...\p"
-	.string "The mystery deepens, but this is all\n"
-	.string "the time we have today.\l"
-	.string "See you on our next broadcast!\p"
-	.string "Still, {STR_VAR_1} is certainly an enigma...$"
+	.string "インタビュアー『うーん すごい ですね\pでも なんで そんなに\nいっぱい かったので しょう?\p……\pなぞは ふかまる ばかりですが\nじかんの ようなので\lまたじかい おあい しましょう!\pそれに しても\n{STR_VAR_1}さんって なぞだわ……$"
 
 gTVWorldOfMastersText00::
-	.string "THE WORLD OF MASTERS\p"
-	.string "Hello, viewers.\p"
-	.string "Perhaps you are aware of a TRAINER\n"
-	.string "named {STR_VAR_1}.\p"
-	.string "{STR_VAR_1} is famous as a master at\n"
-	.string "catching POKEMON.\p"
-	.string "{STR_VAR_1}'s quest for POKEMON depends\n"
-	.string "entirely on a careful search on foot.\p"
-	.string "On one memorable day, the TRAINER\n"
-	.string "walked some {STR_VAR_2} steps.\p"
-	.string "The total number of POKEMON caught\n"
-	.string "that day reached an impressive {STR_VAR_3}!$"
+	.string "『めいじんの せかい』\pみなさん こんにちは\pみなさんは {STR_VAR_1}さん という\nトレーナーを しってますか?\p{STR_VAR_1}さんは ポケモンを つかまえる\nめいじん として ゆうめい なんです\p{STR_VAR_1}さんの ポケモンさがしは\nあるきまわる ところから はじまります\pこのまえは ポケモンを さがすために\n1にちで {STR_VAR_2}ほ いじょうも あるき\pつかまえた ポケモンの かずは\nなんと {STR_VAR_3} ひきにも なったとか!$"
 
 gTVWorldOfMastersText01::
-	.string "That remarkable feat must have been\n"
-	.string "possible because of the trust between\l"
-	.string "the TRAINER and {STR_VAR_1}.$"
+	.string "きっと あいぼうの {STR_VAR_1}と\nしんらい しあっている からこそ\lこんな すごいことが できるんですね$"
 
 gTVWorldOfMastersText02::
-	.string "The master caught the day's last\n"
-	.string "{STR_VAR_3} near {STR_VAR_2}.\p"
-	.string "That POKEMON apparently enjoys\n"
-	.string "a special status as a record holder.\p"
-	.string "Skilled TRAINERS should be encouraged\n"
-	.string "to challenge this fine record.\p"
-	.string "That's all for today.\n"
-	.string "Please tune in next time.$"
+	.string "めいじんは さいごに\n{STR_VAR_2}で\l{STR_VAR_3}を つかまえ\pきねんの ポケモンとして だいじに\nしている らしいですよ\pじしんのある トレーナーは このきろくに\nちょうせんして みては いかがですか?\pそれでは また\nじかい おあいしましょう$"
 
 gTVTodaysRivalTrainerText00::
-	.string "TODAY'S RIVAL TRAINER!\p"
-	.string "Hello, fellow POKEMON TRAINERS!\n"
-	.string "How are we all doing today?\p"
-	.string "Today, like every other day,\n"
-	.string "we'll examine one of our rivals!$"
+	.string "『きょうの ライバル トレーナー』\pポケモン トレーナーの みなさん!\nごきげん いかがですか?\pきょうも みなさんの ライバルたちの\nようすに ついて おつたえします!$"
 
 gTVTodaysRivalTrainerText07::
-	.string "Today's rival TRAINER is {STR_VAR_1},\n"
-	.string "who's around {STR_VAR_3} now.\p"
-	.string "{STR_VAR_1} has so far registered\n"
-	.string "{STR_VAR_2} POKEMON in the POKeDEX.$"
+	.string "こんかいの トレーナーは\nげんざい {STR_VAR_3}に\lいらっしゃる {STR_VAR_1}さん です!\p{STR_VAR_1}さんは\nポケモン ずかんを {STR_VAR_2}ひき\lとうろく されていますねー!$"
 
 gTVTodaysRivalTrainerText08::
-	.string "Today's rival TRAINER is {STR_VAR_1},\n"
-	.string "who's in a SECRET BASE now.\p"
-	.string "{STR_VAR_1} has so far registered\n"
-	.string "{STR_VAR_2} POKEMON in the POKeDEX.$"
+	.string "こんかいの トレーナーは\nげんざい ひみつきちに\lいらっしゃる {STR_VAR_1}さん です!\p{STR_VAR_1}さんは\nポケモン ずかんを {STR_VAR_2}ひき\lとうろく されていますねー!$"
 
 gTVTodaysRivalTrainerText09::
-	.string "Today's rival TRAINER is {STR_VAR_1}.\p"
-	.string "So far, {STR_VAR_1} has registered\n"
-	.string "{STR_VAR_2} POKEMON in the POKeDEX.$"
+	.string "こんかいの トレーナーは\n{STR_VAR_1}さん です!\pげんざい {STR_VAR_1}さんは\nポケモン ずかんを {STR_VAR_2}ひき\lとうろく されていますねー!$"
 
 gTVTodaysRivalTrainerText10::
-	.string "Today's rival TRAINER is {STR_VAR_1},\n"
-	.string "who's on a ferry now.\p"
-	.string "{STR_VAR_1} has so far registered\n"
-	.string "{STR_VAR_2} POKEMON in the POKeDEX.$"
-
-	.string "$"
+	.string "こんかいの トレーナーは\nげんざい れんらくせんに のっている\l{STR_VAR_1}さん です!\p{STR_VAR_1}さんは\nポケモン ずかんを {STR_VAR_2}ひき\lとうろく されていますねー!$"
 
 gTVTodaysRivalTrainerText01::
-	.string "And how many BADGES does our rival\n"
-	.string "have? The number is {STR_VAR_1}!$"
+	.string "バッジは {STR_VAR_1}こ\nかくとく されていますよー!$"
 
 gTVTodaysRivalTrainerText02::
-	.string "But our rival hasn't obtained\n"
-	.string "a single BADGE yet!$"
+	.string "バッジは まだ 1こも\nかくとく されていませんねー!$"
 
 gTVTodaysRivalTrainerText03::
-	.string "Our rival hasn't obtained a single\n"
-	.string "BATTLE FRONTIER Symbol yet.$"
+	.string "バトルフロンティアの シンボルは\n1こも かくとく されていませんねー!$"
 
 gTVTodaysRivalTrainerText04::
-	.string "Let's see how many BATTLE FRONTIER\n"
-	.string "Symbols our rival has.\p"
-	.string "Gold Symbols: {STR_VAR_1}!\n"
-	.string "Silver Symbols: {STR_VAR_2}!$"
+	.string "バトルフロンティアの シンボルは\nゴールドシンボルを {STR_VAR_1}こ\lシルバーシンボルを {STR_VAR_2}こ\lかくとく されていますねー!$"
 
 gTVTodaysRivalTrainerText05::
-	.string "Our rival has collected {STR_VAR_1} Battle\n"
-	.string "Point(s) at the BATTLE FRONTIER.$"
+	.string "バトルフロンティアでの\nバトルポイントは げんざい\l{STR_VAR_1} BP あつめていますねー!$"
 
 gTVTodaysRivalTrainerText06::
-	.string "So, how did you measure up in\n"
-	.string "comparison to {STR_VAR_1}?\p"
-	.string "The adventure rolls on!\p"
-	.string "Fellow TRAINERS!\p"
-	.string "Let's all keep moving forward\n"
-	.string "and ahead of our rivals!$"
+	.string "{STR_VAR_1}さんの ようすは\nみなさんと くらべて いかが でしたか?\pまだまだ ぼうけんは つづきます\pトレーナーの みなさん!\pライバルたちに まけずに\nがんばって くださいねー!$"
 
 TrendWatcher_Text_Intro::
-	.string "DEWFORD TREND-WATCHER NETWORK!\p"
-	.string "MC: Wassup?\n"
-	.string "We'll keep it real with the latest on\l"
-	.string "what's hip and happening in DEWFORD.\p"
-	.string "Our guest today is this old cat whose\n"
-	.string "claim to fame is being the authority\l"
-	.string "on all things in DEWFORD.\p"
-	.string "Old man: Glad to be here.\p"
-	.string "MC: Let's cut to the chase, right on.\p"
-	.string "What's your word on what's groovin'\n"
-	.string "the good folks of DEWFORD?\p"
-	.string "Old man: {STR_VAR_1} {STR_VAR_2}.\p"
-	.string "MC: {STR_VAR_1} {STR_VAR_2},\n"
-	.string "you say?\p"
-	.string "Old man: No.\p"
-	.string "{STR_VAR_1} {STR_VAR_2} never\n"
-	.string "did get popular at all.\p"
-	.string "Would you like to hear about it?\p"
-	.string "MC: Uh, no. What we want to know is\n"
-	.string "what's the in thing of the moment...$"
+	.string "『ムロタウン\n りゅうこう じょうほうきょく』\pしかい『さあ きょうも ムロタウンの\nりゅうこうを いちはやく おとどけします\pゲストは ムロタウン いち\nものしり という この おじいさんです!\pろうじん『……ふむ よろしくじゃ\pしかい『さっそく ですが ムロタウンで\nいま はやっている ことと いえば……\pろうじん『{STR_VAR_1} {STR_VAR_2}\pしかい『{STR_VAR_1} {STR_VAR_2}\n……ですか?\pろうじん『……いいや!\n{STR_VAR_1} {STR_VAR_2} は\lまったく はやらんかった のじゃ……\lこの はなし ききたいか のう……?\pしかい『いや いまの りゅうこうを……$"
 
 @ Identical to below, may have been different in other languages
+
 TrendWatcher_Text_MaleTaughtMePhrase::
-	.string "Old man: {STR_VAR_1} {STR_VAR_2}\n"
-	.string "was what {STR_VAR_3} from LITTLEROOT\l"
-	.string "taught me as being trendy...$"
+	.string "ろうじん『{STR_VAR_1} {STR_VAR_2} は\nミシロから きた {STR_VAR_3}くんが\lおしえて くれたの じゃがのう……$"
 
 TrendWatcher_Text_FemaleTaughtMePhrase::
-	.string "Old man: {STR_VAR_1} {STR_VAR_2}\n"
-	.string "was what {STR_VAR_3} from LITTLEROOT\l"
-	.string "taught me as being trendy...$"
+	.string "ろうじん『{STR_VAR_1} {STR_VAR_2} は\nミシロから きた {STR_VAR_3}ちゃんが\lおしえて くれたの じゃがのう……$"
 
 TrendWatcher_Text_PhraseWasHopeless::
-	.string "But it was utterly hopeless.\p"
-	.string "{STR_VAR_1} {STR_VAR_2} festival!\p"
-	.string "{STR_VAR_1} {STR_VAR_2} contest!\p"
-	.string "I tried teaching everyone the best\n"
-	.string "I could, but...\p"
-	.string "Perhaps the {STR_VAR_1} part just\n"
-	.string "wasn't right...\p"
-	.string "MC: Uh, excuse me, compadre, I need\n"
-	.string "to hear about what's in now...$"
+	.string "まったく ダメ じゃった……\p{STR_VAR_1} {STR_VAR_2} まつり!\p{STR_VAR_1} {STR_VAR_2} たいかい!\pわしも みんなに いっしょうけんめい\nおしえたの じゃがのう……\p「{STR_VAR_1}」が わるかったのか のう……\pしかい『……すいませんが\nいまの りゅうこうを……$"
 
 @ Identical to below, may have been different in other languages
+
 TrendWatcher_Text_MaleTellMeBigger::
-	.string "Old man: {STR_VAR_3}!\n"
-	.string "Please, tell me something bigger than\l"
-	.string "that {STR_VAR_1} {STR_VAR_2}!$"
+	.string "ろうじん『{STR_VAR_3}くん!\n{STR_VAR_1} {STR_VAR_2} より\lすごい こと また おしえて おくれー$"
 
 TrendWatcher_Text_FemaleTellMeBigger::
-	.string "Old man: {STR_VAR_3}!\n"
-	.string "Please, tell me something bigger than\l"
-	.string "that {STR_VAR_1} {STR_VAR_2}!$"
+	.string "ろうじん『{STR_VAR_3}ちゃん!\n{STR_VAR_1} {STR_VAR_2} より\lすごい こと また おしえて おくれー$"
 
 TrendWatcher_Text_Outro::
-	.string "MC: ...Uh... So, there you have it,\n"
-	.string "all you trendy, hep cats out there!\p"
-	.string "{STR_VAR_1} {STR_VAR_2}...uh...\n"
-	.string "Didn't get hip or happening in DEWFORD!\p"
-	.string "My time is up. Catch you on the fly!\p"
-	.string "Old man: {STR_VAR_1} {STR_VAR_2}!$"
+	.string "しかい『……えーと ……はい! ということで\n{STR_VAR_1} {STR_VAR_2} は……\lムロタウンで はやらなかった!\p……いじょうを おつたえしました\pろうじん『{STR_VAR_1} {STR_VAR_2}$"
 
 gTVHoennTreasureInvestigatorsText00::
-	.string "HOENN TREASURE INVESTIGATORS!\p"
-	.string "Hi, gang!\n"
-	.string "Score any secret items lately?\p"
-	.string "As always, we'll examine eyewitness\n"
-	.string "reports of secrets from all over!\p"
-	.string "Let's start with a letter.\n"
-	.string "It says, {STR_VAR_1} discovered!$"
+	.string "『ホウエン おたから たんていだん!』\pみんなー!\nかくしアイテム みつけてるー!?\pきょうも かくちで もくげき された\nひみつの じょうほうを しょうかい するよ!\pきょうの おてがみは\n「{STR_VAR_1} はっけん!」に\lついてだよー!!$"
 
 gTVHoennTreasureInvestigatorsText01::
-	.string "Wow, we'd better check this letter\n"
-	.string "out! Let me read it to you.\p"
-	.string "...Dear INVESTIGATORS,\n"
-	.string "I hope you are well.\p"
-	.string "I recently saw {STR_VAR_2} somewhere\n"
-	.string "around {STR_VAR_3}.\p"
-	.string "The TRAINER found the item\n"
-	.string "{STR_VAR_1}. It made me envious.\p"
-	.string "...Well, good going, {STR_VAR_2}!\p"
-	.string "Viewers, let that motivate you to\n"
-	.string "fire up your ITEMFINDERS and search!\p"
-	.string "I'll be waiting for exciting news\n"
-	.string "from all of you!$"
+	.string "さっそく よんでみるねー!\p……たんていだんの みなさん こんにちは\pこの あいだ {STR_VAR_2}さんが\n「{STR_VAR_3}」で なんと!\l「{STR_VAR_1}」を みつけて いました\lもう とっても うらやましかったです\p……やったね! {STR_VAR_2}さん!\pテレビの まえの みんなも まけずに\nダウジングマシンを つかって さがしてね!\pきみの とっておきの じょうほう\nまってるよー!$"
 
 gTVHoennTreasureInvestigatorsText02::
-	.string "Wow, we'd better check this letter\n"
-	.string "out! Let me read it to you.\p"
-	.string "...Dear INVESTIGATORS,\n"
-	.string "I hope you are well.\p"
-	.string "I recently saw {STR_VAR_2} on a ferry.\p"
-	.string "The TRAINER found the item\n"
-	.string "{STR_VAR_1}. It made me envious.\p"
-	.string "...Well, good going, {STR_VAR_2}!\p"
-	.string "Viewers, let that motivate you to\n"
-	.string "fire up your ITEMFINDERS and search!\p"
-	.string "I'll be waiting for exciting news\n"
-	.string "from all of you!$"
+	.string "さっそく よんでみるねー!\p……たんていだんの みなさん こんにちは\pこの あいだ {STR_VAR_2}さんが\n「れんらくせん」で なんと!\l「{STR_VAR_1}」を みつけて いました\lもう とっても うらやましかったです\p……やったね! {STR_VAR_2}さん!\pテレビの まえの みんなも まけずに\nダウジングマシンを つかって さがしてね!\pきみの とっておきの じょうほう\nまってるよー!$"
 
 gTVFindThatGamerText00::
-	.string "FIND THAT GAMER!\p"
-	.string "Hey, all you gamers!\n"
-	.string "How's your {STR_VAR_2} spinning?\p"
-	.string "Like always, we'll cast our spotlight\n"
-	.string "on a rare TRAINER who's visited the\l"
-	.string "GAME CORNER!\p"
-	.string "Today, our no. 1 gamer is...\n"
-	.string "{STR_VAR_1}!$"
+	.string "『ギャンブラーを さがせー!』\pみなさーん!\n{STR_VAR_2} ガンガン まわしてますかー?\pさあ きょうも ゲームコーナーで\nすごかった トレーナーさんを\lはっぴょう させて いただきますよ!\pきょうの ナンバー1 ギャンブラーは……\l{STR_VAR_1}さん です!$"
 
 gTVFindThatGamerText01::
-	.string "{STR_VAR_1} played the {STR_VAR_2} game\n"
-	.string "and won a rare {STR_VAR_3} COINS.\p"
-	.string "When {STR_VAR_1} comes, we need to\n"
-	.string "make sure we have enough COINS.\p"
-	.string "That's what the GAME CORNER clerks\n"
-	.string "mutter when our gamer is in play!\p"
-	.string "Viewers, it's best to watch your COINS\n"
-	.string "like {STR_VAR_1} if you visit the GAME\l"
-	.string "CORNER and play the {STR_VAR_2} game.\p"
-	.string "This is live from the GAME CORNER--\n"
-	.string "where you can feel the excitement!\p"
-	.string "That's all for today!$"
+	.string "{STR_VAR_1}さんは {STR_VAR_2}で\nなんと {STR_VAR_3}まいも\lコインを だした そうです!\p「{STR_VAR_1}さんが きたら\n あかじ かくご!」\p……という ことばが てんいんたちの\nあいだで ささやかれた そうです!\pテレビの まえの みなさんも\n{STR_VAR_1}さんの ように {STR_VAR_2}で\lあそんで みては いかがでしょうか?\pいじょう\nホウエン いち ドキドキの スポット!\lゲームコーナー より おおくりしました$"
 
 gTVFindThatGamerText02::
-	.string "{STR_VAR_1} played the {STR_VAR_2} game\n"
-	.string "and lost {STR_VAR_3} COINS.\p"
-	.string "When {STR_VAR_1} comes, our COIN\n"
-	.string "sales seem to increase.\p"
-	.string "That's what the GAME CORNER clerks\n"
-	.string "say when our gamer is in play!$"
+	.string "{STR_VAR_1}さんは {STR_VAR_2}で\nなんと {STR_VAR_3}まいも\lまけてしまった そうです!\p「{STR_VAR_1}さんが きたら\n うりあげ 2ばい!」\p……という ことばが てんいんたちの\nあいだで ささやかれた そうです$"
 
 gTVFindThatGamerText03::
-	.string "Viewers, it's best to watch your COINS\n"
-	.string "like {STR_VAR_1} if you visit the GAME\l"
-	.string "CORNER and play the {STR_VAR_2} game.\p"
-	.string "This is live from the GAME CORNER--\n"
-	.string "where you can feel the excitement!\p"
-	.string "That's all for today!$"
+	.string "テレビの まえの みなさんは\n{STR_VAR_1}さん みたいに ならないように\l{STR_VAR_2}で あそんでみては\lいかがで しょうか?\pいじょう\nホウエン いち ドキドキの スポット!\lゲームコーナー より おおくりしました$"
 
 gTVBreakingNewsText00::
-	.string "BREAKING NEWS TV!$"
+	.string "……きんきゅう スペシャル テレビ!!$"
 
 gTVBreakingNewsText01::
-	.string "Rare {STR_VAR_2} caught by\n"
-	.string "{STR_VAR_1}!\p"
-	.string "We're live from the vicinity of\n"
-	.string "{STR_VAR_3}!\p"
-	.string "{STR_VAR_1} successfully captured\n"
-	.string "a rare {STR_VAR_2} earlier here!$"
+	.string "『{STR_VAR_1}さん レア {STR_VAR_2}を\n つかまえるーーー!!』\p……はい!\nこちら {STR_VAR_3} です!\pさきほど {STR_VAR_1}さんが\nレア {STR_VAR_2}を つかまえる ことに\lせいこう しました!$"
 
 gTVBreakingNewsText02::
-	.string "When {STR_VAR_1} encountered the rare\n"
-	.string "{STR_VAR_2}, the TRAINER sent out\l"
-	.string "the POKEMON {STR_VAR_3}.$"
+	.string "レア {STR_VAR_2}に であった\n{STR_VAR_1}さんは\l{STR_VAR_3}で たたかいを いどみました!\pそして……$"
 
 gTVBreakingNewsText03::
-	.string "In the battle, the number of POKe\n"
-	.string "BALLS thrown by the TRAINER was {STR_VAR_1}.\p"
-	.string "Ultimately, the rare POKEMON was\n"
-	.string "caught by the {STR_VAR_2} used last.$"
+	.string "ボールを {STR_VAR_1}かい なげて\nみごと {STR_VAR_2}の なかに\lつかまえた のです!$"
 
 gTVBreakingNewsText04::
-	.string "In that instant, {STR_VAR_2}\n"
-	.string "echoed with {STR_VAR_1}'s roars of\l"
-	.string "triumphant joy.\p"
-	.string "I must say I'm a little envious of\n"
-	.string "{STR_VAR_1}. I'd love to roar, too.\p"
-	.string "...That ends the live feed from\n"
-	.string "the happy scene!$"
+	.string "その しゅんかん {STR_VAR_2}には\n{STR_VAR_1}さんの よろこびの おたけびが\lひびき わたった そうです!\pいやー {STR_VAR_1}さん!\nうらやましいです!\lわたしも いっしょに さけびたいです!\p……いじょう\nよろこび いっぱいの げんばより\lおつたえ しました!$"
 
 gTVBreakingNewsText05::
-	.string "{STR_VAR_1} fails to capture a rare\n"
-	.string "{STR_VAR_2}!\p"
-	.string "We're live from the vicinity of\n"
-	.string "{STR_VAR_3}!\p"
-	.string "It was here that {STR_VAR_1} failed\n"
-	.string "to capture a rare {STR_VAR_2}!$"
+	.string "『{STR_VAR_1}さん レア {STR_VAR_2}を\n とりにがすーーー!!』\p……はい!\nこちら {STR_VAR_3}です!\pさきほど {STR_VAR_1}さんが\nレア {STR_VAR_2}を つかまえることに\lしっぱい しました!$"
 
 gTVBreakingNewsText06::
-	.string "When {STR_VAR_1} encountered the rare\n"
-	.string "{STR_VAR_2}, the TRAINER sent out\l"
-	.string "the POKEMON {STR_VAR_3}.$"
+	.string "レア {STR_VAR_2}に であった\n{STR_VAR_1}さんは\l{STR_VAR_3}で たたかいを いどみました$"
 
 gTVBreakingNewsText07::
-	.string "The TRAINER made the {STR_VAR_2}\n"
-	.string "use the move {STR_VAR_1}.\p"
-	.string "Without meaning to, the TRAINER\n"
-	.string "made the rare POKEMON faint...$"
+	.string "そして……\p{STR_VAR_2}に {STR_VAR_1} などを\nめいれい している うちに\lきが つくと たおしていた のです……$"
 
 gTVBreakingNewsText12::
-	.string "However, {STR_VAR_1} panicked at\n"
-	.string "the sight of the rare {STR_VAR_2}.\p"
-	.string "In confusion, the TRAINER ordered\n"
-	.string "{STR_VAR_3} to attack.\p"
-	.string "Without meaning to, the TRAINER\n"
-	.string "made the rare POKEMON faint.$"
+	.string "しかし……\pレア {STR_VAR_2}に おどろいて\nこんらんした {STR_VAR_1}さんは\lわけも わからないまま\l{STR_VAR_3}に めいれいを してしまい\lきが つくと たおしていた のです……$"
 
 gTVBreakingNewsText08::
-	.string "In that instant, {STR_VAR_2}\n"
-	.string "echoed with {STR_VAR_1}'s shrieks of\l"
-	.string "frustration...$"
+	.string "その しゅんかん {STR_VAR_2}には\n{STR_VAR_1}さんの かなしみの さけびが\lひびき わたった そうです……$"
 
 gTVBreakingNewsText09::
-	.string "However, {STR_VAR_1} seemed to run\n"
-	.string "out of POKe BALLS.\p"
-	.string "The TRAINER had to break off\n"
-	.string "the battle with the rare {STR_VAR_2}.\p"
-	.string "In that instant, {STR_VAR_3}\n"
-	.string "echoed with {STR_VAR_1}'s shrieks of\l"
-	.string "frustration...$"
+	.string "しかし……\pボールが なかったのか このあと\n{STR_VAR_2}から にげてしまった のです\pその しゅんかん {STR_VAR_3}には\n{STR_VAR_1}さんの かなしみの さけびが\lひびき わたった そうです……$"
 
 gTVBreakingNewsText10::
-	.string "However, the {STR_VAR_2} fled without\n"
-	.string "warning.\p"
-	.string "In that instant, {STR_VAR_3}\n"
-	.string "echoed with {STR_VAR_1}'s shrieks of\l"
-	.string "frustration...$"
+	.string "しかし……\p{STR_VAR_2}は あっというまに\nにげてしまった のです\pその しゅんかん {STR_VAR_3}には\n{STR_VAR_1}さんの かなしみの さけびが\lひびき わたった そうです……$"
 
 gTVBreakingNewsText11::
-	.string "I must say I feel for {STR_VAR_1}.\n"
-	.string "Why, it makes me want to shriek, too.\p"
-	.string "...That ends the live feed from\n"
-	.string "the melancholy scene!$"
+	.string "いやー {STR_VAR_1}さん!\nざんねん でした……\lわたしも いっしょに さけびたいです\p……いじょう\nかなしみ いっぱいの げんばより\lおつたえ しました……!$"
 
 gTVSecretBaseVisitText00::
-	.string "Hello, folks!\n"
-	.string "It's time again for\l"
-	.string "a SECRET BASE VISIT.\p"
-	.string "Today, we visit the SECRET BASE\n"
-	.string "of {STR_VAR_1}.\p"
-	.string "How has {STR_VAR_1} personalized\n"
-	.string "the SECRET BASE?\p"
-	.string "Let's find out!\n"
-	.string "... ... ... ... ... ...$"
+	.string "みなさん こんにちは!\n『ひみつきち ほうもん!』の じかんです\pきょうは {STR_VAR_1}さんの ひみつきちに\nおじゃま させて いただきます\p{STR_VAR_1}さんの きちは どんな\nおへやに なっている のでしょうか?\pさっそく はいって みましょう!\n……… ……… ……… ………$"
 
 gTVSecretBaseVisitText01::
-	.string "Oh!\n"
-	.string "How marvelous!\p"
-	.string "This {STR_VAR_2}...\n"
-	.string "It's not what one would expect to\l"
-	.string "find here!$"
+	.string "おおー!\pこんな ところに 「{STR_VAR_2}」が!\nすばらしい ですねー$"
 
 gTVSecretBaseVisitText02::
-	.string "Oh!\n"
-	.string "How remarkable!\p"
-	.string "There isn't a single piece\n"
-	.string "of furniture or interior goods!\p"
-	.string "Mere mortals couldn't hope to\n"
-	.string "imitate this bold statement!\p"
-	.string "It's simple, but it bursts, yes,\n"
-	.string "bursts with wildness!\p"
-	.string "My hat's off to you, {STR_VAR_1}.\n"
-	.string "It had to be you!$"
+	.string "おおー!\pなんと!\nグッズが なにも ありません!\pふつうの ひとには まね できない\nこの だいたんさ!\pシンプルで ありながら\nあふれでる この ワイルドさ!\pいやー\nさすが {STR_VAR_1}さん ですねー$"
 
 gTVSecretBaseVisitText03::
-	.string "Oh! I see!\n"
-	.string "With perfect clarity, I see it!\p"
-	.string "This {STR_VAR_2} being here...\n"
-	.string "It sends an effective message!$"
+	.string "ああー! なるほど!\pここに 「{STR_VAR_2}」 ですか!\nこれは こうかてき ですねー$"
 
 gTVSecretBaseVisitText04::
-	.string "Oh! I see!\n"
-	.string "With perfect clarity, I see it!\p"
-	.string "This space is kept deliberately\n"
-	.string "clear of interior items!\p"
-	.string "It sends an effective message!$"
+	.string "ああー! なるほど!\pここには わざと グッズを おかずに\nあけて いるのですねー\pこれは こうかてき ですねー$"
 
 gTVSecretBaseVisitText05::
-	.string "Wheeew!\p"
-	.string "The pairing of the {STR_VAR_2}\n"
-	.string "with the {STR_VAR_3}!\p"
-	.string "It's a dream combination if there\n"
-	.string "ever was one!$"
+	.string "ふぇー!\p「{STR_VAR_2}」と\n「{STR_VAR_3}」の くみあわせ!\pゆめの がったいに なっていますねー$"
 
 gTVSecretBaseVisitText06::
-	.string "Wheeew!\p"
-	.string "The placement of this {STR_VAR_2}\n"
-	.string "right here...\p"
-	.string "It has a presence that fills\n"
-	.string "the entire SECRET BASE!$"
+	.string "ふぇー!\pここに 「{STR_VAR_2}」ですか!\nひみつきち ぜんたいに きいていますねー$"
 
 gTVSecretBaseVisitText07::
-	.string "Wheeew!\p"
-	.string "There's nothing in place here.\p"
-	.string "This empty space has an effect on\n"
-	.string "the entire SECRET BASE.$"
+	.string "ふぇー!\pここには なにも おいていません\pいやー この なにもない スペースが\nひみつきち ぜんたいに きいてますねー$"
 
 gTVSecretBaseVisitText08::
-	.string "Oh!\n"
-	.string "Here comes {STR_VAR_1}!\l"
-	.string "Let's challenge the TRAINER!\p"
-	.string "... ... ... ... ... ...\n"
-	.string "... ... ... ... ... ...$"
+	.string "あっ!\n{STR_VAR_1}さんが いらっしゃいます!\lさっそく たいせん してみましょう!\p…… …… …… ……\n…… …… …… ……$"
 
 gTVSecretBaseVisitText09::
-	.string "Sigh...\n"
-	.string "I've got to hand it to {STR_VAR_1}.\p"
-	.string "The TRAINER's POKEMON were truly\n"
-	.string "worthy of the CHAMPION's title.\p"
-	.string "They gave ample proof of {STR_VAR_1}'s\n"
-	.string "toughness as a TRAINER.\p"
-	.string "That the {STR_VAR_2} knew the move\n"
-	.string "{STR_VAR_3}...\p"
-	.string "It shows you what sort of a TRAINER\n"
-	.string "{STR_VAR_1} is.\p"
-	.string "Certainly, it was quite a lesson!$"
+	.string "はぁー!\nさすが {STR_VAR_1}さん です\pチャンピオンと よぶに ふさわしい\nつよさの ポケモン でした\p{STR_VAR_1}さんの ちからづよさが\nとっても でていましたよ\pとくに {STR_VAR_2}に\n「{STR_VAR_3}」 なんて\l{STR_VAR_1}さん らしいですねー\pいやー べんきょう させて いただきました$"
 
 gTVSecretBaseVisitText10::
-	.string "Aiyeeh!\n"
-	.string "I've got to hand it to {STR_VAR_1}.\p"
-	.string "The TRAINER's POKEMON were\n"
-	.string "monstrously tough!\p"
-	.string "They gave ample proof of {STR_VAR_1}'s\n"
-	.string "tenacity as a TRAINER.\p"
-	.string "That the {STR_VAR_2} knew the move\n"
-	.string "{STR_VAR_3}...\p"
-	.string "It shows you what sort of a TRAINER\n"
-	.string "{STR_VAR_1} is.\p"
-	.string "Certainly, it was quite a lesson!$"
+	.string "ひぃー!\nさすが {STR_VAR_1}さん です\pものすごく つよい ポケモン でしたよ\p{STR_VAR_1}さんの がんばりやさんな\nところが でていましたよ\pとくに {STR_VAR_2}に\n「{STR_VAR_3}」 なんて\l{STR_VAR_1}さん らしいですねー\pいやー べんきょう させて いただきました$"
 
 gTVSecretBaseVisitText11::
-	.string "Wheeew!\n"
-	.string "I've got to hand it to {STR_VAR_1}.\p"
-	.string "The TRAINER's POKEMON were clearly\n"
-	.string "raised in a well-balanced manner.\p"
-	.string "They gave ample proof of {STR_VAR_1}'s\n"
-	.string "thoughtfulness as a TRAINER.\p"
-	.string "That the {STR_VAR_2} knew the move\n"
-	.string "{STR_VAR_3}...\p"
-	.string "It shows you what sort of a TRAINER\n"
-	.string "{STR_VAR_1} is.\p"
-	.string "Certainly, it was quite a lesson!$"
+	.string "ふぇー!\nさすが {STR_VAR_1}さん です\pバランスよく\nそだてられた ポケモン でしたよ\p{STR_VAR_1}さんの きくばり じょうずな\nところが でていましたよ\pとくに {STR_VAR_2}に\n「{STR_VAR_3}」 なんて\l{STR_VAR_1}さん らしいですねー\pいやー べんきょう させて いただきました$"
 
 gTVSecretBaseVisitText12::
-	.string "Well, well!\n"
-	.string "I've got to hand it to {STR_VAR_1}.\p"
-	.string "The TRAINER's POKEMON showed\n"
-	.string "great promise for future growth.\p"
-	.string "They represented {STR_VAR_1}'s\n"
-	.string "hopes and dreams.\p"
-	.string "That the {STR_VAR_2} knew the move\n"
-	.string "{STR_VAR_3}...\p"
-	.string "It shows you what sort of a TRAINER\n"
-	.string "{STR_VAR_1} is.\p"
-	.string "Certainly, it was quite a lesson!$"
+	.string "ほぉー!\nさすが {STR_VAR_1}さん です\pしょうらいの せいちょうが\nたのしみな ポケモン でしたよ\p{STR_VAR_1}さんの ゆめと きぼうが\nでていましたよ\pとくに {STR_VAR_2}に\n「{STR_VAR_3}」 なんて\l{STR_VAR_1}さん らしいですねー\pいやー\nべんきょう させて いただきました$"
 
 gTVSecretBaseVisitText13::
-	.string "I must say, what a superb SECRET BASE\n"
-	.string "it was!\p"
-	.string "Viewers, if you have the chance,\n"
-	.string "do visit {STR_VAR_1}'s SECRET BASE.\p"
-	.string "Until next time, I bid you adieu!$"
+	.string "いやー\nすばらしい おへや でしたねー\pみなさんも いちど {STR_VAR_1}さんの\nひみつきちを ごほうもん されてみては\lいかが でしょうか?\pでは また じかい おあいしましょう!\nさようなら!$"
 
 gTVPokemonLotteryWinnerFlashReportText00::
-	.string "It's exciting!\n"
-	.string "It's dramatic!\p"
-	.string "It's the POKEMON LOTTERY\n"
-	.string "WINNER FLASH REPORT!\p"
-	.string "Hello! We're coming at you live from\n"
-	.string "the POKEMON LOTTERY CORNER on\l"
-	.string "the ground floor of the LILYCOVE\l"
-	.string "DEPARTMENT STORE!\p"
-	.string "Like it always happens, another\n"
-	.string "lucky TRAINER appeared today!\p"
-	.string "That TRAINER's name...\n"
-	.string "{STR_VAR_1}!\p"
-	.string "{STR_VAR_1} won the {STR_VAR_2} prize\n"
-	.string "and took home the {STR_VAR_3}!\p"
-	.string "{STR_VAR_1}!\n"
-	.string "Congratulations!\p"
-	.string "Viewers, don't just watch,\n"
-	.string "get in on the action!\p"
-	.string "All of us at the LILYCOVE DEPARTMENT\n"
-	.string "STORE look forward to your next visit!\p"
-	.string "This has been a live broadcast from\n"
-	.string "the LILYCOVE DEPARTMENT STORE,\l"
-	.string "offering you the greatest selection\l"
-	.string "in all HOENN!$"
+	.string "『ドキドキ! ワクワク!\n ポケモンくじ とうせんしゃ そくほう!』\pこんにちは!\nこちらは ミナモデパート 1かい\lポケモンくじ うりば です!\pきょうも ひとりの ラッキートレーナーが\nあらわれました!\pその かたの おなまえは……\l{STR_VAR_1}さん です!\p{STR_VAR_1}さんは\nみごと {STR_VAR_2}とうを あてて\l{STR_VAR_3}を かくとく しました!\p{STR_VAR_1}さん!\nおめでとう ございました!\pテレビの まえの みなさんも ぜひ\nミナモデパートへ ごらいてん ください!\lてんいん いちどう おまち しております!\pいじょう\nホウエン いちの しなぞろえ\lミナモデパート より おおくり しました!$"
 
 gTVThePokemonBattleSeminarText00::
-	.string "THE POKEMON BATTLE SEMINAR!\p"
-	.string "We examine battles to see what\n"
-	.string "lessons we may learn from others.\p"
-	.string "Today's case study is on {STR_VAR_1}'s\n"
-	.string "battle.\p"
-	.string "{STR_VAR_1}'s {STR_VAR_2} was\n"
-	.string "battling one {STR_VAR_3}...$"
+	.string "『ポケモン バトル こうざ!』\pきょうも みなさんと ごいっしょに\nバトルに ついて べんきょう しましょう\pきょうの もんだいは\n{STR_VAR_1}さんの バトルに ついてです\p{STR_VAR_1}さんは {STR_VAR_2}で\n{STR_VAR_3}と たたかったの ですが……$"
 
 gTVThePokemonBattleSeminarText01::
-	.string "And it used the move {STR_VAR_3}\n"
-	.string "on the {STR_VAR_2}...\p"
-	.string "Hmm... {STR_VAR_1}!\n"
-	.string "That's the wrong thing to do!$"
+	.string "{STR_VAR_2}に たいして\n「{STR_VAR_3}」を やってしまいました……\pうーん…… {STR_VAR_1}さん!\nこれは いけませんね……$"
 
 gTVThePokemonBattleSeminarText02::
-	.string "In addition to the doomed move,\n"
-	.string "the TRAINER's {STR_VAR_1} also knew$"
+	.string "{STR_VAR_1}は そのほかに……$"
 
 gTVThePokemonBattleSeminarText03::
-	.string "the moves {STR_VAR_1}, {STR_VAR_2},\n"
-	.string "and {STR_VAR_3}.$"
+	.string "「{STR_VAR_1}」 「{STR_VAR_2}」\n「{STR_VAR_3}」 ……を おぼえていました$"
 
 gTVThePokemonBattleSeminarText04::
-	.string "the moves {STR_VAR_1} and\n"
-	.string "{STR_VAR_2}.$"
+	.string "「{STR_VAR_1}」 「{STR_VAR_2}」\n……を おぼえていました$"
 
 gTVThePokemonBattleSeminarText05::
-	.string "the move {STR_VAR_2}.$"
+	.string "「{STR_VAR_2}」\n……を おぼえていました$"
 
 gTVThePokemonBattleSeminarText06::
-	.string "So, in this situation, what should\n"
-	.string "the TRAINER have used?\p"
-	.string "... ... ... ... ... ...\n"
-	.string "The move {STR_VAR_1}!\p"
-	.string "The move {STR_VAR_1} would have been\n"
-	.string "absolutely better than {STR_VAR_2}.\p"
-	.string "Viewers, I urge you to learn from this\n"
-	.string "case and battle with intelligence!\p"
-	.string "Until next time, farewell!$"
+	.string "この なかで いちばん よいのは\n…………………………………………\p「{STR_VAR_1}」 ですね!\p「{STR_VAR_2}」より\nぜったい 「{STR_VAR_1}」です\pテレビの まえの みなさんも\nよーく かんがえて バトルを しましょう!\pそれでは さようなら!$"
 
 gTVTrainerFanClubText00::
-	.string "All together now!\n"
-	.string "TRAINER FAN CLUB!\p"
-	.string "MC: How's everyone groovin'?\n"
-	.string "Today, we've rounded up the fans of\l"
-	.string "the hyper-popular TRAINER {STR_VAR_1}!\p"
-	.string "FANS: Wrooooooaaaaah!\p"
-	.string "FANS: {STR_VAR_1}!\p"
-	.string "MC: Everyone!\n"
-	.string "How do you like {STR_VAR_1}?!\p"
-	.string "FANS: We love {STR_VAR_1}!\p"
-	.string "MC: What do you love about\n"
-	.string "{STR_VAR_1}?!$"
+	.string "せーの!\n『トレーナー だいすき クラブ!!』\pしかい『みんなー げんきかーい!?\nきょうは いま だいにんきの トレーナー\l{STR_VAR_1}さんの ファンに\lあつまって もらったよ!\pファン『ワアアアアアアアアアーーー!\pファン『{STR_VAR_1}さまーーーー!\pしかい『みんなー!\n{STR_VAR_1}さんの ことは すきかいー?\pファン『だいすきー!!\pしかい『どんな ところがー?$"
 
 gTVTrainerFanClubText01::
-	.string "FANS: Their cool way of throwing\n"
-	.string "POKe BALLS!$"
+	.string "ファン『モンスターボールを なげる しぐさが\nかっこいい ところ!!$"
 
 gTVTrainerFanClubText02::
-	.string "FANS: Their adorable way of running!$"
+	.string "ファン『はしる すがたが\nかわいい ところ!!$"
 
 gTVTrainerFanClubText03::
-	.string "FANS: How the TRAINER turns tough\n"
-	.string "when the going gets tough!$"
+	.string "ファン『ポケモンバトルで\nここ いちばんに つよい ところ!!$"
 
 gTVTrainerFanClubText04::
-	.string "FANS: The TRAINER's knowledge of\n"
-	.string "POKEMON!$"
+	.string "ファン『ポケモンの ことに ついて\nくわしい ところ!!$"
 
 gTVTrainerFanClubText05::
-	.string "FANS: The TRAINER's kindness toward\n"
-	.string "all POKEMON!$"
+	.string "ファン『ポケモンに たいして\nいつも やさしい ところ!!$"
 
 gTVTrainerFanClubText06::
-	.string "FANS: The TRAINER's amazing\n"
-	.string "BIKE-riding techniques!$"
+	.string "ファン『じてんしゃを あやつる\nテクニックが すごい ところ!!$"
 
 gTVTrainerFanClubText07::
-	.string "FANS: The TRAINER's impressive\n"
-	.string "item-buying style!$"
+	.string "ファン『アイテムの かいかたが\nごうかいな ところ!!$"
 
 gTVTrainerFanClubText08::
-	.string "FANS: The TRAINER's charming way\n"
-	.string "of nicknaming POKEMON!$"
+	.string "ファン『ポケモンに つける ニックネームが\nおちゃめな ところ!!$"
 
 gTVTrainerFanClubText09::
-	.string "FANS: The TRAINER's nifty style of\n"
-	.string "decorating a SECRET BASE!$"
+	.string "ファン『ひみつきちの センスが\nいい ところ!!$"
 
 gTVTrainerFanClubText10::
-	.string "FANS: The TRAINER's bold ways of\n"
-	.string "using TMs!$"
+	.string "ファン『わざマシンの つかい かたが\nだいたんな ところ!!$"
 
 gTVTrainerFanClubText11::
-	.string "MC: As you've just seen, {STR_VAR_1}\n"
-	.string "is hot! Like, too hot to touch, yow!\p"
-	.string "Among {STR_VAR_1}'s FANS\n"
-	.string "there's a special slogan!\p"
-	.string "MC: When I say {STR_VAR_1},\n"
-	.string "you say...\p"
-	.string "FANS: {STR_VAR_2}!\p"
-	.string "FANS: {STR_VAR_3}!\p"
-	.string "FANS: {STR_VAR_2}!\p"
-	.string "FANS: {STR_VAR_3}!\p"
-	.string "MC: That's right, when someone says,\n"
-	.string "{STR_VAR_1}...\p"
-	.string "Come back with, {STR_VAR_2}\n"
-	.string "{STR_VAR_3}!\p"
-	.string "That has such a unique ring to it!\n"
-	.string "I can see why people become FANS\l"
-	.string "of {STR_VAR_1}!\p"
-	.string "Okay, you, in front of the TV, join us!\n"
-	.string "All together now!\p"
-	.string "MC: When I say {STR_VAR_1},\n"
-	.string "you say...\p"
-	.string "FANS: {STR_VAR_2}!\p"
-	.string "FANS: {STR_VAR_3}!\p"
-	.string "FANS: {STR_VAR_2}!\p"
-	.string "FANS: {STR_VAR_3}!\p"
-	.string "MC: Thanks for joining us, all you\n"
-	.string "wild FANS of {STR_VAR_1}!\l"
-	.string "That's the show! See you again!\p"
-	.string "MC: When I say {STR_VAR_1},\n"
-	.string "you say...\p"
-	.string "FANS: {STR_VAR_2}!\p"
-	.string "FANS: {STR_VAR_3}!$"
+	.string "しかい『そんな ホットな\n{STR_VAR_1}さん ファンの あいだには\lとくべつな あいことばが あるんだよー!\pしかい『{STR_VAR_1} といえば……\pしかい『{STR_VAR_2}!\pファン『{STR_VAR_3}!\pしかい『{STR_VAR_2}!\pファン『{STR_VAR_3}!\pしかい『{STR_VAR_1} といえば……\n{STR_VAR_2} {STR_VAR_3}\lうーん! いい ひびきだねー!\p{STR_VAR_1}さんの ファンに\nなっちゃうのも わかる きが するよー!\pよーし! テレビの まえの みんなも\nいっしょに いってみよー!!\pしかい『{STR_VAR_1} といえば……\pしかい『{STR_VAR_2}!\pファン『{STR_VAR_3}!\pしかい『{STR_VAR_2}!\pファン『{STR_VAR_3}!\pしかい『{STR_VAR_1}さん ファンの\nみんなー ありがとーーー!!\lそれじゃー またねー!!\pしかい『{STR_VAR_1} といえば……\pしかい『{STR_VAR_2}!\pファン『{STR_VAR_3}!$"
 
 TVSpotTheCuties_Text_Intro::
-	.string "SPOT THE CUTIES!\n"
-	.string "POKEMON IN RIBBONS!\p"
-	.string "Hello, my sweet viewers!\p"
-	.string "I just know you'll agree, but a POKEMON\n"
-	.string "wearing RIBBONS is simply divine!\p"
-	.string "Today, I want to share with you\n"
-	.string "a lovely POKEMON I spotted while\l"
-	.string "out on a stroll in town.\p"
-	.string "Today's featured pretty POKEMON\n"
-	.string "is {STR_VAR_1}'s {STR_VAR_2}.$"
+	.string "『ステキに はっけん!\n リボンを つけた ポケモンちゃん!!』\p……はぁー\pポケモンちゃんに リボンって\nほんと ステキ ざますねー\pきょうも まちで みかけた\nステキな ポケモンちゃんを\lみなさまに ごしょうかい するざます\pきょうの ポケモンちゃんは\n{STR_VAR_1}さんの {STR_VAR_2} ざます$"
 
 TVSpotTheCuties_Text_RibbonsLow::
-	.string "The number of RIBBONS that\n"
-	.string "{STR_VAR_2} wears is {STR_VAR_3}.\p"
-	.string "It says a lot about how much\n"
-	.string "{STR_VAR_1} adores the POKEMON.$"
+	.string "{STR_VAR_2}は なんと!\nリボンを {STR_VAR_3}こ つけている ざますよ\p{STR_VAR_1}さんの あいを\nかんじる ざますねー$"
 
 TVSpotTheCuties_Text_RibbonsMid::
-	.string "{STR_VAR_2} wears an amazing\n"
-	.string "{STR_VAR_3} RIBBONS!\p"
-	.string "It speaks volumes about {STR_VAR_1}'s\n"
-	.string "commitment to the POKEMON!$"
+	.string "{STR_VAR_2}は ビックリ ざます!\nリボンを {STR_VAR_3}こも つけている ざますよ\p{STR_VAR_1}さんの しゅうねんを\nかんじる ざますねー$"
 
 TVSpotTheCuties_Text_RibbonsHigh::
-	.string "{STR_VAR_2} wears an incredible\n"
-	.string "{STR_VAR_3} RIBBONS!\p"
-	.string "It shows you {STR_VAR_1}'s total\n"
-	.string "dedication as a collector!$"
+	.string "{STR_VAR_2}は すごい ざます!\nリボンを {STR_VAR_3}こも つけている ざますよ\p{STR_VAR_1}さんの コレクターだましいを\nかんじる ざますねー$"
 
 TVSpotTheCuties_Text_RibbonIntro::
-	.string "Let us take a closer look at the many\n"
-	.string "RIBBONS worn by {STR_VAR_2}.$"
+	.string "さて {STR_VAR_2}に ついている\nたくさんの リボン ざますが……$"
 
 TVSpotTheCuties_Text_RibbonChampion::
-	.string "The CHAMPION RIBBON is especially\n"
-	.string "fetching.\p"
-	.string "{STR_VAR_2} received it upon entering\n"
-	.string "the HALL OF FAME.\p"
-	.string "It verily draws out the bravery\n"
-	.string "of {STR_VAR_2}.\p"
-	.string "{STR_VAR_2} and the CHAMP RIBBON!\n"
-	.string "The combination is super effective!$"
+	.string "とくに でんどういりの きねんで もらった\nチャンプリボンが おにあい ざますね\p{STR_VAR_2}の ゆうかんさを\nとっても ひきたたせている ざますよー\p{STR_VAR_2}に チャンプリボン!\nこうかは ばつぐん ざます!$"
 
 TVSpotTheCuties_Text_RibbonCool::
-	.string "The COOL RIBBON is especially\n"
-	.string "fetching.\p"
-	.string "{STR_VAR_2} received it for winning\n"
-	.string "a COOL CONTEST.\p"
-	.string "It verily draws out the coolness\n"
-	.string "of {STR_VAR_2}.\p"
-	.string "{STR_VAR_2} and the COOL RIBBON!\n"
-	.string "The combination is super effective!$"
+	.string "とくに かっこよさ コンテストで もらった\nクールリボンが おにあい ざますね\p{STR_VAR_2}の かっこよさを\nとっても ひきたたせている ざますよー\p{STR_VAR_2}に クールリボン!\nこうかは ばつぐん ざます!$"
 
 TVSpotTheCuties_Text_RibbonBeauty::
-	.string "The BEAUTY RIBBON is especially\n"
-	.string "fetching.\p"
-	.string "{STR_VAR_2} received it for winning\n"
-	.string "a BEAUTY CONTEST.\p"
-	.string "It verily draws out the beauty\n"
-	.string "of {STR_VAR_2}.\p"
-	.string "{STR_VAR_2} and the BEAUTY RIBBON!\n"
-	.string "The combination is super effective!$"
+	.string "とくに うつくしさ コンテストで もらった\nビューティリボンが おにあい ざますね\p{STR_VAR_2}の うつくしさを\nとっても ひきたたせている ざますよー\p{STR_VAR_2}に ビューティリボン!\nこうかは ばつぐん ざます!$"
 
 TVSpotTheCuties_Text_RibbonCute::
-	.string "The CUTE RIBBON is especially\n"
-	.string "fetching.\p"
-	.string "{STR_VAR_2} received it for winning\n"
-	.string "a CUTE CONTEST.\p"
-	.string "It verily draws out the cuteness\n"
-	.string "of {STR_VAR_2}.\p"
-	.string "{STR_VAR_2} and the CUTE RIBBON!\n"
-	.string "The combination is super effective!$"
+	.string "とくに かわいさ コンテストで もらった\nキュートリボンが おにあい ざますね\p{STR_VAR_2}の かわいさを\nとっても ひきたたせている ざますよー\p{STR_VAR_2}に キュートリボン!\nこうかは ばつぐん ざます!$"
 
 TVSpotTheCuties_Text_RibbonSmart::
-	.string "The SMART RIBBON is especially\n"
-	.string "fetching.\p"
-	.string "{STR_VAR_2} received it for winning\n"
-	.string "a SMART CONTEST.\p"
-	.string "It verily draws out the smartness\n"
-	.string "of {STR_VAR_2}.\p"
-	.string "{STR_VAR_2} and the SMART RIBBON!\n"
-	.string "The combination is super effective!$"
+	.string "とくに かしこさ コンテストで もらった\nジーニアスリボンが おにあい ざますね\p{STR_VAR_2}の かしこさを\nとっても ひきたたせている ざますよー\p{STR_VAR_2}に ジーニアスリボン!\nこうかは ばつぐん ざます!$"
 
 TVSpotTheCuties_Text_RibbonTough::
-	.string "The TOUGH RIBBON is especially\n"
-	.string "fetching.\p"
-	.string "{STR_VAR_2} received it for winning\n"
-	.string "a TOUGH CONTEST.\p"
-	.string "It verily draws out the toughness\n"
-	.string "of {STR_VAR_2}.\p"
-	.string "{STR_VAR_2} and the TOUGH RIBBON!\n"
-	.string "The combination is super effective!$"
+	.string "とくに たくましさ コンテストで もらった\nパワフルリボンが おにあい ざますね\p{STR_VAR_2}の たくましさを\nとっても ひきたたせている ざますよー\p{STR_VAR_2}に パワフルリボン!\nこうかは ばつぐん ざます!$"
 
 TVSpotTheCuties_Text_RibbonWinning::
-	.string "The WINNING RIBBON is especially\n"
-	.string "fetching.\p"
-	.string "{STR_VAR_2} received it for its feats\n"
-	.string "at the BATTLE TOWER.\p"
-	.string "It verily draws out the mightiness\n"
-	.string "of {STR_VAR_2}.\p"
-	.string "{STR_VAR_2} and the WINNING RIBBON!\n"
-	.string "The combination is super effective!$"
+	.string "とくに バトルタワーで もらった\nウイニングリボンが おにあい ざますね\p{STR_VAR_2}の つよさを\nとっても ひきたたせている ざますよー\p{STR_VAR_2}に ウイニングリボン!\nこうかは ばつぐん ざます!$"
 
 TVSpotTheCuties_Text_RibbonVictory::
-	.string "The VICTORY RIBBON is especially\n"
-	.string "fetching.\p"
-	.string "{STR_VAR_2} received it for its feats\n"
-	.string "at the BATTLE TOWER.\p"
-	.string "It verily draws out the incredible\n"
-	.string "mightiness of {STR_VAR_2}.\p"
-	.string "{STR_VAR_2} and the VICTORY RIBBON!\n"
-	.string "The combination is super effective!$"
+	.string "とくに バトルタワーで もらった\nビクトリーリボンが おにあい ざますね\p{STR_VAR_2}の ものすごい つよさを\nとっても ひきたたせている ざますよー\p{STR_VAR_2}に ビクトリーリボン!\nこうかは ばつぐん ざます!$"
 
 TVSpotTheCuties_Text_RibbonArtist::
-	.string "The ARTIST RIBBON is especially\n"
-	.string "fetching.\p"
-	.string "{STR_VAR_2} received it for being\n"
-	.string "the model for an artist.\p"
-	.string "It verily draws out the pop-star charm\n"
-	.string "of {STR_VAR_2}.\p"
-	.string "{STR_VAR_2} and the ARTIST RIBBON!\n"
-	.string "The combination is super effective!$"
+	.string "とくに えかきさん から もらった\nプロマイドリボンが おにあい ざますね\p{STR_VAR_2}の アイドルらしさを\nとっても ひきたたせている ざますよー\p{STR_VAR_2}に プロマイドリボン!\nこうかは ばつぐん ざます!$"
 
 TVSpotTheCuties_Text_RibbonEffort::
-	.string "The Hard Worker RIBBON is\n"
-	.string "especially fetching.\p"
-	.string "{STR_VAR_2} received it for being\n"
-	.string "an especially dedicated worker.\p"
-	.string "It verily draws out the determination\n"
-	.string "of {STR_VAR_2}.\p"
-	.string "{STR_VAR_2} and the Hard Worker RIBBON!\n"
-	.string "The combination is super effective!$"
+	.string "とくに がんばりやで もらった\nがんばリボンが おにあい ざますね\p{STR_VAR_2}の がんばりぶりを\nとっても ひきたたせている ざますよー\p{STR_VAR_2}に がんばリボン!\nこうかは ばつぐん ざます!$"
 
 TVSpotTheCuties_Text_Outro::
-	.string "...Sigh...\p"
-	.string "RIBBONS and POKEMON...\n"
-	.string "They go so wonderfully together!\p"
-	.string "Before I swoon,\n"
-	.string "I bid you all farewell!$"
+	.string "……はぁー\pポケモンに リボンって……\nホントに いい ざますね!\pウットリ したところで\nさよなら ざますー!$"
 
 gTVPokemonNewsBattleFrontierText00::
-	.string "Greetings!\n"
-	.string "It's time for POKEMON NEWS.\p"
-	.string "We've got some uplifting news from\n"
-	.string "the BATTLE FRONTIER.$"
+	.string "こんにちは!\n『ポケモン ニュース』の じかんです\pバトルフロンティアから\nうれしい ニュースが はいって きました!$"
 
 gTVPokemonNewsBattleFrontierText01::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-win-streak record while on\l"
-	.string "the BATTLE TOWER's SINGLE BATTLE\l"
-	.string "ROOM challenge.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルタワー シングル バトルルームに\nちょうせんした {STR_VAR_1}さんが\l{STR_VAR_2} れんしょうで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText02::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-win-streak record while on\l"
-	.string "the BATTLE TOWER's DOUBLE BATTLE\l"
-	.string "ROOM challenge.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルタワー ダブル バトルルームに\nちょうせんした {STR_VAR_1}さんが\l{STR_VAR_2} れんしょうで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText03::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-win-streak record while on\l"
-	.string "the BATTLE TOWER's MULTI BATTLE\l"
-	.string "ROOM challenge.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルタワー マルチ バトルルームに\nちょうせんした {STR_VAR_1}さんが\l{STR_VAR_2} れんしょうで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText04::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-win-streak record while on\l"
-	.string "the BATTLE TOWER's LINK MULTI BATTLE\l"
-	.string "ROOM challenge.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルタワー\nつうしん マルチ バトルルームに\lちょうせんした {STR_VAR_1}さんが\l{STR_VAR_2} れんしょうで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText05::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-championship-streak record\l"
-	.string "competing in the BATTLE DOME's\l"
-	.string "SINGLE BATTLE Tournaments.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルドーム\nシングル バトルトーナメントに\lちょうせんした {STR_VAR_1}さんが\l{STR_VAR_2} れんぱで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText06::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-championship-streak record\l"
-	.string "competing in the BATTLE DOME's\l"
-	.string "DOUBLE BATTLE Tournaments.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルドーム\nダブル バトルトーナメントに\lちょうせんした {STR_VAR_1}さんが\l{STR_VAR_2} れんぱで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText07::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-win-streak record while on\l"
-	.string "the BATTLE FACTORY's Battle\l"
-	.string "Swap Single challenge.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルファクトリー\nバトルトレード シングルに\lちょうせんした {STR_VAR_1}さんが\l{STR_VAR_2} れんしょうで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText08::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-win-streak record while on\l"
-	.string "the BATTLE FACTORY's Battle\l"
-	.string "Swap Double challenge.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルファクトリー\nバトルトレード ダブルに\lちょうせんした {STR_VAR_1}さんが\l{STR_VAR_2} れんしょうで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText09::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "record of clearing {STR_VAR_2} rooms\l"
-	.string "while on the BATTLE PIKE's Battle\l"
-	.string "Choice challenge.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルチューブで\nバトルゲームに ちょうせんした\l{STR_VAR_1}さんが\l{STR_VAR_2} へや とっぱで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText10::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-win-streak record while\l"
-	.string "competing in the BATTLE ARENA's\l"
-	.string "Set KO Tournaments.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルアリーナで\nかちぬきチームバトルに ちょうせんした\l{STR_VAR_1}さんが\l{STR_VAR_2} にんぬきで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText11::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-win-streak record while on\l"
-	.string "the BATTLE PALACE's SINGLE BATTLE\l"
-	.string "HALL challenge.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルパレス\nシングル バトルホールに\lちょうせんした {STR_VAR_1}さんが\l{STR_VAR_2} れんしょうで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText12::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "{STR_VAR_2}-win-streak record while on\l"
-	.string "the BATTLE PALACE's DOUBLE BATTLE\l"
-	.string "HALL challenge.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルパレス\nダブル バトルホールに\lちょうせんした {STR_VAR_1}さんが\l{STR_VAR_2} れんしょうで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText13::
-	.string "The TRAINER {STR_VAR_1} set a new\n"
-	.string "record of clearing {STR_VAR_2} floors\l"
-	.string "while on the BATTLE PYRAMID's\l"
-	.string "Battle Quest challenge.\p"
-	.string "Here's to {STR_VAR_1}!$"
+	.string "バトルピラミッドで\nバトルアドベンチャーに ちょうせんした\l{STR_VAR_1}さんが\l{STR_VAR_2} だん せいはで\lきろくを こうしん しました!\p……{STR_VAR_1}さん!$"
 
 gTVPokemonNewsBattleFrontierText14::
-	.string "And to the three POKEMON, {STR_VAR_1},\n"
-	.string "{STR_VAR_2}, and {STR_VAR_3}!\p"
-	.string "Congratulations for your\n"
-	.string "record-breaking performance!$"
+	.string "{STR_VAR_1}と {STR_VAR_2}と\n{STR_VAR_3}の 3ひきの ポケモンたち!\pきろく こうしん\nおめでとう ございました!!$"
 
 gTVPokemonNewsBattleFrontierText15::
-	.string "And to the two POKEMON, {STR_VAR_1}\n"
-	.string "and {STR_VAR_2}!\p"
-	.string "Congratulations for your\n"
-	.string "record-breaking performance!$"
+	.string "{STR_VAR_1}と {STR_VAR_2}の\n2ひきの ポケモンたち!\pきろく こうしん\nおめでとう ございました!!$"
 
 gTVPokemonNewsBattleFrontierText16::
-	.string "And to the four POKEMON: {STR_VAR_1}!\p"
-	.string "{STR_VAR_2}!\p"
-	.string "{STR_VAR_3}!$"
+	.string "{STR_VAR_1}!\p{STR_VAR_2}!\p{STR_VAR_3}!$"
 
 gTVPokemonNewsBattleFrontierText17::
-	.string "And {STR_VAR_1}!\p"
-	.string "Congratulations for your\n"
-	.string "record-breaking performance!$"
+	.string "そして {STR_VAR_1}の\n4ひきの ポケモンたち!\pきろく こうしん\nおめでとう ございました!!$"
 
 gTVPokemonNewsBattleFrontierText18::
-	.string "Let's hope for more record-setting\n"
-	.string "feats from {STR_VAR_1} and the loyal\l"
-	.string "POKEMON!\p"
-	.string "That's the news on POKEMON NEWS!$"
+	.string "{STR_VAR_1}さんと ポケモンたちの\nつぎの チャレンジに きたい しましょう!\pいじょう\n『ポケモン ニュース』 でした!$"
 
 gTVWhatsNo1InHoennTodayText00::
-	.string "WHAT'S NO. 1 IN HOENN TODAY?\n"
-	.string "Yes, it's that time again!\p"
-	.string "Hello, viewers! Are you giving your\n"
-	.string "best at whatever you do?\p"
-	.string "Let's have a look at the TRAINER\n"
-	.string "who did the very best today!\p"
-	.string "Today's no. 1 TRAINER is none other\n"
-	.string "than {STR_VAR_1}!$"
+	.string "『ホウエン きょうの\n なんでも ナンバー1!!』\pテレビの まえの みなさん\nがんばってますかー?\pきょうも いちにちで いちばん がんばった\nトレーナーを しょうかい しますよ!\p……さあ\nきょうの ナンバー1 トレーナーは……\l{STR_VAR_1}さんです!!$"
 
 gTVWhatsNo1InHoennTodayText01::
-	.string "In one day, {STR_VAR_1} spun the SLOTS\n"
-	.string "at the GAME CORNER {STR_VAR_2} times.\p"
-	.string "While playing, {STR_VAR_1} was heard\n"
-	.string "murmuring, For me, the reels don't\l"
-	.string "even move...\l"
-	.string "Isn't that interesting?$"
+	.string "{STR_VAR_1}さんは ゲームコーナーの\nスロットを いちにちで\l{STR_VAR_2} かい まわしました!\p{STR_VAR_1}さんは あそんで いるときに\n「スロットが とまって みえる……!」と\lブツブツ ぶきみに\lつぶやいていた そうですよ!$"
 
 gTVWhatsNo1InHoennTodayText02::
-	.string "In one day, {STR_VAR_1} played\n"
-	.string "the ROULETTE game at the GAME\l"
-	.string "CORNER {STR_VAR_2} times.\p"
-	.string "While playing, {STR_VAR_1} shouted,\n"
-	.string "Let the balls decide!\p"
-	.string "The TRAINER's eyes were focused and\n"
-	.string "the face showed concentration.$"
+	.string "{STR_VAR_1}さんは ゲームコーナーの\nルーレットを いちにちで\l{STR_VAR_2} かい まわしました!\p{STR_VAR_1}さんは あそんで いるとき\n「ボールの うごきが よめた……!」と\lめを まっかにして\lそれは すごい かおで\lさけんでいた そうですよ!$"
 
 gTVWhatsNo1InHoennTodayText03::
-	.string "In one day, {STR_VAR_1} battled\n"
-	.string "wild POKEMON {STR_VAR_2} times!\p"
-	.string "Apparently, {STR_VAR_1}'s POKEMON\n"
-	.string "have grown incomparably stronger.\p"
-	.string "They appear eager to battle anywhere,\n"
-	.string "anytime, and anyhow!$"
+	.string "{STR_VAR_1}さんは やせい ポケモンと\nいちにちで {STR_VAR_2} かい たたかいました!\p{STR_VAR_1}さんの ポケモンたちは\nいぜんと くらべものに ならないほど\lつよくなった らしく……\pだれかと ポケモンしょうぶが したくて\nたまらない そうですよ!$"
 
 gTVWhatsNo1InHoennTodayText04::
-	.string "In just one day, {STR_VAR_1} spun\n"
-	.string "the BERRY BLENDER {STR_VAR_2} times!\p"
-	.string "Toward the end, even {STR_VAR_1}\n"
-	.string "seemed to get dizzy.\p"
-	.string "The TRAINER appeared to totter\n"
-	.string "around like a SPINDA!$"
+	.string "{STR_VAR_1}さんは きのみブレンダーを\nいちにちで {STR_VAR_2} かい まわしました!\pさすがに さいごの ほうでは\n{STR_VAR_1}さんの めも\lくるくる まわってしまい\lまるで パッチールの ように\lなってしまった そうですよ!$"
 
 gTVWhatsNo1InHoennTodayText05::
-	.string "In just one day, {STR_VAR_1} planted\n"
-	.string "{STR_VAR_2} BERRIES!\p"
-	.string "As a result, {STR_VAR_1}'s clothes\n"
-	.string "became filthy with dirt.\p"
-	.string "Where the TRAINER planted, countless\n"
-	.string "flowers have burst into bloom.\p"
-	.string "The flowers are said to soothe\n"
-	.string "the emotions of people.$"
+	.string "{STR_VAR_1}さんは きのみを\nいちにちで {STR_VAR_2} こ うえました!\p{STR_VAR_1}さんの\nふくは まっくろに なりましたが……\pきのみを うえた ところには\nきれいな はなが たくさん さきほこり\lみる ひとの こころを\lなごませている そうですよ!$"
 
 gTVWhatsNo1InHoennTodayText06::
-	.string "In just one day, {STR_VAR_1} picked\n"
-	.string "{STR_VAR_2} BERRIES!\p"
-	.string "{STR_VAR_1}'s BAG became so filled\n"
-	.string "with BERRIES, the TRAINER had trouble\l"
-	.string "walking afterward!$"
+	.string "{STR_VAR_1}さんは きのみを いちにちで\n{STR_VAR_2} こ とりました\p{STR_VAR_1}さんの バックは\nきのみで いっぱいに なり\lあるくのも たいへんだった そうですよ!$"
 
 gTVWhatsNo1InHoennTodayText07::
-	.string "In just one day, {STR_VAR_1} obtained\n"
-	.string "{STR_VAR_2} Battle Points!\p"
-	.string "{STR_VAR_1} was later seen wrestling\n"
-	.string "with the choice of exchanging\l"
-	.string "the Battle Points for a cool item or\l"
-	.string "a nifty interior decoration.\p"
-	.string "The TRAINER reportedly was grinning\n"
-	.string "while mulling options.$"
+	.string "{STR_VAR_1}さんは いちにちで\nバトルポイントを\l{STR_VAR_2} BP ためました!\p{STR_VAR_1}さんは \nたまった バトルポイントで\lすごい グッズを もらうべきか……\lすごい アイテムを もらうべきか……と\lニタニタ しながら\lずっと なやんでいた そうですよ!$"
 
 gTVWhatsNo1InHoennTodayText08::
-	.string "Well, isn't that something!\p"
-	.string "{STR_VAR_1}!\n"
-	.string "You're today's no. 1 TRAINER!\p"
-	.string "Viewers, take heart from {STR_VAR_1}!\n"
-	.string "You, too, can be no. 1 every day!$"
+	.string "いやー すごい ですね!\p{STR_VAR_1}さん!\nあなたが きょうの ナンバー1です!!\pテレビの まえの みなさんも\n{STR_VAR_1}さんに まけずに\lいちにち がんばりましょうね!$"
 
 TVSecretBaseSecrets_Text_Intro::
-	.string "SECRET BASE SECRETS!\p"
-	.string "What do TRAINERS do in the secrecy\n"
-	.string "of SECRET BASES?\p"
-	.string "Today, we investigate {STR_VAR_1}'s\n"
-	.string "SECRET BASE.\p"
-	.string "Oh? It looks like {STR_VAR_2} has come\n"
-	.string "for a visit.\p"
-	.string "Let's have a peek!\p"
-	.string "What will {STR_VAR_2} do?$"
+	.string "『ひみつきちの ヒミツー!』\pひみつきちで トレーナーは いったい\nどんな こうどうを とる のでしょうか?\pきょうは\n{STR_VAR_1}さんの ひみつきちです\p……さあ {STR_VAR_2}さんが\nあそびに いらした ようですね!\pさっそく のぞいてみましょう!\pまず {STR_VAR_2}さんは……$"
 
 TVSecretBaseSecrets_Text_WhatWillPlayerDoNext1::
-	.string "What will {STR_VAR_2} do next?$"
+	.string "{STR_VAR_2}さんは つぎに……$"
 
 TVSecretBaseSecrets_Text_WhatWillPlayerDoNext2::
-	.string "And now, what will {STR_VAR_2} do?$"
+	.string "この あと\n{STR_VAR_2}さんは……$"
 
 TVSecretBaseSecrets_Text_TookXStepsBeforeLeaving::
-	.string "In the end, {STR_VAR_2} took {STR_VAR_3} steps\n"
-	.string "in {STR_VAR_1}'s SECRET BASE before\l"
-	.string "leaving.$"
+	.string "……と いうような かんじで\n{STR_VAR_2}さんは\l{STR_VAR_1}さんの きちを\l{STR_VAR_3}ほ あるいて かえりました$"
 
 TVSecretBaseSecrets_Text_BaseFailedToInterestPlayer::
-	.string "Hmm...\p"
-	.string "It appears as if {STR_VAR_1}'s SECRET\n"
-	.string "BASE failed to interest {STR_VAR_2}...$"
+	.string "……うーん\pどうやら {STR_VAR_2}さんは\n{STR_VAR_1}さんの ひみつきちに\lきょうみが わかなかった ようですね……$"
 
 TVSecretBaseSecrets_Text_PlayerEnjoyedBase::
-	.string "{STR_VAR_2} appears to have enjoyed\n"
-	.string "{STR_VAR_1}'s SECRET BASE thoroughly.$"
+	.string "{STR_VAR_2}さんは\n{STR_VAR_1}さんの ひみつきちを\lとっても たのしんだ ようですね$"
 
 TVSecretBaseSecrets_Text_PlayerHugeFanOfBase::
-	.string "{STR_VAR_2} appears to have become\n"
-	.string "a huge fan of {STR_VAR_1}'s\l"
-	.string "SECRET BASE.$"
+	.string "{STR_VAR_2}さんは\n{STR_VAR_1}さんの ひみつきちマニアに\lなった ようですね$"
 
 TVSecretBaseSecrets_Text_Outro::
-	.string "Viewers may want to check out\n"
-	.string "{STR_VAR_1}'s SECRET BASE, too.\p"
-	.string "Tune in next time as we visit another\n"
-	.string "SECRET BASE! Thanks for joining us!$"
+	.string "テレビの まえの みなさんも\n{STR_VAR_1}さんの ひみつきちを\lたずねて みては いかがでしょうか?\pそれでは また だれかの ひみつきちで\nおあいしましょう! さようなら!$"
 
 TVSecretBaseSecrets_Text_StoppedMoving1::
-	.string "The visitor has stopped!\p"
-	.string "The visitor isn't moving at all!\p"
-	.string "Was {STR_VAR_1}'s SECRET BASE\n"
-	.string "that unimpressive?$"
+	.string "……たちどまって しまいました!\pぜんぜん うごきません!\p{STR_VAR_1}さんの ひみつきちが\nきに いらなかった のでしょうか?$"
 
 TVSecretBaseSecrets_Text_StoppedMoving2::
-	.string "The visitor has stopped!\p"
-	.string "The visitor isn't moving at all!\p"
-	.string "Is it fatigue?\n"
-	.string "Has the visitor grown weary?$"
+	.string "……たちどまって しまいました!\pぜんぜん うごきません!\p……つかれちゃった のでしょうか?$"
 
 TVSecretBaseSecrets_Text_UsedChair::
-	.string "The visitor sat down on a chair!\n"
-	.string "The visitor is seated!\p"
-	.string "Look at that look of delight!\p"
-	.string "That chair must be very comfortable\n"
-	.string "to get that response!$"
+	.string "いすに すわりましたー!\pとっても うれしそうです\pすわりごこちが\nよかった のでしょうか?$"
 
 TVSecretBaseSecrets_Text_UsedBalloon::
-	.string "The visitor charged at a balloon!\p"
-	.string "It burst!\n"
-	.string "Oh, my goodness, it popped!\p"
-	.string "The visitor appears startled by\n"
-	.string "the sudden noise!$"
+	.string "ふうせんに とつげきだー!\pわっちゃいました!\pちょっと おとに\nビックリ しています$"
 
 TVSecretBaseSecrets_Text_UsedTent::
-	.string "The visitor entered a TENT!\p"
-	.string "The visitor is running around!\p"
-	.string "Oh, my, the visitor is frolicking!\p"
-	.string "The visitor appears surprised by\n"
-	.string "the TENT's size!$"
+	.string "テントに はいったー!\pはしりまわって います!\pあばれまわって います!\pテントの おおきさに\nびっくり しています!!$"
 
 TVSecretBaseSecrets_Text_UsedPlant::
-	.string "The visitor is examining\n"
-	.string "a potted plant!\p"
-	.string "The visitor has surprisingly\n"
-	.string "mature taste!$"
+	.string "はちうえを かんさつ しています!\pいがいに アダルトな しゅみを\nもっていますね……$"
 
 TVSecretBaseSecrets_Text_UsedGoldShield::
-	.string "The visitor is examining\n"
-	.string "a GOLD SHIELD!\p"
-	.string "The visitor's eyes appear to be\n"
-	.string "lit up with wonder!$"
+	.string "きんのたてを みています!\pキラキラと めを\nかがやかせて いますね$"
 
 TVSecretBaseSecrets_Text_UsedSilverShield::
-	.string "The visitor is examining\n"
-	.string "a SILVER SHIELD!\p"
-	.string "The visitor appears to be wide-eyed!$"
+	.string "ぎんのたてを みています!\pめを まるーく していますね$"
 
 TVSecretBaseSecrets_Text_UsedGlassOrnament::
-	.string "The visitor is examining\n"
-	.string "a GLASS ORNAMENT!\p"
-	.string "Oh, no!\p"
-	.string "The visitor is touching it!\p"
-	.string "It's getting covered with\n"
-	.string "fingerprints...$"
+	.string "ガラスのオブジェを みています……\pあっ!\pさわっちゃいました……\pしもんを ペタペタ つけています$"
 
 TVSecretBaseSecrets_Text_UsedTV::
-	.string "The visitor is watching television!\p"
-	.string "Looks like we have a big fan of TV!$"
+	.string "テレビを みています!\pかなりの テレビっこ みたいですねー$"
 
 TVSecretBaseSecrets_Text_UsedMudBall::
-	.string "The visitor stomped on a MUD BALL!\p"
-	.string "The visitor looks delighted!$"
+	.string "どろだんごを ふみつけましたー!\pとっても うれしそうです$"
 
 TVSecretBaseSecrets_Text_UsedBag::
-	.string "...Oh?\p"
-	.string "The visitor is reaching for their own\n"
-	.string "BAG and rummaging about in it!\p"
-	.string "The visitor pulled out\n"
-	.string "one {STR_VAR_2}!\p"
-	.string "Look at the visitor smile while\n"
-	.string "holding up the {STR_VAR_2}!\p"
-	.string "It's like a TV commercial!$"
+	.string "……おや?\pとつぜん バッグの なかみを\nガサガサと いじりだしましたよ!\pそして {STR_VAR_2}を\nとりだしたー!\p{STR_VAR_2}を もって\nスマイル! スマイル!!\pテレビの コマーシャル みたいだー!$"
 
 TVSecretBaseSecrets_Text_UsedCushion::
-	.string "The visitor grabs a cushion and...$"
+	.string "クッションを つかんで……$"
 
 TVSecretBaseSecrets_Text_HitCushion::
-	.string "...begins hitting it!\p"
-	.string "Is the visitor under a lot of stress?$"
+	.string "たたいてます!\pだいぶ ストレスが\nたまっている のでしょうか?$"
 
 TVSecretBaseSecrets_Text_HuggedCushion::
-	.string "...hugs it tight!\p"
-	.string "Could the visitor be feeling happy\n"
-	.string "about something?$"
+	.string "だきついたー!\pなにか いいことでも あった のでしょうか?$"
 
 TVSecretBaseSecrets_Text_BattledWon::
-	.string "The visitor is chatting with\n"
-	.string "{STR_VAR_1}!\p"
-	.string "It looks like they're going to\n"
-	.string "have a battle!\p"
-	.string "And...\p"
-	.string "It's the visitor!\n"
-	.string "The visitor won an away match!\p"
-	.string "The visitor is doing\n"
-	.string "a victory dance!$"
+	.string "{STR_VAR_1}さんと はなしています!\pどうやら ポケモンバトルを やるようです\pそして……\pかったー!!\pうれしがっています$"
 
 TVSecretBaseSecrets_Text_BattledLost::
-	.string "The visitor is chatting with\n"
-	.string "{STR_VAR_1}!\p"
-	.string "It looks like they're going to\n"
-	.string "have a battle!\p"
-	.string "And...\p"
-	.string "It's {STR_VAR_1}!\n"
-	.string "The visitor has lost!\p"
-	.string "The visitor looks dejected!$"
+	.string "{STR_VAR_1}さんと はなしています!\pどうやら ポケモンバトルを やるようです\pそして……\pまけたー!!\pがっかり しています$"
 
 TVSecretBaseSecrets_Text_DeclinedBattle::
-	.string "The visitor is chatting with\n"
-	.string "{STR_VAR_1}!\p"
-	.string "It looks like they're going to\n"
-	.string "have a battle!\p"
-	.string "And...\p"
-	.string "No, the visitor has refused!\p"
-	.string "There won't be a battle after all!\p"
-	.string "Did the visitor find {STR_VAR_1}\n"
-	.string "unappealing?$"
+	.string "{STR_VAR_1}さんと はなしています!\pどうやら ポケモンバトルを やるようです\pそして……\pいや ことわった!\pたいせんを ことわりました!\p{STR_VAR_1}さんの ことが\nきに いらなかった のでしょうか?$"
 
 TVSecretBaseSecrets_Text_UsedPoster::
-	.string "The visitor is staring intently\n"
-	.string "at a poster!\p"
-	.string "Is the poster to the visitor's\n"
-	.string "liking?\p"
-	.string "...But... There's something disturbing\n"
-	.string "about the visitor's stares.$"
+	.string "ポスターを じーっと みつめています!\pきに いった のでしょうか?\p……でも\nちょっと めつきが やばいですねー$"
 
 TVSecretBaseSecrets_Text_UsedNoteMat::
-	.string "The visitor stepped on a NOTE MAT!\p"
-	.string "...Hmm...\n"
-	.string "The visitor composed a funny tune!$"
+	.string "おんぷマットに のったー!\p……うーん\nふしぎな きょくを つくっちゃいました……$"
 
 TVSecretBaseSecrets_Text_BattledDraw::
-	.string "The visitor is chatting with\n"
-	.string "{STR_VAR_1}!\p"
-	.string "It looks like they're going to\n"
-	.string "have a battle!\p"
-	.string "And...\p"
-	.string "It's a draw!\n"
-	.string "Nothing's resolved!\p"
-	.string "Both TRAINERS appear to be very\n"
-	.string "disappointed!$"
+	.string "{STR_VAR_1}さんと はなしています!\pどうやら ポケモンバトルを やるようです\pそして……\pひきわけたー!\pふたりとも とっても くやしそうです$"
 
 TVSecretBaseSecrets_Text_UsedSpinMat::
-	.string "The visitor stepped on\n"
-	.string "a SPIN MAT!\p"
-	.string "It looks like the visitor is dizzy!\p"
-	.string "The visitor is tottering about!\n"
-	.string "Look out!$"
+	.string "くるっとマットに のったー!\pめが まわった ようです!\pクラクラ しています$"
 
 TVSecretBaseSecrets_Text_UsedSandOrnament::
-	.string "The visitor is reaching for\n"
-	.string "a SAND ORNAMENT!\p"
-	.string "Oh!\p"
-	.string "It crumbled!\n"
-	.string "It's fallen apart!\p"
-	.string "The visitor looks sheepish\n"
-	.string "and guilty!$"
+	.string "すなのおきものに てを ふれて……\pあっ!\pこわしちゃいましたー!\pかおが すこし ひきつっています$"
 
 TVSecretBaseSecrets_Text_UsedDesk::
-	.string "The visitor is rubbing a desktop\n"
-	.string "with their finger!\p"
-	.string "Apparently, the visitor disapproves\n"
-	.string "of dust!\p"
-	.string "The visitor is surprisingly concerned\n"
-	.string "about neatness!$"
+	.string "つくえの うえを\nゆびで さわっています!\pどうやら ほこりが\nきに なっている みたいです!\pいやー\nいがいに こまかい ですねー$"
 
 TVSecretBaseSecrets_Text_UsedBrick::
-	.string "The visitor is staring at a BRICK!\p"
-	.string "Perhaps the visitor is thinking about\n"
-	.string "the object on the BRICK.$"
+	.string "レンガを じーっと みつめています!\pこの レンガにあう グッズの ことでも\nかんがえている のでしょうか?$"
 
 TVSecretBaseSecrets_Text_UsedSolidBoard::
-	.string "The visitor is walking across\n"
-	.string "the SOLID BOARD.\p"
-	.string "The visitor keeps looking down.\p"
-	.string "The visitor appears to be surprisingly\n"
-	.string "timid and cautious!$"
+	.string "じょうぶないたの うえを あるいています!\pちょっと したを きにしています\pいがいに きが ちっちゃいですねー$"
 
 TVSecretBaseSecrets_Text_UsedFence::
-	.string "The visitor is looking intently\n"
-	.string "at a FENCE!\p"
-	.string "Has a new idea for a trap popped\n"
-	.string "into the visitor's head?$"
+	.string "さくを じーっと ながめています!\pあたらしい トラップでも\nひらめいた のでしょうか?$"
 
 TVSecretBaseSecrets_Text_UsedGlitterMat::
-	.string "The visitor stepped on\n"
-	.string "a GLITTER MAT!\p"
-	.string "The visitor is striking a variety\n"
-	.string "of poses!\p"
-	.string "The visitor appears to be fantasizing\n"
-	.string "about being an idol!$"
+	.string "きらきらマットに のったー!\pいろんな ポーズを きめています!\pきぶんは アイドル でしょうか?$"
 
 TVSecretBaseSecrets_Text_UsedTire::
-	.string "The visitor is staring intently\n"
-	.string "at a TIRE!\p"
-	.string "Could the visitor be thinking about\n"
-	.string "the kind of car that would use it?$"
+	.string "タイヤを じーっと みつめています!\pこの タイヤで はしる くるまの ことでも\nかんがえている のでしょうか?$"
 
 TVSecretBaseSecrets_Text_UsedStand::
-	.string "The visitor climbed a STAND!\p"
-	.string "The visitor is looking out across\n"
-	.string "{STR_VAR_1}'s BASE from high up!\p"
-	.string "And...\p"
-	.string "Lets loose a roar!\n"
-	.string "The visitor is roaring!$"
+	.string "おおきなだいに のぼりました!\p{STR_VAR_1}さんの きちを\nうえから みわたしています!\p……そして\pさけんだー!$"
 
 TVSecretBaseSecrets_Text_BrokeDoor::
-	.string "The visitor charged headlong into\n"
-	.string "a BREAKABLE DOOR!\p"
-	.string "The visitor is laughing uproariously!$"
+	.string "やぶれるドアに むかって とつげきー!\pわらっています……$"
 
 TVSecretBaseSecrets_Text_UsedDoll::
-	.string "The visitor is talking to a DOLL!\p"
-	.string "...It's a little creepy...$"
+	.string "ぬいぐるみに はなし かけています!\pちょっと こわい ですね……$"
 
 TVSecretBaseSecrets_Text_UsedSlide::
-	.string "The visitor is climbing the ladder\n"
-	.string "on a SLIDE!\p"
-	.string "And...\p"
-	.string "The visitor slid down!\p"
-	.string "Looks like the visitor is having\n"
-	.string "a grand old time!$"
+	.string "すべりだいの はしごを のぼりました!\p……そして\pすべったー!\pとっても たのしそうだ!$"
 
 TVSecretBaseSecrets_Text_UsedSlideButDidntGoDown::
-	.string "The visitor is climbing the ladder\n"
-	.string "on a SLIDE!\p"
-	.string "And...\p"
-	.string "The visitor went back down\n"
-	.string "the ladder!\p"
-	.string "Did the visitor suddenly chicken out?$"
+	.string "すべりだいの はしごを のぼりました!\p……そして\pもどったー!\pハシゴを おりて ひきかえしました!\pこわくなった のでしょうか?$"
 
 TVSecretBaseSecrets_Text_UsedJumpMat::
-	.string "The visitor stepped on\n"
-	.string "a JUMP MAT!\p"
-	.string "The visitor jumped once!\p"
-	.string "Jumped twice!\p"
-	.string "And a successful landing!\p"
-	.string "The visitor is clapping!\n"
-	.string "What a solo performance!$"
+	.string "ジャンプマットに のったー!\pジャンプを 1かい!\pジャンプを 2かい!\pちゃくち せいこう!\p……ひとりで じぶんに\nはくしゅを おくっています$"
 
 gTVSafariFanClubText00::
-	.string "SAFARI FAN CLUB!\p"
-	.string "REPORTER: All right, mates!\n"
-	.string "Tossing them SAFARI BALLS, are you?\p"
-	.string "You can bet I am here in the SAFARI\n"
-	.string "ZONE chock-full of amazing POKEMON!\p"
-	.string "Let's get with it and have a chat with\n"
-	.string "this good fellow of a SAFARI GUIDE!\p"
-	.string "All right, mate, how are the visiting\n"
-	.string "TRAINERS looking?$"
+	.string "『サファリ だいすき クラブ!』\pレポーター『サファリボール なげてますか?\nわたしは いま めずらしい ポケモンが\lいっぱいの サファリゾーンに きています\pさっそく かかりいんさんに\nおはなしを うかがって みましょう!\p……サファリに きている トレーナーたちの\nようすは いかがですか?$"
 
 gTVSafariFanClubText01::
-	.string "GUIDE: Everyone seems to be going\n"
-	.string "hard at it.\p"
-	.string "{STR_VAR_1} is doing especially well.\p"
-	.string "Why, before, {STR_VAR_1} caught\n"
-	.string "{STR_VAR_2} POKEMON.$"
+	.string "かかりいん『みんな がんばってますよ\pとくに {STR_VAR_1}さん なんて\nすごいです\pこの あいだ なんて {STR_VAR_2}ひきも\nつかまえたんですよ!$"
 
 gTVSafariFanClubText02::
-	.string "The TRAINER is clever with ポロックS.\n"
-	.string "Used {STR_VAR_2} that time, I think.$"
+	.string "{STR_VAR_2}この ポロックを\nじょうずに つかっていました!$"
 
 gTVSafariFanClubText03::
-	.string "The TRAINER didn't use a single\n"
-	.string "ポロック! Not a one!\p"
-	.string "There's an expert for you.$"
+	.string "しかも ポロックを 1こも\nつかって いないんです!\pいやー すごい うで でしたよ$"
 
 gTVSafariFanClubText04::
-	.string "REPORTER: Is that right, then?\p"
-	.string "Sounds like our mate {STR_VAR_1}\n"
-	.string "is a stout SAFARI master!\p"
-	.string "GUIDE: I hope the TRAINER comes back\n"
-	.string "and shows us that great technique.$"
+	.string "レポーター『そうですかー\p{STR_VAR_1}さんは\nサファリの めいじん ですね\pかかりいん『また おとずれて\nあの すごい わざを みせて ほしいです$"
 
 gTVSafariFanClubText05::
-	.string "GUIDE: No one seems to be doing\n"
-	.string "very well.\p"
-	.string "{STR_VAR_1} had it especially bad.\p"
-	.string "Why, before, the TRAINER only\n"
-	.string "managed to catch {STR_VAR_2} POKEMON.$"
+	.string "かかりいん『みんな いまいち ですね……\pとくに {STR_VAR_1}さんは\nひどかった ですね\pこの あいだ なんて {STR_VAR_2}ひき しか\nつかまえられません でしたから$"
 
 gTVSafariFanClubText06::
-	.string "GUIDE: No one seems to be doing\n"
-	.string "very well.\p"
-	.string "{STR_VAR_1} had it especially bad.\p"
-	.string "Why, before, the TRAINER didn't\n"
-	.string "catch one POKEMON. Not a one!$"
+	.string "かかりいん『みんな いまいち ですね……\pとくに {STR_VAR_1}さんは\nひどかった ですね\pこの あいだ なんて 1ひきも\nつかまえられません でしたから……$"
 
 gTVSafariFanClubText07::
-	.string "The TRAINER does use ポロックS.\n"
-	.string "Used {STR_VAR_2} that time, I think.\p"
-	.string "But, boy, I wish the TRAINER would\n"
-	.string "get a bit better at this.$"
+	.string "いちおう ポロックは {STR_VAR_2}こ\nつかって いましたけどね\pもう ちょっと\nうでを あげて ほしいですねー$"
 
 gTVSafariFanClubText08::
-	.string "I think the TRAINER would have better\n"
-	.string "luck using ポロックS, which weren't\l"
-	.string "used at all that time.$"
+	.string "1こも つかってなかった\nポロックを つかうように なれば\lよくなると おもうんですがね……$"
 
 gTVSafariFanClubText09::
-	.string "REPORTER: Is that right, then?\p"
-	.string "Sounds like our mate {STR_VAR_1}\n"
-	.string "needs more SAFARI seasoning.\p"
-	.string "GUIDE: I hope the TRAINER visits\n"
-	.string "over and over to get the hang of it.$"
+	.string "レポーター『そうですかー\p{STR_VAR_1}さん には\nサファリを とっくんして ほしいですね\pかかりいん『なんども おとずれて\nコツを つかんで ほしいです$"
 
 gTVSafariFanClubText10::
-	.string "REPORTER: Quite right, it is!\n"
-	.string "Facing up to challenges is important!\p"
-	.string "Viewers, come on down to the SAFARI\n"
-	.string "and make the challenge yourself!\p"
-	.string "Until next time, cheerio!$"
+	.string "レポーター『そうです!\nチャレンジは たいせつです\pテレビの まえの みなさんも なんどでも\nサファリに チャレンジ しましょう!\pでは また!$"
 
 ContestLiveUpdates_Text_Intro::
-	.string "POKEMON CONTEST LIVE UPDATES!\p"
-	.string "MC: Thanks for joining us!\p"
-	.string "We're live from the just-ended\n"
-	.string "{STR_VAR_1} site.\p"
-	.string "The hall is still filled with\n"
-	.string "an audience unwilling to leave.\p"
-	.string "Spectator: {STR_VAR_2}!\p"
-	.string "Spectator: {STR_VAR_3}!\p"
-	.string "MC: As you've just heard, the CONTEST\n"
-	.string "was won by the POKEMON {STR_VAR_2}\l"
-	.string "of {STR_VAR_3}.\p"
-	.string "Spectator: {STR_VAR_2}!\n"
-	.string "You're the best!\p"
-	.string "Spectator: {STR_VAR_3}!\n"
-	.string "Way to go!\p"
-	.string "MC: Let's hear what the fans have\n"
-	.string "to say about this CONTEST.$"
+	.string "『ポケモン コンテスト\n けっか そくほう!』\pしかい『……はい!\nこちら さきほど おわりました\l{STR_VAR_1} コンテストの かいじょうです\pかいじょうには まだ たくさんの\nおきゃくさんが のこっています\pかんきゃく『{STR_VAR_2}ーーー!\pかんきゃく『{STR_VAR_3}ーーー!\pしかい『……と みなさんが おっしゃる\nとおりに ゆうしょう ポケモンは\l{STR_VAR_3}さんの {STR_VAR_2} でした!\pかんきゃく『{STR_VAR_2}! さいこー!\pかんきゃく『{STR_VAR_3}! えらいー!\pしかい『それでは…… おきゃくさんに\nちょっと かんそうを きいて みましょう!$"
 
 ContestLiveUpdates_Text_WonBothRounds::
-	.string "Spectator: The {STR_VAR_2} was tops in\n"
-	.string "both primary and secondary judging!\p"
-	.string "That {STR_VAR_2} will keep winning!$"
+	.string "かんきゃく『1じ しんさも 2じ しんさも\nだんとつで 1ばん でしたー!\l{STR_VAR_2} つぎも ゆうしょうだー!$"
 
 ContestLiveUpdates_Text_BetterRound2::
-	.string "Spectator: The {STR_VAR_2} didn't do\n"
-	.string "well in the primary judging, but it\l"
-	.string "cleaned up in the secondary judging!\p"
-	.string "It was a miraculous comeback\n"
-	.string "for that {STR_VAR_2}. Yippee!$"
+	.string "かんきゃく『1じ しんさが だめ だったのに\n2じ しんさで だいぎゃくてん!\lミラクル {STR_VAR_2} ばんざいーー!$"
 
 ContestLiveUpdates_Text_EqualRounds::
-	.string "Spectator: The {STR_VAR_2} remained\n"
-	.string "consistent throughout both primary\l"
-	.string "and secondary judging.\p"
-	.string "{STR_VAR_3} and the {STR_VAR_2},\n"
-	.string "they're no ordinary combo!$"
+	.string "かんきゃく『1じ しんさも 2じ しんさも\nあんてい しておったのう……\p{STR_VAR_2}に {STR_VAR_3}さん!\nあんたら ただものでは ないのう……$"
 
 ContestLiveUpdates_Text_BetterRound1::
-	.string "Spectator: In terms of being {STR_VAR_1},\n"
-	.string "that {STR_VAR_2} was outstanding.\p"
-	.string "I hope it makes better appeals\n"
-	.string "next time, though.$"
+	.string "かんきゃく『{STR_VAR_2}の\nあの {STR_VAR_1}は ケタちがい でしたね!\lつぎは もっと アピールを がんばってー!$"
 
 ContestLiveUpdates_Text_GotNervous::
-	.string "Spectator: When the {STR_VAR_2} got\n"
-	.string "nervous, I couldn't stop myself from\l"
-	.string "shouting encouragement.\p"
-	.string "I'd like to say this to that\n"
-	.string "{STR_VAR_2}, Congratulations!$"
+	.string "かんきゃく『{STR_VAR_2}が\nきんちょう したとき おもわず\lがんばれー って さけんじゃいました\p{STR_VAR_2} よかったね おめでとう!$"
 
 ContestLiveUpdates_Text_StartledFoes::
-	.string "Spectator: That {STR_VAR_2}'s appeal\n"
-	.string "startled even me!\p"
-	.string "{STR_VAR_2}, you were awesome!$"
+	.string "かんきゃく『{STR_VAR_2}の アピールで\nおもわず ボクも おどろいちゃった!\p{STR_VAR_2}! きみは スゴイ!$"
 
 ContestLiveUpdates_Text_UsedCombo::
-	.string "Spectator: That {STR_VAR_2}'s combo\n"
-	.string "appeal was stunning!\p"
-	.string "It's shaken me to the core!$"
+	.string "かんきゃく『{STR_VAR_2}の\nあの コンボでの アピール!\lああ もう ウットリ……$"
 
 ContestLiveUpdates_Text_ExcitingAppeal::
-	.string "Spectator: The winning {STR_VAR_2}'s\n"
-	.string "appeal got my heart pounding!$"
+	.string "かんきゃく『{STR_VAR_2}の アピールに\nもう もえあがっちゃいました!$"
 
 ContestLiveUpdates_Text_WasCool::
-	.string "{STR_VAR_2}!\n"
-	.string "You were cool!$"
+	.string "{STR_VAR_2}!\nかっこよかった よー!$"
 
 ContestLiveUpdates_Text_WasBeautiful::
-	.string "{STR_VAR_2}!\n"
-	.string "You were beautiful!$"
+	.string "{STR_VAR_2}\nうつくしかった よー!$"
 
 ContestLiveUpdates_Text_WasCute::
-	.string "{STR_VAR_2}!\n"
-	.string "You were cute!$"
+	.string "{STR_VAR_2}\nかわいかった よー!$"
 
 ContestLiveUpdates_Text_WasSmart::
-	.string "{STR_VAR_2}!\n"
-	.string "You were smart!$"
+	.string "{STR_VAR_2}!\nかしこかった よー!$"
 
 ContestLiveUpdates_Text_WasTough::
-	.string "{STR_VAR_2}!\n"
-	.string "You were tough!$"
+	.string "{STR_VAR_2}!\nたくましかった よー!$"
 
 ContestLiveUpdates_Text_VeryExcitingAppeal::
-	.string "Spectator: The winning {STR_VAR_2}'s\n"
-	.string "appeal still has my heart pounding!$"
+	.string "かんきゃく『{STR_VAR_2}の アピールに\nもう もえつきちゃい ました!$"
 
 ContestLiveUpdates_Text_VeryCool::
-	.string "{STR_VAR_2}!\n"
-	.string "You're the last word in cool!$"
+	.string "{STR_VAR_2}!\nさいこうに かっこいいー!$"
 
 ContestLiveUpdates_Text_VeryBeautiful::
-	.string "{STR_VAR_2}!\n"
-	.string "You're the most beautiful!$"
+	.string "{STR_VAR_2}!\nさいこうに うつくしいー!$"
 
 ContestLiveUpdates_Text_VeryCute::
-	.string "{STR_VAR_2}!\n"
-	.string "You're simply the cutest!$"
+	.string "{STR_VAR_2}!\nさいこうに かわいいー!$"
 
 ContestLiveUpdates_Text_VerySmart::
-	.string "{STR_VAR_2}!\n"
-	.string "You're the smartest among the smart!$"
+	.string "{STR_VAR_2}!\nさいこうに かしこいー!$"
 
 ContestLiveUpdates_Text_VeryTough::
-	.string "{STR_VAR_2}!\n"
-	.string "You're the toughest of the tough!$"
+	.string "{STR_VAR_2}!\nさいこうに たくましいー!$"
 
 ContestLiveUpdates_Text_TookBreak::
-	.string "Spectator: Even when the {STR_VAR_2}\n"
-	.string "took a break from making appeals,\l"
-	.string "I couldn't take my eyes off it.\p"
-	.string "I'm captivated by that {STR_VAR_2}.$"
+	.string "かんきゃく『{STR_VAR_2}が とちゅうで\nアピールを やすんだ ときも……\lずーっと {STR_VAR_2}だけ みてました!\pもう {STR_VAR_2}の とりこ です……$"
 
 ContestLiveUpdates_Text_GotStartled::
-	.string "Spectator: When the {STR_VAR_2} was\n"
-	.string "startled by another POKEMON's appeal,\l"
-	.string "I was close to tears.\p"
-	.string "{STR_VAR_2}, you were resilient!\n"
-	.string "Way to go!$"
+	.string "かんきゃく『{STR_VAR_2}が ほかの\nポケモンの アピールに おどろいた ときは\lもう なきそうに なっちゃいました!\p{STR_VAR_2}\nがんばったねー! えらい!$"
 
 ContestLiveUpdates_Text_MoveWonderful::
-	.string "Spectator: Oh...\n"
-	.string "That {STR_VAR_2}'s {STR_VAR_3}!\l"
-	.string "{STR_VAR_2}'s {STR_VAR_3}!\l"
-	.string "{STR_VAR_2}'s {STR_VAR_3}!\l"
-	.string "How could it be so wonderful?$"
+	.string "かんきゃく『ああ……\n{STR_VAR_2}の {STR_VAR_3}!\l{STR_VAR_2}の {STR_VAR_3}!\l{STR_VAR_2}の {STR_VAR_3}!\lなんで あんなに ステキなんだー!$"
 
 ContestLiveUpdates_Text_TalkAboutAnotherMon::
-	.string "MC: Well, there you have it. This place\n"
-	.string "is full of the {STR_VAR_1}'s fans!\p"
-	.string "I should also mention that another\n"
-	.string "POKEMON, {STR_VAR_2}'s {STR_VAR_3}, \l"
-	.string "caught my eye.\p"
-	.string "{STR_VAR_2}'s {STR_VAR_3}...$"
+	.string "しかい『……いやー すごいですね\n{STR_VAR_1}ファン いっしょくです\pその ほかの トレーナーさんと ポケモンで\nわたしの いんしょうに のこったのは……\l{STR_VAR_2}さんと {STR_VAR_3}ですね\p{STR_VAR_2}さんの {STR_VAR_3}は……$"
 
 ContestLiveUpdates_Text_FailedToAppeal::
-	.string "It failed to make a single appeal during\n"
-	.string "secondary judging out of nervousness.\p"
-	.string "Next time, I would like to see this\n"
-	.string "{STR_VAR_1} make even one appeal.$"
+	.string "きんちょうして 2じしんさで 1かいも\nアピールが できませんでした\pつぎは 1かい だけでも {STR_VAR_1}の\nアピールを みたいものです$"
 
 ContestLiveUpdates_Text_LastInBothRounds::
-	.string "It came dead last in both primary\n"
-	.string "and secondary judging.\p"
-	.string "I hope that {STR_VAR_1} will retrain this\n"
-	.string "{STR_VAR_2} and erase the shame of\l"
-	.string "this undisputed last-place finish.$"
+	.string "1じしんさも 2じしんさも\nダントツで ビリでした\p{STR_VAR_1}さんには {STR_VAR_2}を\nきたえ なおして\lビリから ぬけだして ほしいです$"
 
 ContestLiveUpdates_Text_NotExcitingEnough::
-	.string "It failed to take advantage of\n"
-	.string "the audience's excitement and make\l"
-	.string "an appropriate appeal.\p"
-	.string "We hope {STR_VAR_1} will learn how to get\n"
-	.string "a feel for the audience and whip their\l"
-	.string "excitement to a fever pitch next time.$"
+	.string "かいじょうが もりあがっている ときに\nふさわしい アピールが できません でした\p{STR_VAR_1}さんには ながれを よんで\nつぎこそ かいじょうを エキサイト させて\lさいこうに もりあげて ほしいです$"
 
 ContestLiveUpdates_Text_LostAfterWinningRound1::
-	.string "While finishing first in the primary\n"
-	.string "judging, its appeals in the secondary\l"
-	.string "judging failed to click.\p"
-	.string "It suffered a humiliating come-from-\n"
-	.string "behind loss.\p"
-	.string "I'm sure {STR_VAR_1} is studying how to\n"
-	.string "make more effective appeals now.$"
+	.string "1じしんさで いちばん だったのに\n2じしんさの アピールが うまくいかず\lぎゃくてん まけを してしまいました\pきっと いまごろ {STR_VAR_1}さんは\nアピールに ついて\lべんきょう していると おもいます$"
 
 ContestLiveUpdates_Text_NeverExciting::
-	.string "The audience never got excited by its\n"
-	.string "appeals during the secondary judging.\p"
-	.string "We hope it will stop worrying about\n"
-	.string "other POKEMON and learn to pitch\l"
-	.string "its appeals to the audience more.$"
+	.string "2じ しんさの アピールで 1ども\nかんきゃくが もりあがり ませんでした\pほかの ポケモンの ことは きにせず\nもっと かんきゃくに むかって\lアピールをして ほしいです$"
 
 ContestLiveUpdates_Text_LostBySmallMargin::
-	.string "It lost to {STR_VAR_1}'s {STR_VAR_2}\n"
-	.string "by only a small margin.\p"
-	.string "It must be heartbreaking to come\n"
-	.string "so close to victory only to fail.\p"
-	.string "I wouldn't be surprised if {STR_VAR_3}\n"
-	.string "were weeping over this outcome.$"
+	.string "{STR_VAR_1}さんの {STR_VAR_2}と\nちょっとの さで まけて しまいました\pあと すこしで ゆうしょう だったのに\nとっても ざんねんです\pいまごろ {STR_VAR_3}さんは\nないていると おもいます$"
 
 ContestLiveUpdates_Text_RepeatedAppeals::
-	.string "It disappointed the JUDGE by\n"
-	.string "repeating the same appeals.\p"
-	.string "It's an unforgivable error in any\n"
-	.string "CONTEST, and the POKEMON paid.\p"
-	.string "{STR_VAR_1} should feel guilty for\n"
-	.string "this sorry showing.$"
+	.string "おなじ アピールを つづけて しんさいんに\nがっかりされて しまいました\pコンテストで やっては いけない\nミスを したのが いたかったですね\pいまごろ {STR_VAR_1}さんは\nじぶんを せめていると おもいます$"
 
 ContestLiveUpdates_Text_ValiantEffortButLost::
-	.string "{STR_VAR_1} turned in a valiant effort,\n"
-	.string "but...\p"
-	.string "It was all for naught, finishing last.\p"
-	.string "{STR_VAR_1} should learn from this loss\n"
-	.string "and put the knowledge to good use.$"
+	.string "{STR_VAR_1}さん なりに がんばって\nいたのですが……\pけっかてきに ビリに なってしまいました\p{STR_VAR_1}さんには まけた りゆうを\nかんがえて つぎに つなげて ほしいです$"
 
 ContestLiveUpdates_Text_Outro::
-	.string "I'd like to end this program with our\n"
-	.string "usual farewell to the winners.\p"
-	.string "This time, it's {STR_VAR_1} and\n"
-	.string "the {STR_VAR_2}!\p"
-	.string "MC: Is everyone ready?\n"
-	.string "All together now!\p"
-	.string "Audience: {STR_VAR_1}! {STR_VAR_2}!\n"
-	.string "Congratulations!\l"
-	.string "You're the CONTEST winner!$"
+	.string "それでは さいごに みなさんと ごいっしょに\n{STR_VAR_1}さんと {STR_VAR_2}に\lひとこと おくりたいと おもいます\pしかい『みなさん いいですかー? せーの\pみんな『{STR_VAR_1}さん! {STR_VAR_2}!\nコンテスト ゆうしょう おめでとうー!$"
 
 gTVPokemonBattleUpdateText00::
-	.string "POKEMON BATTLE UPDATE!\p"
-	.string "Bringing you the results of POKEMON\n"
-	.string "battles as they come in!$"
+	.string "『ポケモン たいせん そくほう!』\pさきほど おこなわれた ポケモンバトルの\nけっかを おつたえします$"
 
 gTVPokemonBattleUpdateText01::
-	.string "The TRAINERS {STR_VAR_1} and\n"
-	.string "{STR_VAR_2} faced each other in\l"
-	.string "a {STR_VAR_3} BATTLE.\p"
-	.string "This match ended in victory for\n"
-	.string "{STR_VAR_1}!$"
+	.string "{STR_VAR_1}さん たい\n{STR_VAR_2}さんの {STR_VAR_3}バトルは……\p{STR_VAR_1}さんが\nしょうり しました!$"
 
 gTVPokemonBattleUpdateText02::
-	.string "In the battle, {STR_VAR_1}'s\n"
-	.string "{STR_VAR_2} was a formidable force\l"
-	.string "using {STR_VAR_3}!$"
+	.string "バトルは {STR_VAR_1}さんの\n{STR_VAR_2}が {STR_VAR_3}を つかって\lだいかつやく しました!$"
 
 gTVPokemonBattleUpdateText03::
-	.string "{STR_VAR_1}'s {STR_VAR_2} had a weak\n"
-	.string "showing that really hurt.$"
+	.string "{STR_VAR_1}さんに とっては\n{STR_VAR_2}が ブレーキ だったのが\lいたかった ようです$"
 
 gTVPokemonBattleUpdateText04::
-	.string "Congratulations on your victory,\n"
-	.string "{STR_VAR_1}!\p"
-	.string "And for the defeated {STR_VAR_2},\n"
-	.string "we hope for a better result next time!\p"
-	.string "This concludes this episode of\n"
-	.string "POKEMON BATTLE UPDATE!$"
+	.string "しょうりを おさめた\n{STR_VAR_1}さん!\lおめでとう ございました!\pやぶれて しまった\n{STR_VAR_2}さん!\lつぎは がんばって ください!\pいじょう\n『ポケモン たいせん そくほう!』 でした$"
 
 gTVPokemonBattleUpdateText05::
-	.string "The teams of TRAINERS {STR_VAR_1} and\n"
-	.string "{STR_VAR_2} met in a MULTI BATTLE.\p"
-	.string "This match ended in victory for\n"
-	.string "{STR_VAR_1}'s team.$"
+	.string "{STR_VAR_1}さん チーム たい\n{STR_VAR_2}さん チームの\lマルチバトルの けっかは……\p{STR_VAR_1}さん チームが\nしょうり しました$"
 
 gTVPokemonBattleUpdateText06::
-	.string "In the battle, the {STR_VAR_2} on\n"
-	.string "{STR_VAR_1}'s team was a formidable\l"
-	.string "force using {STR_VAR_3}.$"
+	.string "バトルは {STR_VAR_1}さん チームの\n{STR_VAR_2}が {STR_VAR_3}を つかって\lだいかつやく しました!$"
 
 gTVPokemonBattleUpdateText07::
-	.string "The weak showing by the {STR_VAR_3}\n"
-	.string "on {STR_VAR_2}'s team really hurt.\p"
-	.string "Congratulations on your team's\n"
-	.string "victory, {STR_VAR_1}!\p"
-	.string "As for the defeated {STR_VAR_2}'s team,\n"
-	.string "we hope for a better result next time!\p"
-	.string "This concludes this episode of\n"
-	.string "POKEMON BATTLE UPDATE!$"
-
-GabbyAndTy_Text_GabbyPreFirstBattle:
-	.string "GABBY: Oh! We've just spotted a tough-\n"
-	.string "looking TRAINER here of all places!\p"
-	.string "Okay, roll camera!\n"
-	.string "Let's get this interview.$"
-
-GabbyAndTy_Text_GabbyIntro:
-	.string "GABBY: Oh! You're {PLAYER}! Hi!\n"
-	.string "Do you remember us from last time?\p"
-	.string "Can you show us how much stronger\n"
-	.string "you've become? Okay, cue interview!$"
-
-GabbyAndTy_Text_GabbyDefeatFirstTime:
-	.string "GABBY: My eyes didn't lie!\n"
-	.string "I did discover an astonishing TRAINER!$"
-
-GabbyAndTy_Text_WhoAreYouInterview:
-	.string "GABBY: Awesome! Awesome!\n"
-	.string "Who are you?!\p"
-	.string "I knew we were onto something wild\n"
-	.string "when we spotted you!\p"
-	.string "Oh, please let me explain. We travel\n"
-	.string "around everywhere interviewing all\l"
-	.string "sorts of TRAINERS.\p"
-	.string "So, would you give us a bit of your time\n"
-	.string "for an interview?$"
-
-GabbyAndTy_Text_QuoteFromLastInterview:
-	.string "GABBY: {STR_VAR_1}!\p"
-	.string "Remember? That's the quote you gave\n"
-	.string "us as the battle clincher last time.\p"
-	.string "I never, ever forget stuff like that!$"
-
-GabbyAndTy_Text_YouStompedUsInterviewAgain:
-	.string "The last time we battled, you stomped\n"
-	.string "us before we could brace ourselves...\p"
-	.string "Anyway, what do you think?\n"
-	.string "Do you want to be interviewed again?$"
-
-GabbyAndTy_Text_YouThrewABallAtUsInterviewAgain:
-	.string "The last time we battled, didn't you\n"
-	.string "throw a POKe BALL at us?\p"
-	.string "We were shocked! So we told everyone,\n"
-	.string "just everyone, about it!\p"
-	.string "Anyway, what do you think?\n"
-	.string "Do you want to be interviewed again?$"
-
-GabbyAndTy_Text_CleverItemSkillsInterviewAgain:
-	.string "The last time we battled, your item\n"
-	.string "skills cleverly did us in.\p"
-	.string "Anyway, what do you think?\n"
-	.string "Do you want to be interviewed again?$"
-
-GabbyAndTy_Text_WeLookedRespectableInterviewAgain:
-	.string "The last time we battled, we managed\n"
-	.string "to look respectable.\p"
-	.string "Anyway, what do you think?\n"
-	.string "Do you want to be interviewed again?$"
-
-GabbyAndTy_Text_InterviewAgain:
-	.string "Anyway, what do you think?\n"
-	.string "Do you want to be interviewed again?$"
-
-GabbyAndTy_Text_DescribeYourFeelings:
-	.string "You will?\n"
-	.string "Thank you!\p"
-	.string "Okay, I need you to describe your\n"
-	.string "feelings about our battle, but it\l"
-	.string "has to be short and sweet. Go!$"
-
-GabbyAndTy_Text_PerfectWellBeSeeingYou:
-	.string "GABBY: Mmm, yeah!\n"
-	.string "That's the perfect clincher!\p"
-	.string "I get the feeling that this will make\n"
-	.string "a great TV show.\p"
-	.string "There's a chance that they'll air this\n"
-	.string "on TV, so make sure to look for us!\p"
-	.string "Okay!\n"
-	.string "We'll be seeing you!$"
-
-GabbyAndTy_Text_DontGiveUpKeepingEyeOut:
-	.string "GABBY: Oh...\p"
-	.string "Okay, but don't give up!\n"
-	.string "We'll be keeping an eye out for you!$"
-
-GabbyAndTy_Text_KeepingAnEyeOutForYou:
-	.string "GABBY: We'll be keeping an eye out\n"
-	.string "for you!$"
-
-GabbyAndTy_Text_GabbyNotEnoughMons:
-	.string "GABBY: Is there a strong TRAINER\n"
-	.string "anywhere with a lot of POKEMON?$"
-
-GabbyAndTy_Text_GiveUsAnInterviewThisTime:
-	.string "GABBY: Wow, you are something!\p"
-	.string "You've gotten a lot stronger--a lot--\n"
-	.string "since we last battled.\p"
-	.string "We were right about you when we\n"
-	.string "spotted you as a hot TRAINER.\p"
-	.string "So, anyway, what do you think?\n"
-	.string "Are you willing to give us an interview\l"
-	.string "this time?$"
-
-GabbyAndTy_Text_GabbyDefeat:
-	.string "GABBY: That was an intense battle!\n"
-	.string "Did you get all that on camera?$"
-
-GabbyAndTy_Text_TyPreFirstBattle:
-	.string "TY: Hey, lookie here! A tough-looking\n"
-	.string "TRAINER here, of all places!\l"
-	.string "Camera's rolling!$"
-
-GabbyAndTy_Text_TyIntro:
-	.string "TY: Hey, lookie here!\n"
-	.string "I remember you!\p"
-	.string "I'll get this battle all on this\n"
-	.string "here camera!$"
-
-GabbyAndTy_Text_TyPostBattle:
-	.string "TY: You're a natural!\n"
-	.string "Got me some prime footage right here!$"
-
-GabbyAndTy_Text_TyNotEnoughMons:
-	.string "TY: Do you only have the one POKEMON\n"
-	.string "and that's it?\p"
-	.string "If you had more POKEMON, it'd make for\n"
-	.string "better footage, but...$"
-
-GabbyAndTy_Text_TyDefeatFirstTime:
-	.string "TY: Yep, we sure spotted a hot TRAINER.\n"
-	.string "This is a huge scoop for us!$"
-
-GabbyAndTy_Text_TyDefeat:
-	.string "TY: Yep, I got it all.\n"
-	.string "That whole battle's on camera.$"
+	.string "{STR_VAR_2}さん チームに とっては\n{STR_VAR_3}が ブレーキ だったのが\lいたかった ようです\pしょうりを おさめた\n{STR_VAR_1}さん チーム!\lおめでとう ございました!\pやぶれて しまった\n{STR_VAR_2}さん チーム!\lつぎこそ がんばって ください!\pいじょう\n『ポケモン たいせん そくほう!』 でした$"
 
 gTVInSearchOfTrainersText00::
-	.string "IN SEARCH OF TRAINERS...\p"
-	.string "GABBY: Hi! Today I'm visiting an area\n"
-	.string "near {STR_VAR_1}.\p"
-	.string "We're trying to spot some up-and-\n"
-	.string "coming new talent in the field.\p"
-	.string "Today, we turned our lens on the\n"
-	.string "TRAINER {PLAYER}.\p"
-	.string "There's something about this TRAINER\n"
-	.string "that piqued our interest.$"
+	.string "『トレーナーを もとめて』\pマリ『はーい わたしは いま\n{STR_VAR_1}に きています!\pきょうは ここで あたらしい さいのうを\nはっくつ しようと おもいます!\pきょう わたしが ちゅうもく した\nトレーナーは {PLAYER}さん!\pわたしは この トレーナーに\nなにかを かんじます!$"
 
 gTVInSearchOfTrainersText01::
-	.string "We've battled {PLAYER} before, but we\n"
-	.string "can attest that the TRAINER has most\l"
-	.string "definitely improved from before.\p"
-	.string "I knew we were onto someone special\n"
-	.string "when we spotted this TRAINER!$"
+	.string "{PLAYER}さんとは まえに\nたたかった ことが あるのですが\pかくじつに まえより\nつよく なっている かんじが します!\pさっすが わたしの\nちゅうもく した トレーナー!$"
 
 gTVInSearchOfTrainersText02::
-	.string "The best way to determine how strong\n"
-	.string "a TRAINER is...\p"
-	.string "Well, the fastest way is to battle.\n"
-	.string "And so we began our investigation!\p"
-	.string "... ...\p"
-	.string "That's how we ended up in battle\n"
-	.string "with {PLAYER}.\p"
-	.string "In a dominating performance, we were\n"
-	.string "flattened, rolled up, and tossed aside!\p"
-	.string "{PLAYER} is ruthlessly strong...\p"
-	.string "Here's our impressions after having\n"
-	.string "battled our featured TRAINER.$"
+	.string "さて トレーナーの じつりょくを\nみるには…\pたたかって みるのが いちばん はやい!\nさっそく ちょうさを かいし します!\p……\pと いうわけで\nたたかって みたの ですが\pみごとに ボコボコに されました!\n{PLAYER}さん やたら つよいですね……\pで たたかった かんそうを\nいわせて もらいますと$"
 
 gTVInSearchOfTrainersText03::
-	.string "The combination of {STR_VAR_1} and\n"
-	.string "{STR_VAR_3} was divine!\p"
-	.string "The sight of them--{STR_VAR_1} and\n"
-	.string "{STR_VAR_3}--selflessly supporting\l"
-	.string "each other in the thick of battle...\p"
-	.string "It was a marvelous sight to behold!\p"
-	.string "{STR_VAR_2} was the move the TRAINER\n"
-	.string "used last in our battle.\p"
-	.string "The move {STR_VAR_2} is {STR_VAR_1}\n"
-	.string "and {STR_VAR_3}'s sign of friendship!$"
+	.string "{STR_VAR_1}と {STR_VAR_3}の\nコンビが さいこう でしたね!\p{STR_VAR_1}と {STR_VAR_3}が おたがい\nたすけあって たたかう すがた……\pあぁ なんて\nすばらしいんでしょう!\pわたしたちとの しょうぶで\nさいごに つかった 「{STR_VAR_2}」も\p{STR_VAR_1}と {STR_VAR_3}の ゆうじょうの\n「{STR_VAR_2}」なんですね!$"
 
 gTVInSearchOfTrainersText04::
-	.string "...I lost confidence in myself as\n"
-	.string "a result of our encounter.\p"
-	.string "We were beaten before we could launch\n"
-	.string "a single attack.\l"
-	.string "Ohhh... Snivel...\p"
-	.string "In spite of that, {PLAYER}'s battles\n"
-	.string "are worth seeing.\p"
-	.string "I recommend confident TRAINERS to\n"
-	.string "challenge {PLAYER}.$"
+	.string "……わたくし じしんを\nなくして しまいました\pいっかいも こうげきする ひまもなく\nすぐに まけて しまいました\lああ グスン……\pでも {PLAYER}さんの たたかいは\nいっけんのかち あり です!\pじしんの ある トレーナーは いちど\nたたかって みることを おすすめ しますよ!$"
 
 gTVInSearchOfTrainersText05::
-	.string "There's only one thing to be said.\n"
-	.string "Don't you dare throw a POKe BALL during\l"
-	.string "a TRAINER battle!\p"
-	.string "{PLAYER} is certainly strong, but has\n"
-	.string "no clue about the basic rules.\p"
-	.string "To our TV audience, I have a request.\p"
-	.string "If you see {PLAYER}, please caution\n"
-	.string "the TRAINER!$"
+	.string "トレーナーと たたかって いるときは\nモンスターボールを なげるな!\lという ことです\p{PLAYER}さん しょうぶは つよいのに\nきほんが なって ませんよ!\pもう テレビを みてる みんな!\p{PLAYER}さんに あったら\nちゅういして やってね!$"
 
 gTVInSearchOfTrainersText06::
-	.string "{PLAYER} is adept at reading the\n"
-	.string "opponent's actions.\p"
-	.string "The timing of item usage was remarkably\n"
-	.string "effective!$"
+	.string "{PLAYER}さん あいての こうどうを\nよむのが とても うまいです!\pどうぐを つかう タイミング なんか\nなかなかの ものでしたよ!$"
 
 gTVInSearchOfTrainersText07::
-	.string "Honestly speaking, I thought that\n"
-	.string "I might even be pretty good.\p"
-	.string "While we did end up losing, we did have\n"
-	.string "a hotly contested battle.\p"
-	.string "But if you're struggling against me,\n"
-	.string "you have a ways to go, {PLAYER}!$"
+	.string "しょうじき わたしも なかなか\nつよいかも と おもっちゃい ましたー!\pさいごは けっきょく まけちゃった けど\nいい しあい だったなー\pでも わたしに くせん してるようじゃ\nまだまだ ですよ {PLAYER}さん!$"
 
 gTVInSearchOfTrainersText08::
-	.string "After our battle, we asked {PLAYER} for\n"
-	.string "a succinct summary.\p"
-	.string "The TRAINER replied, {STR_VAR_1}.\p"
-	.string "{PLAYER}'s POKEMON {STR_VAR_2} and\n"
-	.string "{STR_VAR_3}...\l"
-	.string "And {STR_VAR_1}...\p"
-	.string "Mmm! That's deep! There's deep\n"
-	.string "significance behind that quote!\p"
-	.string "It's no surprise--a good TRAINER has\n"
-	.string "good things to say.\p"
-	.string "That's all for today!\n"
-	.string "See you again on our next broadcast!$"
+	.string "たいせんの あと {PLAYER}さんに\nいまの たいせんの かんそうを きくと\p「{STR_VAR_1}」って\nこたえて くれました\p{PLAYER}さんの ポケモンの\n{STR_VAR_2}と {STR_VAR_3}\lそして 「{STR_VAR_1}」……\pんー!!\nなんか いみのふかい ことば よね!\pやはり いい トレーナーは\nいいことを いって くれますね\pさて それじゃあ また\nじかいの ほうそうで おあい しましょう!$"
 
 ContestLadyShow_Text_Intro::
-	.string "POKEMON CONTEST LIVE UPDATES!\p"
-	.string "MC: Sorry to interrupt the regular\n"
-	.string "programming, and thanks for joining us!\p"
-	.string "We bring you this live from\n"
-	.string "the scene of a just-completed\l"
-	.string "{STR_VAR_1}!\p"
-	.string "Spectators: ?!!!!\p"
-	.string "MC: Oh! It looks like the CONTEST\n"
-	.string "participants are headed this way!\p"
-	.string "I'll try to get an impromptu interview\n"
-	.string "for you folks at home!\p"
-	.string "Spectators: ?!!!!\n"
-	.string "?!!!!$"
+	.string "『ポケモン コンテスト けっか そくほう』\pしかい『みなさん きょうしゅく です!\pほんじつは {STR_VAR_1}さ コンテストが\nしゅうりょうした ばかりの こちらの\lかいじょう から おおくり します!\pかんきゃく『?ーーー!!\pしかい『おおっと どうやら\nコンテスト さんかしゃ たちが\lこちらに むかって くるようですっ!\pわたくし さっそく とつげき しゅざいを\nおこないたいと おもいます!\pかんきゃく『?ーーー!! ?ーーー!!$"
 
 ContestLadyShow_Text_Won::
-	.string "MC: Excuse me!\n"
-	.string "Thanks for joining us on live TV!\p"
-	.string "May I congratulate you on your win?\p"
-	.string "What was the key factor in today's\n"
-	.string "stunning victory?\p"
-	.string "BEAUTY: We gave it our best effort\n"
-	.string "today, my {STR_VAR_2} and I!\p"
-	.string "But I'm sure we wouldn't have made it\n"
-	.string "if it weren't for all the help we\l"
-	.string "received leading up to the CONTEST!\p"
-	.string "MC: Do you have a special someone\n"
-	.string "with whom you'd like to share your joy?\l"
-	.string "Let's hear it live!\p"
-	.string "BEAUTY: Hey, out there!\p"
-	.string "{STR_VAR_3}! Are you watching?\n"
-	.string "We did it!\l"
-	.string "Thank you!$"
+	.string "しかい『きょうしゅく です!\pゆうしょう おめでとう ございます!\nこんかいの きめてに なったのは\lどんな ところ なので しょうか?\pおねえさん『あたしも {STR_VAR_2}も\nとっても がんばりました!\pだけど きっと コンテストに でるまでに\nきょうりょくして くれた ひとたちの\lおかげだと おもいますっ!\pしかい『では この よろこびを\nいちばん つたえたい かたに むけて\lひとこと メッセージを おねがい します!\pおねえさん『おーいっ!\p{STR_VAR_3}さーん! みてるーっ!?\nあたしたち やったよーっ!\lどうも ありがとーっ!$"
 
 ContestLadyShow_Text_Lost::
-	.string "MC: Excuse me!\n"
-	.string "Thanks for joining us on live TV!\p"
-	.string "You must be disappointed by that turn\n"
-	.string "of events. Do you have any comments?\p"
-	.string "BEAUTY: It's heartbreaking...\n"
-	.string "My {STR_VAR_2} and I, we did our best...\p"
-	.string "But I feel like I've let down everyone\n"
-	.string "who has supported us through this.\p"
-	.string "MC: I hate to say it, but the POKEMON's\n"
-	.string "coloration is a little wanting.\p"
-	.string "BEAUTY: {STR_VAR_3}, I'm so sorry...\n"
-	.string "I'll do better next time, I swear...\l"
-	.string "...Sniff... Waaaaah!\p"
-	.string "Spectators: See that?\n"
-	.string "The poor girl!\p"
-	.string "MC: Uh... Uh-oh...\p"
-	.string "Uh... That's all the time we have today!\n"
-	.string "Thanks for tuning in!$"
+	.string "しかい『きょうしゅく です!\pしかし こんかいは ざんねん でしたね!\nなにか コメントを おねがい します!\pおねえさん『ざんねんでした……\nあたしも {STR_VAR_2}も がんばったけど\lおうえん してくれた ひとたちに\lもうしわけ ないです……\pしかい『うーん たしかに けづやが\nちょっと いまいちな かんじ ですねー\pおねえさん『……{STR_VAR_3}さん ごめんね\nこんどは がんばるから……\l…… …… うっ …… うわーん!\pかんきゃく『ガヤガヤ ガヤガヤ\pしかい『あわぁぁ…… しまった……\pそっ それでは このあたりで\nおわかれです! みなさん さようならー!$"
 
 ContestLadyShow_Text_LostBadly::
-	.string "MC: Excuse me!\n"
-	.string "Thanks for joining us on live TV!\p"
-	.string "How did your CONTEST appearance go?\p"
-	.string "BEAUTY: Nothing went right...\n"
-	.string "For some reason, my {STR_VAR_2}\l"
-	.string "couldn't attract any popularity.\p"
-	.string "MC: I hate to say it, but the POKEMON's\n"
-	.string "coloration is a little wanting.\p"
-	.string "BEAUTY: ... ... ... ... ... ...\n"
-	.string "...Sniff... Waaaaah!\p"
-	.string "Spectators: See that?\n"
-	.string "The poor girl!\p"
-	.string "MC: Uh... Uh-oh...\p"
-	.string "Uh... That's all the time we have today!\n"
-	.string "Thanks for tuning in!$"
+	.string "しかい『きょうしゅく です!\pこんかいの コンテスト いかが でした?\pおねえさん『ぜんぜん だめでした……\nあたしの {STR_VAR_2}は なんだか\lにんきが なかった みたいで……\pしかい『うーん たしかに けづやが\nちょっと いまいちな かんじ ですねー\pおねえさん『…… …… …… ……\n…… うっ …… うっ うわーん!\pかんきゃく『ガヤガヤ ガヤガヤ\pしかい『あわぁぁ…… しまった……\pそっ それでは このあたりで\nおわかれです! みなさん さようならー!$"
+
+SlateportCity_OceanicMuseum_1F_Text_InterviewRequest::
+	.string "おや?\nあなたも ポケモンのことが おすきで?\pわたくし テレビきょくの もので\nさいきん おきた\pトレーナーと ポケモンの できごとを\nきいて まわって いるのです\pもし よければ なにか\nはなしを きかせて くれませんかね?$"
+
+SlateportCity_OceanicMuseum_1F_Text_InterviewRequestShort::
+	.string "いま さいきん おきた\nトレーナーと ポケモンの できごとを\lきいて まわって いるのですが\pもし よければ なにか\nはなしを きかせて くれませんかね?$"
+
+SlateportCity_OceanicMuseum_1F_Text_TellMeExperienceInvolvingPokemon::
+	.string "おお きかせて くれますか!\nありがとう ございます\pでは さいきん おきたこと なら\nなんでも よいので\lはなしを きかせて ください!$"
+
+SlateportCity_OceanicMuseum_1F_Text_LetMeKnowIfYouHaveStory::
+	.string "そうですか……\pでは また なにか おもしろい はなしが\nあったら きかせて くださいね$"
+
+SlateportCity_OceanicMuseum_1F_Text_ThatsAllForInterview::
+	.string "……おお\nなんて いいはなしだ!\pこのはなし テレビで\nつかわせて いただきます!\pいつか ほうそう するかも しれないので\nたのしみに まっていて くださいね$"
+
+SlateportCity_OceanicMuseum_1F_Text_BetterWriteUpStory::
+	.string "うーん\nいい テレビばんぐみが できそうだ!\pいそいで まとめないと!$"
+
+SlateportCity_PokemonFanClub_Text_InterviewRequestHasName::
+	.string "わあ!\pきみ その {STR_VAR_1}を とても\nだいじに している みたいね!\p{STR_VAR_2} って いうんだ……\pそうだ!\pいま わたし テレビの しゅざいで\nポケモンの アンケートを してるんだけど\pすこしだけ しつもんに\nこたえて くれないかな?$"
+
+SlateportCity_PokemonFanClub_Text_HereGoesQuickAnswers::
+	.string "ありがとう!\pじゃあ きくね\nずばり ひとことで こたえて!$"
+
+SlateportCity_PokemonFanClub_Text_DescribeFeelingsFirstMetMon::
+	.string "きみが {STR_VAR_1}と\nであったときって\pなにか かんじた?\nどう おもったか おしえて!$"
+
+SlateportCity_PokemonFanClub_Text_LikenMonToSomethingYouLike::
+	.string "きみの かわいがってる {STR_VAR_1}!\pもし なにか すきなものに たとえると\nすれば なんだと おもう?$"
+
+SlateportCity_PokemonFanClub_Text_WhatAttractedYouAboutMon::
+	.string "きみの かわいがってる {STR_VAR_1}!\pきみは {STR_VAR_1}の どこに\nひかれたの?$"
+
+SlateportCity_PokemonFanClub_Text_WhatDoPokemonMeanToYou::
+	.string "うーん なるほどね\pじゃあ つぎは ちょっと\nむずかしい しつもんを するね!\pじゃあ……\pきみに とって ポケモンって\nひとことで いうと なんだと おもう?$"
+
+SlateportCity_PokemonFanClub_Text_ThatsAllForInterview::
+	.string "なるほどー!\pふむふむ……\pあ!\nきょうりょく ありがとうね!\pいろいろ はなしが きけて\nおもしろ かったよ\pこのはなし もしかしたら テレビで\nながすかも しれないから きたい しててね\pじゃあね\nバイバイ!$"
+
+SlateportCity_PokemonFanClub_Text_InterviewRequest::
+	.string "きみの その {STR_VAR_1}と\nとても なかが よさそうね\pそうだ! いま わたし\nテレビの しゅざいで\pいろんな ポケモンの はなしを\nきいて まわってるんだけど\pよかったら きみの {STR_VAR_1}の\nはなしを きかせて くれないかな?$"
+
+SlateportCity_PokemonFanClub_Text_TellMeAnythingAboutYourMon::
+	.string "わあ!\nありがとう!\pじゃあ {STR_VAR_1}の はなし\nなんでも いいので きかせてよ!$"
+
+SlateportCity_PokemonFanClub_Text_HereIfYouGetUrgeToTellMe::
+	.string "そっか……\pじゃあ また ポケモンの ことを\nはなしたく なったら いつでも きてね$"
+
+SlateportCity_PokemonFanClub_Text_ThatsAllForInterview2::
+	.string "へー……\nおもしろい はなし だね!\pきみは ほんとうに {STR_VAR_1}と\nなかが いいんだね\pうーん なんか このはなしで\nいい ばんぐみが できそうな よかん!\pきっと おもしろい ばんぐみに\nするから たのしみに まっててね\pじゃあ ありがとうね\nバイバイ!$"
+
+SlateportCity_PokemonFanClub_Text_EnjoyDoingInterviews::
+	.string "ここに いると いろんな ポケモンの\nはなしが きけるから おもしろいわ$"
+
+LilycoveCity_ContestLobby_Text_InterviewRequest::
+	.string "おや? あなた ポケモンコンテストに\nさんかして いましたね!\lその ポケモンを みれば わかりますよ!\pわたくし ポケモンコンテストに ついて\nきじを かいて いるのですが\pできれば すこし かんそうを\nきかせて くれませんかね?$"
+
+LilycoveCity_ContestLobby_Text_DescribeContest::
+	.string "ほんとう ですか!\nありがとう ございます\pそれでは いまの コンテストの かんそうを\nひとことで おねがいします!$"
+
+LilycoveCity_ContestLobby_Text_WhatImageWhenYouHearX::
+	.string "うーん なるほど!\pどんな コンテストだったか\nよくわかる ひとこと ですね!\p……さいごに\nちょっと おききしたいの ですが\pあなたが イメージする {STR_VAR_2}って\nいったい どんなもの ですかね?$"
+
+LilycoveCity_ContestLobby_Text_ThatsAllForInterview::
+	.string "なるほど!\pそれが あなたの イメージする\n{STR_VAR_2} なんですね!\pいろいろ さんこうに なりました!\pコンテストに ついて\nいい きじが かけそう ですよ\pもしかしたら テレビで このことが\nながれるかも しれないので\lたのしみに してくださいね!$"
+
+LilycoveCity_ContestLobby_Text_PleaseDoShareStoryWithMe::
+	.string "そうですか……\pこんど おもしろいことが あれば\nきかせて くださいね$"
+
+LilycoveCity_ContestLobby_Text_LookingForwardToNextContest::
+	.string "こんどの ポケモンコンテストも\nたのしみに してますよ!$"
+
+GabbyAndTy_Text_GabbyPreFirstBattle::
+	.string "マリ『おっ こんなところに\nつよそうな トレーナー はっけん!\pよーし カメラを まわして\nインタビュー かいしよ!$"
+
+GabbyAndTy_Text_GabbyDefeatFirstTime::
+	.string "マリ『わたしの めに くるいはないわ\nすごい トレーナーの はっけんよ!$"
+
+GabbyAndTy_Text_GabbyNotEnoughMons::
+	.string "マリ『ポケモンを いっぱい つれてる\nつよい トレーナーって いない かしら?$"
+
+GabbyAndTy_Text_TyPreFirstBattle::
+	.string "ダイ『おっ こんなところに\nつよそうな トレーナー はっけん!\lさっそく ろくが かいしだ!$"
+
+GabbyAndTy_Text_TyDefeatFirstTime::
+	.string "ダイ『すごい トレーナーの はっけんだ\nこれは だいスクープだぞ!$"
+
+GabbyAndTy_Text_TyNotEnoughMons::
+	.string "ダイ『きみは 1ぴきしか ポケモンを\nもって ないのかい?\pポケモンが いっぱい いたほうが\nいい えいぞうに なるんだが……$"
+
+GabbyAndTy_Text_TyPostBattle::
+	.string "ダイ『さすがだな!\nいい えいぞうを とることが できたよ!$"
+
+GabbyAndTy_Text_GabbyIntro::
+	.string "マリ『あ! あなたは\nこのあいだの {PLAYER}さん!\pよーし どのくらい つよく なったか\nさっそく インタビュー かいしよ!$"
+
+GabbyAndTy_Text_GabbyDefeat::
+	.string "マリ『すごい たたかいだったわ!\nほら ちゃんと カメラにとった!?$"
+
+GabbyAndTy_Text_KeepingAnEyeOutForYou::
+	.string "マリ『あなたの こと\nちゅうもく してるわ!$"
+
+GabbyAndTy_Text_TyIntro::
+	.string "ダイ『きみは このあいだの!\pよーし この たたかいを\nすべて カメラに おさめてやる$"
+
+GabbyAndTy_Text_TyDefeat::
+	.string "ダイ『いまの たたかいの すべてが\nこの カメラのなかに!$"
+
+GabbyAndTy_Text_WhoAreYouInterview::
+	.string "マリ『すごい! すごい!\nあなた いったい なにもの!?\pさすが わたしたちが\nめを つけただけ あるわ!\p……あっ じつは わたしたち\nいろんな ばしょの いろんな トレーナーを\lインタビューして まわっているのよ\pだから すこしだけ\nインタビュー させて もらえないかな?$"
+
+GabbyAndTy_Text_QuoteFromLastInterview::
+	.string "マリ『「{STR_VAR_1}!」\pおぼえてる? まえに たたかった とき\nあなたが いった きめゼリフよ\pわたしたち ちゃーんと\nおぼえてるん だからね!$"
+
+GabbyAndTy_Text_GiveUsAnInterviewThisTime::
+	.string "マリ『うーん さすがね!\pまえに たたかった ときより\nずっと つよく なってる!\pやっぱり わたしたちが みつけた\nトレーナー よね!\pところで どう?\nこんどこそ インタビューを\lうけて もらえないかな?$"
+
+GabbyAndTy_Text_InterviewAgain::
+	.string "ところで どう?\nまた インタビュー うけてみる?$"
+
+GabbyAndTy_Text_YouStompedUsInterviewAgain::
+	.string "そうそう まえに たたかった ときは\nても あしも でなかった のよねぇ……\pところで どう?\nまた インタビュー うけてみる?$"
+
+GabbyAndTy_Text_YouThrewABallAtUsInterviewAgain::
+	.string "そうそう まえに たたかった ときは\nボールを なげられ たんだっけ……\pもう びっくりして みんなに\nいいふらし ちゃったわよ!\pところで どう?\nまた インタビュー うけてみる?$"
+
+GabbyAndTy_Text_CleverItemSkillsInterviewAgain::
+	.string "そうそう まえに たたかった ときは\nどうぐを うまく つかわれて\lまけちゃった のよね\pところで どう?\nまた インタビュー うけてみる?$"
+
+GabbyAndTy_Text_WeLookedRespectableInterviewAgain::
+	.string "そうそう まえに たたかった ときは\nけっこう いいしょうぶ だったんだよね……\pところで どう?\nまた インタビュー うけてみる?$"
+
+GabbyAndTy_Text_DescribeYourFeelings::
+	.string "ほんと!?\nありがとう!\pじゃあ たたかいの あとの\nかんそうを ビシッと ひとことで\lどうぞ!$"
+
+GabbyAndTy_Text_PerfectWellBeSeeingYou::
+	.string "マリ『んー!\nさいこうの きめゼリフね\pなんか いいテレビばんぐみが\nできそうな よかん!\pもしかしたら このことを\nテレビで ほうそうするかも しれないから\lテレビの チェックを わすれないでね!\pそれじゃあ\nまた どこかで!$"
+
+GabbyAndTy_Text_DontGiveUpKeepingEyeOut::
+	.string "マリ『そう……\pでも これからも がんばってね!\nあなたのこと ちゅうもく してるわ!$"

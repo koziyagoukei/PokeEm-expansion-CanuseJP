@@ -9,17 +9,16 @@ MtPyre_4F_EventScript_Tasha::
 	end
 
 MtPyre_4F_Text_TashaIntro:
-	.string "I love all things horrifying...\n"
-	.string "It's like a disease...\p"
-	.string "When I'm here...\n"
-	.string "I shiver with fear...$"
+	.string "こわいものが すきで……\nすきで すきで たまらない……\pあたし ここに いると\nこわくて ふるえるの……"
+	.string ""
+	.string ""
+	.string "$"
 
 MtPyre_4F_Text_TashaDefeat:
-	.string "Losing, I dislike...$"
+	.string "まけるのは きらい……$"
 
 MtPyre_4F_Text_TashaPostBattle:
-	.string "I want to see dreadful things...\n"
-	.string "I can't leave...\p"
-	.string "Stay...\n"
-	.string "Won't you stay with me?$"
-
+	.string "こわいもの みたさで\nここから はなれられないの……\pねえ……\nあなたも いっしょに いない……?"
+	.string ""
+	.string ""
+	.string "$"

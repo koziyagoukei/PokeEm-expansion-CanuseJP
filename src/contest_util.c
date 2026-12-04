@@ -129,7 +129,6 @@ static void LoadAllContestMonIconPalettes(void);
 static void LoadContestResultsTitleBarTilemaps(void);
 static u8 GetNumPreliminaryPoints(u8, bool8);
 static s8 GetNumRound2Points(u8, bool8);
-static void AddContestTextPrinter(int, u8 *, int);
 static void AddContestTextPrinterFitWidth(int, u8 *, int, int);
 static void AllocContestResults(void);
 static void FreeContestResults(void);
@@ -188,8 +187,8 @@ static void SpriteCB_Confetti(struct Sprite *sprite);
 static void Task_ShowContestEntryMonPic(u8 taskId);
 static void Task_LinkContestWaitForConnection(u8 taskId);
 
-static const u16 sResultsTextWindow_Pal[] = INCGFX_U16("graphics/contest/results_screen/text_window.pal", ".gbapal");
-static const u8 sResultsTextWindow_Gfx[] = INCGFX_U8("graphics/contest/results_screen/text_window.png", ".4bpp");
+static const u16 sResultsTextWindow_Pal[] = INCBIN_U16("build/extracted_contest/contest/results_screen/text_window.gbapal");
+static const u8 sResultsTextWindow_Gfx[] = INCBIN_U8("build/extracted_contest/contest/results_screen/text_window.4bpp");
 static const u16 sMiscBlank_Pal[] = INCGFX_U16("graphics/interface/blank.pal", ".gbapal");
 
 static const struct OamData sOamData_ResultsTextWindow =
@@ -490,14 +489,20 @@ static void LoadContestMonName(u8 monIndex)
 {
     struct ContestPokemon *mon = &gContestMons[monIndex];
     u8 *str = gDisplayedStringBattle;
+    u8 trainerName[3 * PLAYER_NAME_LENGTH + 4];
+    u32 trainerFont;
+    s32 trainerX;
+
+    Contest_CopyDisplayName(StringCopy(trainerName, gText_Slash), mon->trainerName);
+    trainerFont = GetFontIdToFit(trainerName, FONT_NARROW, 0, 46);
+    trainerX = min(50, 95 - GetStringWidth(trainerFont, trainerName, 0));
     if (monIndex == gContestPlayerMonIndex)
         str = StringCopy(gDisplayedStringBattle, gText_ColorDarkGray);
 
-    StringCopy(str, mon->nickname);
-    AddContestTextPrinterFitWidth(monIndex, gDisplayedStringBattle, 0, 49);
-    StringCopy(str, gText_Slash);
-    StringAppend(str, mon->trainerName);
-    AddContestTextPrinter(monIndex, gDisplayedStringBattle, 50);
+    Contest_CopyDisplayName(str, mon->nickname);
+    AddContestTextPrinterFitWidth(monIndex, gDisplayedStringBattle, 0, trainerX - 1);
+    StringCopy(str, trainerName);
+    AddContestTextPrinterFitWidth(monIndex, gDisplayedStringBattle, trainerX, 95 - trainerX);
 }
 
 static void LoadAllContestMonNames(void)
@@ -848,9 +853,8 @@ static void Task_AnnounceWinner(u8 taskId)
             s16 x;
             gTasks[taskId].tTimer = 0;
             GET_CONTEST_WINNER_ID(i);
-            StringCopy(gStringVar1, gContestMons[i].trainerName);
-            ConvertInternationalContestantName(gStringVar1);
-            StringCopy(gStringVar2, gContestMons[i].nickname);
+            Contest_CopyDisplayName(gStringVar1, gContestMons[i].trainerName);
+            Contest_CopyDisplayName(gStringVar2, gContestMons[i].nickname);
             StringExpandPlaceholders(winnerTextBuffer, gText_ContestantsMonWon);
             x = DrawResultsTextWindow(winnerTextBuffer, sContestResults->data->slidingTextBoxSpriteId);
             StartTextBoxSlideIn(x, TEXT_BOX_Y, -1, 1088);
@@ -1103,17 +1107,15 @@ static void LoadContestMonIcon(enum Species species, u8 monIndex, u8 srcOffset, 
 
 static void LoadAllContestMonIcons(u8 srcOffset, bool8 useDmaNow)
 {
-    int i;
-
-    for (i = 0; i < CONTESTANT_COUNT; i++)
+    for (u32 i = 0; i < CONTESTANT_COUNT; i++)
         LoadContestMonIcon(gContestMons[i].species, i, srcOffset, useDmaNow, gContestMons[i].personality);
 }
 
 static void LoadAllContestMonIconPalettes(void)
 {
-    int i, species;
+    enum Species species;
 
-    for (i = 0; i < CONTESTANT_COUNT; i++)
+    for (u32 i = 0; i < CONTESTANT_COUNT; i++)
     {
         species = gContestMons[i].species;
         LoadPalette(gMonIconPalettes[gSpeciesInfo[GetIconSpecies(species, 0)].iconPalIndex], BG_PLTT_ID(10 + i), PLTT_SIZE_4BPP);
@@ -1379,62 +1381,38 @@ static void LoadContestResultsTitleBarTilemaps(void)
     u8 palette;
     int x, y;
 
-    x = 5;
+    // BPEJ rank labels are 8x2 tiles, category/title labels are 5x2.
+    x = 13;
     y = 1;
     if (gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK)
     {
-        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Link_Tilemap, 5, 1, 5, 2);
-        x = 10;
+        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Link_Tilemap, 5, 1, 8, 2);
+        x = 14;
     }
     else if (gSpecialVar_ContestRank == CONTEST_RANK_NORMAL)
     {
-        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Normal_Tilemap, 5, 1, 10, 2);
-        x = 15;
+        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Normal_Tilemap, 5, 1, 8, 2);
     }
     else if (gSpecialVar_ContestRank == CONTEST_RANK_SUPER)
     {
-        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Super_Tilemap, 5, 1, 10, 2);
-        x = 15;
+        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Super_Tilemap, 5, 1, 8, 2);
     }
     else if (gSpecialVar_ContestRank == CONTEST_RANK_HYPER)
     {
-        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Hyper_Tilemap, 5, 1, 10, 2);
-        x = 15;
+        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Hyper_Tilemap, 5, 1, 8, 2);
     }
     else // CONTEST_RANK_MASTER
     {
-        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Master_Tilemap, 5, 1, 10, 2);
-        x = 15;
+        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Master_Tilemap, 5, 1, 8, 2);
     }
 
-    if (gSpecialVar_ContestCategory == CONTEST_CATEGORY_COOL)
-    {
-        palette = 0;
-        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Cool_Tilemap, x, y, 5, 2);
-    }
-    else if (gSpecialVar_ContestCategory == CONTEST_CATEGORY_BEAUTY)
-    {
-        palette = 1;
-        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Beauty_Tilemap, x, y, 5, 2);
-    }
-    else if (gSpecialVar_ContestCategory == CONTEST_CATEGORY_CUTE)
-    {
-        palette = 2;
-        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Cute_Tilemap, x, y, 5, 2);
-    }
-    else if (gSpecialVar_ContestCategory == CONTEST_CATEGORY_SMART)
-    {
-        palette = 3;
-        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Smart_Tilemap, x, y, 5, 2);
-    }
-    else // CONTEST_CATEGORY_TOUGH
-    {
-        palette = 4;
-        CopyToBgTilemapBufferRect(2, gContestResultsTitle_Tough_Tilemap, x, y, 5, 2);
-    }
+    palette = gSpecialVar_ContestCategory;
+    CopyToBgTilemapBufferRect(2, gContestCategoryInfo[gSpecialVar_ContestCategory].resultsTilemap, x, y, 5, 2);
 
-    x += 5;
-    CopyToBgTilemapBufferRect(2, gContestResultsTitle_Tilemap, x, y, 6, 2);
+    x += 6;
+    if (gSpecialVar_ContestCategory == CONTEST_CATEGORY_CUTE || gSpecialVar_ContestCategory == CONTEST_CATEGORY_SMART)
+        x--;
+    CopyToBgTilemapBufferRect(2, gContestResultsTitle_Tilemap, x, y, 5, 2);
     CopyToBgTilemapBufferRect_ChangePalette(2, sContestResults->tilemapBuffers[2], 0, 0, 32, 4, palette);
 }
 
@@ -1928,17 +1906,11 @@ static void AddContestTextPrinterFitWidth(int windowId, u8 *str, int x, int widt
     PutWindowTilemap(windowId);
 }
 
-static void AddContestTextPrinter(int windowId, u8 *str, int x)
-{
-    AddContestTextPrinterFitWidth(windowId, str, x, DISPLAY_WIDTH);
-}
-
 void TryEnterContestMon(void)
 {
     u8 eligibility = GetContestEntryEligibility(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex]);
 
-    // Nonzero eligibility can still be non-eligibile, if mon is fainted or egg
-    if (eligibility)
+    if (eligibility == CAN_ENTER_CONTEST_EQUAL_RANK || eligibility == CAN_ENTER_CONTEST_HIGH_RANK)
     {
         SetContestants(gSpecialVar_ContestCategory, gSpecialVar_ContestRank);
         CalculateRound1Points(gSpecialVar_ContestCategory);
@@ -1949,35 +1921,10 @@ void TryEnterContestMon(void)
 
 u16 HasMonWonThisContestBefore(void)
 {
-    bool32 hasRankRibbon = FALSE;
-    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gContestMonPartyIndex];
-    switch (gSpecialVar_ContestCategory)
-    {
-    case CONTEST_CATEGORY_COOL:
-        if (GetMonData(mon, MON_DATA_COOL_RIBBON) > gSpecialVar_ContestRank)
-            hasRankRibbon = TRUE;
-        break;
-    case CONTEST_CATEGORY_BEAUTY:
-        if (GetMonData(mon, MON_DATA_BEAUTY_RIBBON) > gSpecialVar_ContestRank)
-            hasRankRibbon = TRUE;
-        break;
-    case CONTEST_CATEGORY_CUTE:
-        if (GetMonData(mon, MON_DATA_CUTE_RIBBON) > gSpecialVar_ContestRank)
-            hasRankRibbon = TRUE;
-        break;
-    case CONTEST_CATEGORY_SMART:
-        if (GetMonData(mon, MON_DATA_SMART_RIBBON) > gSpecialVar_ContestRank)
-            hasRankRibbon = TRUE;
-        break;
-    case CONTEST_CATEGORY_TOUGH:
-        if (GetMonData(mon, MON_DATA_TOUGH_RIBBON) > gSpecialVar_ContestRank)
-            hasRankRibbon = TRUE;
-        break;
-    default:
-        break;
-    }
+    if (GetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], gContestCategoryInfo[gSpecialVar_ContestCategory].ribbon) > gSpecialVar_ContestRank)
+        return TRUE;
 
-    return hasRankRibbon;
+    return FALSE;
 }
 
 void GiveMonContestRibbon(void)
@@ -1987,72 +1934,27 @@ void GiveMonContestRibbon(void)
     if (gContestFinalStandings[gContestPlayerMonIndex] != 0)
         return;
 
-    switch (gSpecialVar_ContestCategory)
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gContestMonPartyIndex];
+    u8 ribbon = gContestCategoryInfo[gSpecialVar_ContestCategory].ribbon;
+
+    ribbonData = GetMonData(mon, ribbon);
+    if (ribbonData <= gSpecialVar_ContestRank && ribbonData <= CONTEST_RANK_MASTER)
     {
-    case CONTEST_CATEGORY_COOL:
-        ribbonData = GetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_COOL_RIBBON);
-        if (ribbonData <= gSpecialVar_ContestRank && ribbonData <= CONTEST_RANK_MASTER)
-        {
-            ribbonData++;
-            SetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_COOL_RIBBON, &ribbonData);
-            if (GetRibbonCount(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex]) > NUM_CUTIES_RIBBONS)
-                TryPutSpotTheCutiesOnAir(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_COOL_RIBBON);
-        }
-        break;
-    case CONTEST_CATEGORY_BEAUTY:
-        ribbonData = GetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_BEAUTY_RIBBON);
-        if (ribbonData <= gSpecialVar_ContestRank && ribbonData <= CONTEST_RANK_MASTER)
-        {
-            ribbonData++;
-            SetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_BEAUTY_RIBBON, &ribbonData);
-            if (GetRibbonCount(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex]) > NUM_CUTIES_RIBBONS)
-                TryPutSpotTheCutiesOnAir(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_BEAUTY_RIBBON);
-        }
-        break;
-    case CONTEST_CATEGORY_CUTE:
-        ribbonData = GetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_CUTE_RIBBON);
-        if (ribbonData <= gSpecialVar_ContestRank && ribbonData <= CONTEST_RANK_MASTER)
-        {
-            ribbonData++;
-            SetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_CUTE_RIBBON, &ribbonData);
-            if (GetRibbonCount(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex]) > NUM_CUTIES_RIBBONS)
-                TryPutSpotTheCutiesOnAir(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_CUTE_RIBBON);
-        }
-        break;
-    case CONTEST_CATEGORY_SMART:
-        ribbonData = GetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_SMART_RIBBON);
-        if (ribbonData <= gSpecialVar_ContestRank && ribbonData <= CONTEST_RANK_MASTER)
-        {
-            ribbonData++;
-            SetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_SMART_RIBBON, &ribbonData);
-            if (GetRibbonCount(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex]) > NUM_CUTIES_RIBBONS)
-                TryPutSpotTheCutiesOnAir(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_SMART_RIBBON);
-        }
-        break;
-    case CONTEST_CATEGORY_TOUGH:
-        ribbonData = GetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_TOUGH_RIBBON);
-        if (ribbonData <= gSpecialVar_ContestRank && ribbonData <= CONTEST_RANK_MASTER)
-        {
-            ribbonData++;
-            SetMonData(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_TOUGH_RIBBON, &ribbonData);
-            if (GetRibbonCount(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex]) > NUM_CUTIES_RIBBONS)
-                TryPutSpotTheCutiesOnAir(&gParties[B_TRAINER_PLAYER][gContestMonPartyIndex], MON_DATA_TOUGH_RIBBON);
-        }
-        break;
-    default:
-        break;
+        ribbonData++;
+        SetMonData(mon, ribbon, &ribbonData);
+        if (GetRibbonCount(mon) > NUM_CUTIES_RIBBONS)
+            TryPutSpotTheCutiesOnAir(mon, ribbon);
     }
 }
 
 void BufferContestantTrainerName(void)
 {
-    StringCopy(gStringVar1, gContestMons[gSpecialVar_0x8006].trainerName);
-    ConvertInternationalContestantName(gStringVar1);
+    Contest_CopyDisplayName(gStringVar1, gContestMons[gSpecialVar_0x8006].trainerName);
 }
 
 void BufferContestantMonNickname(void)
 {
-    StringCopy(gStringVar3, gContestMons[gSpecialVar_0x8006].nickname);
+    Contest_CopyDisplayName(gStringVar3, gContestMons[gSpecialVar_0x8006].nickname);
 }
 
 // Unused script special
@@ -2085,15 +1987,14 @@ void BufferContestWinnerTrainerName(void)
 {
     u8 i;
     GET_CONTEST_WINNER_ID(i);
-    StringCopy(gStringVar3, gContestMons[i].trainerName);
-    ConvertInternationalContestantName(gStringVar3);
+    Contest_CopyDisplayName(gStringVar3, gContestMons[i].trainerName);
 }
 
 void BufferContestWinnerMonName(void)
 {
     u8 i;
     GET_CONTEST_WINNER_ID(i);
-    StringCopy(gStringVar1, gContestMons[i].nickname);
+    Contest_CopyDisplayName(gStringVar1, gContestMons[i].nickname);
 }
 
 void CB2_SetStartContestCallback(void)
@@ -2318,24 +2219,24 @@ void DoesContestCategoryHaveMuseumPainting(void)
     switch (gSpecialVar_ContestCategory)
     {
     case CONTEST_CATEGORY_COOL:
-        contestWinner = CONTEST_WINNER_MUSEUM_COOL - 1;
+        contestWinner = CONTEST_WINNER_MUSEUM_COOL;
         break;
     case CONTEST_CATEGORY_BEAUTY:
-        contestWinner = CONTEST_WINNER_MUSEUM_BEAUTY - 1;
+        contestWinner = CONTEST_WINNER_MUSEUM_BEAUTY;
         break;
     case CONTEST_CATEGORY_CUTE:
-        contestWinner = CONTEST_WINNER_MUSEUM_CUTE - 1;
+        contestWinner = CONTEST_WINNER_MUSEUM_CUTE;
         break;
     case CONTEST_CATEGORY_SMART:
-        contestWinner = CONTEST_WINNER_MUSEUM_SMART - 1;
+        contestWinner = CONTEST_WINNER_MUSEUM_SMART;
         break;
     case CONTEST_CATEGORY_TOUGH:
     default:
-        contestWinner = CONTEST_WINNER_MUSEUM_TOUGH - 1;
+        contestWinner = CONTEST_WINNER_MUSEUM_TOUGH;
         break;
     }
 
-    if (gSaveBlock1Ptr->contestWinners[contestWinner].species == SPECIES_NONE)
+    if (gSaveBlock1Ptr->contestWinners[contestWinner - 1].species == SPECIES_NONE)
         gSpecialVar_0x8004 = FALSE;
     else
         gSpecialVar_0x8004 = TRUE;
@@ -2439,9 +2340,8 @@ void GetContestantNamesAtRank(void)
     }
 
     // Use contestant id to get names
-    StringCopy(gStringVar1, gContestMons[i].nickname);
-    StringCopy(gStringVar2, gContestMons[i].trainerName);
-    ConvertInternationalContestantName(gStringVar2);
+    Contest_CopyDisplayName(gStringVar1, gContestMons[i].nickname);
+    Contest_CopyDisplayName(gStringVar2, gContestMons[i].trainerName);
 
     // Return adjusted rank
     if (numAtCondition == 1)
@@ -2565,7 +2465,7 @@ void ShowContestEntryMonPic(void)
     u8 left, top;
     bool32 isShiny;
 
-    if (FindTaskIdByFunc(Task_ShowContestEntryMonPic) == TASK_NONE)
+    if (gSpecialVar_0x8006 < CONTESTANT_COUNT && FindTaskIdByFunc(Task_ShowContestEntryMonPic) == TASK_NONE)
     {
         AllocateMonSpritesGfx();
         left = 10;
@@ -2576,12 +2476,22 @@ void ShowContestEntryMonPic(void)
         taskId = CreateTask(Task_ShowContestEntryMonPic, 0x50);
         gTasks[taskId].data[0] = 0;
         gTasks[taskId].data[1] = species;
+        gTasks[taskId].data[2] = SPRITE_NONE;
+        gTasks[taskId].data[5] = WINDOW_NONE;
         HandleLoadSpecialPokePic(TRUE, gMonSpritesGfxPtr->spritesGfx[B_POSITION_OPPONENT_LEFT], species, personality);
 
         LoadSpritePaletteWithTag(GetMonSpritePalFromSpeciesAndPersonality(species, isShiny, personality), species);
         SetMultiuseSpriteTemplateToPokemon(species, B_POSITION_OPPONENT_LEFT);
         gMultiuseSpriteTemplate.paletteTag = species;
         spriteId = CreateSprite(&gMultiuseSpriteTemplate, (left + 1) * 8 + 32, (top * 8) + 40, 0);
+        if (spriteId == SPRITE_NONE)
+        {
+            FreeSpritePaletteByTag(species);
+            FreeMonSpritesGfx();
+            DestroyTask(taskId);
+            return;
+        }
+        gSprites[spriteId].callback = SpriteCallbackDummy;
 
         if (gLinkContestFlags & LINK_CONTEST_FLAG_IS_LINK)
         {
@@ -2596,7 +2506,6 @@ void ShowContestEntryMonPic(void)
         gTasks[taskId].data[2] = spriteId;
         gTasks[taskId].data[3] = left;
         gTasks[taskId].data[4] = top;
-        gSprites[spriteId].callback = SpriteCallbackDummy;
         gSprites[spriteId].oam.priority = 0;
     }
 }
@@ -2606,8 +2515,10 @@ void HideContestEntryMonPic(void)
     u8 taskId = FindTaskIdByFunc(Task_ShowContestEntryMonPic);
     if (taskId != TASK_NONE)
     {
-        gTasks[taskId].data[0]++;
-        FreeMonSpritesGfx();
+        u8 spriteId = gTasks[taskId].data[2];
+        if (spriteId < MAX_SPRITES && gSprites[spriteId].inUse)
+            StopMonFrontSpriteAnimation(&gSprites[spriteId]);
+        gTasks[taskId].data[0] = 3;
     }
 }
 
@@ -2629,17 +2540,22 @@ static void Task_ShowContestEntryMonPic(u8 taskId)
     case 2:
         break;
     case 3:
-        sprite = &gSprites[task->data[2]];
-        FreeSpritePaletteByTag(GetSpritePaletteTagByPaletteNum(sprite->oam.paletteNum));
-
-        if (sprite->oam.affineMode)
-            FreeOamMatrix(sprite->oam.matrixNum);
-
-        DestroySprite(sprite);
+        if (task->data[2] < MAX_SPRITES && gSprites[task->data[2]].inUse)
+        {
+            sprite = &gSprites[task->data[2]];
+            StopMonFrontSpriteAnimation(sprite);
+            FreeSpritePaletteByTag(GetSpritePaletteTagByPaletteNum(sprite->oam.paletteNum));
+            FreeSpriteOamMatrix(sprite);
+            // DestroySprite reads sprite->images, owned by gMonSpritesGfxPtr.
+            DestroySprite(sprite);
+        }
+        task->data[2] = SPRITE_NONE;
+        FreeMonSpritesGfx();
         task->data[0]++;
         break;
     case 4:
-        ClearToTransparentAndRemoveWindow(gTasks[taskId].data[5]);
+        if (task->data[5] != WINDOW_NONE)
+            ClearToTransparentAndRemoveWindow(task->data[5]);
         DestroyTask(taskId);
         break;
     }

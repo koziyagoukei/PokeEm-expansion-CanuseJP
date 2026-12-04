@@ -216,27 +216,22 @@ Route117_EventScript_Aisha::
 	end
 
 Route117_Text_DayCarePokemonHadNewMove:
-	.string "I left my POKEMON at the DAY CARE.\p"
-	.string "When I got it back, it had a new move\n"
-	.string "that I didn't teach it.\l"
-	.string "I was really, really surprised.$"
+	.string "そだてやに ポケモン あずけていたの\pそしたら あたしの ポケモン\nいつのまにか しらない わざ おぼえていて\lわたしが とまどっちゃった!$"
 
 Route117_Text_ArentTheseFlowersPretty:
-	.string "What do you think?\n"
-	.string "Aren't these flowers pretty?\p"
-	.string "I planted them all!$"
+	.string "どお？\n"
+	.string "きれいに ならんだ この はな！\p"
+	.string "ぜーんぶ わたしが うえたのよ！$"
 
 Route117_Text_AirIsTastyHere:
-	.string "The air is tasty here!$"
+	.string "くうきが うまーい！$"
 
 Route117_Text_RouteSignVerdanturf:
-	.string "ROUTE 117\n"
-	.string "{LEFT_ARROW} VERDANTURF TOWN$"
+	.string "ここは 117ばん どうろ\n{LEFT_ARROW} シダケタウン$"
 
 Route117_Text_RouteSignMauville:
-	.string "ROUTE 117\n"
-	.string "{RIGHT_ARROW} MAUVILLE CITY$"
+	.string "ここは 117ばん どうろ\n{RIGHT_ARROW} キンセツシティ$"
 
 Route117_Text_DayCareSign:
-	.string "POKEMON DAY CARE\n"
-	.string "Let us raise your POKEMON.$"
+	.string "「ポケモン そだてや」\n"
+	.string "あなたの ポケモン そだてます$"

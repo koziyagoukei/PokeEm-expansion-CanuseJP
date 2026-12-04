@@ -71,7 +71,6 @@ gSpecials::
 	def_special ObjectEventInteractionWaterBerryTree
 	def_special PlayerHasBerries
 	def_special IsEnigmaBerryValid
-	def_special GetTrainerBattleMode
 	def_special ShowTrainerIntroSpeech
 	def_special ShowTrainerCantBattleSpeech
 	def_special GetTrainerFlag
@@ -91,7 +90,6 @@ gSpecials::
 	def_special InterviewAfter
 	def_special IsLeadMonNicknamedOrNotEnglish
 	def_special SetContestCategoryStringVarForInterview
-	def_special GetNextActiveShowIfMassOutbreak
 	def_special IsTVShowAlreadyInQueue
 	def_special CheckForPlayersHouseNews
 	def_special GetMomOrDadStringForTVMessage
@@ -181,6 +179,8 @@ gSpecials::
 	def_special ChangePokemonNickname, waitstate=1
 	def_special ChoosePartyMon, waitstate=1
 	def_special GetFirstFreePokeblockSlot
+	def_special SetPartyRoamerParkBerryBlenderFlavor
+	def_special DidPartyRoamerParkBerryBlenderComplete
 	def_special DoBerryBlending, waitstate=1
 	def_special PlayRoulette, waitstate=1
 	def_special IsFanClubMemberFanOfPlayer
@@ -211,7 +211,7 @@ gSpecials::
 	def_special ChooseSendDaycareMon, waitstate=1
 	def_special ShowDaycareLevelMenu, waitstate=1
 	def_special GetNumLevelsGainedFromDaycare
-	def_special GetDaycareCost
+	def_special GetDaycareCostAndPrepareString
 	def_special TakePokemonFromDaycare
 	def_special ScriptHatchMon
 	def_special EggHatch, waitstate=1
@@ -540,6 +540,7 @@ gSpecials::
 	def_special IsLastMonThatKnowsSurf
 	def_special CountPartyAliveNonEggMons
 	def_special TryPrepareSecondApproachingTrainer
+	def_special PrepareSecondApproachingTrainer
 	def_special RemoveRecordsWindow
 	def_special CloseDeptStoreElevatorWindow
 	def_special TrySetBattleTowerLinkType
@@ -639,12 +640,16 @@ gSpecials::
 	def_special UpdateTrainerCardPhotoIcons
 	def_special StickerManGetBragFlags
 	def_special CheckAddCoins
+	def_special Special_SpawnPartyRoamerMons
+	def_special Special_RefreshPartyRoamerMons
+	def_special Special_BufferPartyRoamerMessage
+	def_special Special_OpenInfoViewer, waitstate=1
+	def_special ultra_help, waitstate=1
+	def_special ContestShop_BufferProduct
+	def_special ContestShop_Purchase
 	def_special Special_OpenFrontierPokemonCreator
 	def_special Special_SetupFrontierHubState
 	def_special Special_OpenFrontierItemGiver
 	def_special Special_SetFrontierAiNormal
 	def_special Special_SetFrontierAiHard
 	def_special Special_SetFrontierAiStrongest
-	def_special Special_SpawnPartyRoamerMons
-	def_special Special_RefreshPartyRoamerMons
-	def_special Special_BufferPartyRoamerMessage

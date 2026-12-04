@@ -1,238 +1,193 @@
 gBirchDexRatingText_AreYouCurious::
-	.string "PROF. BIRCH: Ah, {PLAYER}{KUN}!\p"
-	.string "Are you curious about how your\n"
-	.string "POKeDEX is coming along?$"
+	.string "オダマキ『おお {PLAYER}{KUN}!\pポケモンずかんの ようすを\nみせて くれるのかい?$"
 
 gBirchDexRatingText_Cancel::
-	.string "Hm? Oh, you haven't caught enough\n"
-	.string "POKEMON to make it worthwhile.$"
+	.string "うん? みせるほど\nポケモンを つかまえて いないのか$"
 
 gBirchDexRatingText_SoYouveSeenAndCaught::
-	.string "Hmhm...\p"
-	.string "So, you've seen {STR_VAR_1} POKEMON,\n"
-	.string "and you've caught {STR_VAR_2} POKEMON...$"
+	.string "ふむふむ……\pみつけた ポケモン {STR_VAR_1}\nつかまえた ポケモン {STR_VAR_2} か……$"
 
 gBirchDexRatingText_LessThan10::
-	.string "Go into grassy areas more and look\n"
-	.string "for POKEMON more carefully.$"
+	.string "{JPN}もっと くさむらに はいって\nポケモンを さがしてみると いいな!$"
 
 gBirchDexRatingText_LessThan20::
-	.string "I guess you're getting the hang\n"
-	.string "of it. But, it gets harder from here.$"
+	.string "{JPN}ちょうしが でてきた みたいだね\nでも これからが たいへん なんだぞ!$"
 
 gBirchDexRatingText_LessThan30::
-	.string "Some POKEMON only appear in\n"
-	.string "certain areas.\l"
-	.string "You must be persistent.$"
+	.string "{JPN}きまった ばしょでしか みつからない\nポケモンは しつこく さがすしか ないぞ!$"
 
 gBirchDexRatingText_LessThan40::
-	.string "Well, it could use more quantity,\n"
-	.string "but this is looking more like\l"
-	.string "a POKeDEX now.$"
+	.string "{JPN}ボリュームは まだまだ だけど\nすこしは ポケモンずかん らしく なったぞ$"
 
 gBirchDexRatingText_LessThan50::
-	.string "This is coming along pretty good.\n"
-	.string "Keep up the effort.$"
+	.string "{JPN}なかなか いい かんじ だな!\nこの ちょうしで がんばって くれよ$"
 
 gBirchDexRatingText_LessThan60::
-	.string "Are you using any RODS?\n"
-	.string "There are many POKEMON in the sea.$"
+	.string "{JPN}つりざおは つかって いるかな?\nうみにも ポケモンは たくさん いるからな$"
 
 gBirchDexRatingText_LessThan70::
-	.string "Instead of just catching POKEMON,\n"
-	.string "how about making them evolve, too?$"
+	.string "{JPN}ポケモンを つかまえる だけでなく\nしんか させるのは どうだい?$"
 
 gBirchDexRatingText_LessThan80::
-	.string "This is going to be a fantastic\n"
-	.string "POKeDEX.\l"
-	.string "That's the feeling I'm getting.$"
+	.string "{JPN}すばらしい ポケモンずかんに なりそうだ\nそんな よかんが して たまらないね!$"
 
 gBirchDexRatingText_LessThan90::
-	.string "You've collected this many...\n"
-	.string "Your talent is remarkable!$"
+	.string "{JPN}ここまで あつめるとは……\nきみの さいのうは たいした ものだよ!$"
 
 gBirchDexRatingText_LessThan100::
-	.string "Have you visited the SAFARI ZONE?\p"
-	.string "I hear there are some POKEMON that\n"
-	.string "can only be caught there.$"
+	.string "{JPN}サファリゾーンには いったかい?\nあそこでしか つかまえられない\lポケモンも いるって はなし だぞ!$"
 
 gBirchDexRatingText_LessThan110::
-	.string "You've finally reached\n"
-	.string "the 100-kind mark.\p"
-	.string "This is an impressive POKeDEX!$"
+	.string "{JPN}とうとう 100しゅるい こえたのか!\nポケモンずかん として みごとな もんだね!$"
 
 gBirchDexRatingText_LessThan120::
-	.string "There might be POKEMON that can be\n"
-	.string "found using ROCK SMASH.$"
+	.string "{JPN}……そういえば いわくだきを つかうことで\nみつかる ポケモンも いたっけ$"
 
 gBirchDexRatingText_LessThan130::
-	.string "You should get some more POKEMON\n"
-	.string "by trading with others.$"
+	.string "{JPN}ポケモンこうかん すれば\nもっと あつまるかも しれないな$"
 
 gBirchDexRatingText_LessThan140::
-	.string "I've heard of POKEMON that evolve\n"
-	.string "when they come to fully love their\l"
-	.string "TRAINERS.$"
+	.string "{JPN}なんでも なついていると\nしんか する ポケモンも いるそうだよ!$"
 
 gBirchDexRatingText_LessThan150::
-	.string "I had no idea that there were so\n"
-	.string "many POKEMON species in the HOENN\l"
-	.string "region.$"
+	.string "{JPN}ホウエンちほう には こんなにも\nおおくの ポケモンが いたのか……$"
 
 gBirchDexRatingText_LessThan160::
-	.string "On occasion, some POKEMON appear\n"
-	.string "in large numbers like outbreaks.\p"
-	.string "Don't miss opportunities like\n"
-	.string "those.$"
+	.string "{JPN}ときどき たいりょうはっせい する\nポケモンが いるらしい\lその チャンスを のがさないようにな!$"
 
 gBirchDexRatingText_LessThan170::
-	.string "One can get a very good idea about\n"
-	.string "the POKEMON of the HOENN region\l"
-	.string "by looking through your POKeDEX.$"
+	.string "{JPN}きみの ずかんを みれば\nホウエンちほうの ポケモンの\lすべてが わかるようだ!$"
 
 gBirchDexRatingText_LessThan180::
-	.string "I would say you already qualify as\n"
-	.string "a POKEMON PROFESSOR, and a good\l"
-	.string "one, too!$"
+	.string "{JPN}きみは ポケモンはかせ としても\nゆうしゅう なんだな$"
 
 gBirchDexRatingText_LessThan190::
-	.string "With a POKeDEX this complete,\n"
-	.string "you're a real professional at this!$"
+	.string "{JPN}ここまで ずかんが できたら\nもはや プロフェッショナル だぞ!$"
 
 gBirchDexRatingText_LessThan200::
-	.string "You're very close to completing\n"
-	.string "this POKeDEX.\l"
-	.string "I can feel it in my bones!$"
+	.string "{JPN}いよいよ かんせいに ちかづいた!\nそんな よかんが してきたよ!$"
 
 gBirchDexRatingText_DexCompleted::
-	.string "Congratulations!\n"
-	.string "Your POKeDEX is complete!$"
+	.string "{JPN}おめでとう!!\nポケモンずかんの かんせい だよ!!$"
 
 gBirchDexRatingText_OnANationwideBasis::
-	.string "Hmhm...\n"
-	.string "On a nationwide basis...\p"
-	.string "You've seen {STR_VAR_1} POKEMON,\n"
-	.string "and you've caught {STR_VAR_2} POKEMON...$"
+	.string "ふむふむ ぜんこくてき には……\pみつけた ポケモン {STR_VAR_1}\nつかまえた ポケモン {STR_VAR_2} だね$"
 
 @ FRLG
 
 PokedexRating_Text_HowIsPokedexComingAlong::
-	.string "OAK: Good to see you!\n"
-	.string "How is your POKeDEX coming along?\p"
-	.string "Here, let me take a look.$"
+	.string "{JPN}オーキド『よく きた!\n"
+	.string "ポケモンずかんの\l"
+	.string "ちょうしは どうかな?\l"
+	.string "どれ… ちょっと\l"
+	.string "みて あげようか!$"
 
 PokedexRating_Text_SeenXOwnedY::
-	.string "The amount of progress you've made\n"
-	.string "on your POKeDEX is:\p"
-	.string "{STR_VAR_1} POKEMON seen and\n"
-	.string "{STR_VAR_2} POKEMON owned.\p"
-	.string "{FONT_NORMAL}PROF. OAK's rating:$"
+	.string "{JPN}… … ポケモンずかんの\n"
+	.string "げんざいの かんせいど は…\p"
+	.string "みつけた ポケモン {STR_VAR_1}!\n"
+	.string "つかまえた ポケモン {STR_VAR_2}!\p"
+	.string "{FONT_NORMAL}オーキドはかせの ひょうか…$"
 
 PokedexRating_Text_LessThan10::
-	.string "You still have lots to do.\p"
-	.string "Go into every patch of grass you\n"
-	.string "see and look for POKEMON!$"
+	.string "{JPN}まだまだ… これからだ\n"
+	.string "あちこちの くさむらに はいって\l"
+	.string "ポケモンを つかまえるのじゃ!$"
 
 PokedexRating_Text_LessThan20::
-	.string "It looks as if you're getting on\n"
-	.string "the right track!\p"
-	.string "I've given one of my AIDES a FLASH\n"
-	.string "HM. Make sure you go get it!$"
+	.string "{JPN}どうにか ちょうしが でてきたな!\n"
+	.string "じょしゅに フラッシュを\l"
+	.string "もたせたぞ! もらって くれい!$"
 
 PokedexRating_Text_LessThan30::
-	.string "Your POKeDEX could use a bit more\n"
-	.string "volume still!\p"
-	.string "Try to catch other species of\n"
-	.string "POKEMON!$"
+	.string "{JPN}ポケモンずかんに しては まだ\n"
+	.string "ボリュームが たりん! いろいろな\l"
+	.string "しゅるいの ポケモンを とるのじゃ!$"
 
 PokedexRating_Text_LessThan40::
-	.string "Good, it's apparent that you're\n"
-	.string "trying hard!\p"
-	.string "I've given one of my AIDES an\n"
-	.string "ITEMFINDER. Be sure to collect it!$"
+	.string "{JPN}ふむ… がんばってるな!\n"
+	.string "じょしゅに ダウジングマシンを\l"
+	.string "もたせたぞ! もらって くれい!$"
 
 PokedexRating_Text_LessThan50::
-	.string "Your POKeDEX is coming along quite\n"
-	.string "well!\p"
-	.string "I've given one of my AIDES an\n"
-	.string "AMULET COIN. Be sure to get it!$"
+	.string "{JPN}いい できばえ じゃないか!\n"
+	.string "じょしゅに おまもりこばんを\l"
+	.string "もたせたぞ! もらって くれい!$"
 
 PokedexRating_Text_LessThan60::
-	.string "Ah, you've finally topped 50\n"
-	.string "species!\p"
-	.string "I've given one of my AIDES an EXP.\n"
-	.string "SHARE. Be sure to go get it!$"
+	.string "{JPN}ついに 50しゅるいを こえたか!\n"
+	.string "じょしゅに がくしゅうそうちを\l"
+	.string "もたせたぞ! もらって くれい!$"
 
 PokedexRating_Text_LessThan70::
-	.string "Hoho! This is turning into quite the\n"
-	.string "respectable POKeDEX!$"
+	.string "{JPN}ほっほう! … こりゃ いい\n"
+	.string "ポケモンずかんに なって きとる!$"
 
 PokedexRating_Text_LessThan80::
-	.string "Very good!\p"
-	.string "I think you'll collect even more\n"
-	.string "POKEMON by going fishing!$"
+	.string "{JPN}ぜっこうちょう! うみで ポケモン\n"
+	.string "つれば もっと あつまり そうじゃ!$"
 
 PokedexRating_Text_LessThan90::
-	.string "Wonderful! Let me guess... You\n"
-	.string "like to collect things, don't you?$"
+	.string "{JPN}ワンダフル! もしかして きみは\n"
+	.string "ものを あつめるの すきなのか…?$"
 
 PokedexRating_Text_LessThan100::
-	.string "I'm impressed!\n"
-	.string "It must have been difficult to do!$"
+	.string "{JPN}いやはや… こりゃ すごい!\n"
+	.string "あつめるのは たいへん だったろ!$"
 
 PokedexRating_Text_LessThan110::
-	.string "You've finally hit 100 species!\n"
-	.string "I can't believe how good you are!$"
+	.string "{JPN}とうとう 100しゅるい こえたか!\n"
+	.string "… しんじられない うでまえじゃ!$"
 
 PokedexRating_Text_LessThan120::
-	.string "You even have the evolved forms\n"
-	.string "of POKEMON! Super!$"
+	.string "{JPN}ポケモンの しんか けいたいも\n"
+	.string "はいって きとる… すばらしい!$"
 
 PokedexRating_Text_LessThan130::
-	.string "Excellent! Trade with friends to\n"
-	.string "get some more!$"
+	.string "{JPN}エクセレント! ともだちと こうかん\n"
+	.string "すると もっと あつまる かもしれん$"
 
 PokedexRating_Text_LessThan140::
-	.string "Outstanding!\n"
-	.string "You've become a real pro at this!$"
+	.string "{JPN}ここまで ずかんが できたら\n"
+	.string "もはや プロフェッショナル じゃ!$"
 
 PokedexRating_Text_LessThan150::
-	.string "I have nothing left to say!\n"
-	.string "You're the POKEMON PROFESSOR now!$"
+	.string "{JPN}わしゃ もう いうことは ない!\n"
+	.string "きみが ポケモンはかせ じゃ!$"
 
 PokedexRating_Text_Complete::
-	.string "Your POKeDEX is entirely complete!\n"
-	.string "Congratulations!!$"
+	.string "{JPN}ついに パーフェクトな ずかんの\n"
+	.string "かんせいじゃ! … おめでとう!$"
 
 PokedexRating_Text_NationalDexSeenXOwnedY::
-	.string "And your NATIONAL POKeDEX is:\p"
-	.string "{STR_VAR_1} POKEMON seen and\n"
-	.string "{STR_VAR_2} POKEMON owned.$"
+	.string "{JPN}そして ぜんこくずかんは…\p"
+	.string "みつけた ポケモン {STR_VAR_1}\n"
+	.string "つかまえた ポケモン {STR_VAR_2} じゃ$"
 
 PokedexRating_Text_LookForwardToFilledNationalDex::
-	.string "I'll be looking forward to seeing\n"
-	.string "you fill the NATIONAL POKeDEX!$"
+	.string "{JPN}ぜんこくずかんの かんせいを\n"
+	.string "たのしみに して おるぞー!$"
 
 PokedexRating_Text_YouveCompletedDex::
-	.string "Finally...\p"
-	.string "You've finally completed the\n"
-	.string "POKeDEX!\p"
-	.string "It's magnificent!\n"
-	.string "Truly, this is a fantastic feat!$"
+	.string "{JPN}ついに…\n"
+	.string "ほんとうに ほんとうに\l"
+	.string "ものすごくて すてきで\l"
+	.string "かんぺきな ポケモンずかんを\l"
+	.string "かんせい させたの じゃな…!$"
 
 PokedexRating_Text_Wroooaaarrr::
-	.string "Wroooooooaaaaaarrrr!$"
+	.string "{JPN}おおおおおーッ!$"
 
 PokedexRating_Text_ThankYouMadeDreamReality::
-	.string "Thank you, {PLAYER}!\n"
-	.string "Sincerely, thank you!\l"
-	.string "You've made my dream a reality!$"
+	.string "{JPN}ありがとう {PLAYER}\n"
+	.string "ほんとうに ありがとう!\l"
+	.string "わしの ゆめが かなった!$"
 
 PokedexRating_Text_LoveSeeingYourPokedex::
-	.string "OAK: Ah, welcome!\p"
-	.string "Tell me, how is your POKeDEX\n"
-	.string "coming along?\p"
-	.string "Wahaha!\p"
-	.string "Actually, I know how it is, but I\n"
-	.string "love seeing it anyway!\p"
-	.string "Let's see...$"
+	.string "{JPN}オーキド『よく きた!\n"
+	.string "ポケモンずかんの\l"
+	.string "ちょうしは どうかな?\p"
+	.string "わはは…! ほんとうは\n"
+	.string "もう わかって おるのじゃが\l"
+	.string "なんどでも たしかめたいんじゃ!\p"
+	.string "どれどれ…$"

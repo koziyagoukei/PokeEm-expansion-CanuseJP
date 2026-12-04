@@ -124,7 +124,7 @@ u16 StringLength(const u8 *str)
 
 u16 StringLineLength(const u8 *str)
 {
-    u16 i = 0, length = 0;
+    u16 length = 0;
 
     while (str[length] != EOS)
     {
@@ -135,7 +135,6 @@ u16 StringLineLength(const u8 *str)
         case CHAR_NEWLINE:
             return length;
         default:
-            i++;
             length++;
             break;
         }
@@ -170,17 +169,6 @@ s32 StringCompareN(const u8 *str1, const u8 *str2, u32 n)
     }
 
     return *str1 - *str2;
-}
-
-bool8 IsStringLengthAtLeast(const u8 *str, s32 n)
-{
-    u32 i;
-
-    for (i = 0; i < n; i++)
-        if (str[i] && str[i] != EOS)
-            return TRUE;
-
-    return FALSE;
 }
 
 u8 *ConvertIntToDecimalStringN(u8 *dest, s32 value, enum StringConvertMode mode, u8 n)
@@ -372,27 +360,17 @@ u8 *StringExpandPlaceholders(u8 *dest, const u8 *src)
             break;
         case EXT_CTRL_CODE_BEGIN:
             *dest++ = c;
-            c = *src++;
-            *dest++ = c;
-
-            switch (c)
             {
-            case EXT_CTRL_CODE_RESET_FONT:
-            case EXT_CTRL_CODE_PAUSE_UNTIL_PRESS:
-            case EXT_CTRL_CODE_FILL_WINDOW:
-            case EXT_CTRL_CODE_JPN:
-            case EXT_CTRL_CODE_ENG:
-            case EXT_CTRL_CODE_PAUSE_MUSIC:
-            case EXT_CTRL_CODE_RESUME_MUSIC:
-                break;
-            case EXT_CTRL_CODE_COLOR_HIGHLIGHT_SHADOW:
-            case EXT_CTRL_CODE_TEXT_COLORS:
-                *dest++ = *src++;
-            case EXT_CTRL_CODE_PLAY_BGM:
-                *dest++ = *src++;
-            default:
-                *dest++ = *src++;
+                u32 length = max(1, GetExtCtrlCodeLength(*src));
+                while (length--)
+                    *dest++ = *src++;
             }
+            break;
+        case CHAR_EXTRA_SYMBOL:
+        case CHAR_KEYPAD_ICON:
+            // The symbol index can equal a placeholder or control-code byte.
+            *dest++ = c;
+            *dest++ = *src++;
             break;
         case EOS:
             *dest = EOS;
@@ -729,10 +707,13 @@ u8 GetExtCtrlCodeLength(u8 code)
         [EXT_CTRL_CODE_ENG]                    = 1,
         [EXT_CTRL_CODE_PAUSE_MUSIC]            = 1,
         [EXT_CTRL_CODE_RESUME_MUSIC]           = 1,
-        [EXT_CTRL_CODE_SPEAKER]                = 1,
+        [EXT_CTRL_CODE_SPEAKER]                = 2,
         [EXT_CTRL_CODE_ACCENT]                 = 2,
         [EXT_CTRL_CODE_BACKGROUND]             = 2,
         [EXT_CTRL_CODE_TEXT_COLORS]            = 4,
+        [EXT_CTRL_CODE_AUTO]                   = 1,
+        [EXT_CTRL_CODE_KANJI]                  = 1,
+        [EXT_CTRL_CODE_KANJI_GLYPH ... EXT_CTRL_CODE_KANJI_GLYPH_LAST] = 2,
     };
 
     u8 length = 0;
@@ -743,7 +724,7 @@ u8 GetExtCtrlCodeLength(u8 code)
 
 static const u8 *SkipExtCtrlCode(const u8 *s)
 {
-    while (*s == EXT_CTRL_CODE_BEGIN)
+    while (*s == EXT_CTRL_CODE_BEGIN && !IS_KANJI_GLYPH_CODE(s[1]))
     {
         s++;
         s += GetExtCtrlCodeLength(*s);
@@ -795,7 +776,8 @@ void ConvertInternationalString(u8 *s, enum Language language)
         StripExtCtrlCodes(s);
         i = StringLength(s);
         s[i++] = EXT_CTRL_CODE_BEGIN;
-        s[i++] = EXT_CTRL_CODE_ENG;
+        // Keep the same buffer size and return to the base's default mode.
+        s[i++] = TEXT_JAPANESE_BY_DEFAULT ? EXT_CTRL_CODE_JPN : EXT_CTRL_CODE_ENG;
         s[i++] = EOS;
 
         i--;
@@ -817,7 +799,16 @@ void StripExtCtrlCodes(u8 *str)
     u16 destIndex = 0;
     while (str[srcIndex] != EOS)
     {
-        if (str[srcIndex] == EXT_CTRL_CODE_BEGIN)
+        if (str[srcIndex] == EXT_CTRL_CODE_BEGIN && IS_KANJI_GLYPH_CODE(str[srcIndex + 1]))
+        {
+            // A kanji glyph is visible text, not a removable formatting code.
+            if (str[srcIndex + 2] == EOS)
+                break;
+            str[destIndex++] = str[srcIndex++];
+            str[destIndex++] = str[srcIndex++];
+            str[destIndex++] = str[srcIndex++];
+        }
+        else if (str[srcIndex] == EXT_CTRL_CODE_BEGIN)
         {
             srcIndex++;
             srcIndex += GetExtCtrlCodeLength(str[srcIndex]);
@@ -834,6 +825,16 @@ u8 *StringCopyUppercase(u8 *dest, const u8 *src)
 {
     while (*src != EOS)
     {
+        // Kanji payloads can overlap the Latin lowercase range.
+        if (*src == EXT_CTRL_CODE_BEGIN && IS_KANJI_GLYPH_CODE(src[1]))
+        {
+            if (src[2] == EOS)
+                break;
+            *dest++ = *src++;
+            *dest++ = *src++;
+            *dest++ = *src++;
+            continue;
+        }
         if (*src >= CHAR_a && *src <= CHAR_z)
             *dest = gCaseToggleTable[*src];
         else
@@ -855,4 +856,20 @@ bool32 DoesStringProperlyTerminate(const u8 *str, u32 last)
     }
 
     return FALSE;
+}
+
+u8* const GetStringVar(u8 index)
+{
+    switch (index)
+    {
+    case 0:
+        return gStringVar1;
+    case 1:
+        return gStringVar2;
+    case 2:
+        return gStringVar3;
+    default:
+        errorf("Incorrect StringVar index: %d", index);
+        return gStringVar1;
+    }
 }

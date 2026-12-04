@@ -416,18 +416,18 @@ static void SetBallStuck(struct Sprite *);
 static void SpriteCB_Shroomish(struct Sprite *);
 static void SpriteCB_Taillow(struct Sprite *);
 
-static const u8 Roulette_Text_PlayMinimumWagerIsX[] = _("このテーブルは\n{STR_VAR_1}まいからです。 あそびますか？");
-static const u8 Roulette_Text_NotEnoughCoins[] = _("コインが たりません。");
-static const u8 Roulette_Text_SpecialRateTable[] = _("いまだけ とくべつレートです！");
-static const u8 Roulette_Text_ControlsInstruction[] = _("じゅうじボタンで かけてから\nAボタンを おしてください。");
-static const u8 Roulette_Text_ItsAHit[] = _("あたり！");
-static const u8 Roulette_Text_Jackpot[] = _("ジャックポット！");
-static const u8 Roulette_Text_NothingDoing[] = _("はずれ！");
-static const u8 Roulette_Text_YouveWonXCoins[] = _("{STR_VAR_1}まい あたりました！");
-static const u8 Roulette_Text_NoCoinsLeft[] = _("コインが ありません...");
-static const u8 Roulette_Text_KeepPlaying[] = _("つづけますか？");
-static const u8 Roulette_Text_BoardWillBeCleared[] = _("ルーレットの ボードを\nけします。");
-static const u8 Roulette_Text_CoinCaseIsFull[] = _("コインケースが いっぱいです！\nコインは けいひんに かえられます。");
+static const u8 Roulette_Text_PlayMinimumWagerIsX[] = _("{JPN}ここは レート{STR_VAR_1}の ルーレットだい です\nルーレットで あそびますか?");
+static const u8 Roulette_Text_NotEnoughCoins[] = _("{JPN}コインが たりません");
+static const u8 Roulette_Text_SpecialRateTable[] = _("ほんじつ このだいでは\nレート アップ じっしちゅう!");
+static const u8 Roulette_Text_ControlsInstruction[] = _("ベットする わくを じゅうじボタンで えらんで\nAボタンで けってい します");
+static const u8 Roulette_Text_ItsAHit[] = _("あたりー!");
+static const u8 Roulette_Text_Jackpot[] = _("おおあたり!!");
+static const u8 Roulette_Text_NothingDoing[] = _("はずれー");
+static const u8 Roulette_Text_YouveWonXCoins[] = _("{JPN}おめでとう ございます!\nコイン {STR_VAR_1}まい はいります!");
+static const u8 Roulette_Text_NoCoinsLeft[] = _("コインが なくなりました");
+static const u8 Roulette_Text_KeepPlaying[] = _("つづけて あそびますか?");
+static const u8 Roulette_Text_BoardWillBeCleared[] = _("だいの うえの たまを\nクリア します");
+static const u8 Roulette_Text_CoinCaseIsFull[] = _("コインが いっぱいです!\nけいひんと こうかん して ください");
 
 static const u16 sWheel_Pal[] = INCGFX_U16("graphics/roulette/wheel.png", ".gbapal"); // also palette for grid
 static const u32 sGrid_Tilemap[] = INCGFX_U32("graphics/roulette/grid.bin", ".smolTM");
@@ -3793,7 +3793,7 @@ static void CreateWheelBallSprites(void)
     u8 i;
     for (i = 0; i < BALLS_PER_ROUND; i++)
     {
-        sRoulette->spriteIds[i] = CreateSprite(&sSpriteTemplate_Ball, 116, 80, 57 - i);
+        sRoulette->spriteIds[i] = CreateSpriteUnchecked(&sSpriteTemplate_Ball, 116, 80, 57 - i);
         if (sRoulette->spriteIds[i] != MAX_SPRITES)
         {
             gSprites[sRoulette->spriteIds[i]].invisible = TRUE;
@@ -4264,10 +4264,8 @@ static void CreateShroomishSprite(struct Sprite *ball)
         {116, 44},
         {116, 112}
     };
-    struct Roulette UNUSED *roulette;
 
     t = ball->data[7] - 2;
-    roulette = sRoulette;  // Unnecessary, needed to match
     sRoulette->spriteIds[SPR_CLEAR_MON] = CreateSprite(&sSpriteTemplate_Shroomish, 36, -12, 50);
     sRoulette->spriteIds[SPR_CLEAR_MON_SHADOW_1] = CreateSprite(&sSpriteTemplate_ShroomishShadow[0], coords[ball->sStuckOnWheelLeft][0], coords[ball->sStuckOnWheelLeft][1], 59);
     sRoulette->spriteIds[SPR_CLEAR_MON_SHADOW_2] = CreateSprite(&sSpriteTemplate_ShroomishShadow[1], 36, 140, 51);
