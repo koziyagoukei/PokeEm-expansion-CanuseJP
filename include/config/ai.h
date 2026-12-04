@@ -141,6 +141,7 @@
 #define RANDOMIZE_SWITCHIN_ANY_VALID                            TRUE // 良い交代先がなくても、手持ち順で最後の候補を選ぶのではなく、交代可能な候補すべてからランダムに選ぶ。
 
 // AI_FLAG_DOUBLE_BATTLE専用の設定。
+#define AI_DOUBLE_TARGET_COORDINATION            TRUE // 味方が単体技で倒せる相手への攻撃の重複を避ける。
 #define FRIENDLY_FIRE_RISKY_THRESHOLD             2 // AI_FLAG_RISKYが許容する、味方への巻き添え攻撃で倒れるまでの攻撃回数。
 #define FRIENDLY_FIRE_NORMAL_THRESHOLD            3 // 通常のAIが許容する、味方への巻き添え攻撃で倒れるまでの攻撃回数。
 #define FRIENDLY_FIRE_CONSERVATIVE_THRESHOLD      4 // AI_FLAG_CONSERVATIVEが許容する、味方への巻き添え攻撃で倒れるまでの攻撃回数。

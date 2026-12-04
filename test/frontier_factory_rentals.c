@@ -21,7 +21,7 @@ TEST("Frontier Factory: restricted opponent draws count each base species once")
     for (enum Species species = 1; species < NUM_SPECIES; species++)
     {
         if (IsFrontierSpeciesSubjectToBannedLimit(species)
-         && species != SPECIES_MEW && GET_BASE_SPECIES_ID(species) != SPECIES_KYUREM)
+         && species != SPECIES_MEW && GetBaseSpecies(species) != SPECIES_KYUREM)
         {
             EXPECT_LT(excludedCount, ARRAY_COUNT(excluded));
             excluded[excludedCount++] = species;
@@ -34,7 +34,7 @@ TEST("Frontier Factory: restricted opponent draws count each base species once")
         u16 id = GetRandomFactoryOpponentMon(NULL, 0, NULL, 0, excluded, excludedCount, FRONTIER_MON_FILTER_BANNED_SPECIES);
         enum Species species = gFacilityTrainerMons[id].species;
 
-        EXPECT(species == SPECIES_MEW || GET_BASE_SPECIES_ID(species) == SPECIES_KYUREM);
+        EXPECT(species == SPECIES_MEW || GetBaseSpecies(species) == SPECIES_KYUREM);
         kyuremCount += (species != SPECIES_MEW);
         sawKyuremWhite |= (species == SPECIES_KYUREM_WHITE);
     }

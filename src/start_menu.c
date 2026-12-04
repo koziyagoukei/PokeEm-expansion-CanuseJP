@@ -167,7 +167,6 @@ static const u8 sText_MenuTips[] = _("TIPS");
 static const u8 sText_MenuCard[] = _("カード");
 static const u8 sText_MenuPass[] = _("パス");
 static const u8 sText_SafariStatus[] = _("ボール {STR_VAR_1}こ");
-static const u8 sText_SafariStatusSteps[] = _("{STR_VAR_1}/600  ボール {STR_VAR_2}こ");
 static const u8 sText_DescPokedex[] = _("見つけた ポケモンの\n生態や 分布を 調べます。");
 static const u8 sText_DescPokemon[] = _("手持ちの ポケモンの\n強さや 技を 確認します。");
 static const u8 sText_DescBag[] = _("持っている 道具を 確認して\n使ったり 整理したりします。");
@@ -387,6 +386,9 @@ static void BuildSafariZoneStartMenu(void)
     AddStartMenuAction(MENU_ACTION_POKEMON);
     AddStartMenuAction(MENU_ACTION_BAG);
     AddStartMenuAction(MENU_ACTION_PLAYER);
+#if OW_ALLOW_SAFARI_SAVING
+    AddStartMenuAction(MENU_ACTION_SAVE);
+#endif
     AddStartMenuAction(MENU_ACTION_OPTION);
     AddStartMenuAction(MENU_ACTION_EXIT);
 }
@@ -483,13 +485,8 @@ static void DrawStartMenuDisplay(void)
     }
     if (GetSafariZoneFlag())
     {
-        ConvertIntToDecimalStringN(gStringVar1, gNumSafariBalls, STR_CONV_MODE_LEFT_ALIGN, 2);
-        if (IS_FRLG)
-        {
-            StringCopy(gStringVar2, gStringVar1);
-            ConvertIntToDecimalStringN(gStringVar1, gSafariZoneStepCounter, STR_CONV_MODE_LEFT_ALIGN, 3);
-        }
-        StringExpandPlaceholders(status, IS_FRLG ? sText_SafariStatusSteps : sText_SafariStatus);
+        ConvertIntToDecimalStringN(gStringVar1, GetSafariBallCount(), STR_CONV_MODE_LEFT_ALIGN, 2);
+        StringExpandPlaceholders(status, sText_SafariStatus);
         statusText = status;
     }
     else if (CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE)

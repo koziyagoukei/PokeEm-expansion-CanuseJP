@@ -485,7 +485,7 @@ static bool32 IsInfoViewerBannedSpecies(enum Species species)
 {
     if (!IsSpeciesEnabled(species) || !gSpeciesInfo[species].isFrontierBanned)
         return FALSE;
-    enum Species base = GET_BASE_SPECIES_ID(species);
+    enum Species base = GetBaseSpecies(species);
     return base == species || !gSpeciesInfo[base].isFrontierBanned;
 }
 

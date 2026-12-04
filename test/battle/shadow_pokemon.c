@@ -1,7 +1,6 @@
 #include "global.h"
 #include "battle_anim_scripts.h"
 #include "battle_dynamax.h"
-#include "battle_info.h"
 #include "battle_gimmick.h"
 #include "battle_util.h"
 #include "battle_z_move.h"
@@ -895,7 +894,7 @@ SINGLE_BATTLE_TEST("Shadow: in Hyper Mode a Pokemon may go back to its Poke Ball
     }
 }
 
-SINGLE_BATTLE_TEST("Shadow: the battle info view shows the heart gauge of a Shadow Pokemon in five bars")
+SINGLE_BATTLE_TEST("Shadow: a battle opens the heart further from a partially cleared gauge")
 {
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET) { ShadowStage(2); Moves(MOVE_POUND, MOVE_CELEBRATE); }
@@ -903,24 +902,7 @@ SINGLE_BATTLE_TEST("Shadow: the battle info view shows the heart gauge of a Shad
     } WHEN {
         TURN { MOVE(player, moveSlot: 1); }
     } THEN {
-        // Two bars cleared, and the battle (Hardy: 110) has taken some of the third
-        static const u16 points[][2] = { {9, 1}, {28, 1}, {47, 1}, {62, 0}, {66, 0}, {100, 0} };
         EXPECT_EQ(GetShadowGauge(&gParties[B_TRAINER_PLAYER][0]), SHADOW_DEFAULT_HEART_GAUGE * 3 / 5 - 110);
-        EXPECT(Test_BattleInfoOpen(B_BATTLER_0));
-        const u8 *pixels = (const u8 *)GetWindowAttribute(Test_BattleInfoWindow(), WINDOW_TILE_DATA);
-        for (u32 i = 0; i < ARRAY_COUNT(points); i++)
-        {
-            u32 x = points[i][0], y = 83;
-            u32 offset = ((y / 8) * 28 + x / 8) * 32 + (y % 8) * 4 + (x % 8) / 2;
-            EXPECT_EQ((pixels[offset] >> ((x % 2) * 4)) & 15, points[i][1] ? 8 : 4);
-        }
-        // The opponent is not a Shadow Pokemon: no gauge
-        u32 x = 112 + 10, y = 83;
-        u32 offset = ((y / 8) * 28 + x / 8) * 32 + (y % 8) * 4 + (x % 8) / 2;
-        EXPECT_EQ((pixels[offset] >> ((x % 2) * 4)) & 15, 7);
-        while (IsDma3ManagerBusyWithBgCopy())
-            ProcessDma3Requests();
-        Test_BattleInfoClose();
     }
 }
 

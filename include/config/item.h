@@ -33,8 +33,8 @@
 
 // むしよけ・コロンの設定
 // この2つの設定は独立して使用でき、併用もできる。
-#define VAR_LAST_REPEL_LURE_USED    VAR_EXPANSION_LAST_REPEL_LURE_USED       // 変数を指定すると最後に使ったむしよけ・コロンを記録する。I_REPEL_LURE_MENUがTRUEでなければ、効果終了時に原作と同じはい・いいえの確認を表示する。
-#define I_REPEL_LURE_MENU           TRUE    // TRUEなら、効果終了時に次に使うむしよけ・コロンを選べる。VAR_LAST_REPEL_LURE_USEDが0以外ならカーソル位置を保存する。
+#define I_VAR_LAST_REPEL_LURE_USED  VAR_EXPANSION_LAST_REPEL_LURE_USED       // 変数を指定すると最後に使ったむしよけ・コロンを記録する。I_REPEL_LURE_MENUがTRUEでなければ、効果終了時に原作と同じはい・いいえの確認を表示する。
+#define I_REPEL_LURE_MENU           TRUE    // TRUEなら、効果終了時に次に使うむしよけ・コロンを選べる。I_VAR_LAST_REPEL_LURE_USEDが0以外ならカーソル位置を保存する。
 
 // バトルサーチャー
 #define I_VS_SEEKER_CHARGING        FLAG_EXPANSION_VS_SEEKER_CHARGING                     // フラグを指定するとバトルサーチャーを有効にする。所持している間はエントリーコールの再戦機能が動作しなくなる。詳しくはdocs/tutorials/vs_seeker.mdを参照。

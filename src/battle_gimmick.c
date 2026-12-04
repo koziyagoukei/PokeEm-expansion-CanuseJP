@@ -140,8 +140,8 @@ bool32 ShouldTrainerBattlerUseGimmick(enum BattlerId battler, enum Gimmick gimmi
 
     // The player can bypass these checks because they can choose through the controller.
     if (IsOnPlayerSide(battler)
-     && (!(gBattleTypeFlags & BATTLE_TYPE_MULTI)
-      || (gBattleTypeFlags & BATTLE_TYPE_LINK)
+     && (!HasAnyBattleFlags(BATTLE_TYPE_MULTI)
+      || HasAnyBattleFlags(BATTLE_TYPE_LINK)
       || GetBattlerPosition(battler) != B_POSITION_PLAYER_RIGHT))
         return TRUE;
 
@@ -195,6 +195,7 @@ bool32 CanUseSelectedGimmickWithMove(enum BattlerId battler, enum Move move)
 // Sets a gimmick as used by a trainer with checks for Multi Battles.
 void SetGimmickAsActivated(enum BattlerId battler, enum Gimmick gimmick)
 {
+    gBattleStruct->gimmick.activatedThisTurn |= 1u << battler;
     gBattleStruct->gimmick.activated[battler][gimmick] = TRUE;
     gBattleStruct->gimmick.activeGimmick[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]] |= USED_ANY_GIMMICK_FLAG;
     if (IsDoubleBattle() && (IsPartnerMonFromSameTrainer(battler) || (gimmick == GIMMICK_DYNAMAX) || (gBattleTypeFlags & BATTLE_TYPE_PYRAMID)))
@@ -408,6 +409,13 @@ const u32 *GetIndicatorSpriteSrc(enum BattlerId battler)
     return NULL;
 }
 
+const u32 *GetTeraIndicatorSpriteSrc(enum Type type)
+{
+    if (type >= ARRAY_COUNT(sTeraIndicatorDataPtrs))
+        type = TYPE_NORMAL;
+    return (const u32 *)sTeraIndicatorDataPtrs[type];
+}
+
 u32 GetIndicatorPalTag(enum BattlerId battler)
 {
     enum Gimmick gimmick = GetActiveGimmick(battler);
@@ -551,6 +559,24 @@ void CreateIndicatorSprite(enum BattlerId battler)
     gSprites[spriteId].tBattler = battler;
     gSprites[spriteId].tPosX = x;
     gSprites[spriteId].invisible = FALSE;
+}
+
+bool32 HasPlayerUnlockedGimmick(enum Gimmick gimmick)
+{
+    switch (gimmick)
+    {
+    default:
+        return FALSE;
+    case GIMMICK_MEGA:
+        return CheckBagHasItem(ITEM_MEGA_RING, 1);
+    case GIMMICK_ULTRA_BURST:
+    case GIMMICK_Z_MOVE:
+        return CheckBagHasItem(ITEM_Z_POWER_RING, 1);
+    case GIMMICK_DYNAMAX:
+        return CheckBagHasItem(ITEM_DYNAMAX_BAND, 1);
+    case GIMMICK_TERA:
+        return CheckBagHasItem(ITEM_TERA_ORB, 1);
+    }
 }
 
 #undef tBattler

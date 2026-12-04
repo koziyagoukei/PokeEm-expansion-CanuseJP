@@ -221,7 +221,7 @@ static void UpdatePartySelectionGrid(s8 *slot, s8 direction)
     if (next >= PARTY_SIZE)
     {
         if (direction == MENU_DIR_LEFT || direction == MENU_DIR_RIGHT)
-            next = sPartyMenuInternal->chooseHalf && next == PARTY_SIZE + 1 ? PARTY_SIZE : PARTY_SIZE + 1;
+            next = sPartyMenuInternal->chooseNumber && next == PARTY_SIZE + 1 ? PARTY_SIZE : PARTY_SIZE + 1;
         else
         {
             s8 step = direction == MENU_DIR_UP ? -1 : 1;
@@ -244,7 +244,7 @@ static void UpdatePartySelectionGrid(s8 *slot, s8 direction)
         do { next += step; }
         while (next >= 0 && next < PARTY_SIZE && !PartyGridCellHasMon(next));
         if (next < 0 || next >= PARTY_SIZE)
-            next = direction == MENU_DIR_DOWN && sPartyMenuInternal->chooseHalf ? PARTY_SIZE : PARTY_SIZE + 1;
+            next = direction == MENU_DIR_DOWN && sPartyMenuInternal->chooseNumber ? PARTY_SIZE : PARTY_SIZE + 1;
     }
     *slot = next < PARTY_SIZE ? PartyGridCellToSlot(next) : next;
 }

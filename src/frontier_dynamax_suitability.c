@@ -40,7 +40,7 @@ static bool32 IsBenchDynamaxEligible(enum BattleTrainer trainer, u32 slot, struc
      || GetMonData(mon, MON_DATA_DYNAMAX_LEVEL) == BLOCK_AI_DYNAMAX)
         return FALSE;
 
-    species = GET_BASE_SPECIES_ID(species);
+    species = GetBaseSpecies(species);
     enum HoldEffect item = GetItemHoldEffect(GetMonData(mon, MON_DATA_HELD_ITEM));
     return species != SPECIES_ZACIAN && species != SPECIES_ZAMAZENTA && species != SPECIES_ETERNATUS
         && item != HOLD_EFFECT_MEGA_STONE && item != HOLD_EFFECT_Z_CRYSTAL;

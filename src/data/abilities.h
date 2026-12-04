@@ -270,7 +270,12 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
     [ABILITY_ILLUMINATE] =
     {
         .name = _("{JPN}はっこう"),
-        .description = COMPOUND_STRING("{JPN}ポケモンに 遭遇 しやすくなる"),
+        .description =
+        #if B_ILLUMINATE_EFFECT >= GEN_9
+            COMPOUND_STRING("{JPN}命中率が 下がらない"),
+        #else
+            COMPOUND_STRING("{JPN}ポケモンに 遭遇しやすくなる"),
+        #endif
         .aiRating = 0,
         .breakable = TRUE,
     },
@@ -2476,6 +2481,12 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
     [ABILITY_AURA_GUARD] =
     {
         .name = _("{JPN}オーラガード"),
+        .description = COMPOUND_STRING("{JPN}接触技の ダメージを 半分にする"),
+    },
+
+    [ABILITY_SPECIAL_ORDER] =
+    {
+        .name = _("{JPN}とくべつしれい"),
         .description = COMPOUND_STRING("{JPN}まだ 実装されていない"),
     },
 };

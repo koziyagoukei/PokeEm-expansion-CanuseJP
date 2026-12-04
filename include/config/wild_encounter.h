@@ -18,7 +18,7 @@
 
 // フィールド上に見える野生ポケモンとの遭遇（OWE）。
 #define WE_OW_ENCOUNTERS                        FALSE   // TRUEでは、現在のマップにOWEとして野生ポケモンを配置できる。OW_POKEMON_OBJECT_EVENTSが必要。
-                                                        // TRUEにする場合、VRAMの問題を避けるためOW_GFX_COMPRESSはFALSEを推奨する。
+                                                        // TRUEにする場合、VRAMの問題を避けるためOW_GFX_COMPRESSにはOGC_FASTまたはOGC_NONEを推奨する。
 #define WE_OWE_FLAG_DISABLED                    0       // 0をフラグIDに置き換えると、自動生成するOWEの有効・無効を切り替えられる。
 #define WE_OWE_SPECIAL_ONLY                     FALSE   // TRUEでは、自動生成するOWEを特殊な出現だけに限定する。
 #define WE_OWE_BATTLE_PIKE                      TRUE    // TRUEではバトルチューブでOWEを生成し、FALSEでは従来のランダム遭遇を使う。WE_OW_ENCOUNTERSがTRUEである必要がある。

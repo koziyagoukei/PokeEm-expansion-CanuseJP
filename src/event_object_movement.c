@@ -162,6 +162,7 @@ static u8 GetReflectionTypeByMetatileBehavior(u32);
 static void InitObjectPriorityByElevation(struct Sprite *, u8);
 static void ObjectEventUpdateSubpriority(struct ObjectEvent *, struct Sprite *);
 static void DoTracksGroundEffect_None(struct ObjectEvent *, struct Sprite *, u8);
+static void DoTracksGroundEffect_Unused(struct ObjectEvent *, struct Sprite *, u8);
 static void DoTracksGroundEffect_Footprints(struct ObjectEvent *, struct Sprite *, u8);
 static void DoTracksGroundEffect_FootprintsB(struct ObjectEvent*, struct Sprite*, u8);
 static void DoTracksGroundEffect_FootprintsC(struct ObjectEvent*, struct Sprite*, u8);
@@ -1441,12 +1442,7 @@ u8 GetFirstInactiveObjectEventId(void)
 u8 GetObjectEventIdByLocalIdAndMap(u8 localId, u8 mapNum, u8 mapGroupId)
 {
     if (localId < OBJ_EVENT_ID_DYNAMIC_BASE)
-    {
-        if (PlayerHasFollowerNPC() && localId == OBJ_EVENT_ID_NPC_FOLLOWER)
-            return GetFollowerNPCObjectId();
-        else
-            return GetObjectEventIdByLocalIdAndMapInternal(localId, mapNum, mapGroupId);
-    }
+        return GetObjectEventIdByLocalIdAndMapInternal(localId, mapNum, mapGroupId);
 
     return GetObjectEventIdByLocalId(localId);
 }
@@ -1620,9 +1616,11 @@ static u8 InitObjectEventStateFromTemplate(const struct ObjectEventTemplate *tem
         y = template->y + MAP_OFFSET;
     }
     objectEvent->active = TRUE;
-    objectEvent->triggerGroundEffectsOnMove = TRUE;
+    objectEvent->triggerGroundEffectsOnMove = (template->localId != LOCALID_CAMERA);
+
     objectEvent->graphicsId = template->graphicsId;
     SetObjectEventDynamicGraphicsId(objectEvent);
+    objectEvent->disableFloorGroundEffects = (GetObjectEventGraphicsInfo(objectEvent->graphicsId)->tracks == TRACKS_NONE);
     if (IS_OW_MON_OBJ(objectEvent))
     {
         if (template->script && template->script[0] == 0x7d)
@@ -1724,11 +1722,11 @@ static void RemoveObjectEventInternal(struct ObjectEvent *objectEvent)
     {
         u32 paletteNum = gSprites[objectEvent->spriteId].oam.paletteNum;
         u16 tileStart = TAG_NONE;
-        if (OW_GFX_COMPRESS)
+        if (OW_GFX_COMPRESS == OGC_SMALL)
             tileStart = gSprites[objectEvent->spriteId].sheetTileStart;
         DestroySprite(&gSprites[objectEvent->spriteId]);
         FieldEffectFreePaletteIfUnused(paletteNum);
-        if (OW_GFX_COMPRESS && tileStart != TAG_NONE)
+        if (OW_GFX_COMPRESS == OGC_SMALL && tileStart != TAG_NONE)
             FieldEffectFreeTilesIfUnused(tileStart);
     }
 }
@@ -1766,21 +1764,26 @@ static s16 ReallocSpriteTiles(struct Sprite *sprite, u32 byteSize)
 u16 LoadSheetGraphicsInfo(const struct ObjectEventGraphicsInfo *info, u16 uuid, struct Sprite *sprite)
 {
     u16 tag = info->tileTag;
-    if (tag != TAG_NONE || info->compressed)
+
+    if (sprite && info->compressionMode == OBJECT_EVENT_COMPRESSION_FAST)
+        sprite->compressedFast = TRUE;
+
+    if (tag != TAG_NONE || info->compressionMode == OBJECT_EVENT_COMPRESSION_SLOW)
     {
         // sheet-based gfx
         u32 sheetSpan = GetSpanPerImage(info->oam->shape, info->oam->size);
         u16 oldTiles = TAG_NONE;
         u16 tileStart;
-        bool32 oldInvisible;
+        bool32 oldInvisible = FALSE;
         if (tag == TAG_NONE)
             tag = COMP_OW_TILE_TAG_BASE + uuid;
 
         if (sprite)
         {
             oldInvisible = sprite->invisible;
-            oldTiles = sprite->sheetTileStart;
-            sprite->sheetTileStart = TAG_NONE; // mark unused
+            if (sprite->usingSheet)
+                oldTiles = sprite->sheetTileStart;
+            sprite->usingSheet = FALSE;
             // Note: If sprite was not allocated to use a sheet,
             // the tiles assigned to it will leak here,
             // as its tileNum will be repointed to the new tileStart
@@ -1813,7 +1816,6 @@ u16 LoadSheetGraphicsInfo(const struct ObjectEventGraphicsInfo *info, u16 uuid, 
             {
                 if (sprite)
                 {
-                    sprite->sheetTileStart = TAG_NONE;
                     sprite->sheetSpan = 0;
                     sprite->usingSheet = FALSE;
                     sprite->invisible = TRUE;
@@ -1877,7 +1879,7 @@ static u8 TrySetupObjectEventSprite(const struct ObjectEventTemplate *objectEven
     if (objectEvent->movementType == MOVEMENT_TYPE_INVISIBLE)
         objectEvent->invisible = TRUE;
 
-    if (OW_GFX_COMPRESS)
+    if (OW_GFX_COMPRESS == OGC_SMALL)
     {
         spriteTemplate->tileTag = LoadSheetGraphicsInfo(graphicsInfo, objectEvent->graphicsId, NULL);
         if (spriteTemplate->tileTag != TAG_NONE && GetSpriteTileStartByTag(spriteTemplate->tileTag) == TAG_NONE)
@@ -1901,12 +1903,12 @@ static u8 TrySetupObjectEventSprite(const struct ObjectEventTemplate *objectEven
     // Use palette from species palette table
     if (spriteTemplate->paletteTag == OBJ_EVENT_PAL_TAG_DYNAMIC)
         sprite->oam.paletteNum = LoadDynamicFollowerPalette(OW_SPECIES(objectEvent), OW_SHINY(objectEvent), OW_FEMALE(objectEvent));
-    if (OW_GFX_COMPRESS && sprite->usingSheet)
+    if (OW_GFX_COMPRESS == OGC_SMALL && sprite->usingSheet)
     {
-        // Compressed overworld sheets reserve the first frame; recalc after sheetSpan is known.
         sprite->sheetSpan = GetSpanPerImage(sprite->oam.shape, sprite->oam.size);
         SetSpriteSheetFrameTileNum(sprite);
     }
+    sprite->compressedFast = graphicsInfo->compressionMode == OBJECT_EVENT_COMPRESSION_FAST;
     GetMapCoordsFromSpritePos(objectEvent->currentCoords.x + cameraX, objectEvent->currentCoords.y + cameraY, &sprite->x, &sprite->y);
     sprite->centerToCornerVecX = -(graphicsInfo->width >> 1);
     sprite->centerToCornerVecY = -(graphicsInfo->height >> 1);
@@ -1943,6 +1945,7 @@ u8 TrySpawnObjectEventTemplate(const struct ObjectEventTemplate *objectEventTemp
         return OBJECT_EVENTS_COUNT;
 
     gSprites[gObjectEvents[objectEventId].spriteId].images = graphicsInfo->images;
+    gSprites[gObjectEvents[objectEventId].spriteId].compressedFast = graphicsInfo->compressionMode == OBJECT_EVENT_COMPRESSION_FAST;
     if (subspriteTables)
         SetSubspriteTables(&gSprites[gObjectEvents[objectEventId].spriteId], subspriteTables);
 
@@ -2039,14 +2042,14 @@ u8 CreateObjectGraphicsSpriteWithTag(u16 graphicsId, void (*callback)(struct Spr
     struct Sprite *sprite;
     u8 spriteId;
 
-    spriteTemplate = Alloc(sizeof(struct SpriteTemplate));
+    spriteTemplate = AllocZeroed(sizeof(struct SpriteTemplate));
     CopyObjectGraphicsInfoToSpriteTemplate(graphicsId, callback, spriteTemplate, &subspriteTables);
 
 
-    if (OW_GFX_COMPRESS)
+    if (OW_GFX_COMPRESS == OGC_SMALL)
     {
         // Checking only for compressed here so as not to mess with decorations
-        if (graphicsInfo->compressed)
+        if (graphicsInfo->compressionMode == OBJECT_EVENT_COMPRESSION_SLOW)
         {
             spriteTemplate->tileTag = LoadSheetGraphicsInfo(graphicsInfo, graphicsId, NULL);
             if (spriteTemplate->tileTag != TAG_NONE && GetSpriteTileStartByTag(spriteTemplate->tileTag) == TAG_NONE)
@@ -2056,6 +2059,8 @@ u8 CreateObjectGraphicsSpriteWithTag(u16 graphicsId, void (*callback)(struct Spr
             }
         }
     }
+
+    spriteTemplate->compressedFast = (graphicsInfo->compressionMode == OBJECT_EVENT_COMPRESSION_FAST);
 
     if (SpecialDoll_GetGraphicsInfo(graphicsId) != NULL && paletteTag != TAG_NONE)
     {
@@ -2084,7 +2089,7 @@ u8 CreateObjectGraphicsSpriteWithTag(u16 graphicsId, void (*callback)(struct Spr
     if (spriteId != MAX_SPRITES)
     {
         sprite = &gSprites[spriteId];
-        if (OW_GFX_COMPRESS && graphicsInfo->compressed)
+        if (OW_GFX_COMPRESS == OGC_SMALL && graphicsInfo->compressionMode == OBJECT_EVENT_COMPRESSION_SLOW)
         {
             sprite->sheetSpan = GetSpanPerImage(sprite->oam.shape, sprite->oam.size);
             SetSpriteSheetFrameTileNum(sprite);
@@ -2147,7 +2152,9 @@ u8 CreateVirtualObject(u16 graphicsId, u8 virtualObjId, s16 x, s16 y, u8 elevati
         sprite->sVirtualObjId = virtualObjId;
         sprite->sVirtualObjElev = elevation;
 
-        if (OW_GFX_COMPRESS && graphicsInfo->compressed)
+        sprite->compressedFast = graphicsInfo->compressionMode == OBJECT_EVENT_COMPRESSION_FAST;
+
+        if (OW_GFX_COMPRESS == OGC_SMALL && graphicsInfo->compressionMode == OBJECT_EVENT_COMPRESSION_SLOW)
             spriteTemplate.tileTag = LoadSheetGraphicsInfo(graphicsInfo, graphicsId, sprite);
 
         if (subspriteTables != NULL)
@@ -2297,6 +2304,7 @@ static void FollowerSetGraphics(struct ObjectEvent *objEvent, enum Species speci
     const struct ObjectEventGraphicsInfo *graphicsInfo = SpeciesToGraphicsInfo(species, shiny, female);
     ObjectEventSetGraphics(objEvent, graphicsInfo);
     objEvent->graphicsId = GetGraphicsIdForMon(species, shiny, female);
+    objEvent->disableFloorGroundEffects = (GetObjectEventGraphicsInfo(objEvent->graphicsId)->tracks == TRACKS_NONE);
     if (graphicsInfo->paletteTag == OBJ_EVENT_PAL_TAG_DYNAMIC) // Use palette from species palette table
     {
         struct Sprite *sprite = &gSprites[objEvent->spriteId];
@@ -2321,21 +2329,23 @@ static void RefreshFollowerGraphics(struct ObjectEvent *objEvent)
 
     if (graphicsInfo->oam->size != sprite->oam.size)
     {
-        if (OW_LARGE_OW_SUPPORT && !OW_GFX_COMPRESS)
+        if (OW_LARGE_OW_SUPPORT && OW_GFX_COMPRESS != OGC_SMALL)
             ReallocSpriteTiles(sprite, graphicsInfo->images->size);
         // Add difference in Y vectors
         sprite->y += -(graphicsInfo->height >> 1) - sprite->centerToCornerVecY;
     }
 
-    if (OW_GFX_COMPRESS)
+    if (OW_GFX_COMPRESS == OGC_SMALL)
         LoadSheetGraphicsInfo(graphicsInfo, objEvent->graphicsId, sprite);
 
     sprite->oam.shape = graphicsInfo->oam->shape;
     sprite->oam.size = graphicsInfo->oam->size;
     sprite->images = graphicsInfo->images;
     sprite->anims = graphicsInfo->anims;
+    sprite->compressedFast = graphicsInfo->compressionMode == OBJECT_EVENT_COMPRESSION_FAST;
     sprite->subspriteTables = graphicsInfo->subspriteTables;
     objEvent->inanimate = graphicsInfo->inanimate;
+    objEvent->disableFloorGroundEffects = (GetObjectEventGraphicsInfo(objEvent->graphicsId)->tracks == TRACKS_NONE);
     sprite->centerToCornerVecX = -(graphicsInfo->width >> 1);
     sprite->centerToCornerVecY = -(graphicsInfo->height >> 1);
 
@@ -3065,7 +3075,7 @@ static void SpawnObjectEventOnReturnToField(u8 objectEventId, s16 x, s16 y)
     spriteFrameImage.size = graphicsInfo->size;
     spriteTemplate.images = &spriteFrameImage;
 
-    if (OW_GFX_COMPRESS)
+    if (OW_GFX_COMPRESS == OGC_SMALL)
     {
         spriteTemplate.tileTag = LoadSheetGraphicsInfo(graphicsInfo, objectEvent->graphicsId, NULL);
         if (spriteTemplate.tileTag != TAG_NONE && GetSpriteTileStartByTag(spriteTemplate.tileTag) == TAG_NONE)
@@ -3090,11 +3100,12 @@ static void SpawnObjectEventOnReturnToField(u8 objectEventId, s16 x, s16 y)
     {
         sprite = &gSprites[i];
         // Use palette from species palette table
-        if (OW_GFX_COMPRESS && sprite->usingSheet)
+        if (OW_GFX_COMPRESS == OGC_SMALL && sprite->usingSheet)
         {
-            sprite->sheetSpan = GetSpanPerImage(sprite->oam.shape, sprite->oam.size);
-            SetSpriteSheetFrameTileNum(sprite);
-        }
+        sprite->sheetSpan = GetSpanPerImage(sprite->oam.shape, sprite->oam.size);
+        SetSpriteSheetFrameTileNum(sprite);
+    }
+        sprite->compressedFast = graphicsInfo->compressionMode == OBJECT_EVENT_COMPRESSION_FAST;
         GetMapCoordsFromSpritePos(x + objectEvent->currentCoords.x, y + objectEvent->currentCoords.y, &sprite->x, &sprite->y);
         sprite->centerToCornerVecX = -(graphicsInfo->width >> 1);
         sprite->centerToCornerVecY = -(graphicsInfo->height >> 1);
@@ -3182,10 +3193,10 @@ static void ObjectEventSetGraphics(struct ObjectEvent *objectEvent, const struct
         UpdateSpritePalette(&sObjectEventSpritePalettes[i], sprite);
 
     // If frame size changes, we need to reallocate tiles.
-    if (OW_LARGE_OW_SUPPORT && !OW_GFX_COMPRESS && graphicsInfo->images->size != sprite->images->size)
+    if (OW_LARGE_OW_SUPPORT && OW_GFX_COMPRESS != OGC_SMALL && graphicsInfo->images->size != sprite->images->size)
         ReallocSpriteTiles(sprite, graphicsInfo->images->size);
 
-    #if OW_GFX_COMPRESS
+    #if OW_GFX_COMPRESS == OGC_SMALL
     LoadSheetGraphicsInfo(graphicsInfo, objectEvent->graphicsId, sprite);
     #endif
 
@@ -3193,6 +3204,8 @@ static void ObjectEventSetGraphics(struct ObjectEvent *objectEvent, const struct
     sprite->oam.size = graphicsInfo->oam->size;
     sprite->images = graphicsInfo->images;
     sprite->anims = graphicsInfo->anims;
+    sprite->animCmdIndex = 0;
+    sprite->compressedFast = graphicsInfo->compressionMode == OBJECT_EVENT_COMPRESSION_FAST;
     sprite->subspriteTables = graphicsInfo->subspriteTables;
     if (wasPokevirus && graphicsInfo != gObjectEventGraphicsInfoPointers[OBJ_EVENT_GFX_POKEVIRUS])
     {
@@ -4036,7 +4049,7 @@ bool8 ObjectEventIsTrainerAndCloseToPlayer(struct ObjectEvent *objectEvent)
     if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_DASH))
         return FALSE;
 
-    if (objectEvent->trainerType != TRAINER_TYPE_NORMAL && objectEvent->trainerType != TRAINER_TYPE_BURIED)
+    if (!IsNormalTypeTrainer(objectEvent->trainerType) && objectEvent->trainerType != TRAINER_TYPE_BURIED)
         return FALSE;
 
     PlayerGetDestCoords(&playerX, &playerY);
@@ -7567,6 +7580,7 @@ static bool8 DoJumpInPlaceAnim(struct ObjectEvent *objectEvent, struct Sprite *s
     case JUMP_HALFWAY:
         SetObjectEventDirection(objectEvent, GetOppositeDirection(objectEvent->movementDirection));
         SetStepAnim(objectEvent, sprite, GetMoveDirectionAnimNum(objectEvent->facingDirection));
+        [[fallthrough]];
     default:
         return FALSE;
     }
@@ -10209,9 +10223,9 @@ void ScriptFaceEachOther(struct ScriptContext *ctx)
     u32 localIdTwo = VarGet(ScriptReadHalfword(ctx));
     struct ObjectEvent *objectOne = &gObjectEvents[GetObjectEventIdByLocalId(localIdOne)];
     struct ObjectEvent *objectTwo = &gObjectEvents[GetObjectEventIdByLocalId(localIdTwo)];
-    
+
     Script_RequestEffects(SCREFF_V1 | SCREFF_HARDWARE);
-    
+
     ObjectEventsTurnToEachOther(objectOne, objectTwo);
 }
 
@@ -10302,12 +10316,13 @@ void GroundEffect_FlowingWater(struct ObjectEvent *objEvent, struct Sprite *spri
 }
 
 static void (*const sGroundEffectTracksFuncs[])(struct ObjectEvent *objEvent, struct Sprite *sprite, bool8 isDeepSand) = {
-    [TRACKS_NONE] = DoTracksGroundEffect_None,
+    [TRACKS_NONE] = DoTracksGroundEffect_Unused,// This is no longer called.
     [TRACKS_FOOT] = DoTracksGroundEffect_Footprints,
     [TRACKS_BIKE_TIRE] = DoTracksGroundEffect_BikeTireTracks,
     [TRACKS_SLITHER] = DoTracksGroundEffect_SlitherTracks,
     [TRACKS_SPOT] = DoTracksGroundEffect_FootprintsC,
     [TRACKS_BUG] = DoTracksGroundEffect_FootprintsB,
+    [TRACKS_NONE_WITH_GROUND_EFFECTS] = DoTracksGroundEffect_None,
 };
 
 void GroundEffect_SandTracks(struct ObjectEvent *objEvent, struct Sprite *sprite)
@@ -10325,6 +10340,12 @@ void GroundEffect_DeepSandTracks(struct ObjectEvent *objEvent, struct Sprite *sp
 static void DoTracksGroundEffect_None(struct ObjectEvent *objEvent, struct Sprite *sprite, bool8 isDeepSand)
 {
 }
+
+static void DoTracksGroundEffect_Unused(struct ObjectEvent *objEvent, struct Sprite *sprite, bool8 isDeepSand)
+{
+    errorf("Unused. Ordinarily TRACKS_NONE should already have filtered out all ground effects in FilterOutFloorGroundEffects");
+}
+
 
 static void DoTracksGroundEffect_Footprints(struct ObjectEvent *objEvent, struct Sprite *sprite, bool8 isDeepSand)
 {
@@ -10575,6 +10596,20 @@ void filters_out_some_ground_effects(struct ObjectEvent *objEvent, u32 *flags)
     }
 }
 
+void FilterOutFloorGroundEffects(struct ObjectEvent *objEvent, u32 *flags)
+{
+    if (objEvent->disableFloorGroundEffects)
+    {
+        objEvent->inShortGrass = 0;
+        objEvent->inSandPile = 0;
+        objEvent->inShallowFlowingWater = 0;
+        *flags &= (GROUND_EFFECT_FLAG_LONG_GRASS_ON_SPAWN 
+            | GROUND_EFFECT_FLAG_LONG_GRASS_ON_MOVE 
+            | GROUND_EFFECT_FLAG_HOT_SPRINGS 
+            | GROUND_EFFECT_FLAG_SEAWEED);// keep only the flags listed here
+    }
+}
+
 void FilterOutStepOnPuddleGroundEffectIfJumping(struct ObjectEvent *objEvent, u32 *flags)
 {
     if (objEvent->landingJump)
@@ -10585,11 +10620,7 @@ static void DoGroundEffects_OnSpawn(struct ObjectEvent *objEvent, struct Sprite 
 {
     u32 flags;
 
-#ifdef BUGFIX
-    if (objEvent->triggerGroundEffectsOnMove && objEvent->localId != OBJ_EVENT_ID_CAMERA)
-#else
     if (objEvent->triggerGroundEffectsOnMove)
-#endif
     {
         flags = 0;
         if (OW_LARGE_OW_SUPPORT && !sprite->oam.affineMode)
@@ -10597,6 +10628,7 @@ static void DoGroundEffects_OnSpawn(struct ObjectEvent *objEvent, struct Sprite 
         UpdateObjectEventElevationAndPriority(objEvent, sprite);
         GetAllGroundEffectFlags_OnSpawn(objEvent, &flags);
         SetObjectEventSpriteOamTableForLongGrass(objEvent, sprite);
+        FilterOutFloorGroundEffects(objEvent, &flags);
         TrySetBathHotSpringsSubsprites(objEvent, sprite);
         DoFlaggedGroundEffects(objEvent, sprite, flags);
         objEvent->triggerGroundEffectsOnMove = FALSE;
@@ -10608,11 +10640,7 @@ static void DoGroundEffects_OnBeginStep(struct ObjectEvent *objEvent, struct Spr
 {
     u32 flags;
 
-#ifdef BUGFIX
-    if (objEvent->triggerGroundEffectsOnMove && objEvent->localId != OBJ_EVENT_ID_CAMERA)
-#else
     if (objEvent->triggerGroundEffectsOnMove)
-#endif
     {
         flags = 0;
         if (OW_LARGE_OW_SUPPORT && !sprite->oam.affineMode)
@@ -10621,6 +10649,7 @@ static void DoGroundEffects_OnBeginStep(struct ObjectEvent *objEvent, struct Spr
         GetAllGroundEffectFlags_OnBeginStep(objEvent, &flags);
         SetObjectEventSpriteOamTableForLongGrass(objEvent, sprite);
         filters_out_some_ground_effects(objEvent, &flags);
+        FilterOutFloorGroundEffects(objEvent, &flags);
         TrySetBathHotSpringsSubsprites(objEvent, sprite);
         DoFlaggedGroundEffects(objEvent, sprite, flags);
         objEvent->triggerGroundEffectsOnMove = FALSE;
@@ -10632,17 +10661,14 @@ static void DoGroundEffects_OnFinishStep(struct ObjectEvent *objEvent, struct Sp
 {
     u32 flags;
 
-#ifdef BUGFIX
-    if (objEvent->triggerGroundEffectsOnStop && objEvent->localId != OBJ_EVENT_ID_CAMERA)
-#else
     if (objEvent->triggerGroundEffectsOnStop)
-#endif
     {
         flags = 0;
         UpdateObjectEventElevationAndPriority(objEvent, sprite);
         GetAllGroundEffectFlags_OnFinishStep(objEvent, &flags);
         SetObjectEventSpriteOamTableForLongGrass(objEvent, sprite);
         FilterOutStepOnPuddleGroundEffectIfJumping(objEvent, &flags);
+        FilterOutFloorGroundEffects(objEvent, &flags);
         TrySetBathHotSpringsSubsprites(objEvent, sprite);
         DoFlaggedGroundEffects(objEvent, sprite, flags);
         objEvent->triggerGroundEffectsOnStop = 0;
@@ -11250,6 +11276,7 @@ static void MoveUnionRoomObjectUp(struct Sprite *sprite)
     case 0:
         sprite->y2 = 0;
         sprite->sAnimState++;
+        [[fallthrough]];
     case 1:
         sprite->y2 -= 8;
         if (sprite->y2 == -DISPLAY_HEIGHT)
@@ -11269,6 +11296,7 @@ static void MoveUnionRoomObjectDown(struct Sprite *sprite)
     case 0:
         sprite->y2 = -DISPLAY_HEIGHT;
         sprite->sAnimState++;
+        [[fallthrough]];
     case 1:
         sprite->y2 += 8;
         if (sprite->y2 == 0)
@@ -11946,7 +11974,7 @@ bool8 MovementType_OverworldWildEncounter_WanderAround_Step2(struct ObjectEvent 
 {
     if (!ObjectEventExecSingleMovementAction(objectEvent, sprite))
         return FALSE;
-    
+
     SetMovementDelay(sprite, sMovementDelaysOWE[Random() % ARRAY_COUNT(sMovementDelaysOWE)]);
     sprite->sTypeFuncId = 3;
     return TRUE;
@@ -11961,13 +11989,13 @@ bool8 MovementType_OverworldWildEncounter_WanderAround_Step3(struct ObjectEvent 
         sprite->sTypeFuncId = 4;
         return TRUE;
     }
-    
+
     if (OW_MON_WANDER_WALK == TRUE && IS_OW_MON_OBJ(objectEvent))
         UpdateMonMoveInPlace(objectEvent, sprite);
 
     if (CanAwareOWESeePlayer(objectEvent))
         sprite->sTypeFuncId = 7;
-    
+
     return FALSE;
 }
 
@@ -12023,7 +12051,7 @@ bool8 MovementType_OverworldWildEncounter_Common_Step9(struct ObjectEvent *objec
 {
     if (ObjectEventExecSingleMovementAction(objectEvent, sprite))
         sprite->sTypeFuncId = 10;
-    
+
     return TRUE;
 }
 
@@ -12131,7 +12159,7 @@ bool8 MovementType_OverworldWildEncounter_FleePlayer_Step11(struct ObjectEvent *
         enum Direction newDirection = DirectionOfOWEToPlayerFromCollision(objectEvent);
         if (newDirection != objectEvent->movementDirection)
             newDirection = GetOppositeDirection(newDirection);
-        
+
         movementActionId = GetOWEWalkMovementActionInDirectionWithSpeed(newDirection, OWE_GetActiveSpeedFromSpecies(speciesId));
         if (CheckRestrictedOWEMovement(objectEvent, newDirection))
         {

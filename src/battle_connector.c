@@ -305,7 +305,7 @@ bool32 BattleConnector_IsRoomSpecies(u16 species)
 {
     u32 dexNum;
 
-    if (species == SPECIES_NONE || species >= NUM_SPECIES || !IsSpeciesEnabled(species) || GET_BASE_SPECIES_ID(species) != species)
+    if (species == SPECIES_NONE || species >= NUM_SPECIES || !IsSpeciesEnabled(species) || GetBaseSpecies(species) != species)
         return FALSE;
     dexNum = SpeciesToNationalPokedexNum(species);
     if (dexNum == 0 || dexNum > BATTLE_CONNECTOR_MAX_DEX_NUM)
@@ -786,7 +786,7 @@ static bool32 IsPanicSet(u32 set, u32 tier)
 {
     u16 species = gBattleFrontierMons[set].species;
 
-    if (species == SPECIES_NONE || species >= NUM_SPECIES || GET_BASE_SPECIES_ID(species) != species
+    if (species == SPECIES_NONE || species >= NUM_SPECIES || GetBaseSpecies(species) != species
      || gSpeciesInfo[species].isRestrictedLegendary || gSpeciesInfo[species].isSubLegendary
      || gSpeciesInfo[species].isMythical)
         return FALSE;

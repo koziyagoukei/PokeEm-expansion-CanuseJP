@@ -114,7 +114,7 @@ static const u16 *const sHyperModeActions[NUM_NATURES] =
 
 static const struct ShadowPokemonInfo *GetShadowPokemonInfo(enum Species species)
 {
-    enum Species base = GET_BASE_SPECIES_ID(species);
+    enum Species base = GetBaseSpecies(species);
     u32 i;
 
     for (i = 0; i < ARRAY_COUNT(sShadowPokemonInfo); i++)
@@ -466,7 +466,7 @@ static const u16 *GetSpeciesPurifyMoves(enum Species species)
     if (info != NULL && info->purifyMoves[0] != MOVE_NONE)
         return info->purifyMoves;
     // The room sets use base forms. Keep their reward available after an appliance or other form change.
-    enum Species baseSpecies = GET_BASE_SPECIES_ID(species);
+    enum Species baseSpecies = GetBaseSpecies(species);
     for (u32 i = 0; i < ARRAY_COUNT(sShadowPurifyMoves); i++)
     {
         if (sShadowPurifyMoves[i].species == baseSpecies)

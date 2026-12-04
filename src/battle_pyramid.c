@@ -1355,7 +1355,7 @@ bool8 GetBattlePyramidTrainerFlag(u8 eventId)
 void MarkApproachingPyramidTrainersAsBattled(void)
 {
     MarkPyramidTrainerAsBattled(TRAINER_BATTLE_PARAM.opponentA);
-    if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS)
+    if (HasAnyBattleFlags(BATTLE_TYPE_TWO_OPPONENTS))
     {
         gSelectedObjectEvent = GetChosenApproachingTrainerObjectEventId(1);
         MarkPyramidTrainerAsBattled(TRAINER_BATTLE_PARAM.opponentB);
@@ -1452,7 +1452,7 @@ void GenerateBattlePyramidWildMon(enum Species forceSpecies)
             species = Random() % NUM_SPECIES;
 
         // check if base species
-        if (GET_BASE_SPECIES_ID(species) != species)
+        if (GetBaseSpecies(species) != species)
             continue;
 
         // check type

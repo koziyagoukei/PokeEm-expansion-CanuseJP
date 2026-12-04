@@ -1,6 +1,7 @@
 #include "global.h"
 #include "frontier_guest.h"
 #include "battle.h"
+#include "battle_frontier.h"
 #include "battle_factory.h"
 #include "battle_factory_screen.h"
 #include "event_data.h"
@@ -37,7 +38,6 @@ static void SetPlayerAndOpponentParties(void);
 static void SetOpponentGfxVar(void);
 static u8 GetForcedFactoryOpponentMonPoolFilter(u8 partySlot, u8 monCount);
 static void GenerateOpponentMons(void);
-static void GenerateInitialRentalMons(void);
 static void GetOpponentMostCommonMonType(void);
 static void GetOpponentBattleStyle(void);
 static void RestorePlayerPartyHeldItems(void);
@@ -69,7 +69,7 @@ static void (*const sBattleFactoryFunctions[])(void) =
     [BATTLE_FACTORY_FUNC_SET_PARTIES]            = SetPlayerAndOpponentParties,
     [BATTLE_FACTORY_FUNC_SET_OPPONENT_GFX]       = SetOpponentGfxVar,
     [BATTLE_FACTORY_FUNC_GENERATE_OPPONENT_MONS] = GenerateOpponentMons,
-    [BATTLE_FACTORY_FUNC_GENERATE_RENTAL_MONS]   = GenerateInitialRentalMons,
+    [BATTLE_FACTORY_FUNC_GENERATE_RENTAL_MONS]   = FactoryGenerateInitialRentalMons,
     [BATTLE_FACTORY_FUNC_GET_OPPONENT_MON_TYPE]  = GetOpponentMostCommonMonType,
     [BATTLE_FACTORY_FUNC_GET_OPPONENT_STYLE]     = GetOpponentBattleStyle,
     [BATTLE_FACTORY_FUNC_RESET_HELD_ITEMS]       = RestorePlayerPartyHeldItems,
@@ -95,7 +95,6 @@ static const u8 sFixedIVTable[][2] =
     {12, 15},
     {15, 18},
     {21, 31},
-    {31, 31},
     {31, 31},
 };
 
@@ -412,8 +411,21 @@ static void SetPlayerAndOpponentParties(void)
     }
 }
 
-static void GenerateInitialRentalMons(void)
+void FactoryGenerateInitialRentalMons(void)
 {
+    if (gSaveBlock2Ptr->frontier.lvlMode == FRONTIER_LVL_TENT)
+    {
+        struct FacilityMonGenerator generator = GetFacilityMonGenerator(0xFFFF);
+        gFacilityTrainers = generator.frontierTrainerList;
+        gFacilityTrainerMons = generator.facilityMonList;
+        u16 rentals[PARTY_SIZE];
+        generator.partySize = PARTY_SIZE;
+        PickRandomFacilityMons(&generator, 0xFFFF, rentals);
+        for (u32 i = 0; i < PARTY_SIZE; i++)
+            gSaveBlock2Ptr->frontier.rentalMons[i].monId = rentals[i];
+        return;
+    }
+
     int i, j;
     u16 poolSize = GetFrontierMonPoolSize();
     u16 monId;
@@ -630,32 +642,23 @@ static void RestorePlayerPartyHeldItems(void)
     }
 }
 
-// Get the IV to use for the opponent's pokemon.
-// The IVs get higher for each subsequent challenge and for
-// the last trainer in each challenge. Noland is an exception
-// to this, as he uses the IVs that would be used by the regular
-// trainers 2 challenges ahead of the current one.
-// Due to a mistake in FillFactoryFrontierTrainerParty, the
-// challenge number used to determine the IVs for regular trainers
-// is Battle Tower's instead of Battle Factory's.
-u8 GetFactoryMonFixedIV(u8 challengeNum, bool8 isLastBattle)
+u8 GetFactoryMonFixedIV(struct FacilityMonGenerator *generator, u32 trainerId)
 {
-    u8 ivSet;
-    bool8 useHigherIV = isLastBattle ? TRUE : FALSE;
+    bool32 useHigherIV = FALSE;
+    u32 challengeNum = gSaveBlock2Ptr->frontier.factoryWinStreaks[generator->battleMode][generator->lvlMode] / FRONTIER_STAGES_PER_CHALLENGE;
+    if (trainerId == TRAINER_FRONTIER_BRAIN)
+    {
+        challengeNum += 2;
+    }
+    else if (gSaveBlock2Ptr->frontier.curChallengeBattleNum == FRONTIER_STAGES_PER_CHALLENGE - 1)
+    {
+        useHigherIV = TRUE;
+    }
 
-// The Factory has an out-of-bounds access when generating the rental draft for round 9 (challengeNum==8),
-// or the "elevated" rentals from round 8 (challengeNum+1==8)
-// This happens to land on a number higher than 31, which is interpreted as "random IVs"
-#ifdef BUGFIX
     if (challengeNum >= ARRAY_COUNT(sFixedIVTable))
-#else
-    if (challengeNum > ARRAY_COUNT(sFixedIVTable))
-#endif
-        ivSet = ARRAY_COUNT(sFixedIVTable) - 1;
-    else
-        ivSet = challengeNum;
+        challengeNum = ARRAY_COUNT(sFixedIVTable) - 1;
 
-    return sFixedIVTable[ivSet][useHigherIV];
+    return sFixedIVTable[challengeNum][useHigherIV];
 }
 
 void FillFactoryBrainParty(void)
@@ -669,10 +672,8 @@ void FillFactoryBrainParty(void)
     u8 fixedIV;
     u32 otId;
 
-    enum FrontierLevelMode lvlMode = gSaveBlock2Ptr->frontier.lvlMode;
-    u8 battleMode = VarGet(VAR_FRONTIER_BATTLE_MODE);
-    u8 challengeNum = gSaveBlock2Ptr->frontier.factoryWinStreaks[battleMode][lvlMode] / FRONTIER_STAGES_PER_CHALLENGE;
-    fixedIV = GetFactoryMonFixedIV(challengeNum + 2, FALSE);
+    struct FacilityMonGenerator generator = GetFacilityMonGenerator(TRAINER_FRONTIER_BRAIN);
+    fixedIV = generator.fixedIV;
     monLevel = SetFacilityPtrsGetLevel();
     i = 0;
     otId = READ_OTID_FROM_SAVE;
@@ -730,19 +731,8 @@ static void FillFactoryFrontierTrainerParty(u16 trainerId, u8 firstMonId)
 
     if (trainerId < FRONTIER_TRAINERS_COUNT || GetFrontierGuestTrainer(trainerId) != NULL)
     {
-    // By mistake Battle Tower's Level 50 challenge number is used to determine the IVs for Battle Factory.
-    #ifdef BUGFIX
-        enum FrontierLevelMode lvlMode = gSaveBlock2Ptr->frontier.lvlMode;
-        u8 battleMode = VarGet(VAR_FRONTIER_BATTLE_MODE);
-        u8 challengeNum = gSaveBlock2Ptr->frontier.factoryWinStreaks[battleMode][lvlMode] / FRONTIER_STAGES_PER_CHALLENGE;
-    #else
-        u8 battleMode = VarGet(VAR_FRONTIER_BATTLE_MODE);
-        u8 challengeNum = gSaveBlock2Ptr->frontier.towerWinStreaks[battleMode][FRONTIER_LVL_50] / FRONTIER_STAGES_PER_CHALLENGE;
-    #endif
-        if (gSaveBlock2Ptr->frontier.curChallengeBattleNum < FRONTIER_STAGES_PER_CHALLENGE - 1)
-            fixedIV = GetFactoryMonFixedIV(challengeNum, FALSE);
-        else
-            fixedIV = GetFactoryMonFixedIV(challengeNum, TRUE); // Last trainer in challenge uses higher IVs
+        struct FacilityMonGenerator generator = GetFacilityMonGenerator(trainerId);
+        fixedIV = generator.fixedIV;
     }
     else if (trainerId == TRAINER_EREADER)
     {
@@ -775,18 +765,9 @@ static void FillFactoryFrontierTrainerParty(u16 trainerId, u8 firstMonId)
 
 static void FillFactoryTentTrainerParty(u16 trainerId, u8 firstMonId)
 {
-    u8 i;
-    u8 level = TENT_MIN_LEVEL;
-    u8 fixedIV = 0;
-    u32 otID = READ_OTID_FROM_SAVE;
-
-    for (i = 0; i < FRONTIER_PARTY_SIZE; i++)
-    {
-        u16 monId = gFrontierTempParty[i];
-        CreateFacilityMon(&gFacilityTrainerMons[monId],
-                level, fixedIV, otID, 0,
-                &gParties[B_TRAINER_OPPONENT_A][firstMonId + i]);
-    }
+    struct FacilityMonGenerator generator = GetFacilityMonGenerator(trainerId);
+    for (u32 i = 0; i < FRONTIER_PARTY_SIZE; i++)
+        CreateGeneratedFacilityMon(&gParties[B_TRAINER_OPPONENT_A][firstMonId + i], &generator, gFrontierTempParty[i]);
 }
 
 void FillFactoryTrainerParty(void)
@@ -796,4 +777,28 @@ void FillFactoryTrainerParty(void)
         FillFactoryFrontierTrainerParty(TRAINER_BATTLE_PARAM.opponentA, 0);
     else
         FillFactoryTentTrainerParty(TRAINER_BATTLE_PARAM.opponentA, 0);
+}
+
+u64 GetAiScriptsInBattleFactory(void)
+{
+    int lvlMode = gSaveBlock2Ptr->frontier.lvlMode;
+
+    if (lvlMode == FRONTIER_LVL_TENT)
+    {
+        return 0;
+    }
+    else
+    {
+        int battleMode = VarGet(VAR_FRONTIER_BATTLE_MODE);
+        int challengeNum = gSaveBlock2Ptr->frontier.factoryWinStreaks[battleMode][lvlMode] / FRONTIER_STAGES_PER_CHALLENGE;
+
+        if (TRAINER_BATTLE_PARAM.opponentA == TRAINER_FRONTIER_BRAIN)
+            return AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_TRY_TO_FAINT | AI_FLAG_CHECK_VIABILITY;
+        else if (challengeNum < 2)
+            return 0;
+        else if (challengeNum < 4)
+            return AI_FLAG_CHECK_BAD_MOVE;
+        else
+            return AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_TRY_TO_FAINT | AI_FLAG_CHECK_VIABILITY;
+    }
 }

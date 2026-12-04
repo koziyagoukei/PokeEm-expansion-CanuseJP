@@ -1,32 +1,10 @@
 SafariZone_EventScript_OutOfBallsMidBattle::
-#if IS_FRLG
-	setvar VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE, 3
-#else
-	setvar VAR_SAFARI_ZONE_STATE, 1
-#endif
-	special ExitSafariMode
-#if IS_FRLG
-	setwarp MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE, 4, 1
-#else
-	@ The Safari Zone maps were removed; return to the Frontier hub instead.
-	setwarp MAP_ULTRA_FRONTIE_HUB, 13, 19
-#endif
+	setvar VAR_SAFARI_WARP_STATE, SAFARI_WARP_NO_BALLS_MID_BATTLE
+	safari_exitnowarp
 	end
 
 SafariZone_EventScript_Exit::
-#if IS_FRLG
-	setvar VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE, 1
-#else
-	setvar VAR_SAFARI_ZONE_STATE, 1
-#endif
-	special ExitSafariMode
-#if IS_FRLG
-	warp MAP_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE, 4, 1
-#else
-	@ The Safari Zone maps were removed; return to the Frontier hub instead.
-	warp MAP_ULTRA_FRONTIE_HUB, 13, 19
-#endif
-	waitstate
+	safari_exit
 	end
 
 SafariZone_EventScript_RetirePrompt::
@@ -37,6 +15,7 @@ SafariZone_EventScript_RetirePrompt::
 	end
 
 SafariZone_EventScript_Retire::
+	setvar VAR_SAFARI_WARP_STATE, SAFARI_WARP_RETIRING
 	goto SafariZone_EventScript_Exit
 
 SafariZone_EventScript_TimesUp::
@@ -46,6 +25,7 @@ SafariZone_EventScript_TimesUp::
 	waitmessage
 	waitbuttonpress
 	releaseall
+	setvar VAR_SAFARI_WARP_STATE, SAFARI_WARP_NO_STEPS
 	goto SafariZone_EventScript_Exit
 
 SafariZone_EventScript_OutOfBalls::
@@ -55,6 +35,7 @@ SafariZone_EventScript_OutOfBalls::
 	waitmessage
 	waitbuttonpress
 	releaseall
+	setvar VAR_SAFARI_WARP_STATE, SAFARI_WARP_NO_BALLS
 	goto SafariZone_EventScript_Exit
 
 EventScript_PokeBlockFeeder::
@@ -70,9 +51,7 @@ SafariZone_EventScript_ChoosePokeblock::
 	fadescreen FADE_TO_BLACK
 	special OpenPokeblockCaseOnFeeder
 	goto_if_ne VAR_RESULT, 0xFFFF, SafariZone_EventScript_PokeblockPlaced
-#ifdef BUGFIX
-	releaseall  @ Only gets called from EventScript_PokeBlockFeeder which uses lockall.
-#endif
+	releaseall
 	end
 
 SafariZone_EventScript_PokeblockPlaced::

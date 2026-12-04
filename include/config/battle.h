@@ -10,6 +10,7 @@
 #define B_WHITEOUT_MONEY            GEN_LATEST // 第4世代以降では、敗北時に失うお金をバッジ数から計算する。以前は所持金の半分を失う。FRLGにもある仕様だが、簡略化のためGEN_3ではRSEの挙動を使う。
 #define B_LIGHT_BALL_ATTACK_BOOST   GEN_LATEST // 第4世代以降では、でんきだまで特攻に加えて攻撃も2倍になる。
 #define B_PARALYSIS_CHANCE          GEN_LATEST // Championsでは、まひで動けない確率が25%から12.5%になる。
+#define B_HP_RESTORATION_ROUNDING   GEN_LATEST // HP回復量の端数処理を世代に合わせる。
 
 // 経験値の設定。
 #define B_EXP_CATCH                 GEN_LATEST // 第6世代以降では、ポケモンを捕獲したときにも手持ちが経験値を得る。
@@ -65,7 +66,6 @@
 #define B_MEGA_EVO_TURN_ORDER       GEN_LATEST // 第7世代では、行動順の判定にメガシンカ前ではなくメガシンカ後の素早さを使う。
 #define B_RECALC_TURN_AFTER_ACTIONS GEN_LATEST // 第8世代以降では、交代や技の使用後に、そのターンの行動順を再計算する（動的な素早さ判定）。
 #define B_FAINT_SWITCH_IN           GEN_LATEST // 第4世代以降では、ひんし後の補充はターン終了時に行う。以前は各行動の直後に行う。
-#define B_MEGA_EVO_SPEED_SWAP       GEN_LATEST // Championsでは、スピードスワップで交換した素早さをメガシンカで上書きしない。
 #define B_FREEZE_TURNS              GEN_LATEST // Championsより前では、こおりが解ける確率は20%。
                                                // Championsでは25%の確率で解け、持続は最大3ターンになる。
 
@@ -182,7 +182,6 @@
 #define B_FAINT_MOVE_EFFECT_TIMING      GEN_LATEST // Championsでは、さめはだ・てつのトゲなどで使用者が倒れても一部の技効果が発動する。
                                                    // 対象: はたきおとす・どろぼう・こうそくスピン・キラースピン・アイススピナー。
                                                    // 対象外: ひけん・ちえなみ・がんせきアックス。
-#define B_SHEER_FORCE_AGAINST_ABILITIES GEN_LATEST // Championsでは、ちからずくがぎゃくじょう・わるいてぐせの発動を防がない。
                                                    // だっしゅつパック・だっしゅつボタンなどの処理順を確定できる情報が不足しているため、現時点では効果がない。
 #define B_ENCORE_PRIORITY               GEN_LATEST // Championsでは、選択した技ではなく、アンコールで固定された技の優先度を使う。
                                                    // 第9世代以前では、選択した技の優先度でアンコールの固定技を使う。
@@ -227,6 +226,11 @@
 #define B_DANCER_ORDER                  GEN_LATEST // 第8世代以降では、おどりこを補正込みの素早さ順で発動する。第7世代は補正前の素早さを使い、遅い順に発動する。
 #define B_UNSEEN_FIST_PIERCING_DRILL    GEN_LATEST // 第8～9世代では、ふかしのこぶし・Piercing Drillは防御技を貫通して通常の100%のダメージを与え、防御技の接触効果も無視する。
                                                    // Championsでは、防御技へのダメージが25%になり、防御技の接触効果も無視しなくなる。
+#define B_SHEER_FORCE_TIMING            GEN_LATEST // Championsでは、ちからずくで一部の特性と道具の発動を防がない。
+#define B_QUEUED_SWITCH_TIMINGS         GEN_LATEST // 交代効果が複数ある場合の発動順を世代に合わせる。
+#define B_TRUANT                        GEN_LATEST // なまけの発動条件を世代に合わせる。
+#define B_RUN_AWAY                      GEN_LATEST // にげあしの効果を世代に合わせる。
+#define B_EMERGENCY_EXIT                GEN_LATEST // ききかいひ・にげごしの発動順を世代に合わせる。
 
 // 各種の一時的な状態の持続ターン。
 #define B_CONFUSION_TURNS    5
@@ -337,6 +341,8 @@
 #define B_SNOW_WARNING                  GEN_LATEST // 第9世代以降では、ゆきふらしはあられではなく雪を発生させる。
 #define B_PREFERRED_ICE_WEATHER         B_ICE_WEATHER_BOTH // あられを発生させる技の効果を雪に、またはその逆に切り替える。
 #define B_OVERWORLD_WEATHER_OVERRIDE    GEN_LATEST // 第9世代以降では、フィールド由来の天気を上書きできない。
+#define B_SHOW_WEATHER_INDICATOR        TRUE // コマンド選択中に天候アイコンを表示する。
+#define B_INSTANT_WEATHER_INDICATORS    FALSE // 天候が変化したときにアイコンをすぐ更新する。
 
 // フィールド効果の設定。
 #define B_TERRAIN_BG_CHANGE         TRUE       // TRUEでは、フィールド技の効果が切れるまで、戦闘背景を対応する背景に変える。
@@ -366,6 +372,7 @@
 #define B_SHOW_DYNAMAX_MESSAGE              TRUE      // TRUEでは、ダイマックス・キョダイマックス後に追加の戦闘メッセージを表示する。
 #define B_HPBAR_COLOR_THRESHOLD             GEN_LATEST // 第5世代以降では、HPバーの色をピクセル長ではなく実際のHPから判定し、より正確に色を変える。
 #define B_HP_PERCENTAGE_DISPLAY             FALSE      // TRUEでは、相手のHP割合をHPバーと併せて表示する。シングルでは枠を広げてバーの下に表示し、ダブルでは自分側のHP数値表示を切り替える操作で相手の割合表示も切り替える。
+#define B_BATTLE_INFO_BUTTON                L_BUTTON // コマンド選択中に戦闘の状態と効果を開くボタン。
 
 // 捕獲の設定。
 #define B_SEMI_INVULNERABLE_CATCH       GEN_LATEST // 第4世代以降では、あなをほる・そらをとぶなどで一時的に攻撃を受けないポケモンにボールを投げられない。
@@ -399,6 +406,7 @@
 #define B_PARTNER_MONS_MARKED_SEEN      FALSE      // TRUEでは、ダブルのパートナーが未遭遇のポケモンを出すと、図鑑の「見つけた」状態に登録する。
 #define B_MULTI_HALF_TEAMS              FALSE      // TRUEでは、同じ側に2人いる戦闘の手持ちを各3匹までにする。FALSEでもtrainers.partyのMulti Party: Halfで戦闘ごとに制限できる。
 #define B_TERA_ORB_ALWAYS_CHARGED       FALSE      // TRUEでは、テラスタルオーブを常に充填済みとし、B_FLAG_TERA_ORB_CHARGEDより優先する。個別に切り替える場合はフラグを使う。
+#define B_FAINTING_KEEPS_FORM           GEN_CHAMPIONS // ひんしになったポケモンのフォルムを維持する条件を世代に合わせる。
 
 #define NUM_BEEPS_GEN_LATEST            4                    // 4回繰り返す。
 #define NUM_BEEPS_GEN_3                 -1                   // 無限に繰り返す。

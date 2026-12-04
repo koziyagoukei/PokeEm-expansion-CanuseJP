@@ -206,7 +206,7 @@ TEST("Frontier TIPS: banned list covers actual admission rules including all for
     {
         if (!IsSpeciesEnabled(i))
             continue;
-        enum Species base = GET_BASE_SPECIES_ID(i);
+        enum Species base = GetBaseSpecies(i);
         // Mega forms are battle transformations, not separately entered mons.
         if (gSpeciesInfo[i].isMegaEvolution)
             continue;

@@ -121,11 +121,12 @@ bool32 CanUseZMove(enum BattlerId battler)
     enum HoldEffect holdEffect = GetBattlerHoldEffectIgnoreNegation(battler);
 
     // Check if Player has Z-Power Ring.
-    if (!TESTING && BattlerIsPlayer(battler) && !(gBattleTypeFlags & BATTLE_TYPE_PYRAMID) && !CheckBagHasItem(ITEM_Z_POWER_RING, 1))
+    if (!TESTING && BattlerIsPlayer(battler) && !HasAnyBattleFlags(BATTLE_TYPE_PYRAMID)
+        && !HasPlayerUnlockedGimmick(GIMMICK_Z_MOVE))
         return FALSE;
 
     // Add '| BATTLE_TYPE_FRONTIER' to below if issues occur
-    if (gBattleTypeFlags & (BATTLE_TYPE_SAFARI | BATTLE_TYPE_CATCH_TUTORIAL))
+    if (HasAnyBattleFlags(BATTLE_TYPE_SAFARI | BATTLE_TYPE_CATCH_TUTORIAL))
         return FALSE;
 
     // Check if Trainer has already used a Z-Move.
@@ -193,7 +194,8 @@ bool32 IsViableZMove(enum BattlerId battler, enum Move move)
     }
 
     // Check if Player has Z-Power Ring.
-    if (BattlerIsPlayer(battler) && !(gBattleTypeFlags & BATTLE_TYPE_PYRAMID) && !CheckBagHasItem(ITEM_Z_POWER_RING, 1))
+    if (BattlerIsPlayer(battler) && !HasAnyBattleFlags(BATTLE_TYPE_PYRAMID)
+        && !HasPlayerUnlockedGimmick(GIMMICK_Z_MOVE))
     {
         return FALSE;
     }
@@ -223,7 +225,7 @@ void AssignUsableZMoves(enum BattlerId battler, enum Move *moves)
     }
 }
 
-bool32 TryChangeZTrigger(enum BattlerId battler, u32 moveIndex)
+bool32 TryChangeZTrigger(enum BattlerId battler, enum MoveSlot moveIndex)
 {
     bool32 viableZMove = (gBattleStruct->zmove.possibleZMoves[battler] & (1u << moveIndex)) != 0;
 
@@ -469,9 +471,9 @@ void SetZEffect(const u8 *nextInstr)
         break;
     }
     case Z_EFFECT_BOOST_CRITS:
-        if (!(gBattleMons[gBattlerAttacker].volatiles.dragonCheer || gBattleMons[gBattlerAttacker].volatiles.focusEnergy))
+        if (!gBattleMons[gBattlerAttacker].volatiles.criticalHitBoost)
         {
-            gBattleMons[gBattlerAttacker].volatiles.focusEnergy = TRUE;
+            gBattleMons[gBattlerAttacker].volatiles.criticalHitBoost = CRIT_BOOST_TWO_STAGES;
             gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_Z_BOOST_CRITS;
             BattleScriptPush(nextInstr);
             gBattlescriptCurrInstr = BattleScript_ZEffectPrintString;

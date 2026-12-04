@@ -368,7 +368,7 @@ TEST("Battle Connector: purification moves exist for the bosses and survive savi
             continue;
         u16 dexNum = SpeciesToNationalPokedexNum(species);
         if (dexNum == NATIONAL_DEX_NONE || dexNum > NATIONAL_DEX_VOLCANION
-         || GET_BASE_SPECIES_ID(species) != species
+         || GetBaseSpecies(species) != species
          || (!gSpeciesInfo[species].isRestrictedLegendary && !gSpeciesInfo[species].isMythical))
             continue;
 
@@ -619,7 +619,7 @@ TEST("Battle Connector: every room and mid-boss species has two purification mov
         u16 species = gBattleFrontierMons[set].species;
         if (species >= NUM_SPECIES || !IsSpeciesEnabled(species) || checked[species])
             continue;
-        bool32 midboss = gSpeciesInfo[species].isSubLegendary && GET_BASE_SPECIES_ID(species) == species
+        bool32 midboss = gSpeciesInfo[species].isSubLegendary && GetBaseSpecies(species) == species
             && SpeciesToNationalPokedexNum(species) <= BATTLE_CONNECTOR_MAX_DEX_NUM;
         if ((!BattleConnector_IsRoomSpecies(species) && !midboss) || species == SPECIES_DITTO || species == SPECIES_SMEARGLE)
             continue;

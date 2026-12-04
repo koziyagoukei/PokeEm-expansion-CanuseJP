@@ -760,7 +760,7 @@ u8 HandleSavingData(u8 saveType)
         for (i = SECTOR_ID_HOF_1; i < SECTORS_COUNT; i++)
             EraseFlashSector(i);
 #endif
-        // fallthrough
+        [[fallthrough]];
     case SAVE_HALL_OF_FAME:
         if (GetGameStat(GAME_STAT_ENTERED_HOF) < 999)
             IncrementGameStat(GAME_STAT_ENTERED_HOF);

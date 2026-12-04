@@ -355,6 +355,7 @@ static void SoundTask_PlayCryWithEcho_Step(u8 taskId)
     case 5:
         if (IsCryPlaying())
             break;
+        [[fallthrough]];
     case 0:
         StopCryAndClearCrySongs();
         gTasks[taskId].tState++;

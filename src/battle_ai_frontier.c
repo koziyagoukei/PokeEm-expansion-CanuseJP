@@ -84,7 +84,6 @@ static u32 GetRecoveryAmount(enum BattlerId battlerAtk, enum Move move)
     switch (GetMoveEffect(move))
     {
     case EFFECT_RESTORE_HP:
-    case EFFECT_SOFTBOILED:
     case EFFECT_ROOST:
         percent = 50;
         break;
@@ -341,7 +340,7 @@ static bool32 HasReadyDynamaxAce(enum BattlerId battler, u32 activeSlot)
         enum Species species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
         if (species == SPECIES_NONE || species == SPECIES_EGG)
             continue;
-        species = GET_BASE_SPECIES_ID(species);
+        species = GetBaseSpecies(species);
         if (species == SPECIES_ZACIAN || species == SPECIES_ZAMAZENTA || species == SPECIES_ETERNATUS)
             continue;
 

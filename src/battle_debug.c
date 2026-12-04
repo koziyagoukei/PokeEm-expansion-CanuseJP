@@ -112,6 +112,7 @@ enum
     LIST_ITEM_AI_PARTY,
     LIST_ITEM_VARIOUS,
     LIST_ITEM_INSTANT_WIN,
+    LIST_ITEM_INSTANT_LOSE,
     LIST_ITEM_COUNT
 };
 
@@ -327,6 +328,7 @@ static const struct ListMenuItem sMainListItems[] =
     {COMPOUND_STRING("AIじょうほう"),      LIST_ITEM_AI_INFO},
     {COMPOUND_STRING("AIてもち"),     LIST_ITEM_AI_PARTY},
     {COMPOUND_STRING("そのほか"),      LIST_ITEM_VARIOUS},
+    {COMPOUND_STRING("すぐに まける"), LIST_ITEM_INSTANT_LOSE},
     {COMPOUND_STRING("すぐに かつ"),  LIST_ITEM_INSTANT_WIN},
 };
 
@@ -365,8 +367,7 @@ static const struct ListMenuItem sVolatileStatusListItems[] =
     {COMPOUND_STRING("にげられない"),   VOLATILE_ESCAPE_PREVENTION},
     {COMPOUND_STRING("のろわれ"),             VOLATILE_CURSED},
     {COMPOUND_STRING("みやぶる"),          VOLATILE_FORESIGHT},
-    {COMPOUND_STRING("ドラゴンエール"),        VOLATILE_DRAGON_CHEER},
-    {COMPOUND_STRING("きあいだめ"),        VOLATILE_FOCUS_ENERGY},
+    {COMPOUND_STRING("きあいだめ"),        VOLATILE_CRITICAL_HIT_BOOST},
     {COMPOUND_STRING("そうでん"),        VOLATILE_ELECTRIFIED},
     {COMPOUND_STRING("どろあそび"),           VOLATILE_MUD_SPORT},
     {COMPOUND_STRING("みずあそび"),         VOLATILE_WATER_SPORT},
@@ -726,7 +727,7 @@ static const u8 sTextColorTable[][3] =
 
 static void PutMovesPointsText(struct BattleDebugMenu *data)
 {
-    u32 chosenMoveIndex = gAiBattleData->chosenMoveIndex[data->aiBattlerId];
+    enum MoveSlot chosenMoveIndex = gAiBattleData->chosenMoveIndex[data->aiBattlerId];
     u8 *text = Alloc(0x50);
 
     FillWindowPixelBuffer(data->aiMovesWindowId, 0x11);
@@ -963,7 +964,7 @@ static void PutAiPartyText(struct BattleDebugMenu *data)
             AddTextPrinterParameterized5(data->aiMovesWindowId, FONT_SMALL_NARROW, text, i * 41, 35 + j * 15, 0, NULL, 0, 0);
         }
 
-        txtPtr = StringCopyN(text, GetHoldEffectName(aiMons[i].heldEffect), 7);
+        txtPtr = StringCopyN(text, GetHoldEffectName(aiMons[i].holdEffect), 7);
         *txtPtr = EOS;
         AddTextPrinterParameterized5(data->aiMovesWindowId, FONT_SMALL_NARROW, text, i * 41, 35 + j * 15, 0, NULL, 0, 0);
 
@@ -1209,6 +1210,13 @@ static void Task_DebugMenuProcessInput(u8 taskId)
                 gTasks[taskId].func = Task_DebugMenuFadeOut;
                 return;
             }
+            else if (listItemId == LIST_ITEM_INSTANT_LOSE && JOY_NEW(A_BUTTON))
+            {
+                BattleDebug_LostBattle();
+                BeginNormalPaletteFade(-1, 0, 0, 0x10, 0);
+                gTasks[taskId].func = Task_DebugMenuFadeOut;
+                return;
+            }
             data->currentMainListItemId = listItemId;
 
             // Create the secondary menu list.
@@ -1402,6 +1410,7 @@ static void CreateSecondaryListMenu(struct BattleDebugMenu *data)
         itemsCount = ARRAY_COUNT(sSideStatusListItems);
         break;
     case LIST_ITEM_INSTANT_WIN:
+    case LIST_ITEM_INSTANT_LOSE:
     case LIST_ITEM_AI_MOVES_PTS:
     case LIST_ITEM_AI_INFO:
         return;
@@ -1689,8 +1698,7 @@ static void ChangeHazardsValue(struct BattleDebugMenu *data)
     case LIST_SIDE_SPIKES:
         if (data->modifyArrows.currValue > 0)
         {
-            if (gSideTimers[side].spikesAmount == 0)
-                PushHazardTypeToQueue(side, HAZARDS_SPIKES);
+            SetSpikesLayer(side, data->modifyArrows.currValue);
             gSideTimers[side].spikesAmount = data->modifyArrows.currValue;
         }
         else if (data->modifyArrows.currValue == 0)
@@ -1702,8 +1710,7 @@ static void ChangeHazardsValue(struct BattleDebugMenu *data)
     case LIST_SIDE_TOXIC_SPIKES:
         if (data->modifyArrows.currValue > 0)
         {
-            if (gSideTimers[side].toxicSpikesAmount == 0)
-                PushHazardTypeToQueue(side, HAZARDS_TOXIC_SPIKES);
+            SetToxicSpikesLayer(side, data->modifyArrows.currValue);
             gSideTimers[side].toxicSpikesAmount = data->modifyArrows.currValue;
         }
         else if (data->modifyArrows.currValue == 0)

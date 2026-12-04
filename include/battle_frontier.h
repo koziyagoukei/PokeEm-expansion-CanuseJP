@@ -40,5 +40,7 @@ void Test_RestoreFactoryOpponentIVs(void);
 void Test_ApplyFrontierOpponentHandicaps(void);
 void Test_RestoreFactoryOpponentStats(void);
 #endif
+void PickRandomFacilityMons(struct FacilityMonGenerator *generator, u16 trainerId, u16 *dest);
+void CreateGeneratedFacilityMon(struct Pokemon *dst, struct FacilityMonGenerator *generator, u16 monIndex);
 
 #endif // GUARD_BATTLE_FRONTIER_H

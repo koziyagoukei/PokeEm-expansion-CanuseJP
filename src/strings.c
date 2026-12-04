@@ -347,6 +347,7 @@ const u8 gText_Learned[] = _("{JPN}もうおぼえてる");
 const u8 gText_Have[] = _("{JPN}もっている");
 const u8 gText_DontHave[] = _("{JPN}もっていない");
 const u8 gText_Fourth[] = _("{JPN}よんばんめ");
+const u8 gText_Fifth[] = _("{JPN}ごばんめ");
 const u8 gText_PkmnCantParticipate[] = _("{JPN}その ポケモンは さんか できません{PAUSE_UNTIL_PRESS}");
 const u8 gText_CancelParticipation[] = _("{JPN}さんかを やめますか?");
 const u8 gText_CancelBattle[] = _("{JPN}たいせんを やめますか?");

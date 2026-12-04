@@ -68,6 +68,7 @@
 #include "constants/random_mon_generation.h"
 #include "constants/rtc.h"
 #include "constants/roulette.h"
+#include "constants/safaris.h"
 #include "constants/script_menu.h"
 #include "constants/seagallop.h"
 #include "constants/secret_bases.h"
@@ -86,6 +87,7 @@
 #include "constants/weather.h"
 #include "constants/speaker_names.h"
 #include "constants/villa_shop.h"
+#include "constants/bxpy.h"
 
 #define NPC_TEXT_COLOR_MALE    0
 #define NPC_TEXT_COLOR_FEMALE  1
@@ -854,3 +856,4 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/maps/ultraflontie_PokemonCenter_2F_2/scripts.inc"
 
 	.include "data/maps/FrontierCubeTester/scripts.inc"
+	.include "data/scripts/bxpy.inc"

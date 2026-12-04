@@ -36,7 +36,7 @@ void SetFrontierBrainObjEventGfx_2(void);
 void CreateFrontierBrainPokemon(u8 monCount);
 enum Species GetFrontierBrainMonSpecies(u8 monId);
 void SetFrontierBrainObjEventGfx(u8 facility);
-u16 GetFrontierBrainMonMove(u8 monId, u8 moveSlotId);
+u16 GetFrontierBrainMonMove(u8 monId, enum MoveSlot moveSlotId);
 u8 GetFrontierBrainMonNature(u8 monId);
 u8 GetFrontierBrainMonEvs(u8 monId, u8 evStatId);
 bool8 IsFrontierSpeciesBannedByCurrentRules(enum Species species);

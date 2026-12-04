@@ -27,6 +27,7 @@
 #include "palette.h"
 #include "oras_dowse.h"
 #include "overworld.h"
+#include "safari_zone.h"
 #include "scanline_effect.h"
 #include "script.h"
 #include "sound.h"
@@ -65,6 +66,7 @@ static const u8 sText_PlayerScurriedToCenter[] = _("{JPN}{PLAYER}は\nつかれ�
 static const u8 sText_PlayerScurriedBackHome[] = _("{JPN}{PLAYER}は\nつかれて うごけなくなったひんしの\nポケモンたちを かばいながら\nいそいで じたくに\nもどるのであった!\p");
 static const u8 sText_PlayerRegroupCenter[] = _("{JPN}{PLAYER}は\nせんりゃくを ねりなおし\nたいせいを たてなおすために\nいそいで ポケモンセンターに\nもどるのであった!\p");
 static const u8 sText_PlayerRegroupHome[] = _("{JPN}{PLAYER}は\nせんりゃくを ねりなおし\nたいせいを たてなおすために\nいそいで じたくに\nもどるのであった!\p");
+static const u8 sText_PlayerScurriedFromSafari[] = _("{JPN}{PLAYER}は\nひんしの ポケモンたちを かばいながら\nいそいで ひきかえした!\p");
 
 // data[0] is used universally by tasks in this file as a state for switches
 #define tState       data[0]
@@ -1383,7 +1385,7 @@ static const u8 sWhiteoutTextColors[] = { TEXT_COLOR_TRANSPARENT, TEXT_COLOR_WHI
 #define tPrintState    data[2]
 #define tIsPlayerHouse data[3]
 
-static bool32 PrintWhiteOutRecoveryMessage(u8 taskId, const u8 *text, u32 x, u32 y)
+static bool32 PrintWhiteOutRecoveryMessage(u8 taskId, u32 x, u32 y)
 {
     u32 windowId = gTasks[taskId].tWindowId;
 
@@ -1391,7 +1393,6 @@ static bool32 PrintWhiteOutRecoveryMessage(u8 taskId, const u8 *text, u32 x, u32
     {
     case 0:
         FillWindowPixelBuffer(windowId, PIXEL_FILL(0));
-        StringExpandPlaceholders(gStringVar4, text);
         AddTextPrinterParameterized4(windowId, FONT_NORMAL, x, y, 1, 0, sWhiteoutTextColors, 1, gStringVar4);
         gTextFlags.canABSpeedUpPrint = FALSE;
         gTasks[taskId].tPrintState = 1;
@@ -1420,6 +1421,8 @@ static const u8 *GenerateRecoveryMessage(u8 taskId)
     bool32 forfeitTrainer = DidPlayerForfeitNormalTrainerBattle();
     bool32 destinationIsPlayersHouse = (gTasks[taskId].tIsPlayerHouse == TRUE);
 
+    if (GetSafariZoneFlag() && ShouldRetireFromSafariOnWhiteout())
+        return sText_PlayerScurriedFromSafari;
     if (forfeitTrainer && destinationIsPlayersHouse)
         return sText_PlayerRegroupHome;
     else if (forfeitTrainer && !destinationIsPlayersHouse)
@@ -1446,12 +1449,11 @@ static void Task_RushInjuredPokemonToCenter(u8 taskId)
 
         gTasks[taskId].tIsPlayerHouse = IsLastHealLocationPlayerHouse();
         gTasks[taskId].tState = WHITEOUT_CUTSCENE_PRINT_MSG;
+        StringExpandPlaceholders(gStringVar4, GenerateRecoveryMessage(taskId));
         break;
     case WHITEOUT_CUTSCENE_PRINT_MSG:
     {
-        const u8 *recoveryMessage = GenerateRecoveryMessage(taskId);
-
-        if (PrintWhiteOutRecoveryMessage(taskId, recoveryMessage, 2, 8))
+        if (PrintWhiteOutRecoveryMessage(taskId, 2, 8))
         {
             ObjectEventTurn(&gObjectEvents[gPlayerAvatar.objectEventId], DIR_NORTH);
             gTasks[taskId].tState = WHITEOUT_CUTSCENE_LEAVE_MSG_SCREEN;
@@ -1470,6 +1472,17 @@ static void Task_RushInjuredPokemonToCenter(u8 taskId)
         if (WaitForWeatherFadeIn() == TRUE)
         {
             DestroyTask(taskId);
+            if (GetSafariZoneFlag() && ShouldRetireFromSafariOnWhiteout())
+            {
+                ResetSafariZoneFlag();
+                // Script on respawn should be handled by the developer inside the map script using
+                // `map_script_2 VAR_SAFARI_WARP_STATE, SAFARI_WARP_WHITEOUT, Script_Something`
+                if (!TryRunOnFrameMapScript())
+                {
+                    UnlockPlayerFieldControls();
+                }
+                return;
+            }
             if (gTasks[taskId].tIsPlayerHouse)
             {
                 if (IS_FRLG)

@@ -17,7 +17,7 @@ static const u16 *GetFrontierLearnsetWithFormFallback(const u16 *const *learnset
     if (learnsets[species] != NULL)
         return learnsets[species];
 
-    baseSpecies = GET_BASE_SPECIES_ID(species);
+    baseSpecies = GetBaseSpecies(species);
     if (baseSpecies >= NUM_SPECIES || baseSpecies == species)
         return NULL;
 

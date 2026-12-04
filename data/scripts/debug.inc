@@ -528,6 +528,15 @@ Debug_EventScript_GcLinkCheck::
 	lockall
 	special GcLinkCheck_Start
 	releaseall
+Debug_EventScript_Mining_Minigame::
+	fadescreen FADE_TO_BLACK
+	special StartMining
+	release
+	end
+
+Debug_EventScript_Steven_Multi::
+	call MossdeepCity_SpaceCenter_2F_EventScript_ChoosePartyForMultiBattle
+	release
 	end
 
 Debug_EventScript_WallyTutorial::
@@ -672,6 +681,12 @@ Debug_EventScript_MarkShadowPokemon::
 Debug_EventScript_PurifyShadowPokemon::
 	special ChoosePartyMon
 	special Special_ShadowPokemon_Purify
+	releaseall
+	end
+
+Debug_EventScript_GivePokerus::
+	special ChoosePartyMon
+	callnative DebugNative_Party_SetPokerus
 	releaseall
 	end
 

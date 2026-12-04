@@ -12,5 +12,6 @@ void ClearBattlerItemEffectHistory(enum BattlerId battlerId);
 void ClearAbilitiesRevealedToPlayer(void);
 void RevealAbilityToPlayer(enum BattlerId battler, enum Ability ability);
 enum Ability GetAbilityKnownToPlayer(enum BattlerId battler);
+struct AiPartyMon *GetRecordedPartyMonData(enum BattlerId battler);
 
 #endif // GUARD_BATTLE_AI_COMPUTE_H

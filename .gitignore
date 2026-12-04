@@ -20,6 +20,7 @@ agbcc
 *.smol
 *.fastSmol
 *.smolTM
+*.rlfast
 *.rl
 *.latfont
 *.hwjpnfont
@@ -421,6 +422,9 @@ src/data/trainers.h
 src/data/trainers_frlg.h
 src/data/debug_trainers.h
 src/data/tutor_moves.h
+src/data/mining_minigame/enums.h
+src/data/mining_minigame/objects.h
+src/data/mining_minigame/tile_data.h
 test/battle/trainer_control.h
 test/battle/partner_control.h
 tools/compresSmol/compresSmol
@@ -1856,3 +1860,4 @@ build/generated/bpej_intro_extracted.ok
 /graphics/object_events/pics/berry_trees/tamato.png
 /graphics/object_events/pics/berry_trees/wepear.png
 /graphics/object_events/pics/berry_trees/wiki.png
+memory

@@ -11,6 +11,7 @@
 #include "battle_factory.h"
 #include "battle_partner.h"
 #include "battle_pyramid.h"
+#include "battle_tent.h"
 #include "battle_tower.h"
 #include "battle_transition.h"
 #include "event_data.h"
@@ -31,6 +32,7 @@
 #include "data/battle_frontier/battle_frontier_role_tags.h"
 
 STATIC_ASSERT(ARRAY_COUNT(sFrontierRoleTags) == NUM_FRONTIER_MONS, FrontierRoleTagCount);
+#include "constants/battle_tent_mons.h"
 
 static void FillTrainerParty(u16 trainerId, enum BattleTrainer trainer, u8 monCount);
 static u8 GetForcedFrontierMonPoolFilter(u8 partySlot, u8 monCount);
@@ -308,7 +310,7 @@ static void DoFacilityTrainerBattleInternal(u8 facility)
             gBattleTypeFlags |= BATTLE_TYPE_DOUBLE | BATTLE_TYPE_INGAME_PARTNER | BATTLE_TYPE_MULTI | BATTLE_TYPE_TWO_OPPONENTS;
             break;
         case FRONTIER_MODE_LINK_MULTIS:
-            gBattleTypeFlags |= BATTLE_TYPE_DOUBLE | BATTLE_TYPE_LINK | BATTLE_TYPE_MULTI | BATTLE_TYPE_TOWER_LINK_MULTI;
+            gBattleTypeFlags |= BATTLE_TYPE_DOUBLE | BATTLE_TYPE_LINK | BATTLE_TYPE_MULTI;
             FillFrontierTrainersParties(FRONTIER_MULTI_PARTY_SIZE);
             break;
         }
@@ -319,9 +321,8 @@ static void DoFacilityTrainerBattleInternal(u8 facility)
     case FACILITY_BATTLE_DOME:
         gBattleTypeFlags = BATTLE_TYPE_TRAINER | BATTLE_TYPE_DOME;
         if (VarGet(VAR_FRONTIER_BATTLE_MODE) == FRONTIER_MODE_DOUBLES)
-        gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
-        if (TRAINER_BATTLE_PARAM.opponentA == TRAINER_FRONTIER_BRAIN)
-        FillFrontierTrainerParty(DOME_BATTLE_PARTY_SIZE);
+            gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
+        FillFrontierTrainerParty(FRONTIER_PARTY_SIZE);
         CreateTask(Task_StartBattleAfterTransition, 1);
         CreateTask_PlayMapChosenOrBattleBGM(0);
         BattleTransition_StartOnField(GetSpecialBattleTransition(B_TRANSITION_GROUP_B_DOME));
@@ -329,21 +330,15 @@ static void DoFacilityTrainerBattleInternal(u8 facility)
     case FACILITY_BATTLE_PALACE:
         gBattleTypeFlags = BATTLE_TYPE_TRAINER | BATTLE_TYPE_PALACE;
         if (VarGet(VAR_FRONTIER_BATTLE_MODE) == FRONTIER_MODE_DOUBLES)
-        gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
-        if (gSaveBlock2Ptr->frontier.lvlMode != FRONTIER_LVL_TENT)
+            gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
         FillFrontierTrainerParty(FRONTIER_PARTY_SIZE);
-        else
-        FillTentTrainerParty(FRONTIER_PARTY_SIZE);
         CreateTask(Task_StartBattleAfterTransition, 1);
         PlayMapChosenOrBattleBGM(0);
         BattleTransition_StartOnField(GetSpecialBattleTransition(B_TRANSITION_GROUP_B_PALACE));
         break;
     case FACILITY_BATTLE_ARENA:
         gBattleTypeFlags = BATTLE_TYPE_TRAINER | BATTLE_TYPE_ARENA;
-        if (gSaveBlock2Ptr->frontier.lvlMode != FRONTIER_LVL_TENT)
         FillFrontierTrainerParty(FRONTIER_PARTY_SIZE);
-        else
-        FillTentTrainerParty(FRONTIER_PARTY_SIZE);
         CreateTask(Task_StartBattleAfterTransition, 1);
         PlayMapChosenOrBattleBGM(0);
         BattleTransition_StartOnField(GetSpecialBattleTransition(B_TRANSITION_GROUP_B_ARENA));
@@ -351,7 +346,8 @@ static void DoFacilityTrainerBattleInternal(u8 facility)
     case FACILITY_BATTLE_FACTORY:
         gBattleTypeFlags = BATTLE_TYPE_TRAINER | BATTLE_TYPE_FACTORY;
         if (VarGet(VAR_FRONTIER_BATTLE_MODE) == FRONTIER_MODE_DOUBLES)
-        gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
+            gBattleTypeFlags |= BATTLE_TYPE_DOUBLE;
+        ClearFacilityOpponentGimmickSources();
         FillFactoryTrainerParty();
         CreateTask(Task_StartBattleAfterTransition, 1);
         PlayMapChosenOrBattleBGM(0);
@@ -463,13 +459,123 @@ static bool8 PartyHasSpeciesSubjectToBannedLimit(enum BattleTrainer trainer)
     return FALSE;
 }
 
+void PickRandomFacilityMons(struct FacilityMonGenerator *generator, u16 trainerId, u16 *dest)
+{
+    u16 bfMonCount;
+    const u16 *monSet = NULL;
+    s32 i = 0;
+    if (trainerId != 0xFFFF)
+    {
+        monSet = generator->frontierTrainerList[trainerId].monSet;
+        for (bfMonCount = 0; monSet[bfMonCount] != 0xFFFF; bfMonCount++)
+            ;
+    }
+
+    while (i != generator->partySize)
+    {
+        u16 monId;
+        if (monSet == NULL)
+        {
+            if (generator->lvlMode != FRONTIER_LVL_TENT)
+                monId = RandomUniform(RNG_NONE, 0, GetFrontierMonPoolSize() - 1);
+            else
+                monId = RandomUniform(RNG_NONE, 0, NUM_SLATEPORT_TENT_MONS - 1);
+        }
+        else
+        {
+            monId = RandomUniform(RNG_NONE, 0, bfMonCount - 1);
+            monId = monSet[monId];
+        }
+
+        bool32 isMonValid = generator->lvlMode == FRONTIER_LVL_TENT || IsFrontierMonPoolEntryEnabled(monId);
+        enum Species pairSpecies = SPECIES_NONE;
+        for (u32 j = 0; j < i; j++)
+        {
+            if (generator->facilityMonList[dest[j]].species == generator->facilityMonList[monId].species)
+            {
+                if (trainerId != 0xFFFF || pairSpecies)
+                {
+                    isMonValid = FALSE;
+                    break;
+                }
+                else
+                {
+                    pairSpecies = generator->facilityMonList[monId].species;
+                }
+            }
+            if (!generator->facilityMonList[monId].heldItem)
+                break;
+            if (generator->facilityMonList[dest[j]].heldItem == generator->facilityMonList[monId].heldItem)
+            {
+                isMonValid = FALSE;
+                break;
+            }
+        }
+        if (generator->facility == FRONTIER_FACILITY_FACTORY)
+        {
+            if (generator->facilityMonList[monId].species == SPECIES_UNOWN)
+                isMonValid = FALSE;
+
+            for (u32 j = 0; trainerId != 0xFFFF && j < PARTY_SIZE; j++)
+            {
+                u16 rentalId = gSaveBlock2Ptr->frontier.rentalMons[j].monId;
+                u16 poolSize = generator->lvlMode == FRONTIER_LVL_TENT ? NUM_SLATEPORT_TENT_MONS : GetFrontierMonPoolSize();
+                if (rentalId < poolSize && generator->facilityMonList[monId].species == generator->facilityMonList[rentalId].species)
+                {
+                    isMonValid = FALSE;
+                    break;
+                }
+            }
+        }
+        if (isMonValid)
+        {
+            dest[i] = monId;
+            i++;
+        }
+        else if (pairSpecies == generator->facilityMonList[monId].species)
+        {
+            pairSpecies = SPECIES_NONE;
+        }
+    }
+}
+
+static void ModifyPartyOrder(struct FacilityMonGenerator *generator, u16 trainerId)
+{
+    u16 tmp[MAX_FRONTIER_PARTY_SIZE];
+    u32 monsCount = 0;
+    if (generator->facility == FRONTIER_FACILITY_DOME)
+    {
+        u32 selectedMonBits = GetDomeTrainerSelectedMons(trainerId);
+        for (u32 i = 0; i < FRONTIER_PARTY_SIZE; i++)
+        {
+            if (selectedMonBits & 1)
+                tmp[monsCount++] = gFrontierTempParty[i];
+            selectedMonBits >>= 1;
+        }
+        if (monsCount != DOME_BATTLE_PARTY_SIZE)
+            return;
+        if (RandomPercentage(RNG_NONE, 60))
+        {
+            gFrontierTempParty[0] = tmp[0];
+            gFrontierTempParty[1] = tmp[1];
+        }
+        else
+        {
+            gFrontierTempParty[0] = tmp[1];
+            gFrontierTempParty[1] = tmp[0];
+        }
+        generator->partySize = DOME_BATTLE_PARTY_SIZE;
+    }
+}
+
 static void FillTrainerParty(u16 trainerId, enum BattleTrainer trainer, u8 monCount)
 {
     s32 i, j;
     u16 chosenMonIndices[MAX_FRONTIER_PARTY_SIZE];
     u8 level = SetFacilityPtrsGetLevel();
     u8 fixedIV = 0;
-    u32 otID = 0;
+    u32 otID;
+    bool32 isTent = gSaveBlock2Ptr->frontier.lvlMode == FRONTIER_LVL_TENT;
 
     if (trainerId < FRONTIER_TRAINERS_COUNT || GetFrontierGuestTrainer(trainerId) != NULL)
     {
@@ -510,6 +616,25 @@ static void FillTrainerParty(u16 trainerId, enum BattleTrainer trainer, u8 monCo
         return;
     }
 
+    if (HasAnyBattleFlags(BATTLE_TYPE_DOME) || isTent)
+    {
+        struct FacilityMonGenerator generator = GetFacilityMonGenerator(trainerId);
+        generator.partySize = min(monCount, MAX_FRONTIER_PARTY_SIZE);
+        if (HasAnyBattleFlags(BATTLE_TYPE_DOME))
+        {
+            PickDomeFacilityMons(trainerId);
+            ModifyPartyOrder(&generator, trainerId);
+        }
+        else
+        {
+            PickRandomFacilityMons(&generator, trainerId, gFrontierTempParty);
+        }
+
+        for (i = 0; i < generator.partySize; i++)
+            CreateGeneratedFacilityMon(&gParties[trainer][i], &generator, gFrontierTempParty[i]);
+        return;
+    }
+
     // Regular battle frontier trainer.
     // The two opponents of a multi battle (or of the Pike and Pyramid two-Trainer battles) are
     // one side: the second may not bring a banned species when the first already has one.
@@ -521,7 +646,7 @@ static void FillTrainerParty(u16 trainerId, enum BattleTrainer trainer, u8 monCo
     i = 0;
     otID = Random32();
     SetFrontierPoolSideHasBannedSpecies(sideHasBannedSpecies);
-    while (i != monCount)
+    while (i != min(monCount, MAX_FRONTIER_PARTY_SIZE))
     {
         u8 poolFilter = GetForcedFrontierMonPoolFilter(i, monCount);
         if (GetFrontierGuestTrainer(trainerId) != NULL)
@@ -717,12 +842,18 @@ void MarkFacilityMonGimmicksForOpponent(const struct TrainerMon *fmon, struct Po
     SetFacilityMonGimmickAvailability(fmon, dst);
 }
 
-void CreateFacilityMon(const struct TrainerMon *fmon, u16 level, u8 fixedIV, u32 otID, u32 flags, struct Pokemon *dst)
+void CreateGeneratedFacilityMon(struct Pokemon *dst, struct FacilityMonGenerator *generator, u16 monIndex)
+{
+    bool32 isFactory = generator->facility == FRONTIER_FACILITY_FACTORY && generator->lvlMode != FRONTIER_LVL_TENT;
+    CreateFacilityMon(&generator->facilityMonList[monIndex], generator->partyLevel, generator->fixedIV,
+                      generator->otId, isFactory ? FLAG_FRONTIER_MON_FACTORY : 0, dst);
+}
+
+void CreateFacilityMon(const struct TrainerMon *fmon, u16 level, u8 fixedIV, u32 otId, u32 flags, struct Pokemon *dst)
 {
     enum PokeBall ball = (fmon->ball == 0xFF) ? Random() % POKEBALL_COUNT : fmon->ball;
     enum Move move;
-    u32 friendship, j;
-    u32 data;
+    u32 friendship, j, data;
 
     u32 personality = (Random32() & 0xFFFFDF00) + 0x1000;
     u32 genderValue = Random32();
@@ -735,14 +866,14 @@ void CreateFacilityMon(const struct TrainerMon *fmon, u16 level, u8 fixedIV, u32
     personality |= genderValue;
 
     ModifyPersonalityForNature(&personality, fmon->nature);
-    CreateMonWithIVs(dst, fmon->species, level, personality, OTID_STRUCT_PRESET(otID), fixedIV);
+    CreateMonWithIVs(dst, fmon->species, level, personality, OTID_STRUCT_PRESET(otId), fixedIV);
 
     friendship = MAX_FRIENDSHIP;
     // Give the chosen Pokemon its specified moves.
     for (j = 0; j < MAX_MON_MOVES; j++)
     {
         move = fmon->moves[j];
-        if (flags & FLAG_FRONTIER_MON_FACTORY && move == MOVE_RETURN)
+        if ((flags & FLAG_FRONTIER_MON_FACTORY) && move == MOVE_RETURN)
             move = MOVE_FRUSTRATION;
 
         SetMonMoveSlot(dst, move, j);

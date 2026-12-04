@@ -9,6 +9,7 @@
 
 1. [Windows PowerShell を管理者として開き](https://i.imgur.com/QKmVbP9.png)、次のコマンドを実行します。PowerShell では右クリックまたは Shift+Insert で貼り付けできます。
 
+    *If you are using Windows 11:*
     ```powershell
     wsl --install -d Ubuntu --enable-wsl1
     ```
@@ -30,7 +31,6 @@
     ```powershell
     wsl --set-version Ubuntu 2
     ```
-
     <details>
         <summary><i>補足...</i></summary>
 
@@ -48,7 +48,6 @@
 
 1. 検索などから **Ubuntu** を開きます。
 2. WSL/Ubuntu は初回起動時に独自のセットアップを行います。完了すると、ユーザー名とパスワードの入力を求められます。
-
     <details>
         <summary><i>補足...</i></summary>
 
@@ -58,13 +57,13 @@
 3. 続行する前に WSL/Ubuntu を更新します。次のコマンドを実行してください。完了まで時間がかかる場合があります。
 
     ```bash
-    sudo apt update && sudo apt upgrade
+    sudo dnf update && sudo dnf upgrade
     ```
 
 4. pokeemerald Expansion のビルドに必要なパッケージをインストールします。
 
     ```bash
-    sudo apt install build-essential binutils-arm-none-eabi gcc-arm-none-eabi libnewlib-arm-none-eabi git libpng-dev python3
+    sudo dnf install gcc g++ arm-none-eabi-binutils-cs arm-none-eabi-gcc-cs arm-none-eabi-newlib git libpng-devel python3
     ```
 
 ## pokeemerald Expansion の保存場所を選ぶ WSL1

@@ -83,8 +83,8 @@ static void Task_DisplayAppealNumberText(u8 taskId);
 static void Task_TryShowMoveSelectScreen(u8 taskId);
 static void Task_ShowMoveSelectScreen(u8 taskId);
 static void Task_HandleMoveSelectInput(u8 taskId);
-static void DrawMoveSelectArrow(s8);
-static void EraseMoveSelectArrow(s8);
+static void DrawMoveSelectArrow(enum MoveSlot);
+static void EraseMoveSelectArrow(enum MoveSlot);
 static void PrintContestMoveNames(void);
 static void PrintContestGimmickMessageHolder(enum Move move);
 static void ClearContestGimmickMessageHolder(void);
@@ -3231,7 +3231,7 @@ static void Task_TryStartLinkContest(u8 taskId)
             case 0:
                 ContestPrintLinkStandby();
                 gTasks[taskId].data[0]++;
-                // fallthrough
+                [[fallthrough]];
             case 1:
                 if (IsLinkTaskFinished())
                 {
@@ -3595,8 +3595,8 @@ static void Task_HandleMoveSelectInput(u8 taskId)
             break;
         case DPAD_UP:
             EraseMoveSelectArrow(eContest.playerMoveChoice);
-            if (eContest.playerMoveChoice == 0)
-                eContest.playerMoveChoice = numMoves - 1;
+            if (eContest.playerMoveChoice == MOVESLOT_0)
+                eContest.playerMoveChoice = (enum MoveSlot)(numMoves - 1);
             else
                 eContest.playerMoveChoice--;
             PrintContestMoveNames();
@@ -3609,7 +3609,7 @@ static void Task_HandleMoveSelectInput(u8 taskId)
         case DPAD_DOWN:
             EraseMoveSelectArrow(eContest.playerMoveChoice);
             if (eContest.playerMoveChoice == numMoves - 1)
-                eContest.playerMoveChoice = 0;
+                eContest.playerMoveChoice = MOVESLOT_0;
             else
                 eContest.playerMoveChoice++;
             PrintContestMoveNames();
@@ -3623,13 +3623,13 @@ static void Task_HandleMoveSelectInput(u8 taskId)
     }
 }
 
-static void DrawMoveSelectArrow(s8 moveIndex)
+static void DrawMoveSelectArrow(enum MoveSlot moveIndex)
 {
     // BPEJ uses tiles 1/2 for an 8x16 arrow; the English 2x2 layout reads other UI tiles.
     ContestBG_FillBoxWithIncrementingTile(2, 1, 1, 31 + moveIndex * 2, 1, 2, 17, 1);
 }
 
-static void EraseMoveSelectArrow(s8 moveIndex)
+static void EraseMoveSelectArrow(enum MoveSlot moveIndex)
 {
     ContestBG_FillBoxWithTile(2, 12, 1, 31 + moveIndex * 2, 1, 2, 17);
 }
@@ -5606,7 +5606,7 @@ static enum Move GetChosenMove(u8 contestant)
     }
     else
     {
-        u8 moveChoice;
+        enum MoveSlot moveChoice;
         enum Move move;
 
         moveChoice = GetNpcContestMoveChoice(contestant);
