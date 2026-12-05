@@ -1216,6 +1216,56 @@ u32 BattleAI_ChoosePalaceMoveIndex(enum BattlerId battler, enum BattlerId foe, u
     return choice;
 }
 
+static u32 DeduplicateMaxGuardChoices(enum BattlerId battler, u8 slots[], u32 count)
+{
+    const struct BattlePokemon *mon = &gBattleMons[battler];
+    if (count < 2 || !(gBattleTypeFlags & BATTLE_TYPE_FRONTIER)
+     || (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_PALACE))
+     || IsDoubleBattle() || IsOnPlayerSide(battler) || GetActiveGimmick(battler) != GIMMICK_DYNAMAX
+     || gProtectStructs[battler].noValidMoves || mon->volatiles.multipleTurns || mon->volatiles.rechargeTimer)
+        return count;
+
+    u32 limitations = gAiLogicData->moveLimitations[battler];
+    u32 guards = 0;
+    u32 guardCount = 0;
+    u8 representative = slots[0];
+    for (u32 i = 0; i < count; i++)
+    {
+        u8 slot = slots[i];
+        enum Move move = mon->moves[slot];
+        // Leave exceptional pools to the existing chooser and move resolver.
+        if (!mon->pp[slot] || IsMoveUnusable(slot, move, limitations))
+            return count;
+
+        if (!IsBattleMoveStatus(move) || GetMaxMove(battler, move) != MOVE_MAX_GUARD)
+            continue;
+
+        // Preserve lower-PP moves. Equal PP keeps the first tied slot.
+        if (guardCount == 0 || mon->pp[slot] > mon->pp[representative])
+            representative = slot;
+        guards |= 1u << i;
+        guardCount++;
+    }
+    if (guardCount < 2)
+        return count;
+
+    // Keep the first Guard entry's position in the lottery. Only the returned
+    // base slot changes, so execution still deducts PP from a real move.
+    u32 write = 0;
+    bool32 guardAdded = FALSE;
+    for (u32 i = 0; i < count; i++)
+    {
+        if (!(guards & (1u << i)))
+            slots[write++] = slots[i];
+        else if (!guardAdded)
+        {
+            slots[write++] = representative;
+            guardAdded = TRUE;
+        }
+    }
+    return write;
+}
+
 static struct ChosenAction ChooseMoveOrAction_Singles(enum BattlerId battler, u32 previousMove)
 {
     u8 currentMoveArray[MAX_MON_MOVES];
@@ -1253,6 +1303,9 @@ static struct ChosenAction ChooseMoveOrAction_Singles(enum BattlerId battler, u3
             }
         }
     }
+
+    if (FRONTIER_AI_DEDUP_MAX_GUARD_CHOICES && previousMove == MAX_MON_MOVES)
+        numOfBestMoves = DeduplicateMaxGuardChoices(battler, consideredMoveArray, numOfBestMoves);
 
     #if TESTING
     gBattleTestRunnerState->data.trial.scoreTieCount = numOfBestMoves;

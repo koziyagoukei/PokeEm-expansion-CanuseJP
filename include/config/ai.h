@@ -23,6 +23,11 @@
 #define FRONTIER_AI_TACTICAL_PROTECT FALSE
 #endif
 
+// Independent singles experiment for grouping tied Max Guard slots.
+#ifndef FRONTIER_AI_DEDUP_MAX_GUARD_CHOICES
+#define FRONTIER_AI_DEDUP_MAX_GUARD_CHOICES FALSE
+#endif
+
 // 交代判定が考慮する具体的な条件は、src/battle_ai_switch.cのShouldSwitchから呼ばれる各関数を参照する。
 // 以下の設定は、交代条件をすべて満たしたとAIが判断した場合に、実際に交代する確率を指定する。
 // 例えば、ふしぎなまもりに対抗するため交代が必要と判断したとき、その判断を実行する割合を設定する。
