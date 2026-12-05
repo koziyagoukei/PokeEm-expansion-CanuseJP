@@ -1337,7 +1337,7 @@ void GetShouldSwitchMoveData(struct SwitchAiContext *switchContext)
     enum Move *playerMoves = GetMovesArray(switchContext->opposingBattler);
     enum Move aiMove, playerMove, bestPlayerPriorityMove = MOVE_NONE, bestPlayerMove = MOVE_NONE, expectedMove = MOVE_NONE;
     enum BattleMoveEffects aiMoveEffect;
-    u32 hitsToKOAI = 0, hitsToKOPlayer = 0, minHitsToKOAI = gBattleMons[switchContext->battler].hp, minHitsToKOAIPriority = gBattleMons[switchContext->battler].hp;
+    u32 hitsToKOAI = 0, hitsToKOPlayer = 0, minHitsToKOAI = 0, minHitsToKOAIPriority = 0;
     bool32 isBattlerFirst, isBattlerFirstPriority;
 
     // Get max damage mon could take
@@ -1347,12 +1347,17 @@ void GetShouldSwitchMoveData(struct SwitchAiContext *switchContext)
         if (playerMove != MOVE_NONE && !IsBattleMoveStatus(playerMove) && GetMoveEffect(playerMove) != EFFECT_FOCUS_PUNCH && gBattleMons[switchContext->opposingBattler].pp[moveIndex] > 0)
         {
             hitsToKOAI = GetNoOfHitsToKOBattler(switchContext->opposingBattler, switchContext->battler, moveIndex, AI_DEFENDING, CONSIDER_ENDURE);
-            if (hitsToKOAI < minHitsToKOAI && !AI_DoesChoiceEffectBlockMove(switchContext->opposingBattler, playerMove))
+            // A zero result means the move cannot KO, not that it KOs fastest.
+            if (!hitsToKOAI || AI_DoesChoiceEffectBlockMove(switchContext->opposingBattler, playerMove))
+                continue;
+
+            if (!minHitsToKOAI || hitsToKOAI < minHitsToKOAI)
             {
                 bestPlayerMove = playerMove;
                 minHitsToKOAI = hitsToKOAI;
             }
-            if (GetBattleMovePriority(switchContext->opposingBattler, gAiLogicData->abilities[switchContext->opposingBattler], playerMove) > 0 && hitsToKOAI < minHitsToKOAIPriority && !AI_DoesChoiceEffectBlockMove(switchContext->opposingBattler, playerMove))
+            if ((!minHitsToKOAIPriority || hitsToKOAI < minHitsToKOAIPriority)
+             && GetBattleMovePriority(switchContext->opposingBattler, gAiLogicData->abilities[switchContext->opposingBattler], playerMove) > 0)
             {
                 bestPlayerPriorityMove = playerMove;
                 minHitsToKOAIPriority = hitsToKOAI;

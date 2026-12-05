@@ -381,6 +381,15 @@ void SetBattlerData(enum BattlerId battlerId)
 {
     if (!AI_HasOwnBattlerData(battlerId) && gAiThinkingStruct->saved[battlerId].saved)
     {
+        // Frontier Expert omniscience uses the active battler, including
+        // changes such as Transform that are absent from the party record.
+        const u64 expertKnowledge = AI_FLAG_FRONTIER_EXPERT | AI_FLAG_OMNISCIENT;
+        if (IsOnPlayerSide(battlerId) && HasAnyBattleFlags(BATTLE_TYPE_FRONTIER)
+         && !HasAnyBattleFlags(BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_PALACE)
+         && ((gAiThinkingStruct->aiFlags[B_BATTLER_1] & expertKnowledge) == expertKnowledge
+          || (gAiThinkingStruct->aiFlags[B_BATTLER_3] & expertKnowledge) == expertKnowledge))
+            return;
+
         // Simulate Illusion
         enum Species species = gBattleMons[battlerId].species;
         enum Species illusionSpecies = GetIllusionMonSpecies(battlerId);
@@ -1774,7 +1783,7 @@ bool32 CanTargetFaintAiWithMod(enum BattlerId battlerDef, enum BattlerId battler
     s32 dmg;
     enum Move *moves = GetMovesArray(battlerDef);
     u32 hpCheck = gBattleMons[battlerAtk].hp + hpMod;
-    u32 moveLimitations = aiData->moveLimitations[battlerAtk];
+    u32 moveLimitations = aiData->moveLimitations[battlerDef];
     u32 storedHp = gBattleMons[battlerAtk].hp;
 
     if (hpCheck > gBattleMons[battlerAtk].maxHP)
