@@ -6,6 +6,12 @@
 #ifndef GUARD_FRONTIER_EVENT_LEARNSETS_H
 #define GUARD_FRONTIER_EVENT_LEARNSETS_H
 
+static const u16 sFrontierEventLearnset_SPECIES_ABRA[] =
+{
+    MOVE_FORESIGHT,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_ABSOL[] =
 {
     MOVE_WISH,
@@ -18,9 +24,21 @@ static const u16 sFrontierEventLearnset_SPECIES_AERODACTYL[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_ALAKAZAM[] =
+{
+    MOVE_FORESIGHT,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_ALCREMIE[] =
 {
     MOVE_CELEBRATE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_AMBIPOM[] =
+{
+    MOVE_MIMIC,
     MOVE_UNAVAILABLE,
 };
 
@@ -71,6 +89,13 @@ static const u16 sFrontierEventLearnset_SPECIES_AUDINO[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_AZUMARILL[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_SCARY_FACE,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_BAGON[] =
 {
     MOVE_WISH,
@@ -93,6 +118,7 @@ static const u16 sFrontierEventLearnset_SPECIES_BANETTE[] =
 static const u16 sFrontierEventLearnset_SPECIES_BAYLEEF[] =
 {
     MOVE_FRENZY_PLANT,
+    MOVE_PETAL_DANCE,
     MOVE_UNAVAILABLE,
 };
 
@@ -110,6 +136,8 @@ static const u16 sFrontierEventLearnset_SPECIES_BELDUM[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_BELLSPROUT[] =
 {
+    MOVE_LOVELY_KISS,
+    MOVE_SWEET_KISS,
     MOVE_TEETER_DANCE,
     MOVE_UNAVAILABLE,
 };
@@ -119,6 +147,7 @@ static const u16 sFrontierEventLearnset_SPECIES_BLASTOISE[] =
     MOVE_BLOCK,
     MOVE_CELEBRATE,
     MOVE_FOLLOW_ME,
+    MOVE_ZAP_CANNON,
     MOVE_UNAVAILABLE,
 };
 
@@ -143,6 +172,7 @@ static const u16 sFrontierEventLearnset_SPECIES_BRELOOM[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_BULBASAUR[] =
 {
+    MOVE_ANCIENT_POWER,
     MOVE_BLOCK,
     MOVE_CELEBRATE,
     MOVE_FRENZY_PLANT,
@@ -225,12 +255,43 @@ static const u16 sFrontierEventLearnset_SPECIES_CHARMELEON[] =
 static const u16 sFrontierEventLearnset_SPECIES_CHIKORITA[] =
 {
     MOVE_FRENZY_PLANT,
+    MOVE_PETAL_DANCE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_CHINCHOU[] =
+{
+    MOVE_LIGHT_SCREEN,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_CLAYDOL[] =
 {
     MOVE_REFRESH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_CLEFABLE[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_PETAL_DANCE,
+    MOVE_SCARY_FACE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_CLEFAIRY[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_PETAL_DANCE,
+    MOVE_SCARY_FACE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_CLEFFA[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_PETAL_DANCE,
+    MOVE_SCARY_FACE,
     MOVE_UNAVAILABLE,
 };
 
@@ -270,9 +331,22 @@ static const u16 sFrontierEventLearnset_SPECIES_CRAWDAUNT[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_CROBAT[] =
+{
+    MOVE_FLAIL,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_CROCONAW[] =
 {
     MOVE_HYDRO_CANNON,
+    MOVE_SUBMISSION,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_CUBONE[] =
+{
+    MOVE_FURY_ATTACK,
     MOVE_UNAVAILABLE,
 };
 
@@ -307,6 +381,7 @@ static const u16 sFrontierEventLearnset_SPECIES_DELCATTY[] =
 static const u16 sFrontierEventLearnset_SPECIES_DELIBIRD[] =
 {
     MOVE_HAPPY_HOUR,
+    MOVE_PAY_DAY,
     MOVE_UNAVAILABLE,
 };
 
@@ -324,6 +399,18 @@ static const u16 sFrontierEventLearnset_SPECIES_DEOXYS_NORMAL[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_DEWGONG[] =
+{
+    MOVE_FLAIL,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_DONPHAN[] =
+{
+    MOVE_ABSORB,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_DRAGONITE[] =
 {
     MOVE_BARRIER,
@@ -333,21 +420,58 @@ static const u16 sFrontierEventLearnset_SPECIES_DRAGONITE[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_DROWZEE[] =
 {
+    MOVE_AMNESIA,
     MOVE_BELLY_DRUM,
     MOVE_WISH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_DUDUNSPARCE[] =
+{
+    MOVE_FURY_ATTACK,
+    MOVE_HORN_DRILL,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_DUNSPARCE[] =
+{
+    MOVE_FURY_ATTACK,
+    MOVE_HORN_DRILL,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_EEVEE[] =
 {
     MOVE_CELEBRATE,
+    MOVE_GROWTH,
     MOVE_SING,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_ELECTABUZZ[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_PURSUIT,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_ELECTIVIRE[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_PURSUIT,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_ELECTRODE[] =
 {
     MOVE_REFRESH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_ELEKID[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_PURSUIT,
     MOVE_UNAVAILABLE,
 };
 
@@ -374,6 +498,7 @@ static const u16 sFrontierEventLearnset_SPECIES_ENTEI[] =
 static const u16 sFrontierEventLearnset_SPECIES_ESPEON[] =
 {
     MOVE_CELEBRATE,
+    MOVE_GROWTH,
     MOVE_SING,
     MOVE_TRUMP_CARD,
     MOVE_UNAVAILABLE,
@@ -418,6 +543,13 @@ static const u16 sFrontierEventLearnset_SPECIES_FARFETCHD[] =
 static const u16 sFrontierEventLearnset_SPECIES_FEAROW[] =
 {
     MOVE_BATON_PASS,
+    MOVE_SONIC_BOOM,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_FERALIGATR[] =
+{
+    MOVE_SUBMISSION,
     MOVE_UNAVAILABLE,
 };
 
@@ -436,6 +568,7 @@ static const u16 sFrontierEventLearnset_SPECIES_FLABEBE[] =
 static const u16 sFrontierEventLearnset_SPECIES_FLAREON[] =
 {
     MOVE_CELEBRATE,
+    MOVE_GROWTH,
     MOVE_SING,
     MOVE_TRUMP_CARD,
     MOVE_UNAVAILABLE,
@@ -465,6 +598,12 @@ static const u16 sFrontierEventLearnset_SPECIES_FROSLASS[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_FURRET[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_GALLADE[] =
 {
     MOVE_SING,
@@ -485,9 +624,16 @@ static const u16 sFrontierEventLearnset_SPECIES_GENESECT[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_GEODUDE[] =
+{
+    MOVE_RAPID_SPIN,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_GLACEON[] =
 {
     MOVE_CELEBRATE,
+    MOVE_GROWTH,
     MOVE_SING,
     MOVE_TRUMP_CARD,
     MOVE_UNAVAILABLE,
@@ -499,10 +645,35 @@ static const u16 sFrontierEventLearnset_SPECIES_GLALIE[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_GOLBAT[] =
+{
+    MOVE_FLAIL,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_GOLDUCK[] =
 {
     MOVE_CHARM,
     MOVE_MUD_SPORT,
+    MOVE_PETAL_DANCE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_GOLEM[] =
+{
+    MOVE_RAPID_SPIN,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_GRANBULL[] =
+{
+    MOVE_LOVELY_KISS,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_GRAVELER[] =
+{
+    MOVE_RAPID_SPIN,
     MOVE_UNAVAILABLE,
 };
 
@@ -520,8 +691,10 @@ static const u16 sFrontierEventLearnset_SPECIES_GULPIN[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_GYARADOS[] =
 {
+    MOVE_BUBBLE,
     MOVE_CELEBRATE,
     MOVE_HAPPY_HOUR,
+    MOVE_REVERSAL,
     MOVE_UNAVAILABLE,
 };
 
@@ -539,7 +712,33 @@ static const u16 sFrontierEventLearnset_SPECIES_HEATRAN[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_HITMONLEE[] =
 {
+    MOVE_DIZZY_PUNCH,
     MOVE_REFRESH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_HITMONTOP[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_RAGE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_HONCHKROW[] =
+{
+    MOVE_BEAT_UP,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_HOPPIP[] =
+{
+    MOVE_AGILITY,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_HORSEA[] =
+{
+    MOVE_HAZE,
     MOVE_UNAVAILABLE,
 };
 
@@ -565,6 +764,7 @@ static const u16 sFrontierEventLearnset_SPECIES_HO_OH[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_HYPNO[] =
 {
+    MOVE_AMNESIA,
     MOVE_BELLY_DRUM,
     MOVE_WISH,
     MOVE_UNAVAILABLE,
@@ -572,6 +772,9 @@ static const u16 sFrontierEventLearnset_SPECIES_HYPNO[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_IGGLYBUFF[] =
 {
+    MOVE_DIZZY_PUNCH,
+    MOVE_PETAL_DANCE,
+    MOVE_SCARY_FACE,
     MOVE_TICKLE,
     MOVE_UNAVAILABLE,
 };
@@ -584,6 +787,7 @@ static const u16 sFrontierEventLearnset_SPECIES_INKAY[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_IVYSAUR[] =
 {
+    MOVE_ANCIENT_POWER,
     MOVE_BLOCK,
     MOVE_CELEBRATE,
     MOVE_FRENZY_PLANT,
@@ -592,6 +796,9 @@ static const u16 sFrontierEventLearnset_SPECIES_IVYSAUR[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_JIGGLYPUFF[] =
 {
+    MOVE_DIZZY_PUNCH,
+    MOVE_PETAL_DANCE,
+    MOVE_SCARY_FACE,
     MOVE_TICKLE,
     MOVE_UNAVAILABLE,
 };
@@ -609,6 +816,7 @@ static const u16 sFrontierEventLearnset_SPECIES_JIRACHI[] =
 static const u16 sFrontierEventLearnset_SPECIES_JOLTEON[] =
 {
     MOVE_CELEBRATE,
+    MOVE_GROWTH,
     MOVE_SING,
     MOVE_TRUMP_CARD,
     MOVE_UNAVAILABLE,
@@ -616,15 +824,36 @@ static const u16 sFrontierEventLearnset_SPECIES_JOLTEON[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_JUMPLUFF[] =
 {
+    MOVE_AGILITY,
     MOVE_FALSE_SWIPE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_JYNX[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_PETAL_DANCE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_KADABRA[] =
+{
+    MOVE_FORESIGHT,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_KANGASKHAN[] =
 {
+    MOVE_FEINT_ATTACK,
     MOVE_SING,
     MOVE_WISH,
     MOVE_YAWN,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_KINGDRA[] =
+{
+    MOVE_HAZE,
     MOVE_UNAVAILABLE,
 };
 
@@ -645,7 +874,26 @@ static const u16 sFrontierEventLearnset_SPECIES_KLEAVOR[] =
 {
     MOVE_MORNING_SUN,
     MOVE_RAZOR_WIND,
+    MOVE_SONIC_BOOM,
     MOVE_WING_ATTACK,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_LANTURN[] =
+{
+    MOVE_LIGHT_SCREEN,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_LAPRAS[] =
+{
+    MOVE_BITE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_LARVITAR[] =
+{
+    MOVE_RAGE,
     MOVE_UNAVAILABLE,
 };
 
@@ -658,6 +906,7 @@ static const u16 sFrontierEventLearnset_SPECIES_LATIAS[] =
 static const u16 sFrontierEventLearnset_SPECIES_LEAFEON[] =
 {
     MOVE_CELEBRATE,
+    MOVE_GROWTH,
     MOVE_SING,
     MOVE_TRUMP_CARD,
     MOVE_UNAVAILABLE,
@@ -665,18 +914,21 @@ static const u16 sFrontierEventLearnset_SPECIES_LEAFEON[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_LEDIAN[] =
 {
+    MOVE_BARRIER,
     MOVE_REFRESH,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_LEDYBA[] =
 {
+    MOVE_BARRIER,
     MOVE_REFRESH,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_LICKILICKY[] =
 {
+    MOVE_DOUBLE_SLAP,
     MOVE_HEAL_BELL,
     MOVE_WISH,
     MOVE_UNAVAILABLE,
@@ -684,6 +936,7 @@ static const u16 sFrontierEventLearnset_SPECIES_LICKILICKY[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_LICKITUNG[] =
 {
+    MOVE_DOUBLE_SLAP,
     MOVE_HEAL_BELL,
     MOVE_WISH,
     MOVE_UNAVAILABLE,
@@ -720,6 +973,34 @@ static const u16 sFrontierEventLearnset_SPECIES_LYCANROC_DUSK[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_MACHAMP[] =
+{
+    MOVE_FALSE_SWIPE,
+    MOVE_THRASH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_MACHOKE[] =
+{
+    MOVE_FALSE_SWIPE,
+    MOVE_THRASH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_MACHOP[] =
+{
+    MOVE_FALSE_SWIPE,
+    MOVE_THRASH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_MAGBY[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_FEINT_ATTACK,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_MAGCARGO[] =
 {
     MOVE_REFRESH,
@@ -728,31 +1009,43 @@ static const u16 sFrontierEventLearnset_SPECIES_MAGCARGO[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_MAGIKARP[] =
 {
+    MOVE_BUBBLE,
     MOVE_CELEBRATE,
     MOVE_HAPPY_HOUR,
+    MOVE_REVERSAL,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_MAGMAR[] =
 {
+    MOVE_DIZZY_PUNCH,
     MOVE_FEINT_ATTACK,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_MAGMORTAR[] =
 {
+    MOVE_DIZZY_PUNCH,
     MOVE_FEINT_ATTACK,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_MAGNEMITE[] =
+{
+    MOVE_AGILITY,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_MAGNETON[] =
 {
+    MOVE_AGILITY,
     MOVE_REFRESH,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_MAGNEZONE[] =
 {
+    MOVE_AGILITY,
     MOVE_REFRESH,
     MOVE_UNAVAILABLE,
 };
@@ -769,6 +1062,12 @@ static const u16 sFrontierEventLearnset_SPECIES_MALAMAR[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_MAMOSWINE[] =
+{
+    MOVE_WHIRLWIND,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_MANDIBUZZ[] =
 {
     MOVE_FEINT_ATTACK,
@@ -781,17 +1080,37 @@ static const u16 sFrontierEventLearnset_SPECIES_MANECTRIC[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_MANTINE[] =
+{
+    MOVE_GUST,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_MAREEP[] =
 {
     MOVE_HOLD_BACK,
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_MARILL[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_SCARY_FACE,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_MAROWAK[] =
 {
+    MOVE_FURY_ATTACK,
     MOVE_HEX,
     MOVE_SING,
     MOVE_WILL_O_WISP,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_MAROWAK_ALOLA[] =
+{
+    MOVE_FURY_ATTACK,
     MOVE_UNAVAILABLE,
 };
 
@@ -890,6 +1209,7 @@ static const u16 sFrontierEventLearnset_SPECIES_MOLTRES[] =
 static const u16 sFrontierEventLearnset_SPECIES_MR_MIME[] =
 {
     MOVE_FOLLOW_ME,
+    MOVE_MIND_READER,
     MOVE_UNAVAILABLE,
 };
 
@@ -897,6 +1217,66 @@ static const u16 sFrontierEventLearnset_SPECIES_MUNCHLAX[] =
 {
     MOVE_HAPPY_HOUR,
     MOVE_HOLD_BACK,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_MURKROW[] =
+{
+    MOVE_BEAT_UP,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_NATU[] =
+{
+    MOVE_SAFEGUARD,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_NIDOKING[] =
+{
+    MOVE_LOVELY_KISS,
+    MOVE_MORNING_SUN,
+    MOVE_SWEET_KISS,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_NIDOQUEEN[] =
+{
+    MOVE_LOVELY_KISS,
+    MOVE_MOONLIGHT,
+    MOVE_SWEET_KISS,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_NIDORAN_F[] =
+{
+    MOVE_LOVELY_KISS,
+    MOVE_MOONLIGHT,
+    MOVE_SWEET_KISS,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_NIDORAN_M[] =
+{
+    MOVE_LOVELY_KISS,
+    MOVE_MORNING_SUN,
+    MOVE_SWEET_KISS,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_NIDORINA[] =
+{
+    MOVE_LOVELY_KISS,
+    MOVE_MOONLIGHT,
+    MOVE_SWEET_KISS,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_NIDORINO[] =
+{
+    MOVE_LOVELY_KISS,
+    MOVE_MORNING_SUN,
+    MOVE_SWEET_KISS,
     MOVE_UNAVAILABLE,
 };
 
@@ -910,6 +1290,19 @@ static const u16 sFrontierEventLearnset_SPECIES_NUZLEAF[] =
 {
     MOVE_BIDE,
     MOVE_REFRESH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_OCTILLERY[] =
+{
+    MOVE_AMNESIA,
+    MOVE_MIST,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_ONIX[] =
+{
+    MOVE_SHARPEN,
     MOVE_UNAVAILABLE,
 };
 
@@ -957,6 +1350,12 @@ static const u16 sFrontierEventLearnset_SPECIES_PERSIAN[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_PHANPY[] =
+{
+    MOVE_ABSORB,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_PHEROMOSA[] =
 {
     MOVE_HIGH_JUMP_KICK,
@@ -965,9 +1364,13 @@ static const u16 sFrontierEventLearnset_SPECIES_PHEROMOSA[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_PICHU[] =
 {
+    MOVE_DIZZY_PUNCH,
     MOVE_ENDEAVOR,
     MOVE_FOLLOW_ME,
     MOVE_PAIN_SPLIT,
+    MOVE_PETAL_DANCE,
+    MOVE_SCARY_FACE,
+    MOVE_SING,
     MOVE_TEETER_DANCE,
     MOVE_UNAVAILABLE,
 };
@@ -987,6 +1390,7 @@ static const u16 sFrontierEventLearnset_SPECIES_PIDGEOTTO[] =
 static const u16 sFrontierEventLearnset_SPECIES_PIKACHU[] =
 {
     MOVE_CELEBRATE,
+    MOVE_DIZZY_PUNCH,
     MOVE_EXTREME_SPEED,
     MOVE_FLY,
     MOVE_FOLLOW_ME,
@@ -994,7 +1398,9 @@ static const u16 sFrontierEventLearnset_SPECIES_PIKACHU[] =
     MOVE_HEART_STAMP,
     MOVE_HOLD_HANDS,
     MOVE_LAST_RESORT,
+    MOVE_PETAL_DANCE,
     MOVE_REFRESH,
+    MOVE_SCARY_FACE,
     MOVE_SING,
     MOVE_SWEET_SCENT,
     MOVE_TEETER_DANCE,
@@ -1002,9 +1408,21 @@ static const u16 sFrontierEventLearnset_SPECIES_PIKACHU[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_PILOSWINE[] =
+{
+    MOVE_WHIRLWIND,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_PINECO[] =
 {
     MOVE_REFRESH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_PINSIR[] =
+{
+    MOVE_ROCK_THROW,
     MOVE_UNAVAILABLE,
 };
 
@@ -1023,24 +1441,32 @@ static const u16 sFrontierEventLearnset_SPECIES_PLUSLE[] =
 static const u16 sFrontierEventLearnset_SPECIES_POLITOED[] =
 {
     MOVE_BUBBLE,
+    MOVE_GROWTH,
+    MOVE_LOVELY_KISS,
     MOVE_SWEET_KISS,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_POLIWAG[] =
 {
+    MOVE_GROWTH,
+    MOVE_LOVELY_KISS,
     MOVE_SWEET_KISS,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_POLIWHIRL[] =
 {
+    MOVE_GROWTH,
+    MOVE_LOVELY_KISS,
     MOVE_SWEET_KISS,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_POLIWRATH[] =
 {
+    MOVE_GROWTH,
+    MOVE_LOVELY_KISS,
     MOVE_SWEET_KISS,
     MOVE_UNAVAILABLE,
 };
@@ -1059,12 +1485,14 @@ static const u16 sFrontierEventLearnset_SPECIES_POOCHYENA[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_PORYGON2[] =
 {
+    MOVE_BARRIER,
     MOVE_SHARPEN,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_PORYGON_Z[] =
 {
+    MOVE_BARRIER,
     MOVE_SHARPEN,
     MOVE_UNAVAILABLE,
 };
@@ -1078,6 +1506,20 @@ static const u16 sFrontierEventLearnset_SPECIES_PRINPLUP[] =
 static const u16 sFrontierEventLearnset_SPECIES_PSYDUCK[] =
 {
     MOVE_MUD_SPORT,
+    MOVE_PETAL_DANCE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_PUPITAR[] =
+{
+    MOVE_RAGE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_QUAGSIRE[] =
+{
+    MOVE_BELLY_DRUM,
+    MOVE_SCARY_FACE,
     MOVE_UNAVAILABLE,
 };
 
@@ -1090,6 +1532,7 @@ static const u16 sFrontierEventLearnset_SPECIES_QUILAVA[] =
 static const u16 sFrontierEventLearnset_SPECIES_RAICHU[] =
 {
     MOVE_CELEBRATE,
+    MOVE_DIZZY_PUNCH,
     MOVE_EXTREME_SPEED,
     MOVE_FLY,
     MOVE_FOLLOW_ME,
@@ -1097,7 +1540,9 @@ static const u16 sFrontierEventLearnset_SPECIES_RAICHU[] =
     MOVE_HEART_STAMP,
     MOVE_HOLD_HANDS,
     MOVE_LAST_RESORT,
+    MOVE_PETAL_DANCE,
     MOVE_REFRESH,
+    MOVE_SCARY_FACE,
     MOVE_SING,
     MOVE_SWEET_SCENT,
     MOVE_TEETER_DANCE,
@@ -1109,6 +1554,7 @@ static const u16 sFrontierEventLearnset_SPECIES_RAICHU_ALOLA[] =
 {
     MOVE_CELEBRATE,
     MOVE_COUNTER,
+    MOVE_DIZZY_PUNCH,
     MOVE_EXTREME_SPEED,
     MOVE_FLASH,
     MOVE_FLY,
@@ -1117,7 +1563,9 @@ static const u16 sFrontierEventLearnset_SPECIES_RAICHU_ALOLA[] =
     MOVE_HEART_STAMP,
     MOVE_HOLD_HANDS,
     MOVE_LAST_RESORT,
+    MOVE_PETAL_DANCE,
     MOVE_REFRESH,
+    MOVE_SCARY_FACE,
     MOVE_SING,
     MOVE_SWEET_SCENT,
     MOVE_TEETER_DANCE,
@@ -1142,6 +1590,13 @@ static const u16 sFrontierEventLearnset_SPECIES_RAYQUAZA[] =
 {
     MOVE_CELEBRATE,
     MOVE_V_CREATE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_REMORAID[] =
+{
+    MOVE_AMNESIA,
+    MOVE_MIST,
     MOVE_UNAVAILABLE,
 };
 
@@ -1205,12 +1660,20 @@ static const u16 sFrontierEventLearnset_SPECIES_SAWSBUCK[] =
 static const u16 sFrontierEventLearnset_SPECIES_SCIZOR[] =
 {
     MOVE_MORNING_SUN,
+    MOVE_SONIC_BOOM,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_SCYTHER[] =
 {
     MOVE_MORNING_SUN,
+    MOVE_SONIC_BOOM,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_SEADRA[] =
+{
+    MOVE_HAZE,
     MOVE_UNAVAILABLE,
 };
 
@@ -1223,6 +1686,18 @@ static const u16 sFrontierEventLearnset_SPECIES_SEALEO[] =
 static const u16 sFrontierEventLearnset_SPECIES_SEEDOT[] =
 {
     MOVE_REFRESH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_SEEL[] =
+{
+    MOVE_FLAIL,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_SENTRET[] =
+{
+    MOVE_DIZZY_PUNCH,
     MOVE_UNAVAILABLE,
 };
 
@@ -1288,6 +1763,12 @@ static const u16 sFrontierEventLearnset_SPECIES_SINISTEA[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_SKIPLOOM[] =
+{
+    MOVE_AGILITY,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_SKITTY[] =
 {
     MOVE_PAY_DAY,
@@ -1309,6 +1790,19 @@ static const u16 sFrontierEventLearnset_SPECIES_SMEARGLE[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_SMOOCHUM[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_PETAL_DANCE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_SNEASEL[] =
+{
+    MOVE_MOONLIGHT,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_SNIVY[] =
 {
     MOVE_AROMATHERAPY,
@@ -1320,14 +1814,23 @@ static const u16 sFrontierEventLearnset_SPECIES_SNORLAX[] =
     MOVE_CELEBRATE,
     MOVE_HAPPY_HOUR,
     MOVE_HOLD_BACK,
+    MOVE_LOVELY_KISS,
     MOVE_ODOR_SLEUTH,
     MOVE_REFRESH,
+    MOVE_SPLASH,
+    MOVE_SWEET_KISS,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_SNORUNT[] =
 {
     MOVE_SING,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_SNUBBULL[] =
+{
+    MOVE_LOVELY_KISS,
     MOVE_UNAVAILABLE,
 };
 
@@ -1340,6 +1843,7 @@ static const u16 sFrontierEventLearnset_SPECIES_SOLGALEO[] =
 static const u16 sFrontierEventLearnset_SPECIES_SPEAROW[] =
 {
     MOVE_BATON_PASS,
+    MOVE_SONIC_BOOM,
     MOVE_UNAVAILABLE,
 };
 
@@ -1368,12 +1872,25 @@ static const u16 sFrontierEventLearnset_SPECIES_SQUIRTLE[] =
     MOVE_CELEBRATE,
     MOVE_FOLLOW_ME,
     MOVE_HYDRO_CANNON,
+    MOVE_ZAP_CANNON,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_STANTLER[] =
+{
+    MOVE_SAFEGUARD,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_STARMIE[] =
 {
     MOVE_REFRESH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_STEELIX[] =
+{
+    MOVE_SHARPEN,
     MOVE_UNAVAILABLE,
 };
 
@@ -1386,6 +1903,18 @@ static const u16 sFrontierEventLearnset_SPECIES_STEENEE[] =
 static const u16 sFrontierEventLearnset_SPECIES_SUICUNE[] =
 {
     MOVE_AQUA_RING,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_SUNFLORA[] =
+{
+    MOVE_SPLASH,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_SUNKERN[] =
+{
+    MOVE_SPLASH,
     MOVE_UNAVAILABLE,
 };
 
@@ -1408,9 +1937,16 @@ static const u16 sFrontierEventLearnset_SPECIES_SWELLOW[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_SWINUB[] =
+{
+    MOVE_WHIRLWIND,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_SYLVEON[] =
 {
     MOVE_CELEBRATE,
+    MOVE_GROWTH,
     MOVE_SING,
     MOVE_TRUMP_CARD,
     MOVE_UNAVAILABLE,
@@ -1448,6 +1984,7 @@ static const u16 sFrontierEventLearnset_SPECIES_TATSUGIRI[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_TAUROS[] =
 {
+    MOVE_QUICK_ATTACK,
     MOVE_REFRESH,
     MOVE_UNAVAILABLE,
 };
@@ -1473,6 +2010,7 @@ static const u16 sFrontierEventLearnset_SPECIES_TOEDSCRUEL[] =
 static const u16 sFrontierEventLearnset_SPECIES_TOTODILE[] =
 {
     MOVE_HYDRO_CANNON,
+    MOVE_SUBMISSION,
     MOVE_UNAVAILABLE,
 };
 
@@ -1482,10 +2020,24 @@ static const u16 sFrontierEventLearnset_SPECIES_TSAREENA[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_TYRANITAR[] =
+{
+    MOVE_RAGE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_TYROGUE[] =
+{
+    MOVE_DIZZY_PUNCH,
+    MOVE_RAGE,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 sFrontierEventLearnset_SPECIES_UMBREON[] =
 {
     MOVE_CELEBRATE,
     MOVE_FEINT_ATTACK,
+    MOVE_GROWTH,
     MOVE_SING,
     MOVE_TRUMP_CARD,
     MOVE_UNAVAILABLE,
@@ -1507,6 +2059,7 @@ static const u16 sFrontierEventLearnset_SPECIES_URSARING[] =
 static const u16 sFrontierEventLearnset_SPECIES_VAPOREON[] =
 {
     MOVE_CELEBRATE,
+    MOVE_GROWTH,
     MOVE_SING,
     MOVE_TRUMP_CARD,
     MOVE_UNAVAILABLE,
@@ -1520,6 +2073,7 @@ static const u16 sFrontierEventLearnset_SPECIES_VENOMOTH[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_VENUSAUR[] =
 {
+    MOVE_ANCIENT_POWER,
     MOVE_CELEBRATE,
     MOVE_UNAVAILABLE,
 };
@@ -1537,7 +2091,9 @@ static const u16 sFrontierEventLearnset_SPECIES_VICTINI[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_VICTREEBEL[] =
 {
+    MOVE_LOVELY_KISS,
     MOVE_MORNING_SUN,
+    MOVE_SWEET_KISS,
     MOVE_TEETER_DANCE,
     MOVE_UNAVAILABLE,
 };
@@ -1572,12 +2128,21 @@ static const u16 sFrontierEventLearnset_SPECIES_WARTORTLE[] =
     MOVE_CELEBRATE,
     MOVE_FOLLOW_ME,
     MOVE_HYDRO_CANNON,
+    MOVE_ZAP_CANNON,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_WEAVILE[] =
+{
+    MOVE_MOONLIGHT,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_WEEPINBELL[] =
 {
+    MOVE_LOVELY_KISS,
     MOVE_MORNING_SUN,
+    MOVE_SWEET_KISS,
     MOVE_TEETER_DANCE,
     MOVE_UNAVAILABLE,
 };
@@ -1590,19 +2155,54 @@ static const u16 sFrontierEventLearnset_SPECIES_WHISMUR[] =
 
 static const u16 sFrontierEventLearnset_SPECIES_WIGGLYTUFF[] =
 {
+    MOVE_DIZZY_PUNCH,
+    MOVE_PETAL_DANCE,
+    MOVE_SCARY_FACE,
     MOVE_TICKLE,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_WOBBUFFET[] =
 {
+    MOVE_MIMIC,
     MOVE_TICKLE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_WOOPER[] =
+{
+    MOVE_BELLY_DRUM,
+    MOVE_SCARY_FACE,
     MOVE_UNAVAILABLE,
 };
 
 static const u16 sFrontierEventLearnset_SPECIES_WYNAUT[] =
 {
     MOVE_TICKLE,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_WYRDEER[] =
+{
+    MOVE_SAFEGUARD,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_XATU[] =
+{
+    MOVE_SAFEGUARD,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_YANMA[] =
+{
+    MOVE_SWEET_KISS,
+    MOVE_UNAVAILABLE,
+};
+
+static const u16 sFrontierEventLearnset_SPECIES_YANMEGA[] =
+{
+    MOVE_SWEET_KISS,
     MOVE_UNAVAILABLE,
 };
 
@@ -1624,11 +2224,20 @@ static const u16 sFrontierEventLearnset_SPECIES_ZOROARK_HISUI[] =
     MOVE_UNAVAILABLE,
 };
 
+static const u16 sFrontierEventLearnset_SPECIES_ZUBAT[] =
+{
+    MOVE_FLAIL,
+    MOVE_UNAVAILABLE,
+};
+
 static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
 {
+    [SPECIES_ABRA] = sFrontierEventLearnset_SPECIES_ABRA,
     [SPECIES_ABSOL] = sFrontierEventLearnset_SPECIES_ABSOL,
     [SPECIES_AERODACTYL] = sFrontierEventLearnset_SPECIES_AERODACTYL,
+    [SPECIES_ALAKAZAM] = sFrontierEventLearnset_SPECIES_ALAKAZAM,
     [SPECIES_ALCREMIE] = sFrontierEventLearnset_SPECIES_ALCREMIE,
+    [SPECIES_AMBIPOM] = sFrontierEventLearnset_SPECIES_AMBIPOM,
     [SPECIES_AMPHAROS] = sFrontierEventLearnset_SPECIES_AMPHAROS,
     [SPECIES_ARBOK] = sFrontierEventLearnset_SPECIES_ARBOK,
     [SPECIES_ARCEUS] = sFrontierEventLearnset_SPECIES_ARCEUS,
@@ -1636,6 +2245,7 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_ARMAROUGE] = sFrontierEventLearnset_SPECIES_ARMAROUGE,
     [SPECIES_ARTICUNO] = sFrontierEventLearnset_SPECIES_ARTICUNO,
     [SPECIES_AUDINO] = sFrontierEventLearnset_SPECIES_AUDINO,
+    [SPECIES_AZUMARILL] = sFrontierEventLearnset_SPECIES_AZUMARILL,
     [SPECIES_BAGON] = sFrontierEventLearnset_SPECIES_BAGON,
     [SPECIES_BALTOY] = sFrontierEventLearnset_SPECIES_BALTOY,
     [SPECIES_BANETTE] = sFrontierEventLearnset_SPECIES_BANETTE,
@@ -1659,24 +2269,37 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_CHARMANDER] = sFrontierEventLearnset_SPECIES_CHARMANDER,
     [SPECIES_CHARMELEON] = sFrontierEventLearnset_SPECIES_CHARMELEON,
     [SPECIES_CHIKORITA] = sFrontierEventLearnset_SPECIES_CHIKORITA,
+    [SPECIES_CHINCHOU] = sFrontierEventLearnset_SPECIES_CHINCHOU,
     [SPECIES_CLAYDOL] = sFrontierEventLearnset_SPECIES_CLAYDOL,
+    [SPECIES_CLEFABLE] = sFrontierEventLearnset_SPECIES_CLEFABLE,
+    [SPECIES_CLEFAIRY] = sFrontierEventLearnset_SPECIES_CLEFAIRY,
+    [SPECIES_CLEFFA] = sFrontierEventLearnset_SPECIES_CLEFFA,
     [SPECIES_CLOYSTER] = sFrontierEventLearnset_SPECIES_CLOYSTER,
     [SPECIES_COMFEY] = sFrontierEventLearnset_SPECIES_COMFEY,
     [SPECIES_CORPHISH] = sFrontierEventLearnset_SPECIES_CORPHISH,
     [SPECIES_CORSOLA] = sFrontierEventLearnset_SPECIES_CORSOLA,
     [SPECIES_COSMOEM] = sFrontierEventLearnset_SPECIES_COSMOEM,
     [SPECIES_CRAWDAUNT] = sFrontierEventLearnset_SPECIES_CRAWDAUNT,
+    [SPECIES_CROBAT] = sFrontierEventLearnset_SPECIES_CROBAT,
     [SPECIES_CROCONAW] = sFrontierEventLearnset_SPECIES_CROCONAW,
+    [SPECIES_CUBONE] = sFrontierEventLearnset_SPECIES_CUBONE,
     [SPECIES_CYNDAQUIL] = sFrontierEventLearnset_SPECIES_CYNDAQUIL,
     [SPECIES_DARKRAI] = sFrontierEventLearnset_SPECIES_DARKRAI,
     [SPECIES_DEERLING] = sFrontierEventLearnset_SPECIES_DEERLING,
     [SPECIES_DELCATTY] = sFrontierEventLearnset_SPECIES_DELCATTY,
     [SPECIES_DELIBIRD] = sFrontierEventLearnset_SPECIES_DELIBIRD,
     [SPECIES_DEOXYS_NORMAL] = sFrontierEventLearnset_SPECIES_DEOXYS_NORMAL,
+    [SPECIES_DEWGONG] = sFrontierEventLearnset_SPECIES_DEWGONG,
+    [SPECIES_DONPHAN] = sFrontierEventLearnset_SPECIES_DONPHAN,
     [SPECIES_DRAGONITE] = sFrontierEventLearnset_SPECIES_DRAGONITE,
     [SPECIES_DROWZEE] = sFrontierEventLearnset_SPECIES_DROWZEE,
+    [SPECIES_DUDUNSPARCE] = sFrontierEventLearnset_SPECIES_DUDUNSPARCE,
+    [SPECIES_DUNSPARCE] = sFrontierEventLearnset_SPECIES_DUNSPARCE,
     [SPECIES_EEVEE] = sFrontierEventLearnset_SPECIES_EEVEE,
+    [SPECIES_ELECTABUZZ] = sFrontierEventLearnset_SPECIES_ELECTABUZZ,
+    [SPECIES_ELECTIVIRE] = sFrontierEventLearnset_SPECIES_ELECTIVIRE,
     [SPECIES_ELECTRODE] = sFrontierEventLearnset_SPECIES_ELECTRODE,
+    [SPECIES_ELEKID] = sFrontierEventLearnset_SPECIES_ELEKID,
     [SPECIES_EMBOAR] = sFrontierEventLearnset_SPECIES_EMBOAR,
     [SPECIES_EMPOLEON] = sFrontierEventLearnset_SPECIES_EMPOLEON,
     [SPECIES_ENTEI] = sFrontierEventLearnset_SPECIES_ENTEI,
@@ -1687,6 +2310,7 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_EXPLOUD] = sFrontierEventLearnset_SPECIES_EXPLOUD,
     [SPECIES_FARFETCHD] = sFrontierEventLearnset_SPECIES_FARFETCHD,
     [SPECIES_FEAROW] = sFrontierEventLearnset_SPECIES_FEAROW,
+    [SPECIES_FERALIGATR] = sFrontierEventLearnset_SPECIES_FERALIGATR,
     [SPECIES_FLAAFFY] = sFrontierEventLearnset_SPECIES_FLAAFFY,
     [SPECIES_FLABEBE] = sFrontierEventLearnset_SPECIES_FLABEBE,
     [SPECIES_FLAREON] = sFrontierEventLearnset_SPECIES_FLAREON,
@@ -1694,18 +2318,28 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_FLORGES] = sFrontierEventLearnset_SPECIES_FLORGES,
     [SPECIES_FORRETRESS] = sFrontierEventLearnset_SPECIES_FORRETRESS,
     [SPECIES_FROSLASS] = sFrontierEventLearnset_SPECIES_FROSLASS,
+    [SPECIES_FURRET] = sFrontierEventLearnset_SPECIES_FURRET,
     [SPECIES_GALLADE] = sFrontierEventLearnset_SPECIES_GALLADE,
     [SPECIES_GARDEVOIR] = sFrontierEventLearnset_SPECIES_GARDEVOIR,
     [SPECIES_GENESECT] = sFrontierEventLearnset_SPECIES_GENESECT,
+    [SPECIES_GEODUDE] = sFrontierEventLearnset_SPECIES_GEODUDE,
     [SPECIES_GLACEON] = sFrontierEventLearnset_SPECIES_GLACEON,
     [SPECIES_GLALIE] = sFrontierEventLearnset_SPECIES_GLALIE,
+    [SPECIES_GOLBAT] = sFrontierEventLearnset_SPECIES_GOLBAT,
     [SPECIES_GOLDUCK] = sFrontierEventLearnset_SPECIES_GOLDUCK,
+    [SPECIES_GOLEM] = sFrontierEventLearnset_SPECIES_GOLEM,
+    [SPECIES_GRANBULL] = sFrontierEventLearnset_SPECIES_GRANBULL,
+    [SPECIES_GRAVELER] = sFrontierEventLearnset_SPECIES_GRAVELER,
     [SPECIES_GRENINJA] = sFrontierEventLearnset_SPECIES_GRENINJA,
     [SPECIES_GULPIN] = sFrontierEventLearnset_SPECIES_GULPIN,
     [SPECIES_GYARADOS] = sFrontierEventLearnset_SPECIES_GYARADOS,
     [SPECIES_HARIYAMA] = sFrontierEventLearnset_SPECIES_HARIYAMA,
     [SPECIES_HEATRAN] = sFrontierEventLearnset_SPECIES_HEATRAN,
     [SPECIES_HITMONLEE] = sFrontierEventLearnset_SPECIES_HITMONLEE,
+    [SPECIES_HITMONTOP] = sFrontierEventLearnset_SPECIES_HITMONTOP,
+    [SPECIES_HONCHKROW] = sFrontierEventLearnset_SPECIES_HONCHKROW,
+    [SPECIES_HOPPIP] = sFrontierEventLearnset_SPECIES_HOPPIP,
+    [SPECIES_HORSEA] = sFrontierEventLearnset_SPECIES_HORSEA,
     [SPECIES_HOUNDOOM] = sFrontierEventLearnset_SPECIES_HOUNDOOM,
     [SPECIES_HOUNDOUR] = sFrontierEventLearnset_SPECIES_HOUNDOUR,
     [SPECIES_HO_OH] = sFrontierEventLearnset_SPECIES_HO_OH,
@@ -1717,10 +2351,16 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_JIRACHI] = sFrontierEventLearnset_SPECIES_JIRACHI,
     [SPECIES_JOLTEON] = sFrontierEventLearnset_SPECIES_JOLTEON,
     [SPECIES_JUMPLUFF] = sFrontierEventLearnset_SPECIES_JUMPLUFF,
+    [SPECIES_JYNX] = sFrontierEventLearnset_SPECIES_JYNX,
+    [SPECIES_KADABRA] = sFrontierEventLearnset_SPECIES_KADABRA,
     [SPECIES_KANGASKHAN] = sFrontierEventLearnset_SPECIES_KANGASKHAN,
+    [SPECIES_KINGDRA] = sFrontierEventLearnset_SPECIES_KINGDRA,
     [SPECIES_KIRLIA] = sFrontierEventLearnset_SPECIES_KIRLIA,
     [SPECIES_KLAWF] = sFrontierEventLearnset_SPECIES_KLAWF,
     [SPECIES_KLEAVOR] = sFrontierEventLearnset_SPECIES_KLEAVOR,
+    [SPECIES_LANTURN] = sFrontierEventLearnset_SPECIES_LANTURN,
+    [SPECIES_LAPRAS] = sFrontierEventLearnset_SPECIES_LAPRAS,
+    [SPECIES_LARVITAR] = sFrontierEventLearnset_SPECIES_LARVITAR,
     [SPECIES_LATIAS] = sFrontierEventLearnset_SPECIES_LATIAS,
     [SPECIES_LEAFEON] = sFrontierEventLearnset_SPECIES_LEAFEON,
     [SPECIES_LEDIAN] = sFrontierEventLearnset_SPECIES_LEDIAN,
@@ -1732,18 +2372,27 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_LUGIA] = sFrontierEventLearnset_SPECIES_LUGIA,
     [SPECIES_LUNALA] = sFrontierEventLearnset_SPECIES_LUNALA,
     [SPECIES_LYCANROC_DUSK] = sFrontierEventLearnset_SPECIES_LYCANROC_DUSK,
+    [SPECIES_MACHAMP] = sFrontierEventLearnset_SPECIES_MACHAMP,
+    [SPECIES_MACHOKE] = sFrontierEventLearnset_SPECIES_MACHOKE,
+    [SPECIES_MACHOP] = sFrontierEventLearnset_SPECIES_MACHOP,
+    [SPECIES_MAGBY] = sFrontierEventLearnset_SPECIES_MAGBY,
     [SPECIES_MAGCARGO] = sFrontierEventLearnset_SPECIES_MAGCARGO,
     [SPECIES_MAGIKARP] = sFrontierEventLearnset_SPECIES_MAGIKARP,
     [SPECIES_MAGMAR] = sFrontierEventLearnset_SPECIES_MAGMAR,
     [SPECIES_MAGMORTAR] = sFrontierEventLearnset_SPECIES_MAGMORTAR,
+    [SPECIES_MAGNEMITE] = sFrontierEventLearnset_SPECIES_MAGNEMITE,
     [SPECIES_MAGNETON] = sFrontierEventLearnset_SPECIES_MAGNETON,
     [SPECIES_MAGNEZONE] = sFrontierEventLearnset_SPECIES_MAGNEZONE,
     [SPECIES_MAKUHITA] = sFrontierEventLearnset_SPECIES_MAKUHITA,
     [SPECIES_MALAMAR] = sFrontierEventLearnset_SPECIES_MALAMAR,
+    [SPECIES_MAMOSWINE] = sFrontierEventLearnset_SPECIES_MAMOSWINE,
     [SPECIES_MANDIBUZZ] = sFrontierEventLearnset_SPECIES_MANDIBUZZ,
     [SPECIES_MANECTRIC] = sFrontierEventLearnset_SPECIES_MANECTRIC,
+    [SPECIES_MANTINE] = sFrontierEventLearnset_SPECIES_MANTINE,
     [SPECIES_MAREEP] = sFrontierEventLearnset_SPECIES_MAREEP,
+    [SPECIES_MARILL] = sFrontierEventLearnset_SPECIES_MARILL,
     [SPECIES_MAROWAK] = sFrontierEventLearnset_SPECIES_MAROWAK,
+    [SPECIES_MAROWAK_ALOLA] = sFrontierEventLearnset_SPECIES_MAROWAK_ALOLA,
     [SPECIES_MASQUERAIN] = sFrontierEventLearnset_SPECIES_MASQUERAIN,
     [SPECIES_MAUSHOLD] = sFrontierEventLearnset_SPECIES_MAUSHOLD,
     [SPECIES_MAWILE] = sFrontierEventLearnset_SPECIES_MAWILE,
@@ -1760,8 +2409,18 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_MOLTRES] = sFrontierEventLearnset_SPECIES_MOLTRES,
     [SPECIES_MR_MIME] = sFrontierEventLearnset_SPECIES_MR_MIME,
     [SPECIES_MUNCHLAX] = sFrontierEventLearnset_SPECIES_MUNCHLAX,
+    [SPECIES_MURKROW] = sFrontierEventLearnset_SPECIES_MURKROW,
+    [SPECIES_NATU] = sFrontierEventLearnset_SPECIES_NATU,
+    [SPECIES_NIDOKING] = sFrontierEventLearnset_SPECIES_NIDOKING,
+    [SPECIES_NIDOQUEEN] = sFrontierEventLearnset_SPECIES_NIDOQUEEN,
+    [SPECIES_NIDORAN_F] = sFrontierEventLearnset_SPECIES_NIDORAN_F,
+    [SPECIES_NIDORAN_M] = sFrontierEventLearnset_SPECIES_NIDORAN_M,
+    [SPECIES_NIDORINA] = sFrontierEventLearnset_SPECIES_NIDORINA,
+    [SPECIES_NIDORINO] = sFrontierEventLearnset_SPECIES_NIDORINO,
     [SPECIES_NINETALES_ALOLA] = sFrontierEventLearnset_SPECIES_NINETALES_ALOLA,
     [SPECIES_NUZLEAF] = sFrontierEventLearnset_SPECIES_NUZLEAF,
+    [SPECIES_OCTILLERY] = sFrontierEventLearnset_SPECIES_OCTILLERY,
+    [SPECIES_ONIX] = sFrontierEventLearnset_SPECIES_ONIX,
     [SPECIES_ORTHWORM] = sFrontierEventLearnset_SPECIES_ORTHWORM,
     [SPECIES_PARAS] = sFrontierEventLearnset_SPECIES_PARAS,
     [SPECIES_PARASECT] = sFrontierEventLearnset_SPECIES_PARASECT,
@@ -1769,12 +2428,15 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_PAWMO] = sFrontierEventLearnset_SPECIES_PAWMO,
     [SPECIES_PAWMOT] = sFrontierEventLearnset_SPECIES_PAWMOT,
     [SPECIES_PERSIAN] = sFrontierEventLearnset_SPECIES_PERSIAN,
+    [SPECIES_PHANPY] = sFrontierEventLearnset_SPECIES_PHANPY,
     [SPECIES_PHEROMOSA] = sFrontierEventLearnset_SPECIES_PHEROMOSA,
     [SPECIES_PICHU] = sFrontierEventLearnset_SPECIES_PICHU,
     [SPECIES_PIDGEOT] = sFrontierEventLearnset_SPECIES_PIDGEOT,
     [SPECIES_PIDGEOTTO] = sFrontierEventLearnset_SPECIES_PIDGEOTTO,
     [SPECIES_PIKACHU] = sFrontierEventLearnset_SPECIES_PIKACHU,
+    [SPECIES_PILOSWINE] = sFrontierEventLearnset_SPECIES_PILOSWINE,
     [SPECIES_PINECO] = sFrontierEventLearnset_SPECIES_PINECO,
+    [SPECIES_PINSIR] = sFrontierEventLearnset_SPECIES_PINSIR,
     [SPECIES_PIPLUP] = sFrontierEventLearnset_SPECIES_PIPLUP,
     [SPECIES_PLUSLE] = sFrontierEventLearnset_SPECIES_PLUSLE,
     [SPECIES_POLITOED] = sFrontierEventLearnset_SPECIES_POLITOED,
@@ -1787,12 +2449,15 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_PORYGON_Z] = sFrontierEventLearnset_SPECIES_PORYGON_Z,
     [SPECIES_PRINPLUP] = sFrontierEventLearnset_SPECIES_PRINPLUP,
     [SPECIES_PSYDUCK] = sFrontierEventLearnset_SPECIES_PSYDUCK,
+    [SPECIES_PUPITAR] = sFrontierEventLearnset_SPECIES_PUPITAR,
+    [SPECIES_QUAGSIRE] = sFrontierEventLearnset_SPECIES_QUAGSIRE,
     [SPECIES_QUILAVA] = sFrontierEventLearnset_SPECIES_QUILAVA,
     [SPECIES_RAICHU] = sFrontierEventLearnset_SPECIES_RAICHU,
     [SPECIES_RAICHU_ALOLA] = sFrontierEventLearnset_SPECIES_RAICHU_ALOLA,
     [SPECIES_RALTS] = sFrontierEventLearnset_SPECIES_RALTS,
     [SPECIES_RATICATE] = sFrontierEventLearnset_SPECIES_RATICATE,
     [SPECIES_RAYQUAZA] = sFrontierEventLearnset_SPECIES_RAYQUAZA,
+    [SPECIES_REMORAID] = sFrontierEventLearnset_SPECIES_REMORAID,
     [SPECIES_RESHIRAM] = sFrontierEventLearnset_SPECIES_RESHIRAM,
     [SPECIES_ROCKRUFF] = sFrontierEventLearnset_SPECIES_ROCKRUFF,
     [SPECIES_ROSELIA] = sFrontierEventLearnset_SPECIES_ROSELIA,
@@ -1804,8 +2469,11 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_SAWSBUCK] = sFrontierEventLearnset_SPECIES_SAWSBUCK,
     [SPECIES_SCIZOR] = sFrontierEventLearnset_SPECIES_SCIZOR,
     [SPECIES_SCYTHER] = sFrontierEventLearnset_SPECIES_SCYTHER,
+    [SPECIES_SEADRA] = sFrontierEventLearnset_SPECIES_SEADRA,
     [SPECIES_SEALEO] = sFrontierEventLearnset_SPECIES_SEALEO,
     [SPECIES_SEEDOT] = sFrontierEventLearnset_SPECIES_SEEDOT,
+    [SPECIES_SEEL] = sFrontierEventLearnset_SPECIES_SEEL,
+    [SPECIES_SENTRET] = sFrontierEventLearnset_SPECIES_SENTRET,
     [SPECIES_SERPERIOR] = sFrontierEventLearnset_SPECIES_SERPERIOR,
     [SPECIES_SERVINE] = sFrontierEventLearnset_SPECIES_SERVINE,
     [SPECIES_SHARPEDO] = sFrontierEventLearnset_SPECIES_SHARPEDO,
@@ -1816,23 +2484,32 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_SHROOMISH] = sFrontierEventLearnset_SPECIES_SHROOMISH,
     [SPECIES_SHUPPET] = sFrontierEventLearnset_SPECIES_SHUPPET,
     [SPECIES_SINISTEA] = sFrontierEventLearnset_SPECIES_SINISTEA,
+    [SPECIES_SKIPLOOM] = sFrontierEventLearnset_SPECIES_SKIPLOOM,
     [SPECIES_SKITTY] = sFrontierEventLearnset_SPECIES_SKITTY,
     [SPECIES_SMEARGLE] = sFrontierEventLearnset_SPECIES_SMEARGLE,
+    [SPECIES_SMOOCHUM] = sFrontierEventLearnset_SPECIES_SMOOCHUM,
+    [SPECIES_SNEASEL] = sFrontierEventLearnset_SPECIES_SNEASEL,
     [SPECIES_SNIVY] = sFrontierEventLearnset_SPECIES_SNIVY,
     [SPECIES_SNORLAX] = sFrontierEventLearnset_SPECIES_SNORLAX,
     [SPECIES_SNORUNT] = sFrontierEventLearnset_SPECIES_SNORUNT,
+    [SPECIES_SNUBBULL] = sFrontierEventLearnset_SPECIES_SNUBBULL,
     [SPECIES_SOLGALEO] = sFrontierEventLearnset_SPECIES_SOLGALEO,
     [SPECIES_SPEAROW] = sFrontierEventLearnset_SPECIES_SPEAROW,
     [SPECIES_SPHEAL] = sFrontierEventLearnset_SPECIES_SPHEAL,
     [SPECIES_SPINARAK] = sFrontierEventLearnset_SPECIES_SPINARAK,
     [SPECIES_SPINDA] = sFrontierEventLearnset_SPECIES_SPINDA,
     [SPECIES_SQUIRTLE] = sFrontierEventLearnset_SPECIES_SQUIRTLE,
+    [SPECIES_STANTLER] = sFrontierEventLearnset_SPECIES_STANTLER,
     [SPECIES_STARMIE] = sFrontierEventLearnset_SPECIES_STARMIE,
+    [SPECIES_STEELIX] = sFrontierEventLearnset_SPECIES_STEELIX,
     [SPECIES_STEENEE] = sFrontierEventLearnset_SPECIES_STEENEE,
     [SPECIES_SUICUNE] = sFrontierEventLearnset_SPECIES_SUICUNE,
+    [SPECIES_SUNFLORA] = sFrontierEventLearnset_SPECIES_SUNFLORA,
+    [SPECIES_SUNKERN] = sFrontierEventLearnset_SPECIES_SUNKERN,
     [SPECIES_SURSKIT] = sFrontierEventLearnset_SPECIES_SURSKIT,
     [SPECIES_SWALOT] = sFrontierEventLearnset_SPECIES_SWALOT,
     [SPECIES_SWELLOW] = sFrontierEventLearnset_SPECIES_SWELLOW,
+    [SPECIES_SWINUB] = sFrontierEventLearnset_SPECIES_SWINUB,
     [SPECIES_SYLVEON] = sFrontierEventLearnset_SPECIES_SYLVEON,
     [SPECIES_TAILLOW] = sFrontierEventLearnset_SPECIES_TAILLOW,
     [SPECIES_TANDEMAUS] = sFrontierEventLearnset_SPECIES_TANDEMAUS,
@@ -1845,6 +2522,8 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_TOEDSCRUEL] = sFrontierEventLearnset_SPECIES_TOEDSCRUEL,
     [SPECIES_TOTODILE] = sFrontierEventLearnset_SPECIES_TOTODILE,
     [SPECIES_TSAREENA] = sFrontierEventLearnset_SPECIES_TSAREENA,
+    [SPECIES_TYRANITAR] = sFrontierEventLearnset_SPECIES_TYRANITAR,
+    [SPECIES_TYROGUE] = sFrontierEventLearnset_SPECIES_TYROGUE,
     [SPECIES_UMBREON] = sFrontierEventLearnset_SPECIES_UMBREON,
     [SPECIES_URSALUNA] = sFrontierEventLearnset_SPECIES_URSALUNA,
     [SPECIES_URSARING] = sFrontierEventLearnset_SPECIES_URSARING,
@@ -1858,14 +2537,21 @@ static const u16 *const sFrontierEventLearnsets[NUM_SPECIES] =
     [SPECIES_VULPIX_ALOLA] = sFrontierEventLearnset_SPECIES_VULPIX_ALOLA,
     [SPECIES_WALREIN] = sFrontierEventLearnset_SPECIES_WALREIN,
     [SPECIES_WARTORTLE] = sFrontierEventLearnset_SPECIES_WARTORTLE,
+    [SPECIES_WEAVILE] = sFrontierEventLearnset_SPECIES_WEAVILE,
     [SPECIES_WEEPINBELL] = sFrontierEventLearnset_SPECIES_WEEPINBELL,
     [SPECIES_WHISMUR] = sFrontierEventLearnset_SPECIES_WHISMUR,
     [SPECIES_WIGGLYTUFF] = sFrontierEventLearnset_SPECIES_WIGGLYTUFF,
     [SPECIES_WOBBUFFET] = sFrontierEventLearnset_SPECIES_WOBBUFFET,
+    [SPECIES_WOOPER] = sFrontierEventLearnset_SPECIES_WOOPER,
     [SPECIES_WYNAUT] = sFrontierEventLearnset_SPECIES_WYNAUT,
+    [SPECIES_WYRDEER] = sFrontierEventLearnset_SPECIES_WYRDEER,
+    [SPECIES_XATU] = sFrontierEventLearnset_SPECIES_XATU,
+    [SPECIES_YANMA] = sFrontierEventLearnset_SPECIES_YANMA,
+    [SPECIES_YANMEGA] = sFrontierEventLearnset_SPECIES_YANMEGA,
     [SPECIES_ZANGOOSE] = sFrontierEventLearnset_SPECIES_ZANGOOSE,
     [SPECIES_ZAPDOS] = sFrontierEventLearnset_SPECIES_ZAPDOS,
     [SPECIES_ZOROARK_HISUI] = sFrontierEventLearnset_SPECIES_ZOROARK_HISUI,
+    [SPECIES_ZUBAT] = sFrontierEventLearnset_SPECIES_ZUBAT,
 };
 
 #endif // GUARD_FRONTIER_EVENT_LEARNSETS_H

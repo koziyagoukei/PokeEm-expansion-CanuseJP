@@ -61,6 +61,29 @@ TEST("Frontier curated sets: Smeargle has three selectable Sketch-legal four-mov
     }
 }
 
+TEST("Frontier curated sets: Ditto is generated with only Transform and minimum Speed")
+{
+    u16 id;
+    PARAMETRIZE { id = FRONTIER_MON_DITTO_1; }
+    PARAMETRIZE { id = FRONTIER_MON_DITTO_2; }
+    PARAMETRIZE { id = FRONTIER_MON_DITTO_3; }
+
+    struct Pokemon mon;
+    CreateFacilityMon(&gBattleFrontierMons[id], 50, 31, 0, FLAG_FRONTIER_MON_FACTORY, &mon);
+
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_SPECIES), SPECIES_DITTO);
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_MOVE1), MOVE_TRANSFORM);
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_PP1), GetMovePP(MOVE_TRANSFORM));
+    for (u32 slot = 1; slot < MAX_MON_MOVES; slot++)
+    {
+        EXPECT_EQ(GetMonData(&mon, MON_DATA_MOVE1 + slot), MOVE_NONE);
+        EXPECT_EQ(GetMonData(&mon, MON_DATA_PP1 + slot), 0);
+    }
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_SPEED_IV), 0);
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_SPEED_EV), 0);
+    EXPECT_EQ(GetMonData(&mon, MON_DATA_SPEED), 47);
+}
+
 TEST("Frontier curated sets: the Wide Guard sets are drawn only in Doubles mode")
 {
     u16 mode;

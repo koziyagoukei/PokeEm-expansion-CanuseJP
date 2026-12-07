@@ -9,7 +9,7 @@
     "add": ["DYNAMAX_AVOID"],
     "remove": [],
     "reason": "The Choice Scarf and the copied moves determine the value of staying in; the original move list gives no reliable Max Move plan.",
-    "fingerprint": "49de453cea4385793ef961a6162afffd429c880e3f176a0928aa24a33c04b43f"
+    "fingerprint": "9d1cd946cd5bcda1b6b5359d7819267c6f1c60107175c9bdf3decbeef73d3151"
   },
   "FRONTIER_MON_DRAGONITE_2": {
     "add": ["TERA_ACE"],

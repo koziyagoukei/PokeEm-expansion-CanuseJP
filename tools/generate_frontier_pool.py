@@ -947,7 +947,7 @@ def fill_moves(moves: list[str], available: list[str], data: SpeciesData, move_i
 
 def choose_moves(species: str, data: SpeciesData, level_up: dict[str, list[str]], full: dict[str, list[str]], move_info: dict[str, MoveData], z_source: str | None, slot: int) -> list[str]:
     if species == "SPECIES_DITTO":
-        return ["MOVE_TRANSFORM", "MOVE_TRANSFORM", "MOVE_TRANSFORM", "MOVE_TRANSFORM"]
+        return ["MOVE_TRANSFORM", "MOVE_NONE", "MOVE_NONE", "MOVE_NONE"]
 
     required_z_move = z_source if slot == 1 else None
     available = legal_move_pool(species, data, level_up, full, move_info, required_z_move)
@@ -1018,7 +1018,7 @@ def has_status_move(moves: list[str], move_info: dict[str, MoveData]) -> bool:
 
 def choose_held_item(data: SpeciesData, slot: int, role: str, moves: list[str], move_info: dict[str, MoveData], mega_items: list[str], z_item: str, z_source: str | None) -> str:
     if data.species == "SPECIES_DITTO":
-        return ("ITEM_CHOICE_SCARF", "ITEM_QUICK_POWDER", "ITEM_FOCUS_SASH")[slot - 1]
+        return ("ITEM_CHOICE_SCARF", "ITEM_FOCUS_BAND", "ITEM_FOCUS_SASH")[slot - 1]
     if z_source and slot == 1:
         return z_item
     if mega_items and slot <= len(mega_items):
@@ -1102,8 +1102,6 @@ def write_battle_frontier_mons(selected: list[SpeciesData]) -> None:
                 fields = fields_for_set(curated[min(slot - 1, len(curated) - 1)], move_info)
             else:
                 role = choose_role(data, slot)
-                if data.species == "SPECIES_DITTO":
-                    role = "physical"
                 moves = choose_moves(data.species, data, level_up, full, move_info, z_source, slot)
                 held_item = choose_held_item(data, slot, role, moves, move_info, mega_items, z_item, z_source)
                 fields = {
@@ -1115,6 +1113,12 @@ def write_battle_frontier_mons(selected: list[SpeciesData]) -> None:
                     "ability": choose_ability(data.species, data.abilities, slot - 1),
                     "teraType": choose_tera_type(data, moves, move_info, slot),
                 }
+                if data.species == "SPECIES_DITTO":
+                    fields.update(
+                        ev="TRAINER_PARTY_EVS(252, 0, 252, 0, 0, 4)",
+                        nature="NATURE_RELAXED",
+                        iv="TRAINER_PARTY_IVS(31, 0, 31, 0, 31, 31)",
+                    )
             lines.extend(
                 [
                     f"    [{mon_label(data.species, slot)}] = {{",

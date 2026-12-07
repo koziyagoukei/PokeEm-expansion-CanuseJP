@@ -32,6 +32,104 @@ SHOWDOWN_RAW = "https://raw.githubusercontent.com/smogon/pokemon-showdown/{commi
 HISTORICAL_ADDITIONS = {"SPECIES_SPINDA": {"MOVE_SUPERPOWER"}}
 HISTORICAL_SOURCES = {"SPECIES_SPINDA": "https://www.serebii.net/pokedex-bw/327.shtml"}
 
+# Gen II egg distributions are not covered by Showdown's main event learnsets.
+# Use the distributed species as the starting point, not its later baby forms.
+GEN_2_EGG_SOURCES = [
+    "https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_event_Pokémon_distributions_in_Generation_II#Pokémon_Center_Mystery_Egg_Campaigns",
+    "https://pf.ksrn.net/game/gold_silver/special_pokemon.html",
+    "https://bulbapedia.bulbagarden.net/wiki/List_of_PCNY_event_Pokémon_distributions_in_Generation_II",
+]
+GEN_2_EGG_MOVES = {
+    "abra": ("FORESIGHT",),
+    "aerodactyl": ("ROCK_THROW",),
+    "aipom": ("MIMIC",),
+    "bellsprout": ("LOVELY_KISS", "SWEET_KISS"),
+    "bulbasaur": ("ANCIENT_POWER",),
+    "chansey": ("SWEET_SCENT",),
+    "charmander": ("CRUNCH",),
+    "chikorita": ("PETAL_DANCE",),
+    "chinchou": ("LIGHT_SCREEN",),
+    "cleffa": ("DIZZY_PUNCH", "ENCORE", "PETAL_DANCE", "SCARY_FACE", "SWIFT"),
+    "cubone": ("FURY_ATTACK",),
+    "cyndaquil": ("DOUBLE_EDGE",),
+    "delibird": ("PAY_DAY", "SPIKES"),
+    "doduo": ("LOW_KICK",),
+    "dratini": ("HYDRO_PUMP",),
+    "drowzee": ("AMNESIA",),
+    "dunsparce": ("FURY_ATTACK", "HORN_DRILL"),
+    "eevee": ("GROWTH",),
+    "elekid": ("DIZZY_PUNCH", "PURSUIT"),
+    "exeggcute": ("SWEET_SCENT",),
+    "farfetchd": ("FURY_CUTTER",),
+    "geodude": ("RAPID_SPIN",),
+    "goldeen": ("SWORDS_DANCE",),
+    "heracross": ("SEISMIC_TOSS",),
+    "hoothoot": ("NIGHT_SHADE",),
+    "hoppip": ("AGILITY",),
+    "horsea": ("HAZE",),
+    "igglybuff": ("DIZZY_PUNCH", "MIMIC", "PETAL_DANCE", "SCARY_FACE"),
+    "kabuto": ("ROCK_THROW",),
+    "kangaskhan": ("FEINT_ATTACK",),
+    "krabby": ("METAL_CLAW",),
+    "lapras": ("BITE", "FUTURE_SIGHT"),
+    "larvitar": ("RAGE",),
+    "ledyba": ("BARRIER",),
+    "lickitung": ("DOUBLE_SLAP",),
+    "machop": ("FALSE_SWIPE", "THRASH"),
+    "magby": ("DIZZY_PUNCH", "FEINT_ATTACK"),
+    "magikarp": ("BUBBLE", "REVERSAL"),
+    "magnemite": ("AGILITY",),
+    "mantine": ("GUST",),
+    "marill": ("DIZZY_PUNCH", "HYDRO_PUMP", "SCARY_FACE"),
+    "miltank": ("MEGA_KICK",),
+    "misdreavus": ("HYPNOSIS",),
+    "mrmime": ("MIND_READER",),
+    "murkrow": ("BEAT_UP",),
+    "natu": ("SAFEGUARD",),
+    "nidoranf": ("LOVELY_KISS", "MOONLIGHT", "SWEET_KISS"),
+    "nidoranm": ("LOVELY_KISS", "MORNING_SUN", "SWEET_KISS"),
+    "oddish": ("LEECH_SEED",),
+    "omanyte": ("ROCK_THROW",),
+    "onix": ("SHARPEN",),
+    "paras": ("SYNTHESIS",),
+    "phanpy": ("ABSORB", "ENCORE"),
+    "pichu": ("DIZZY_PUNCH", "PETAL_DANCE", "SCARY_FACE", "SING"),
+    "pineco": ("SUBSTITUTE",),
+    "pinsir": ("ROCK_THROW",),
+    "poliwag": ("GROWTH", "LOVELY_KISS", "SWEET_KISS"),
+    "ponyta": ("LOW_KICK",),
+    "porygon": ("BARRIER",),
+    "psyduck": ("PETAL_DANCE", "TRI_ATTACK"),
+    "qwilfish": ("DOUBLE_EDGE",),
+    "remoraid": ("AMNESIA", "MIST"),
+    "scyther": ("SONIC_BOOM",),
+    "seel": ("FLAIL",),
+    "sentret": ("DIZZY_PUNCH",),
+    "skarmory": ("FURY_CUTTER",),
+    "smoochum": ("DIZZY_PUNCH", "METRONOME", "PETAL_DANCE"),
+    "sneasel": ("MOONLIGHT",),
+    "snorlax": ("LOVELY_KISS", "SPLASH", "SWEET_KISS"),
+    "snubbull": ("LOVELY_KISS",),
+    "spearow": ("SONIC_BOOM",),
+    "squirtle": ("ZAP_CANNON",),
+    "stantler": ("SAFEGUARD",),
+    "staryu": ("TWISTER",),
+    "sudowoodo": ("SUBSTITUTE",),
+    "sunkern": ("SPLASH",),
+    "swinub": ("WHIRLWIND",),
+    "tangela": ("SYNTHESIS",),
+    "tauros": ("QUICK_ATTACK",),
+    "teddiursa": ("SWEET_SCENT",),
+    "tentacool": ("CONFUSE_RAY",),
+    "totodile": ("SUBMISSION",),
+    "tyrogue": ("DIZZY_PUNCH", "RAGE"),
+    "voltorb": ("AGILITY",),
+    "wobbuffet": ("MIMIC",),
+    "wooper": ("BELLY_DRUM", "SCARY_FACE"),
+    "yanma": ("STEEL_WING", "SWEET_KISS"),
+    "zubat": ("FLAIL",),
+}
+
 # Showdown uses the unqualified name for these default forms. Expansion uses
 # an explicit form suffix in the Frontier table.
 SHOWDOWN_SPECIES_ALIASES = {
@@ -164,6 +262,9 @@ def build_overlay(learnsets_source: str, pokedex_source: str, root: Path):
     move_constants = parse_move_constants(move_header)
     base_species, children = parse_pokedex(pokedex_source)
     event_moves = parse_event_moves(learnsets_source, move_constants)
+    event_source_count = len(event_moves)
+    for species, moves in GEN_2_EGG_MOVES.items():
+        event_moves[species].update(move_constants[normalize_identifier(move)] for move in moves)
     resolve_species = make_species_resolver(frontier_learnsets, base_species)
 
     overlay = defaultdict(set)
@@ -195,7 +296,7 @@ def build_overlay(learnsets_source: str, pokedex_source: str, root: Path):
         for species, moves in sorted(overlay.items())
         if moves
     }
-    return overlay, sorted(ignored), len(event_moves)
+    return overlay, sorted(ignored), event_source_count
 
 
 def make_document(overlay, ignored, event_species_count, commit, commit_date):
@@ -208,6 +309,7 @@ def make_document(overlay, ignored, event_species_count, commit, commit_date):
             "source_commit_date": commit_date,
             "source_marker": "S (Pokemon Showdown event source)",
             "historical_sources": HISTORICAL_SOURCES,
+            "gen_2_egg_sources": GEN_2_EGG_SOURCES,
             "event_source_species": event_species_count,
             "propagate_through_evolution": True,
             "ignored_unmapped_source_species": ignored,

@@ -95,6 +95,37 @@ static u32 CountMoveInList(const u16 *moves, u32 count, enum Move move)
     return occurrences;
 }
 
+TEST("Frontier Move: Gen II egg moves appear once for the distributed species and its evolutions")
+{
+    enum Species species;
+    enum Move move;
+    struct Pokemon mon;
+    u16 moves[MAX_RELEARNER_MOVES];
+
+    PARAMETRIZE { species = SPECIES_PICHU; move = MOVE_DIZZY_PUNCH; }
+    PARAMETRIZE { species = SPECIES_QUAGSIRE; move = MOVE_BELLY_DRUM; }
+    PARAMETRIZE { species = SPECIES_FERALIGATR; move = MOVE_SUBMISSION; }
+    PARAMETRIZE { species = SPECIES_DONPHAN; move = MOVE_ABSORB; }
+    PARAMETRIZE { species = SPECIES_DUNSPARCE; move = MOVE_HORN_DRILL; }
+    PARAMETRIZE { species = SPECIES_DUDUNSPARCE; move = MOVE_HORN_DRILL; }
+    PARAMETRIZE { species = SPECIES_PORYGON_Z; move = MOVE_BARRIER; }
+    PARAMETRIZE { species = SPECIES_MEGANIUM; move = MOVE_PETAL_DANCE; }
+
+    CreateMon(&mon, species, 50, 0, OTID_STRUCT_PRESET(0));
+    for (u32 i = 0; i < MAX_MON_MOVES; i++)
+        SetMonMoveSlot(&mon, MOVE_NONE, i);
+
+    u32 count = Test_GetRelearnerFrontierFullMoves(&mon.box, moves);
+    EXPECT_EQ(CountMoveInList(moves, count, move), 1);
+}
+
+TEST("Frontier Move: Gen II egg moves do not propagate to earlier stages")
+{
+    EXPECT(LearnsetContains(GetFrontierEventLearnset(SPECIES_CHANSEY), MOVE_SWEET_SCENT));
+    EXPECT(LearnsetContains(GetFrontierEventLearnset(SPECIES_BLISSEY), MOVE_SWEET_SCENT));
+    EXPECT(!LearnsetContains(GetFrontierEventLearnset(SPECIES_HAPPINY), MOVE_SWEET_SCENT));
+}
+
 TEST("Frontier Move offers Tera Blast and Hidden Power once for every enabled species and form")
 {
     enum Species species = SPECIES_BULBASAUR;

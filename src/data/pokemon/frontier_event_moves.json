@@ -8,6 +8,11 @@
     "historical_sources": {
       "SPECIES_SPINDA": "https://www.serebii.net/pokedex-bw/327.shtml"
     },
+    "gen_2_egg_sources": [
+      "https://bulbapedia.bulbagarden.net/wiki/List_of_Japanese_event_Pokémon_distributions_in_Generation_II#Pokémon_Center_Mystery_Egg_Campaigns",
+      "https://pf.ksrn.net/game/gold_silver/special_pokemon.html",
+      "https://bulbapedia.bulbagarden.net/wiki/List_of_PCNY_event_Pokémon_distributions_in_Generation_II"
+    ],
     "event_source_species": 532,
     "propagate_through_evolution": true,
     "ignored_unmapped_source_species": [
@@ -27,14 +32,23 @@
     ]
   },
   "species": {
+    "SPECIES_ABRA": [
+      "MOVE_FORESIGHT"
+    ],
     "SPECIES_ABSOL": [
       "MOVE_WISH"
     ],
     "SPECIES_AERODACTYL": [
       "MOVE_CELEBRATE"
     ],
+    "SPECIES_ALAKAZAM": [
+      "MOVE_FORESIGHT"
+    ],
     "SPECIES_ALCREMIE": [
       "MOVE_CELEBRATE"
+    ],
+    "SPECIES_AMBIPOM": [
+      "MOVE_MIMIC"
     ],
     "SPECIES_AMPHAROS": [
       "MOVE_HOLD_BACK"
@@ -62,6 +76,10 @@
     "SPECIES_AUDINO": [
       "MOVE_PRESENT"
     ],
+    "SPECIES_AZUMARILL": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_SCARY_FACE"
+    ],
     "SPECIES_BAGON": [
       "MOVE_WISH"
     ],
@@ -73,7 +91,8 @@
       "MOVE_FEINT_ATTACK"
     ],
     "SPECIES_BAYLEEF": [
-      "MOVE_FRENZY_PLANT"
+      "MOVE_FRENZY_PLANT",
+      "MOVE_PETAL_DANCE"
     ],
     "SPECIES_BEEDRILL": [
       "MOVE_BATON_PASS"
@@ -82,12 +101,15 @@
       "MOVE_HOLD_BACK"
     ],
     "SPECIES_BELLSPROUT": [
+      "MOVE_LOVELY_KISS",
+      "MOVE_SWEET_KISS",
       "MOVE_TEETER_DANCE"
     ],
     "SPECIES_BLASTOISE": [
       "MOVE_BLOCK",
       "MOVE_CELEBRATE",
-      "MOVE_FOLLOW_ME"
+      "MOVE_FOLLOW_ME",
+      "MOVE_ZAP_CANNON"
     ],
     "SPECIES_BLAZIKEN": [
       "MOVE_HIGH_JUMP_KICK"
@@ -100,6 +122,7 @@
       "MOVE_REFRESH"
     ],
     "SPECIES_BULBASAUR": [
+      "MOVE_ANCIENT_POWER",
       "MOVE_BLOCK",
       "MOVE_CELEBRATE",
       "MOVE_FRENZY_PLANT"
@@ -148,10 +171,29 @@
       "MOVE_QUICK_ATTACK"
     ],
     "SPECIES_CHIKORITA": [
-      "MOVE_FRENZY_PLANT"
+      "MOVE_FRENZY_PLANT",
+      "MOVE_PETAL_DANCE"
+    ],
+    "SPECIES_CHINCHOU": [
+      "MOVE_LIGHT_SCREEN"
     ],
     "SPECIES_CLAYDOL": [
       "MOVE_REFRESH"
+    ],
+    "SPECIES_CLEFABLE": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PETAL_DANCE",
+      "MOVE_SCARY_FACE"
+    ],
+    "SPECIES_CLEFAIRY": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PETAL_DANCE",
+      "MOVE_SCARY_FACE"
+    ],
+    "SPECIES_CLEFFA": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PETAL_DANCE",
+      "MOVE_SCARY_FACE"
     ],
     "SPECIES_CLOYSTER": [
       "MOVE_REFRESH"
@@ -171,8 +213,15 @@
     "SPECIES_CRAWDAUNT": [
       "MOVE_WATER_SPORT"
     ],
+    "SPECIES_CROBAT": [
+      "MOVE_FLAIL"
+    ],
     "SPECIES_CROCONAW": [
-      "MOVE_HYDRO_CANNON"
+      "MOVE_HYDRO_CANNON",
+      "MOVE_SUBMISSION"
+    ],
+    "SPECIES_CUBONE": [
+      "MOVE_FURY_ATTACK"
     ],
     "SPECIES_CYNDAQUIL": [
       "MOVE_BLAST_BURN"
@@ -191,7 +240,8 @@
       "MOVE_SWEET_KISS"
     ],
     "SPECIES_DELIBIRD": [
-      "MOVE_HAPPY_HOUR"
+      "MOVE_HAPPY_HOUR",
+      "MOVE_PAY_DAY"
     ],
     "SPECIES_DEOXYS_NORMAL": [
       "MOVE_COUNTER",
@@ -204,20 +254,48 @@
       "MOVE_SUPERPOWER",
       "MOVE_ZAP_CANNON"
     ],
+    "SPECIES_DEWGONG": [
+      "MOVE_FLAIL"
+    ],
+    "SPECIES_DONPHAN": [
+      "MOVE_ABSORB"
+    ],
     "SPECIES_DRAGONITE": [
       "MOVE_BARRIER",
       "MOVE_HEAL_BELL"
     ],
     "SPECIES_DROWZEE": [
+      "MOVE_AMNESIA",
       "MOVE_BELLY_DRUM",
       "MOVE_WISH"
     ],
+    "SPECIES_DUDUNSPARCE": [
+      "MOVE_FURY_ATTACK",
+      "MOVE_HORN_DRILL"
+    ],
+    "SPECIES_DUNSPARCE": [
+      "MOVE_FURY_ATTACK",
+      "MOVE_HORN_DRILL"
+    ],
     "SPECIES_EEVEE": [
       "MOVE_CELEBRATE",
+      "MOVE_GROWTH",
       "MOVE_SING"
+    ],
+    "SPECIES_ELECTABUZZ": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PURSUIT"
+    ],
+    "SPECIES_ELECTIVIRE": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PURSUIT"
     ],
     "SPECIES_ELECTRODE": [
       "MOVE_REFRESH"
+    ],
+    "SPECIES_ELEKID": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PURSUIT"
     ],
     "SPECIES_EMBOAR": [
       "MOVE_HOLD_BACK"
@@ -232,6 +310,7 @@
     ],
     "SPECIES_ESPEON": [
       "MOVE_CELEBRATE",
+      "MOVE_GROWTH",
       "MOVE_SING",
       "MOVE_TRUMP_CARD"
     ],
@@ -257,7 +336,11 @@
       "MOVE_YAWN"
     ],
     "SPECIES_FEAROW": [
-      "MOVE_BATON_PASS"
+      "MOVE_BATON_PASS",
+      "MOVE_SONIC_BOOM"
+    ],
+    "SPECIES_FERALIGATR": [
+      "MOVE_SUBMISSION"
     ],
     "SPECIES_FLAAFFY": [
       "MOVE_HOLD_BACK"
@@ -267,6 +350,7 @@
     ],
     "SPECIES_FLAREON": [
       "MOVE_CELEBRATE",
+      "MOVE_GROWTH",
       "MOVE_SING",
       "MOVE_TRUMP_CARD"
     ],
@@ -282,6 +366,9 @@
     "SPECIES_FROSLASS": [
       "MOVE_SING"
     ],
+    "SPECIES_FURRET": [
+      "MOVE_DIZZY_PUNCH"
+    ],
     "SPECIES_GALLADE": [
       "MOVE_SING",
       "MOVE_WISH"
@@ -293,17 +380,34 @@
       "MOVE_EXTREME_SPEED",
       "MOVE_SHIFT_GEAR"
     ],
+    "SPECIES_GEODUDE": [
+      "MOVE_RAPID_SPIN"
+    ],
     "SPECIES_GLACEON": [
       "MOVE_CELEBRATE",
+      "MOVE_GROWTH",
       "MOVE_SING",
       "MOVE_TRUMP_CARD"
     ],
     "SPECIES_GLALIE": [
       "MOVE_SING"
     ],
+    "SPECIES_GOLBAT": [
+      "MOVE_FLAIL"
+    ],
     "SPECIES_GOLDUCK": [
       "MOVE_CHARM",
-      "MOVE_MUD_SPORT"
+      "MOVE_MUD_SPORT",
+      "MOVE_PETAL_DANCE"
+    ],
+    "SPECIES_GOLEM": [
+      "MOVE_RAPID_SPIN"
+    ],
+    "SPECIES_GRANBULL": [
+      "MOVE_LOVELY_KISS"
+    ],
+    "SPECIES_GRAVELER": [
+      "MOVE_RAPID_SPIN"
     ],
     "SPECIES_GRENINJA": [
       "MOVE_HAPPY_HOUR"
@@ -312,8 +416,10 @@
       "MOVE_SING"
     ],
     "SPECIES_GYARADOS": [
+      "MOVE_BUBBLE",
       "MOVE_CELEBRATE",
-      "MOVE_HAPPY_HOUR"
+      "MOVE_HAPPY_HOUR",
+      "MOVE_REVERSAL"
     ],
     "SPECIES_HARIYAMA": [
       "MOVE_REFRESH"
@@ -322,7 +428,21 @@
       "MOVE_ERUPTION"
     ],
     "SPECIES_HITMONLEE": [
+      "MOVE_DIZZY_PUNCH",
       "MOVE_REFRESH"
+    ],
+    "SPECIES_HITMONTOP": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_RAGE"
+    ],
+    "SPECIES_HONCHKROW": [
+      "MOVE_BEAT_UP"
+    ],
+    "SPECIES_HOPPIP": [
+      "MOVE_AGILITY"
+    ],
+    "SPECIES_HORSEA": [
+      "MOVE_HAZE"
     ],
     "SPECIES_HOUNDOOM": [
       "MOVE_CHARM",
@@ -336,21 +456,29 @@
       "MOVE_CELEBRATE"
     ],
     "SPECIES_HYPNO": [
+      "MOVE_AMNESIA",
       "MOVE_BELLY_DRUM",
       "MOVE_WISH"
     ],
     "SPECIES_IGGLYBUFF": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PETAL_DANCE",
+      "MOVE_SCARY_FACE",
       "MOVE_TICKLE"
     ],
     "SPECIES_INKAY": [
       "MOVE_HAPPY_HOUR"
     ],
     "SPECIES_IVYSAUR": [
+      "MOVE_ANCIENT_POWER",
       "MOVE_BLOCK",
       "MOVE_CELEBRATE",
       "MOVE_FRENZY_PLANT"
     ],
     "SPECIES_JIGGLYPUFF": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PETAL_DANCE",
+      "MOVE_SCARY_FACE",
       "MOVE_TICKLE"
     ],
     "SPECIES_JIRACHI": [
@@ -362,16 +490,29 @@
     ],
     "SPECIES_JOLTEON": [
       "MOVE_CELEBRATE",
+      "MOVE_GROWTH",
       "MOVE_SING",
       "MOVE_TRUMP_CARD"
     ],
     "SPECIES_JUMPLUFF": [
+      "MOVE_AGILITY",
       "MOVE_FALSE_SWIPE"
     ],
+    "SPECIES_JYNX": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PETAL_DANCE"
+    ],
+    "SPECIES_KADABRA": [
+      "MOVE_FORESIGHT"
+    ],
     "SPECIES_KANGASKHAN": [
+      "MOVE_FEINT_ATTACK",
       "MOVE_SING",
       "MOVE_WISH",
       "MOVE_YAWN"
+    ],
+    "SPECIES_KINGDRA": [
+      "MOVE_HAZE"
     ],
     "SPECIES_KIRLIA": [
       "MOVE_SING",
@@ -383,27 +524,42 @@
     "SPECIES_KLEAVOR": [
       "MOVE_MORNING_SUN",
       "MOVE_RAZOR_WIND",
+      "MOVE_SONIC_BOOM",
       "MOVE_WING_ATTACK"
+    ],
+    "SPECIES_LANTURN": [
+      "MOVE_LIGHT_SCREEN"
+    ],
+    "SPECIES_LAPRAS": [
+      "MOVE_BITE"
+    ],
+    "SPECIES_LARVITAR": [
+      "MOVE_RAGE"
     ],
     "SPECIES_LATIAS": [
       "MOVE_SWEET_KISS"
     ],
     "SPECIES_LEAFEON": [
       "MOVE_CELEBRATE",
+      "MOVE_GROWTH",
       "MOVE_SING",
       "MOVE_TRUMP_CARD"
     ],
     "SPECIES_LEDIAN": [
+      "MOVE_BARRIER",
       "MOVE_REFRESH"
     ],
     "SPECIES_LEDYBA": [
+      "MOVE_BARRIER",
       "MOVE_REFRESH"
     ],
     "SPECIES_LICKILICKY": [
+      "MOVE_DOUBLE_SLAP",
       "MOVE_HEAL_BELL",
       "MOVE_WISH"
     ],
     "SPECIES_LICKITUNG": [
+      "MOVE_DOUBLE_SLAP",
       "MOVE_HEAL_BELL",
       "MOVE_WISH"
     ],
@@ -423,23 +579,48 @@
     "SPECIES_LYCANROC_DUSK": [
       "MOVE_HAPPY_HOUR"
     ],
+    "SPECIES_MACHAMP": [
+      "MOVE_FALSE_SWIPE",
+      "MOVE_THRASH"
+    ],
+    "SPECIES_MACHOKE": [
+      "MOVE_FALSE_SWIPE",
+      "MOVE_THRASH"
+    ],
+    "SPECIES_MACHOP": [
+      "MOVE_FALSE_SWIPE",
+      "MOVE_THRASH"
+    ],
+    "SPECIES_MAGBY": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_FEINT_ATTACK"
+    ],
     "SPECIES_MAGCARGO": [
       "MOVE_REFRESH"
     ],
     "SPECIES_MAGIKARP": [
+      "MOVE_BUBBLE",
       "MOVE_CELEBRATE",
-      "MOVE_HAPPY_HOUR"
+      "MOVE_HAPPY_HOUR",
+      "MOVE_REVERSAL"
     ],
     "SPECIES_MAGMAR": [
+      "MOVE_DIZZY_PUNCH",
       "MOVE_FEINT_ATTACK"
     ],
     "SPECIES_MAGMORTAR": [
+      "MOVE_DIZZY_PUNCH",
       "MOVE_FEINT_ATTACK"
     ],
+    "SPECIES_MAGNEMITE": [
+      "MOVE_AGILITY"
+    ],
     "SPECIES_MAGNETON": [
+      "MOVE_AGILITY",
       "MOVE_REFRESH"
     ],
     "SPECIES_MAGNEZONE": [
+      "MOVE_AGILITY",
       "MOVE_REFRESH"
     ],
     "SPECIES_MAKUHITA": [
@@ -448,19 +629,33 @@
     "SPECIES_MALAMAR": [
       "MOVE_HAPPY_HOUR"
     ],
+    "SPECIES_MAMOSWINE": [
+      "MOVE_WHIRLWIND"
+    ],
     "SPECIES_MANDIBUZZ": [
       "MOVE_FEINT_ATTACK"
     ],
     "SPECIES_MANECTRIC": [
       "MOVE_REFRESH"
     ],
+    "SPECIES_MANTINE": [
+      "MOVE_GUST"
+    ],
     "SPECIES_MAREEP": [
       "MOVE_HOLD_BACK"
     ],
+    "SPECIES_MARILL": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_SCARY_FACE"
+    ],
     "SPECIES_MAROWAK": [
+      "MOVE_FURY_ATTACK",
       "MOVE_HEX",
       "MOVE_SING",
       "MOVE_WILL_O_WISP"
+    ],
+    "SPECIES_MAROWAK_ALOLA": [
+      "MOVE_FURY_ATTACK"
     ],
     "SPECIES_MASQUERAIN": [
       "MOVE_MUD_SPORT"
@@ -513,11 +708,48 @@
       "MOVE_MORNING_SUN"
     ],
     "SPECIES_MR_MIME": [
-      "MOVE_FOLLOW_ME"
+      "MOVE_FOLLOW_ME",
+      "MOVE_MIND_READER"
     ],
     "SPECIES_MUNCHLAX": [
       "MOVE_HAPPY_HOUR",
       "MOVE_HOLD_BACK"
+    ],
+    "SPECIES_MURKROW": [
+      "MOVE_BEAT_UP"
+    ],
+    "SPECIES_NATU": [
+      "MOVE_SAFEGUARD"
+    ],
+    "SPECIES_NIDOKING": [
+      "MOVE_LOVELY_KISS",
+      "MOVE_MORNING_SUN",
+      "MOVE_SWEET_KISS"
+    ],
+    "SPECIES_NIDOQUEEN": [
+      "MOVE_LOVELY_KISS",
+      "MOVE_MOONLIGHT",
+      "MOVE_SWEET_KISS"
+    ],
+    "SPECIES_NIDORAN_F": [
+      "MOVE_LOVELY_KISS",
+      "MOVE_MOONLIGHT",
+      "MOVE_SWEET_KISS"
+    ],
+    "SPECIES_NIDORAN_M": [
+      "MOVE_LOVELY_KISS",
+      "MOVE_MORNING_SUN",
+      "MOVE_SWEET_KISS"
+    ],
+    "SPECIES_NIDORINA": [
+      "MOVE_LOVELY_KISS",
+      "MOVE_MOONLIGHT",
+      "MOVE_SWEET_KISS"
+    ],
+    "SPECIES_NIDORINO": [
+      "MOVE_LOVELY_KISS",
+      "MOVE_MORNING_SUN",
+      "MOVE_SWEET_KISS"
     ],
     "SPECIES_NINETALES_ALOLA": [
       "MOVE_CELEBRATE"
@@ -525,6 +757,13 @@
     "SPECIES_NUZLEAF": [
       "MOVE_BIDE",
       "MOVE_REFRESH"
+    ],
+    "SPECIES_OCTILLERY": [
+      "MOVE_AMNESIA",
+      "MOVE_MIST"
+    ],
+    "SPECIES_ONIX": [
+      "MOVE_SHARPEN"
     ],
     "SPECIES_ORTHWORM": [
       "MOVE_HEADBUTT"
@@ -549,13 +788,20 @@
       "MOVE_PETAL_DANCE",
       "MOVE_SING"
     ],
+    "SPECIES_PHANPY": [
+      "MOVE_ABSORB"
+    ],
     "SPECIES_PHEROMOSA": [
       "MOVE_HIGH_JUMP_KICK"
     ],
     "SPECIES_PICHU": [
+      "MOVE_DIZZY_PUNCH",
       "MOVE_ENDEAVOR",
       "MOVE_FOLLOW_ME",
       "MOVE_PAIN_SPLIT",
+      "MOVE_PETAL_DANCE",
+      "MOVE_SCARY_FACE",
+      "MOVE_SING",
       "MOVE_TEETER_DANCE"
     ],
     "SPECIES_PIDGEOT": [
@@ -566,6 +812,7 @@
     ],
     "SPECIES_PIKACHU": [
       "MOVE_CELEBRATE",
+      "MOVE_DIZZY_PUNCH",
       "MOVE_EXTREME_SPEED",
       "MOVE_FLY",
       "MOVE_FOLLOW_ME",
@@ -573,14 +820,22 @@
       "MOVE_HEART_STAMP",
       "MOVE_HOLD_HANDS",
       "MOVE_LAST_RESORT",
+      "MOVE_PETAL_DANCE",
       "MOVE_REFRESH",
+      "MOVE_SCARY_FACE",
       "MOVE_SING",
       "MOVE_SWEET_SCENT",
       "MOVE_TEETER_DANCE",
       "MOVE_YAWN"
     ],
+    "SPECIES_PILOSWINE": [
+      "MOVE_WHIRLWIND"
+    ],
     "SPECIES_PINECO": [
       "MOVE_REFRESH"
+    ],
+    "SPECIES_PINSIR": [
+      "MOVE_ROCK_THROW"
     ],
     "SPECIES_PIPLUP": [
       "MOVE_SING"
@@ -590,15 +845,23 @@
     ],
     "SPECIES_POLITOED": [
       "MOVE_BUBBLE",
+      "MOVE_GROWTH",
+      "MOVE_LOVELY_KISS",
       "MOVE_SWEET_KISS"
     ],
     "SPECIES_POLIWAG": [
+      "MOVE_GROWTH",
+      "MOVE_LOVELY_KISS",
       "MOVE_SWEET_KISS"
     ],
     "SPECIES_POLIWHIRL": [
+      "MOVE_GROWTH",
+      "MOVE_LOVELY_KISS",
       "MOVE_SWEET_KISS"
     ],
     "SPECIES_POLIWRATH": [
+      "MOVE_GROWTH",
+      "MOVE_LOVELY_KISS",
       "MOVE_SWEET_KISS"
     ],
     "SPECIES_POLTEAGEIST": [
@@ -608,22 +871,33 @@
       "MOVE_HEAL_BELL"
     ],
     "SPECIES_PORYGON2": [
+      "MOVE_BARRIER",
       "MOVE_SHARPEN"
     ],
     "SPECIES_PORYGON_Z": [
+      "MOVE_BARRIER",
       "MOVE_SHARPEN"
     ],
     "SPECIES_PRINPLUP": [
       "MOVE_SING"
     ],
     "SPECIES_PSYDUCK": [
-      "MOVE_MUD_SPORT"
+      "MOVE_MUD_SPORT",
+      "MOVE_PETAL_DANCE"
+    ],
+    "SPECIES_PUPITAR": [
+      "MOVE_RAGE"
+    ],
+    "SPECIES_QUAGSIRE": [
+      "MOVE_BELLY_DRUM",
+      "MOVE_SCARY_FACE"
     ],
     "SPECIES_QUILAVA": [
       "MOVE_BLAST_BURN"
     ],
     "SPECIES_RAICHU": [
       "MOVE_CELEBRATE",
+      "MOVE_DIZZY_PUNCH",
       "MOVE_EXTREME_SPEED",
       "MOVE_FLY",
       "MOVE_FOLLOW_ME",
@@ -631,7 +905,9 @@
       "MOVE_HEART_STAMP",
       "MOVE_HOLD_HANDS",
       "MOVE_LAST_RESORT",
+      "MOVE_PETAL_DANCE",
       "MOVE_REFRESH",
+      "MOVE_SCARY_FACE",
       "MOVE_SING",
       "MOVE_SWEET_SCENT",
       "MOVE_TEETER_DANCE",
@@ -640,6 +916,7 @@
     "SPECIES_RAICHU_ALOLA": [
       "MOVE_CELEBRATE",
       "MOVE_COUNTER",
+      "MOVE_DIZZY_PUNCH",
       "MOVE_EXTREME_SPEED",
       "MOVE_FLASH",
       "MOVE_FLY",
@@ -648,7 +925,9 @@
       "MOVE_HEART_STAMP",
       "MOVE_HOLD_HANDS",
       "MOVE_LAST_RESORT",
+      "MOVE_PETAL_DANCE",
       "MOVE_REFRESH",
+      "MOVE_SCARY_FACE",
       "MOVE_SING",
       "MOVE_SWEET_SCENT",
       "MOVE_TEETER_DANCE",
@@ -664,6 +943,10 @@
     "SPECIES_RAYQUAZA": [
       "MOVE_CELEBRATE",
       "MOVE_V_CREATE"
+    ],
+    "SPECIES_REMORAID": [
+      "MOVE_AMNESIA",
+      "MOVE_MIST"
     ],
     "SPECIES_RESHIRAM": [
       "MOVE_MIST"
@@ -696,16 +979,27 @@
       "MOVE_FEINT_ATTACK"
     ],
     "SPECIES_SCIZOR": [
-      "MOVE_MORNING_SUN"
+      "MOVE_MORNING_SUN",
+      "MOVE_SONIC_BOOM"
     ],
     "SPECIES_SCYTHER": [
-      "MOVE_MORNING_SUN"
+      "MOVE_MORNING_SUN",
+      "MOVE_SONIC_BOOM"
+    ],
+    "SPECIES_SEADRA": [
+      "MOVE_HAZE"
     ],
     "SPECIES_SEALEO": [
       "MOVE_CHARM"
     ],
     "SPECIES_SEEDOT": [
       "MOVE_REFRESH"
+    ],
+    "SPECIES_SEEL": [
+      "MOVE_FLAIL"
+    ],
+    "SPECIES_SENTRET": [
+      "MOVE_DIZZY_PUNCH"
     ],
     "SPECIES_SERPERIOR": [
       "MOVE_AROMATHERAPY",
@@ -739,6 +1033,9 @@
     "SPECIES_SINISTEA": [
       "MOVE_CELEBRATE"
     ],
+    "SPECIES_SKIPLOOM": [
+      "MOVE_AGILITY"
+    ],
     "SPECIES_SKITTY": [
       "MOVE_PAY_DAY"
     ],
@@ -754,6 +1051,13 @@
       "MOVE_SPORE",
       "MOVE_TAIL_WHIP"
     ],
+    "SPECIES_SMOOCHUM": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PETAL_DANCE"
+    ],
+    "SPECIES_SNEASEL": [
+      "MOVE_MOONLIGHT"
+    ],
     "SPECIES_SNIVY": [
       "MOVE_AROMATHERAPY"
     ],
@@ -761,17 +1065,24 @@
       "MOVE_CELEBRATE",
       "MOVE_HAPPY_HOUR",
       "MOVE_HOLD_BACK",
+      "MOVE_LOVELY_KISS",
       "MOVE_ODOR_SLEUTH",
-      "MOVE_REFRESH"
+      "MOVE_REFRESH",
+      "MOVE_SPLASH",
+      "MOVE_SWEET_KISS"
     ],
     "SPECIES_SNORUNT": [
       "MOVE_SING"
+    ],
+    "SPECIES_SNUBBULL": [
+      "MOVE_LOVELY_KISS"
     ],
     "SPECIES_SOLGALEO": [
       "MOVE_SPLASH"
     ],
     "SPECIES_SPEAROW": [
-      "MOVE_BATON_PASS"
+      "MOVE_BATON_PASS",
+      "MOVE_SONIC_BOOM"
     ],
     "SPECIES_SPHEAL": [
       "MOVE_CHARM"
@@ -787,16 +1098,29 @@
       "MOVE_BLOCK",
       "MOVE_CELEBRATE",
       "MOVE_FOLLOW_ME",
-      "MOVE_HYDRO_CANNON"
+      "MOVE_HYDRO_CANNON",
+      "MOVE_ZAP_CANNON"
+    ],
+    "SPECIES_STANTLER": [
+      "MOVE_SAFEGUARD"
     ],
     "SPECIES_STARMIE": [
       "MOVE_REFRESH"
+    ],
+    "SPECIES_STEELIX": [
+      "MOVE_SHARPEN"
     ],
     "SPECIES_STEENEE": [
       "MOVE_CELEBRATE"
     ],
     "SPECIES_SUICUNE": [
       "MOVE_AQUA_RING"
+    ],
+    "SPECIES_SUNFLORA": [
+      "MOVE_SPLASH"
+    ],
+    "SPECIES_SUNKERN": [
+      "MOVE_SPLASH"
     ],
     "SPECIES_SURSKIT": [
       "MOVE_MUD_SPORT"
@@ -808,8 +1132,12 @@
       "MOVE_BATON_PASS",
       "MOVE_FEATHER_DANCE"
     ],
+    "SPECIES_SWINUB": [
+      "MOVE_WHIRLWIND"
+    ],
     "SPECIES_SYLVEON": [
       "MOVE_CELEBRATE",
+      "MOVE_GROWTH",
       "MOVE_SING",
       "MOVE_TRUMP_CARD"
     ],
@@ -829,6 +1157,7 @@
       "MOVE_CELEBRATE"
     ],
     "SPECIES_TAUROS": [
+      "MOVE_QUICK_ATTACK",
       "MOVE_REFRESH"
     ],
     "SPECIES_TEDDIURSA": [
@@ -841,14 +1170,23 @@
       "MOVE_CELEBRATE"
     ],
     "SPECIES_TOTODILE": [
-      "MOVE_HYDRO_CANNON"
+      "MOVE_HYDRO_CANNON",
+      "MOVE_SUBMISSION"
     ],
     "SPECIES_TSAREENA": [
       "MOVE_CELEBRATE"
     ],
+    "SPECIES_TYRANITAR": [
+      "MOVE_RAGE"
+    ],
+    "SPECIES_TYROGUE": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_RAGE"
+    ],
     "SPECIES_UMBREON": [
       "MOVE_CELEBRATE",
       "MOVE_FEINT_ATTACK",
+      "MOVE_GROWTH",
       "MOVE_SING",
       "MOVE_TRUMP_CARD"
     ],
@@ -861,6 +1199,7 @@
     ],
     "SPECIES_VAPOREON": [
       "MOVE_CELEBRATE",
+      "MOVE_GROWTH",
       "MOVE_SING",
       "MOVE_TRUMP_CARD"
     ],
@@ -868,6 +1207,7 @@
       "MOVE_REFRESH"
     ],
     "SPECIES_VENUSAUR": [
+      "MOVE_ANCIENT_POWER",
       "MOVE_CELEBRATE"
     ],
     "SPECIES_VICTINI": [
@@ -879,7 +1219,9 @@
       "MOVE_GLACIATE"
     ],
     "SPECIES_VICTREEBEL": [
+      "MOVE_LOVELY_KISS",
       "MOVE_MORNING_SUN",
+      "MOVE_SWEET_KISS",
       "MOVE_TEETER_DANCE"
     ],
     "SPECIES_VIVILLON": [
@@ -898,23 +1240,49 @@
       "MOVE_BLOCK",
       "MOVE_CELEBRATE",
       "MOVE_FOLLOW_ME",
-      "MOVE_HYDRO_CANNON"
+      "MOVE_HYDRO_CANNON",
+      "MOVE_ZAP_CANNON"
+    ],
+    "SPECIES_WEAVILE": [
+      "MOVE_MOONLIGHT"
     ],
     "SPECIES_WEEPINBELL": [
+      "MOVE_LOVELY_KISS",
       "MOVE_MORNING_SUN",
+      "MOVE_SWEET_KISS",
       "MOVE_TEETER_DANCE"
     ],
     "SPECIES_WHISMUR": [
       "MOVE_TEETER_DANCE"
     ],
     "SPECIES_WIGGLYTUFF": [
+      "MOVE_DIZZY_PUNCH",
+      "MOVE_PETAL_DANCE",
+      "MOVE_SCARY_FACE",
       "MOVE_TICKLE"
     ],
     "SPECIES_WOBBUFFET": [
+      "MOVE_MIMIC",
       "MOVE_TICKLE"
+    ],
+    "SPECIES_WOOPER": [
+      "MOVE_BELLY_DRUM",
+      "MOVE_SCARY_FACE"
     ],
     "SPECIES_WYNAUT": [
       "MOVE_TICKLE"
+    ],
+    "SPECIES_WYRDEER": [
+      "MOVE_SAFEGUARD"
+    ],
+    "SPECIES_XATU": [
+      "MOVE_SAFEGUARD"
+    ],
+    "SPECIES_YANMA": [
+      "MOVE_SWEET_KISS"
+    ],
+    "SPECIES_YANMEGA": [
+      "MOVE_SWEET_KISS"
     ],
     "SPECIES_ZANGOOSE": [
       "MOVE_REFRESH"
@@ -924,6 +1292,9 @@
     ],
     "SPECIES_ZOROARK_HISUI": [
       "MOVE_HAPPY_HOUR"
+    ],
+    "SPECIES_ZUBAT": [
+      "MOVE_FLAIL"
     ]
   }
 }
