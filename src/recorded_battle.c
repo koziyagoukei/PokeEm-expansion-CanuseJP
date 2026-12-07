@@ -2,7 +2,7 @@
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_controllers.h"
-#include "battle_gimmick_extra.h"
+#include "battle_gimmick.h"
 #include "recorded_battle.h"
 #include "main.h"
 #include "pokemon.h"
@@ -91,11 +91,7 @@ void RecordedBattle_Init(u8 mode)
         }
     }
     if (mode == B_RECORD_MODE_RECORDING)
-    {
-        sBattleFlags = gBattleTypeFlags;
-        if (IsFrontierZFollowUpBattle())
-            sBattleFlags |= RECORDED_BATTLE_Z_FOLLOW_UP;
-    }
+        sBattleFlags = gBattleTypeFlags | RECORDED_BATTLE_Z_FOLLOW_UP;
 }
 
 void RecordedBattle_SetTrainerInfo(void)
@@ -203,7 +199,7 @@ u32 RecordedBattle_GetMoveSelection(enum BattlerId battler)
     enum MoveSlot slot = (enum MoveSlot)(recordedMove & RET_MOVE_POSITION_MASK);
     u32 response = recordedMove;
 
-    if ((recordedMove & RET_GIMMICK) && IsFrontierZFollowUpBattle())
+    if ((recordedMove & RET_GIMMICK) && (gBattleTypeFlags & RECORDED_BATTLE_Z_FOLLOW_UP))
     {
         u32 gimmick = (recordedMove & ~(RET_GIMMICK | RET_MOVE_POSITION_MASK)) >> RECORDED_MOVE_GIMMICK_SHIFT;
         response = slot | RET_GIMMICK | (gimmick << RET_GIMMICK_ID_SHIFT);

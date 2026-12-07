@@ -236,34 +236,99 @@ AI_SINGLE_BATTLE_TEST("Tower Z follow-up: a spent Z-Move stays spent after Dynam
     }
 }
 
-AI_SINGLE_BATTLE_TEST("Tower Z follow-up: live rules exclude Pike, link, doubles and other battle types")
+TEST("Z follow-up: live battles use new rules and unmarked recordings retain old rules")
+{
+    u32 savedFlags = gBattleTypeFlags;
+    static const u32 liveFlags[] = {
+        0,
+        BATTLE_TYPE_TRAINER,
+        BATTLE_TYPE_TRAINER | BATTLE_TYPE_FACTORY,
+        BATTLE_TYPE_TRAINER | BATTLE_TYPE_PALACE,
+        BATTLE_TYPE_LINK | BATTLE_TYPE_TRAINER,
+        BATTLE_TYPE_DOUBLE | BATTLE_TYPE_TRAINER,
+        BATTLE_TYPE_LINK | BATTLE_TYPE_DOUBLE | BATTLE_TYPE_MULTI | BATTLE_TYPE_TRAINER,
+    };
+    for (u32 i = 0; i < ARRAY_COUNT(liveFlags); i++)
+    {
+        gBattleTypeFlags = liveFlags[i];
+        EXPECT(UseZMoveFollowUpRules());
+        gBattleTypeFlags |= BATTLE_TYPE_RECORDED;
+        EXPECT(!UseZMoveFollowUpRules());
+        gBattleTypeFlags |= RECORDED_BATTLE_Z_FOLLOW_UP;
+        EXPECT(UseZMoveFollowUpRules());
+    }
+    gBattleTypeFlags = savedFlags;
+}
+
+MULTI_BATTLE_TEST("Z follow-up: linked partners can spend a separate trainer's remaining side allowance")
 {
     GIVEN {
-        PLAYER(SPECIES_WOBBUFFET);
-        OPPONENT(SPECIES_WOBBUFFET) { Moves(MOVE_SPLASH); }
+        gBattleTestRunnerState->data.recordedBattle.battleFlags |= RECORDED_BATTLE_Z_FOLLOW_UP;
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(4); Item(ITEM_NORMALIUM_Z); }
+        PARTNER(SPECIES_WOBBUFFET) { Speed(2); TeraType(TYPE_NORMAL); }
+        OPPONENT_A(SPECIES_WOBBUFFET) { Speed(3); Item(ITEM_NORMALIUM_Z); }
+        OPPONENT_B(SPECIES_WOBBUFFET) { Speed(1); DynamaxLevel(10); }
     } WHEN {
-        TURN { MOVE(player, MOVE_SPLASH); }
-    } THEN {
-        const u32 savedFlags = gBattleTypeFlags;
-        const u8 savedFacility = gBattleScripting.specialTrainerBattleType;
-        static const u32 excluded[] = {
-            BATTLE_TYPE_TRAINER, 0, BATTLE_TYPE_DOME, BATTLE_TYPE_FACTORY,
-            BATTLE_TYPE_PALACE, BATTLE_TYPE_ARENA, BATTLE_TYPE_PYRAMID, BATTLE_TYPE_PIKE,
-            BATTLE_TYPE_TRAINER | BATTLE_TYPE_BATTLE_TOWER | BATTLE_TYPE_LINK,
-            BATTLE_TYPE_TRAINER | BATTLE_TYPE_BATTLE_TOWER | BATTLE_TYPE_RECORDED_LINK,
-            BATTLE_TYPE_TRAINER | BATTLE_TYPE_BATTLE_TOWER | BATTLE_TYPE_DOUBLE,
-        };
-        gBattleScripting.specialTrainerBattleType = FACILITY_BATTLE_TOWER;
-        for (u32 i = 0; i < ARRAY_COUNT(excluded); i++)
-        {
-            gBattleTypeFlags = excluded[i];
-            EXPECT(!IsFrontierZFollowUpBattle());
+        TURN {
+            MOVE(playerLeft, MOVE_CELEBRATE, gimmick: GIMMICK_Z_MOVE);
+            MOVE(opponentLeft, MOVE_CELEBRATE, gimmick: GIMMICK_Z_MOVE);
         }
-        gBattleTypeFlags = BATTLE_TYPE_TRAINER | BATTLE_TYPE_BATTLE_TOWER;
-        EXPECT(IsFrontierZFollowUpBattle());
-        gBattleScripting.specialTrainerBattleType = FACILITY_BATTLE_PIKE_SINGLE;
-        EXPECT(!IsFrontierZFollowUpBattle());
-        gBattleTypeFlags = savedFlags;
-        gBattleScripting.specialTrainerBattleType = savedFacility;
+        TURN {
+            MOVE(playerRight, MOVE_CELEBRATE, gimmick: GIMMICK_TERA);
+            MOVE(opponentRight, MOVE_CELEBRATE, gimmick: GIMMICK_DYNAMAX);
+        }
+    } SCENE {
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, playerLeft);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_ZMOVE_ACTIVATE, opponentLeft);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_TERA_ACTIVATE, playerRight);
+        ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_DYNAMAX_GROWTH, opponentRight);
+    } THEN {
+        EXPECT(HasTrainerUsedGimmick(B_BATTLER_2, GIMMICK_Z_MOVE));
+        EXPECT(HasTrainerUsedGimmick(B_BATTLER_3, GIMMICK_Z_MOVE));
+        EXPECT(HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_TERA));
+        EXPECT(HasTrainerUsedGimmick(B_BATTLER_1, GIMMICK_DYNAMAX));
+        EXPECT(IsGimmickLimitReached(B_BATTLER_0, GIMMICK_DYNAMAX));
+        EXPECT(IsGimmickLimitReached(B_BATTLER_1, GIMMICK_TERA));
+    }
+}
+
+DOUBLE_BATTLE_TEST("Z follow-up: a same-turn Z request cannot unlock a partner follow-up")
+{
+    GIVEN {
+        gBattleTestRunnerState->data.recordedBattle.battleFlags |= RECORDED_BATTLE_Z_FOLLOW_UP;
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
+        PLAYER(SPECIES_WOBBUFFET) { Item(ITEM_NORMALIUM_Z); }
+        PLAYER(SPECIES_WOBBUFFET) { TeraType(TYPE_NORMAL); }
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN {
+            MOVE(playerLeft, MOVE_CELEBRATE, gimmick: GIMMICK_Z_MOVE);
+            MOVE(playerRight, MOVE_CELEBRATE, gimmick: GIMMICK_TERA);
+        }
+    } THEN {
+        EXPECT_NE(HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_Z_MOVE), HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_TERA));
+    }
+}
+
+DOUBLE_BATTLE_TEST("Z follow-up: simultaneous Tera and Dynamax requests can spend only one allowance")
+{
+    GIVEN {
+        gBattleTestRunnerState->data.recordedBattle.battleFlags |= RECORDED_BATTLE_Z_FOLLOW_UP;
+        PLAYER(SPECIES_WOBBUFFET) { TeraType(TYPE_NORMAL); }
+        PLAYER(SPECIES_WOBBUFFET) { DynamaxLevel(10); }
+        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN {
+            MOVE(playerLeft, MOVE_CELEBRATE, gimmick: GIMMICK_TERA);
+            MOVE(playerRight, MOVE_CELEBRATE, gimmick: GIMMICK_DYNAMAX);
+        }
+    } THEN {
+        EXPECT_NE(HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_TERA), HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_DYNAMAX));
+        EXPECT(IsGimmickLimitReached(B_BATTLER_0, GIMMICK_Z_MOVE));
+        EXPECT(IsGimmickLimitReached(B_BATTLER_2, GIMMICK_TERA));
+        EXPECT(IsGimmickLimitReached(B_BATTLER_2, GIMMICK_DYNAMAX));
     }
 }

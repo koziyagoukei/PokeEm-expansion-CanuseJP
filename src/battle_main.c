@@ -3955,7 +3955,7 @@ static void ApplyChosenGimmickFromController(enum BattlerId battler)
         return;
 
     // Legacy offline controllers and recordings may only return the selected bit.
-    if (!(gBattleTypeFlags & BATTLE_TYPE_LINK) && (!IsFrontierZFollowUpBattle() || gimmick == GIMMICK_NONE))
+    if (!(gBattleTypeFlags & BATTLE_TYPE_LINK) && (!UseZMoveFollowUpRules() || gimmick == GIMMICK_NONE))
     {
         gimmick = gBattleStruct->gimmick.usableGimmick[battler];
         if (gimmick > GIMMICK_NONE && gimmick < GIMMICKS_COUNT)
@@ -4355,7 +4355,7 @@ static void HandleTurnActionSelectionState(void)
                             if (!HasAnyBattleFlags(BATTLE_TYPE_PALACE))
                             {
                                 u8 recordedMove = gBattleResources->bufferB[battler][2];
-                                if ((recordedMove & RET_GIMMICK) && IsFrontierZFollowUpBattle())
+                                if ((recordedMove & RET_GIMMICK) && UseZMoveFollowUpRules())
                                     recordedMove |= gBattleStruct->gimmick.usableGimmick[battler] << RECORDED_MOVE_GIMMICK_SHIFT;
                                 RecordedBattle_SetBattlerAction(battler, recordedMove);
                                 RecordedBattle_SetBattlerAction(battler, gBattleResources->bufferB[battler][3]);

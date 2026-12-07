@@ -53,7 +53,7 @@ enum
 
 #define RECORDED_TARGET_DEFAULT 0xF
 #define RECORDED_MOVE_GIMMICK_SHIFT 2
-// Reserved battle flag used only in offline Tower recordings.
+// Reserved battle flag for recordings made with the Z-Move follow-up rules.
 #define RECORDED_BATTLE_Z_FOLLOW_UP BATTLE_TYPE_30
 
 extern rng_value_t gRecordedBattleRngSeed;
