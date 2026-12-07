@@ -14,6 +14,9 @@
 #define BATTLE_MSG_MAX_WIDTH    208
 #define BATTLE_MSG_MAX_LINES    2
 
+// text is scratch space of at least TEXT_BUFF_ARRAY_COUNT bytes.
+const u8 *GetBattleTrainerDisplayName(u8 *text, enum BattlerId battler);
+
 // for 0xFD
 #define B_TXT_BUFF1 0x0
 #define B_TXT_BUFF2 0x1

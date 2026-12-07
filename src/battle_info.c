@@ -4,7 +4,7 @@
 #include "battle_controllers.h"
 #include "battle_interface.h"
 #include "battle_gimmick.h"
-#include "battle_partner.h"
+#include "battle_message.h"
 #include "battle_setup.h"
 #include "battle_util.h"
 #include "event_data.h"
@@ -21,7 +21,6 @@
 #include "party_menu.h"
 #include "item.h"
 #include "frontier_util.h"
-#include "link.h"
 #include "pokemon.h"
 #include "pokemon_icon.h"
 #include "pokemon_summary_screen.h"
@@ -125,7 +124,7 @@ static void Overview_ComputeRowLayout(u8 *outXs);
 static void Overview_InitCardValues(void);
 static void Overview_DrawCards(void);
 static void Overview_DrawCard(struct BattleInfoCard *card);
-static void Overview_PrintMonAndGender(struct BattleInfoCard *card, struct Pokemon *mon, enum Species species, u32 contentYOffset);
+static void Overview_PrintMonAndGender(struct BattleInfoCard *card, struct Pokemon *mon, u32 contentYOffset);
 static void CreateGimmickIndicator(struct BattleInfoCard *card, u32 iconCenterY);
 static void CreateMonAndStatusIcon(struct BattleInfoCard *card, enum Species species, u32 personality, u32 contentYOffset);
 static void CreateHpBar(struct BattleInfoCard *card, u32 contentYOffset);
@@ -153,7 +152,6 @@ static void Overview_DrawMultiTrainerNameBoxes(enum BattleSide side);
 static void Overview_ComputeHeaderBoxAtCard(const struct BattleInfoCard *card, const u8 *label, u32 *outHeaderX, u32 *outWidth);
 static void Overview_DrawHeaderBoxAtCard(const struct BattleInfoCard *card, u32 top, const u8 *label);
 static void Overview_DrawHeaderBoxWidth(s32 x, u32 y, u32 width, enum BattleSide side);
-static const u8 *GetTrainerNameForBattler(enum BattlerId battler);
 static void Overview_CreateWindows(void);
 static void Overview_ClearWindows(void);
 static void Overview_InitCursor(void);
@@ -188,7 +186,7 @@ static void PrintAbilityText(struct PrintText text, enum BattlerId battler);
 static void Detail_RefreshHeader(void);
 static void Detail_PrintMonName(struct PrintText text, struct Pokemon *mon, s32 levelX);
 static void Detail_DisplayMonGender(struct PrintText text, struct Pokemon *mon, s32 genderX);
-static void Detail_DisplayMonLevel(struct PrintText text, struct Pokemon *mon, s32 levelX);
+static void Detail_DisplayMonLevel(struct PrintText text, u32 level, s32 levelX);
 static void Detail_DisplayGimmickIndicator(struct PrintText text);
 static void Detail_RefreshIcon(void);
 static void Detail_RefreshTypeIcons(void);
@@ -244,7 +242,7 @@ static void Detail_DestroyIconSprite(void);
 static void Detail_UpdateScrollbarLane(bool32 hasScrollbar);
 static void Detail_ClampTextLines(u8 *text, u32 maxLines);
 static void Detail_ResetWithTransparentTextColor(u32 windowId);
-static const u8 *GetSideTrainerName(enum BattleSide side);
+static const u8 *GetSideTrainerName(u8 *buffer, enum BattleSide side);
 static u32 GetOpponentTrainerCount(void);
 static void BattleInfoDestroy(void);
 static void DestroyOverviewCardSprites(struct BattleInfoCard *card);
@@ -1429,7 +1427,7 @@ static void Overview_CreateWindows(void)
 
 static void Overview_ClearWindows(void)
 {
-    for (u32 i = 0; i < GetCardCount(); i++)
+    for (u32 i = 0; i < ARRAY_COUNT(sBattleInfoMenuWindowTemplates) - 1; i++)
     {
         FillWindowPixelBuffer(i, PIXEL_FILL(B_INFO_TEXT_COLOR_TRANSPARENT));
         ClearWindowTilemap(i);
@@ -1837,10 +1835,18 @@ static void PrintAbilityText(struct PrintText text, enum BattlerId battler)
 }
 #undef MAX_VALUE_WIDTH
 
+static struct Pokemon *GetDisplayedIllusion(enum BattlerId battler)
+{
+    return IsOnPlayerSide(battler) ? NULL : GetIllusionMonPtr(battler);
+}
+
 static void Detail_RefreshHeader(void)
 {
     u32 windowId = sData->windowIds[WIN_DETAIL_HEADER];
-    struct Pokemon *mon = GetBattlerMon(GetSelectedBattler());
+    enum BattlerId battler = GetSelectedBattler();
+    struct Pokemon *mon = GetDisplayedIllusion(battler);
+    if (mon == NULL)
+        mon = GetBattlerMon(battler);
 
     Detail_ResetWithTransparentTextColor(windowId);
     s32 genderX = WindowWidthPx(windowId) - 2 - B_INFO_GENDER_W;
@@ -1860,7 +1866,7 @@ static void Detail_RefreshHeader(void)
 
     Detail_PrintMonName(text, mon, levelX);
     Detail_DisplayMonGender(text, mon, genderX);
-    Detail_DisplayMonLevel(text, mon, levelX);
+    Detail_DisplayMonLevel(text, gBattleMons[battler].level, levelX);
     Detail_DisplayGimmickIndicator(text);
 
     PutWindowTilemap(windowId);
@@ -1898,9 +1904,8 @@ static void Detail_DisplayMonGender(struct PrintText text, struct Pokemon *mon, 
     }
 }
 
-static void Detail_DisplayMonLevel(struct PrintText text, struct Pokemon *mon, s32 levelX)
+static void Detail_DisplayMonLevel(struct PrintText text, u32 level, s32 levelX)
 {
-    u32 level = GetMonData(mon, MON_DATA_LEVEL);
     u8 levelText[2 + 3 + 1] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 };
     ConvertIntToDecimalStringN(levelText + 2, level, STR_CONV_MODE_LEFT_ALIGN, 3);
 
@@ -1934,17 +1939,14 @@ static void Detail_DisplayGimmickIndicator(struct PrintText text)
 
 static void Detail_RefreshIcon(void)
 {
-    struct Pokemon *mon;
-    enum Species species;
-    u32 personality;
+    enum BattlerId battler = GetSelectedBattler();
+    struct Pokemon *illusion = GetDisplayedIllusion(battler);
+    struct Pokemon *mon = illusion == NULL ? GetBattlerMon(battler) : illusion;
+    enum Species species = illusion == NULL ? gBattleMons[battler].species : GetMonData(illusion, MON_DATA_SPECIES);
 
     Detail_DestroyIconSprite();
 
-    mon = GetBattlerMon(GetSelectedBattler());
-    species = GetMonData(mon, MON_DATA_SPECIES_OR_EGG);
-    personality = GetMonData(mon, MON_DATA_PERSONALITY);
-
-    sData->iconSpriteId = CreateMonIcon(species, SpriteCB_MonIcon, 33, 52, 0, personality);
+    sData->iconSpriteId = CreateMonIcon(species, SpriteCB_MonIcon, 33, 52, 0, GetMonData(mon, MON_DATA_PERSONALITY));
     if (sData->iconSpriteId != SPRITE_NONE)
         gSprites[sData->iconSpriteId].oam.priority = 0;
 }
@@ -1958,41 +1960,41 @@ static void Detail_DestroyTypeIcons(void)
 static void Detail_RefreshTypeIcons(void)
 {
     enum BattlerId battler = GetSelectedBattler();
-    enum Type type1 = gBattleMons[battler].types[0];
-    enum Type type2 = gBattleMons[battler].types[1];
     u32 windowId = sData->windowIds[WIN_DETAIL_HEADER];
-
-    Detail_DestroyTypeIcons();
-
-    if (GetActiveGimmick(battler) == GIMMICK_TERA)
+    enum Type types[3];
+    struct Pokemon *illusion = GetDisplayedIllusion(battler);
+    if (illusion != NULL && (GetActiveGimmick(battler) != GIMMICK_TERA || GetBattlerTeraType(battler) == TYPE_STELLAR))
     {
-        type1 = GetBattlerTeraType(battler);
-        type2 = type1;
+        enum Species species = GetMonData(illusion, MON_DATA_SPECIES);
+        types[0] = GetSpeciesType(species, 0);
+        types[1] = GetSpeciesType(species, 1);
+        types[2] = TYPE_NONE;
+    }
+    else
+    {
+        GetBattlerTypes(battler, FALSE, types);
     }
 
+    Detail_DestroyTypeIcons();
     s32 windowLeftPx = GetWindowAttribute(windowId, WINDOW_TILEMAP_LEFT) * 8;
     s32 windowTopPx = GetWindowAttribute(windowId, WINDOW_TILEMAP_TOP) * 8;
-
-    s32 rightAlignedTypeRightPx = windowLeftPx + WindowWidthPx(windowId) - 2;
-    s32 type2LeftPx = rightAlignedTypeRightPx - 32;
-    s32 type1LeftPx = type2LeftPx - 33;
-
-    u32 spriteId = CreateSprite(&gSpriteTemplate_MoveTypes, type1LeftPx + 16, windowTopPx + 25, 0);
-
-    StartSpriteAnim(&gSprites[spriteId], type1);
-    gSprites[spriteId].oam.paletteNum = gTypesInfo[type1].palette;
-    gSprites[spriteId].oam.priority = 0;
-    sData->typeIconSpriteIds[0] = spriteId;
-
-    if (type2 == type1)
-        return;
-
-    spriteId = CreateSprite(&gSpriteTemplate_MoveTypes, type2LeftPx + 16, windowTopPx + 25, 0);
-
-    StartSpriteAnim(&gSprites[spriteId], type2);
-    gSprites[spriteId].oam.paletteNum = gTypesInfo[type2].palette;
-    gSprites[spriteId].oam.priority = 0;
-    sData->typeIconSpriteIds[1] = spriteId;
+    s32 typeX = windowLeftPx + WindowWidthPx(windowId) - 51;
+    enum Type firstType = TYPE_NONE;
+    u32 count = 0;
+    for (u32 i = 0; i < ARRAY_COUNT(types) && count < ARRAY_COUNT(sData->typeIconSpriteIds); i++)
+    {
+        enum Type type = types[i];
+        if (type == TYPE_NONE || type == TYPE_MYSTERY || type == firstType)
+            continue;
+        u32 spriteId = CreateSprite(&gSpriteTemplate_MoveTypes, typeX + count * 33, windowTopPx + 25, 0);
+        if (spriteId == SPRITE_NONE)
+            break;
+        StartSpriteAnim(&gSprites[spriteId], type);
+        gSprites[spriteId].oam.paletteNum = gTypesInfo[type].palette;
+        gSprites[spriteId].oam.priority = 0;
+        sData->typeIconSpriteIds[count++] = spriteId;
+        firstType = type;
+    }
 }
 
 static void Detail_DrawBoxRow(void)
@@ -2981,17 +2983,18 @@ static void Overview_DrawCards(void)
 
 static void Overview_DrawCard(struct BattleInfoCard *card)
 {
-    s32 contentYOffset = (card->y == B_INFO_ROW_Y_ENEMY) ? -2 : -2;
-    struct Pokemon *mon = GetBattlerMon(card->battler);
-    enum Species species = GetMonData(mon, MON_DATA_SPECIES);
+    s32 contentYOffset = -2;
+    struct Pokemon *illusion = GetDisplayedIllusion(card->battler);
+    struct Pokemon *mon = illusion == NULL ? GetBattlerMon(card->battler) : illusion;
+    enum Species species = illusion == NULL ? gBattleMons[card->battler].species : GetMonData(illusion, MON_DATA_SPECIES);
 
-    Overview_PrintMonAndGender(card, mon, species, contentYOffset);
+    Overview_PrintMonAndGender(card, mon, contentYOffset);
     CreateGimmickIndicator(card, card->y + 28 + contentYOffset);
     CreateMonAndStatusIcon(card, species, GetMonData(mon, MON_DATA_PERSONALITY), contentYOffset);
     CreateHpBar(card, contentYOffset);
 }
 
-static void Overview_PrintMonAndGender(struct BattleInfoCard *card, struct Pokemon *mon, enum Species species, u32 contentYOffset)
+static void Overview_PrintMonAndGender(struct BattleInfoCard *card, struct Pokemon *mon, u32 contentYOffset)
 {
     u32 windowId = (card->y == B_INFO_ROW_Y_ENEMY) ? WIN_ROW_ENEMY : WIN_ROW_PLAYER;
     u32 gender = GetMonGender(mon);
@@ -3293,35 +3296,10 @@ static void Overview_DrawBackground(void)
 
 static void Overview_DrawTrainerNameBox(enum BattleSide side)
 {
-    u32 labelWidth = GetStringWidth(FONT_SMALL, GetSideTrainerName(side), 0);
+    u8 buffer[TEXT_BUFF_ARRAY_COUNT];
+    u32 labelWidth = GetStringWidth(FONT_SMALL, GetSideTrainerName(buffer, side), 0);
     u32 top = (side == B_SIDE_PLAYER) ? B_INFO_LABEL_BOTTOM_TILE_TOP : 0;
     Overview_DrawTrainerNameBoxHelper(labelWidth, top, GetSideCenterRow(side), side);
-}
-
-static const u8 *GetTrainerNameForBattler(enum BattlerId battler)
-{
-    if (HasAnyBattleFlags(BATTLE_TYPE_LINK))
-    {
-        return gLinkPlayers[GetBattlerMultiplayerId(battler)].name;
-    }
-
-    if (IsOnPlayerSide(battler))
-    {
-        if (GetBattlerPosition(battler) == B_POSITION_PLAYER_RIGHT && (HasAnyBattleFlags(BATTLE_TYPE_INGAME_PARTNER)))
-        {
-            static u8 trainerName[TRAINER_NAME_LENGTH + 1];
-            GetInGamePartnerName(trainerName, gPartnerTrainerId);
-            return trainerName;
-        }
-
-        return gSaveBlock2Ptr->playerName;
-    }
-
-    u32 trainerId = (GetBattlerPosition(battler) == B_POSITION_OPPONENT_RIGHT && GetOpponentTrainerCount() >= 2)
-                   ? TRAINER_BATTLE_PARAM.opponentB
-                   : TRAINER_BATTLE_PARAM.opponentA;
-
-    return GetTrainerNameFromId(trainerId);
 }
 
 static void Overview_DrawMultiTrainerNameBoxes(enum BattleSide side)
@@ -3331,7 +3309,8 @@ static void Overview_DrawMultiTrainerNameBoxes(enum BattleSide side)
         struct BattleInfoCard *card = &sData->cards[i];
         if (GetBattlerSide(card->battler) != side)
             continue;
-        const u8 *label = GetTrainerNameForBattler(card->battler);
+        u8 buffer[TEXT_BUFF_ARRAY_COUNT];
+        const u8 *label = GetBattleTrainerDisplayName(buffer, card->battler);
         u32 top = (side == B_SIDE_PLAYER) ? B_INFO_LABEL_BOTTOM_TILE_TOP : 0;
         Overview_DrawHeaderBoxAtCard(card, top, label);
     }
@@ -3393,7 +3372,7 @@ static bool32 ShouldShowTrainerNames(void)
     switch (B_INFO_SHOW_TRAINER_NAMES)
     {
     case B_INFO_SHOW_TRAINER_NAMES_BLANK:  return FALSE;
-    case B_INFO_SHOW_TRAINER_NAMES_LINK:   return HasAnyBattleFlags(BATTLE_TYPE_LINK);
+    case B_INFO_SHOW_TRAINER_NAMES_LINK:   return HasAnyBattleFlags(BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK);
     case B_INFO_SHOW_TRAINER_NAMES_ALWAYS: return TRUE;
     }
 
@@ -3413,7 +3392,7 @@ static void Overview_DrawNameBoxes(void)
             Overview_DrawTrainerNameBox(B_SIDE_OPPONENT);
     }
 
-    if (HasPartnerTrainer(B_BATTLER_0))
+    if (IsMultiBattle())
         Overview_DrawMultiTrainerNameBoxes(B_SIDE_PLAYER);
     else
         Overview_DrawTrainerNameBox(B_SIDE_PLAYER);
@@ -3432,7 +3411,7 @@ static void Overview_DrawLabels(void)
             Overview_DrawTrainerLabels(B_SIDE_OPPONENT);
     }
 
-    if (HasPartnerTrainer(B_BATTLER_0))
+    if (IsMultiBattle())
         Overview_DrawMultiTrainerLabels(B_SIDE_PLAYER);
     else
         Overview_DrawTrainerLabels(B_SIDE_PLAYER);
@@ -3446,8 +3425,9 @@ static u32 GetWindowForNameFromSide(enum BattleSide side)
 static void Overview_DrawTrainerLabels(enum BattleSide side)
 {
     u32 windowId = GetWindowForNameFromSide(side);
-
-    u32 labelWidth = GetStringWidth(FONT_SMALL, GetSideTrainerName(side), 0);
+    u8 buffer[TEXT_BUFF_ARRAY_COUNT];
+    const u8 *label = GetSideTrainerName(buffer, side);
+    u32 labelWidth = GetStringWidth(FONT_SMALL, label, 0);
     u32 headerX = 0;
     u32 headerWidth = 0;
     Overview_ComputeTrainerNameBoxLayout(labelWidth, GetSideCenterRow(side), NULL, &headerX, &headerWidth);
@@ -3455,7 +3435,7 @@ static void Overview_DrawTrainerLabels(enum BattleSide side)
     s32 labelX = headerX * 8 + ((headerWidth * 8) - labelWidth) / 2;
 
     FillWindowPixelBuffer(windowId, PIXEL_FILL(B_INFO_TEXT_COLOR_TRANSPARENT));
-    Overview_DrawTrainerLabelText(windowId, GetSideTrainerName(side), labelX);
+    Overview_DrawTrainerLabelText(windowId, label, labelX);
     Overview_FlushLabelWindow(windowId);
 }
 
@@ -3470,7 +3450,8 @@ static void Overview_DrawMultiTrainerLabels(enum BattleSide side)
         struct BattleInfoCard *card = &sData->cards[i];
         if (GetBattlerSide(card->battler) != side)
             continue;
-        const u8 *label = GetTrainerNameForBattler(card->battler);
+        u8 buffer[TEXT_BUFF_ARRAY_COUNT];
+        const u8 *label = GetBattleTrainerDisplayName(buffer, card->battler);
         u32 labelWidth = GetStringWidth(FONT_SMALL, label, 0);
         u32 headerX = 0;
         u32 boxWidth = 0;
@@ -3511,16 +3492,15 @@ static void Overview_FlushLabelWindow(u32 windowId)
     CopyWindowToVram(windowId, COPYWIN_FULL);
 }
 
-static const u8 *GetSideTrainerName(enum BattleSide side)
+static const u8 *GetSideTrainerName(u8 *buffer, enum BattleSide side)
 {
-    if (side == B_SIDE_PLAYER)
-        return gSaveBlock2Ptr->playerName;
-    return GetTrainerNameFromId(TRAINER_BATTLE_PARAM.opponentA);
+    enum BattlerPosition position = side == B_SIDE_PLAYER ? B_POSITION_PLAYER_LEFT : B_POSITION_OPPONENT_LEFT;
+    return GetBattleTrainerDisplayName(buffer, GetBattlerAtPosition(position));
 }
 
 static u32 GetOpponentTrainerCount(void)
 {
-    if (!IsTrainerBattle())
+    if (!IsTrainerBattle() && !HasAnyBattleFlags(BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK))
         return 0;
 
     if (HasAnyBattleFlags(BATTLE_TYPE_TWO_OPPONENTS | BATTLE_TYPE_MULTI) && !IsMultiVsOneOpponentBattle())
@@ -3908,26 +3888,13 @@ static enum BattlerId GetSelectedBattler(void)
 
 static enum BattlerId GetBattlerFromSlot(u32 slot)
 {
+    static const enum BattlerPosition doubles[] = {
+        B_POSITION_OPPONENT_RIGHT, B_POSITION_OPPONENT_LEFT,
+        B_POSITION_PLAYER_LEFT, B_POSITION_PLAYER_RIGHT,
+    };
     if (IsDoubleBattle())
-    {
-        switch (slot)
-        {
-        case 0: return B_BATTLER_3;
-        case 1: return B_BATTLER_1;
-        case 2: return B_BATTLER_0;
-        case 3: return B_BATTLER_2;
-        }
-    }
-    else
-    {
-        switch (slot)
-        {
-        case 0: return B_BATTLER_1;
-        case 1: return B_BATTLER_0;
-        }
-    }
-
-    return B_BATTLER_1;
+        return GetBattlerAtPosition(doubles[slot]);
+    return GetBattlerAtPosition(slot == 0 ? B_POSITION_OPPONENT_LEFT : B_POSITION_PLAYER_LEFT);
 }
 
 static void PrintTextOnWindow(struct PrintText *text)

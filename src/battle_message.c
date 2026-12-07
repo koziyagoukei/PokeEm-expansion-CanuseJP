@@ -3021,7 +3021,7 @@ static const u8 *BattleStringGetOpponentNameByTrainerId(u16 trainerId, u8 *text,
     }
     else
     {
-        enum TrainerClassID trainerClass = GetTrainerClassFromId(TRAINER_BATTLE_PARAM.opponentA);
+        enum TrainerClassID trainerClass = GetTrainerClassFromId(trainerId);
 
         if (trainerClass == TRAINER_CLASS_RIVAL_EARLY_FRLG || trainerClass == TRAINER_CLASS_RIVAL_LATE_FRLG || trainerClass == TRAINER_CLASS_CHAMPION_FRLG)
             toCpy = GetExpandedPlaceholder(PLACEHOLDER_ID_RIVAL);
@@ -3104,6 +3104,30 @@ static const u8 *BattleStringGetTrainerName(u8 *text, u8 multiplayerId, enum Bat
         return BattleStringGetPlayerName(text, battler);
     else
         return BattleStringGetOpponentName(text, multiplayerId, battler);
+}
+
+const u8 *GetBattleTrainerDisplayName(u8 *text, enum BattlerId battler)
+{
+    bool32 recordedLink = HasAnyBattleFlags(BATTLE_TYPE_RECORDED_LINK);
+    if (HasAnyBattleFlags(BATTLE_TYPE_LINK) || recordedLink)
+    {
+        u32 linkPlayer;
+        if (IsMultiBattle())
+        {
+            linkPlayer = GetBattlerMultiplayerId(battler);
+        }
+        else
+        {
+            linkPlayer = recordedLink ? gRecordedBattleMultiplayerId : GetMultiplayerId();
+            linkPlayer ^= GetBattlerSide(battler);
+        }
+
+        if (linkPlayer >= MAX_LINK_PLAYERS)
+            return sText_EmptyString4;
+        return gLinkPlayers[linkPlayer].name;
+    }
+
+    return BattleStringGetTrainerName(text, 0, battler);
 }
 
 static const u8 *BattleStringGetOpponentClassByTrainerId(u16 trainerId)
