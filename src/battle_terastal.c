@@ -112,11 +112,12 @@ bool32 CanTerastallize(enum BattlerId battler)
     }
 
     // Check if Trainer has already Terastallized.
-    if (HasTrainerUsedGimmick(battler, GIMMICK_TERA))
+    if (IsGimmickLimitReached(battler, GIMMICK_TERA))
         return FALSE;
 
     // Check if this Pokemon has already used another gimmick.
-    if (HasBattlerUsedAnyGimmick(battler))
+    bool32 zFollowUp = HasBattlerUsedZMoveForFollowUp(battler);
+    if (HasBattlerUsedAnyGimmick(battler) && !zFollowUp)
         return FALSE;
 
     // Check if AI battler is intended to Terastallize.
@@ -128,7 +129,8 @@ bool32 CanTerastallize(enum BattlerId battler)
         return FALSE;
 
     // Check if battler is holding a Z-Crystal or Mega Stone.
-    if (!TESTING && (holdEffect == HOLD_EFFECT_Z_CRYSTAL || holdEffect == HOLD_EFFECT_MEGA_STONE)) // tests make this check already
+    if ((!TESTING || UseZMoveFollowUpRules())
+     && (holdEffect == HOLD_EFFECT_MEGA_STONE || (holdEffect == HOLD_EFFECT_Z_CRYSTAL && !zFollowUp)))
         return FALSE;
 
     // Every check passed!

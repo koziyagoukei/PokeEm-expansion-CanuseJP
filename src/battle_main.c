@@ -3954,10 +3954,8 @@ static void ApplyChosenGimmickFromController(enum BattlerId battler)
     if (!(response & RET_GIMMICK))
         return;
 
-    // Non-link AI, recorded battles, and the test runner historically return
-    // only the lower 16 bits. Their chosen gimmick was already validated and
-    // stored locally, so only decode the extended response in link battles.
-    if (!(gBattleTypeFlags & BATTLE_TYPE_LINK))
+    // Legacy offline controllers and recordings may only return the selected bit.
+    if (!(gBattleTypeFlags & BATTLE_TYPE_LINK) && (!UseZMoveFollowUpRules() || gimmick == GIMMICK_NONE))
     {
         gimmick = gBattleStruct->gimmick.usableGimmick[battler];
         if (gimmick > GIMMICK_NONE && gimmick < GIMMICKS_COUNT)
@@ -3971,8 +3969,7 @@ static void ApplyChosenGimmickFromController(enum BattlerId battler)
     if (gimmick <= GIMMICK_NONE || gimmick >= GIMMICKS_COUNT)
         goto invalid;
 
-    // Controller data is only a selection request. The link master decides
-    // against its complete battle state before scheduling the activation.
+    // Validate the explicit selection against the complete battle state.
     if (!CanActivateGimmick(battler, gimmick))
         goto invalid;
     if (gimmick == GIMMICK_Z_MOVE
@@ -4357,7 +4354,10 @@ static void HandleTurnActionSelectionState(void)
                         {
                             if (!HasAnyBattleFlags(BATTLE_TYPE_PALACE))
                             {
-                                RecordedBattle_SetBattlerAction(battler, gBattleResources->bufferB[battler][2]);
+                                u8 recordedMove = gBattleResources->bufferB[battler][2];
+                                if ((recordedMove & RET_GIMMICK) && UseZMoveFollowUpRules())
+                                    recordedMove |= gBattleStruct->gimmick.usableGimmick[battler] << RECORDED_MOVE_GIMMICK_SHIFT;
+                                RecordedBattle_SetBattlerAction(battler, recordedMove);
                                 RecordedBattle_SetBattlerAction(battler, gBattleResources->bufferB[battler][3]);
                             }
 
