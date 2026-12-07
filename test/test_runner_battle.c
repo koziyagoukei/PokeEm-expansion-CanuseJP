@@ -2494,6 +2494,12 @@ void ClosePokemon(u32 sourceLine)
 static void SetGimmick(u32 sourceLine, enum BattleTrainer trainer, enum PartySlot partyIndex, enum Gimmick gimmick)
 {
     enum Gimmick currentGimmick = DATA.chosenGimmick[trainer][partyIndex];
+    if ((DATA.recordedBattle.battleFlags & RECORDED_BATTLE_Z_FOLLOW_UP) && gimmick == GIMMICK_Z_MOVE
+     && (currentGimmick == GIMMICK_TERA || currentGimmick == GIMMICK_DYNAMAX))
+        return; // Z-Move eligibility comes from the item. Keep the chosen follow-up.
+    if ((DATA.recordedBattle.battleFlags & RECORDED_BATTLE_Z_FOLLOW_UP) && currentGimmick == GIMMICK_Z_MOVE
+     && (gimmick == GIMMICK_TERA || gimmick == GIMMICK_DYNAMAX))
+        currentGimmick = GIMMICK_NONE;
     if (!((currentGimmick == GIMMICK_ULTRA_BURST && gimmick == GIMMICK_Z_MOVE)
        || (currentGimmick == GIMMICK_Z_MOVE && gimmick == GIMMICK_ULTRA_BURST)))
     {
@@ -3099,7 +3105,10 @@ void MoveGetIdAndSlot(enum BattlerId battlerId, struct MoveContext *ctx, u32 *mo
                    && *moveId != MOVE_PHOTON_GEYSER, // exception because test won't recognize Ultra Necrozma pre-Burst
                    "Cannot turn %S into a Z-Move with %S", GetMoveName(ctx->move), GetItemName(item));
         INVALID_IF(ctx->gimmick != GIMMICK_MEGA && holdEffect == HOLD_EFFECT_MEGA_STONE, "Cannot use another gimmick while holding a Mega Stone");
-        INVALID_IF(ctx->gimmick != GIMMICK_Z_MOVE && ctx->gimmick != GIMMICK_ULTRA_BURST && holdEffect == HOLD_EFFECT_Z_CRYSTAL, "Cannot use another gimmick while holding a Z-Crystal");
+        bool32 towerFollowUp = (DATA.recordedBattle.battleFlags & RECORDED_BATTLE_Z_FOLLOW_UP)
+                            && (ctx->gimmick == GIMMICK_TERA || ctx->gimmick == GIMMICK_DYNAMAX);
+        INVALID_IF(!towerFollowUp && ctx->gimmick != GIMMICK_Z_MOVE && ctx->gimmick != GIMMICK_ULTRA_BURST
+                   && holdEffect == HOLD_EFFECT_Z_CRYSTAL, "Cannot use another gimmick while holding a Z-Crystal");
 
         // Check multiple gimmick use.
         SetGimmick(sourceLine, Test_GetBattlerTrainer(battlerId), DATA.currentMonIndexes[battlerId], ctx->gimmick);
@@ -3180,7 +3189,11 @@ void Move(u32 sourceLine, struct BattlePokemon *battler, struct MoveContext ctx)
     {
         u32 recordedMoveSlot = moveSlot;
         if (ctx.explicitGimmick && ctx.gimmick != GIMMICK_NONE)
+        {
             recordedMoveSlot |= RET_GIMMICK;
+            if (DATA.recordedBattle.battleFlags & RECORDED_BATTLE_Z_FOLLOW_UP)
+                recordedMoveSlot |= ctx.gimmick << RECORDED_MOVE_GIMMICK_SHIFT;
+        }
         PushBattlerAction(sourceLine, battlerId, RECORDED_MOVE_SLOT, recordedMoveSlot);
         PushBattlerAction(sourceLine, battlerId, RECORDED_MOVE_TARGET,
                           ctx.explicitTarget ? target : RECORDED_TARGET_DEFAULT);

@@ -2,6 +2,7 @@
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_controllers.h"
+#include "battle_gimmick_extra.h"
 #include "recorded_battle.h"
 #include "main.h"
 #include "pokemon.h"
@@ -17,6 +18,7 @@
 #include "test_runner.h"
 #include "text.h"
 #include "battle_setup.h"
+#include "battle_util.h"
 #include "frontier_util.h"
 #include "constants/trainers.h"
 #include "constants/rgb.h"
@@ -85,9 +87,14 @@ void RecordedBattle_Init(u8 mode)
         {
             for (j = 0; j < BATTLER_RECORD_SIZE; j++)
                 sBattleRecords[i][j] = 0xFF;
-            sBattleFlags = gBattleTypeFlags;
             sAI_Scripts[i] = gAiThinkingStruct->aiFlags[i];
         }
+    }
+    if (mode == B_RECORD_MODE_RECORDING)
+    {
+        sBattleFlags = gBattleTypeFlags;
+        if (IsFrontierZFollowUpBattle())
+            sBattleFlags |= RECORDED_BATTLE_Z_FOLLOW_UP;
     }
 }
 
@@ -187,6 +194,26 @@ u8 RecordedBattle_GetBattlerAction(u32 actionType, enum BattlerId battler)
     {
         return sBattleRecords[battler][sBattlerRecordSizes[battler]++];
     }
+}
+
+u32 RecordedBattle_GetMoveSelection(enum BattlerId battler)
+{
+    u8 recordedMove = RecordedBattle_GetBattlerAction(RECORDED_MOVE_SLOT, battler);
+    u8 target = RecordedBattle_GetBattlerAction(RECORDED_MOVE_TARGET, battler);
+    enum MoveSlot slot = (enum MoveSlot)(recordedMove & RET_MOVE_POSITION_MASK);
+    u32 response = recordedMove;
+
+    if ((recordedMove & RET_GIMMICK) && IsFrontierZFollowUpBattle())
+    {
+        u32 gimmick = (recordedMove & ~(RET_GIMMICK | RET_MOVE_POSITION_MASK)) >> RECORDED_MOVE_GIMMICK_SHIFT;
+        response = slot | RET_GIMMICK | (gimmick << RET_GIMMICK_ID_SHIFT);
+    }
+    if (target == RECORDED_TARGET_DEFAULT)
+    {
+        const struct ChooseMoveStruct *moveInfo = (const struct ChooseMoveStruct *)&gBattleResources->bufferA[battler][4];
+        target = GetDefaultSelectionTarget(battler, GetBattlerMoveSelectionTargetType(battler, moveInfo->moves[slot]));
+    }
+    return response | (target << RET_TARGET_SHIFT);
 }
 
 u8 RecordedBattle_BufferNewBattlerData(u8 *dst)

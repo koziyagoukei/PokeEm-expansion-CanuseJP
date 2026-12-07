@@ -52,6 +52,9 @@ enum
 };
 
 #define RECORDED_TARGET_DEFAULT 0xF
+#define RECORDED_MOVE_GIMMICK_SHIFT 2
+// Reserved battle flag used only in offline Tower recordings.
+#define RECORDED_BATTLE_Z_FOLLOW_UP BATTLE_TYPE_30
 
 extern rng_value_t gRecordedBattleRngSeed;
 extern rng_value_t gBattlePalaceMoveSelectionRngValue;
@@ -65,6 +68,7 @@ void RecordedBattle_SetTrainerInfo(void);
 void RecordedBattle_SetBattlerAction(enum BattlerId battler, u8 action);
 void RecordedBattle_ClearBattlerAction(enum BattlerId battler, u8 bytesToClear);
 u8 RecordedBattle_GetBattlerAction(u32 actionType, enum BattlerId battler);
+u32 RecordedBattle_GetMoveSelection(enum BattlerId battler);
 u8 RecordedBattle_BufferNewBattlerData(u8 *dst);
 void RecordedBattle_RecordAllBattlerData(u8 *src);
 bool32 CanCopyRecordedBattleSaveData(void);

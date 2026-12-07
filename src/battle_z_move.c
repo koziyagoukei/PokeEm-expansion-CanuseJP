@@ -130,7 +130,9 @@ bool32 CanUseZMove(enum BattlerId battler)
         return FALSE;
 
     // Check if Trainer has already used a Z-Move.
-    if (HasTrainerUsedGimmick(battler, GIMMICK_Z_MOVE))
+    if (HasTrainerUsedGimmick(battler, GIMMICK_Z_MOVE)
+     || (IsFrontierZFollowUpBattle()
+       && (HasTrainerUsedGimmick(battler, GIMMICK_TERA) || HasTrainerUsedGimmick(battler, GIMMICK_DYNAMAX))))
         return FALSE;
 
     // Ultra Burst is the exception: Ultra Necrozma may still use its Z-Move.
