@@ -5548,11 +5548,17 @@ static void HandleEndTurn_FinishBattle(void)
 
         for (enum PartySlot i = PARTY_SLOT_0; i < PARTY_SIZE; i++)
         {
-            bool32 changedForm = TryRevertPartyMonFormChange(i);
+            bool32 changedForm = TryRevertPartyMonFormChange(B_TRAINER_PLAYER, i);
 
             // Recalculate the stats of every party member before the end
             if (!changedForm && B_RECALCULATE_STATS >= GEN_5)
                 CalculateMonStats(&gParties[B_TRAINER_PLAYER][i]);
+        }
+        // Factory swaps copy from the defeated opponent's party after the battle.
+        if (HasAnyBattleFlags(BATTLE_TYPE_FACTORY))
+        {
+            for (enum PartySlot i = PARTY_SLOT_0; i < PARTY_SIZE; i++)
+                TryRevertPartyMonFormChange(B_TRAINER_OPPONENT_A, i);
         }
         RecordedBattle_SetPlaybackFinished();
         if (gTestRunnerEnabled)

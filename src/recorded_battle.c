@@ -91,7 +91,7 @@ void RecordedBattle_Init(u8 mode)
         }
     }
     if (mode == B_RECORD_MODE_RECORDING)
-        sBattleFlags = gBattleTypeFlags | RECORDED_BATTLE_Z_FOLLOW_UP;
+        sBattleFlags = gBattleTypeFlags | RECORDED_BATTLE_Z_FOLLOW_UP | RECORDED_BATTLE_INDEPENDENT_GIMMICKS;
 }
 
 void RecordedBattle_SetTrainerInfo(void)

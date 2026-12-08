@@ -21,7 +21,7 @@
 #include "data/gimmicks.h"
 
 #define ACTIVE_GIMMICK_MASK (0x0F)
-#define USED_Z_MOVE_FLAG (0x40)
+#define Z_MOVE_FOLLOW_UP_FLAG (0x40)
 #define USED_ANY_GIMMICK_FLAG (0x80)
 
 bool32 UseZMoveFollowUpRules(void)
@@ -106,7 +106,7 @@ bool32 IsGimmickSelected(enum BattlerId battler, enum Gimmick gimmick)
 void SetActiveGimmick(enum BattlerId battler, enum Gimmick gimmick)
 {
     u8 *state = &gBattleStruct->gimmick.activeGimmick[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]];
-    *state = (*state & (USED_ANY_GIMMICK_FLAG | USED_Z_MOVE_FLAG)) | gimmick;
+    *state = (*state & (USED_ANY_GIMMICK_FLAG | Z_MOVE_FOLLOW_UP_FLAG)) | gimmick;
 }
 
 // Returns a battler's active gimmick, if any.
@@ -191,7 +191,10 @@ bool32 IsGimmickLimitReached(enum BattlerId battler, enum Gimmick gimmick)
 {
     if (HasTrainerUsedGimmick(battler, gimmick))
         return TRUE;
-    if (!IsZMoveFollowUpGimmick(gimmick) || !UseZMoveFollowUpRules())
+
+    // Only older Z-follow-up recordings shared one allowance across gimmicks.
+    if (!IsZMoveFollowUpGimmick(gimmick) || !HasAllBattleFlags(BATTLE_TYPE_RECORDED | RECORDED_BATTLE_Z_FOLLOW_UP)
+     || HasAnyBattleFlags(RECORDED_BATTLE_INDEPENDENT_GIMMICKS))
         return FALSE;
     if ((gimmick != GIMMICK_TERA && HasTrainerUsedGimmick(battler, GIMMICK_TERA))
      || (gimmick != GIMMICK_DYNAMAX && HasTrainerUsedGimmick(battler, GIMMICK_DYNAMAX)))
@@ -213,9 +216,9 @@ bool32 IsGimmickLimitReached(enum BattlerId battler, enum Gimmick gimmick)
 
 bool32 HasBattlerUsedZMoveForFollowUp(enum BattlerId battler)
 {
-    // The side still owns the follow-up. Only the original Z user may bypass
-    // the per-Pokemon lock and the held Z-Crystal restriction.
-    return (gBattleStruct->gimmick.activeGimmick[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]] & USED_Z_MOVE_FLAG) != 0;
+    // The Z user may bypass the per-Pokémon lock and the held Z-Crystal
+    // restriction once, if it has not Terastallized or Dynamaxed since.
+    return (gBattleStruct->gimmick.activeGimmick[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]] & Z_MOVE_FOLLOW_UP_FLAG) != 0;
 }
 
 bool32 HasBattlerUsedAnyGimmick(enum BattlerId battler)
@@ -248,7 +251,9 @@ void SetGimmickAsActivated(enum BattlerId battler, enum Gimmick gimmick)
     u8 *state = &gBattleStruct->gimmick.activeGimmick[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]];
     *state |= USED_ANY_GIMMICK_FLAG;
     if (gimmick == GIMMICK_Z_MOVE && UseZMoveFollowUpRules())
-        *state |= USED_Z_MOVE_FLAG;
+        *state |= Z_MOVE_FOLLOW_UP_FLAG;
+    else if (gimmick == GIMMICK_TERA || gimmick == GIMMICK_DYNAMAX)
+        *state &= ~Z_MOVE_FOLLOW_UP_FLAG;
     if (IsDoubleBattle() && (IsPartnerMonFromSameTrainer(battler) || (gimmick == GIMMICK_DYNAMAX) || (gBattleTypeFlags & BATTLE_TYPE_PYRAMID)))
         gBattleStruct->gimmick.activated[GetPartnerBattler(battler)][gimmick] = TRUE;
 }
@@ -259,7 +264,7 @@ void ClearGimmickAsActivated(enum BattlerId battler, enum Gimmick gimmick)
     u8 *state = &gBattleStruct->gimmick.activeGimmick[GetBattlerTrainer(battler)][gBattlerPartyIndexes[battler]];
     *state &= ~USED_ANY_GIMMICK_FLAG;
     if (gimmick == GIMMICK_Z_MOVE)
-        *state &= ~USED_Z_MOVE_FLAG;
+        *state &= ~Z_MOVE_FOLLOW_UP_FLAG;
     if (IsDoubleBattle() && (IsPartnerMonFromSameTrainer(battler) || (gimmick == GIMMICK_DYNAMAX) || (gBattleTypeFlags & BATTLE_TYPE_PYRAMID)))
         gBattleStruct->gimmick.activated[GetPartnerBattler(battler)][gimmick] = FALSE;
 }

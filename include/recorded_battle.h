@@ -55,6 +55,8 @@ enum
 #define RECORDED_MOVE_GIMMICK_SHIFT 2
 // Reserved battle flag for recordings made with the Z-Move follow-up rules.
 #define RECORDED_BATTLE_Z_FOLLOW_UP BATTLE_TYPE_30
+// New recordings allow different Pokémon to spend each separate gimmick.
+#define RECORDED_BATTLE_INDEPENDENT_GIMMICKS BATTLE_TYPE_23
 
 extern rng_value_t gRecordedBattleRngSeed;
 extern rng_value_t gBattlePalaceMoveSelectionRngValue;

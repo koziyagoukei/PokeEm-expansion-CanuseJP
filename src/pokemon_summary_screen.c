@@ -3,6 +3,8 @@
 #include "main.h"
 #include "battle.h"
 #include "battle_anim.h"
+#include "battle_gimmick.h"
+#include "battle_interface.h"
 #include "frontier_util.h"
 #include "battle_message.h"
 #include "battle_tent.h"
@@ -755,8 +757,6 @@ static const u8 sButtons_Gfx[][4 * TILE_SIZE_4BPP] = {
     INCGFX_U8("graphics/summary_screen/b_button.png", ".4bpp"),
 };
 
-static const u32 gTeraTypes_Gfx[] = INCGFX_U32("graphics/types/tera/move_types.4bpp", ".smol");
-
 static void (*const sTextPrinterFunctions[])(void) =
 {
     [PSS_PAGE_INFO] = PrintInfoPageText,
@@ -1014,18 +1014,31 @@ const struct SpriteTemplate gSpriteTemplate_MoveTypes =
     .anims = sSpriteAnimTable_MoveTypes,
 };
 
-static const struct CompressedSpriteSheet gSpriteSheet_TeraTypes =
+// The Tera type uses the same 8x16 indicator shown next to the battle healthbox.
+// One slot is loaded; SetTeraTypeIcon swaps its tiles to the current Tera type.
+#define TERA_TYPE_ICON_GFX_SIZE (2 * TILE_SIZE_4BPP)
+
+static const u16 sTeraTypePal[] = INCGFX_U16("graphics/battle_interface/tera_indicator.pal", ".gbapal");
+static const struct SpritePalette sSpritePalette_TeraType = {sTeraTypePal, TAG_TERA_INDICATOR_PAL};
+
+static const struct OamData sOamData_TeraType =
 {
-    .data = gTeraTypes_Gfx,
-    .size = (NUMBER_OF_MON_TYPES) * 0x100,
-    .tag = TAG_TERA_TYPES
+    .affineMode = ST_OAM_AFFINE_OFF,
+    .objMode = ST_OAM_OBJ_NORMAL,
+    .bpp = ST_OAM_4BPP,
+    .shape = SPRITE_SHAPE(8x16),
+    .size = SPRITE_SIZE(8x16),
+    .priority = 1,
 };
 static const struct SpriteTemplate gSpriteTemplate_TeraTypes =
 {
     .tileTag = TAG_TERA_TYPES,
-    .paletteTag = TAG_TERA_TYPES,
-    .oam = &sOamData_MoveTypes,
-    .anims = sSpriteAnimTable_MoveTypes,
+    .paletteTag = TAG_TERA_INDICATOR_PAL,
+    .oam = &sOamData_TeraType,
+    .anims = gDummySpriteAnimTable,
+    .images = NULL,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCallbackDummy,
 };
 
 static const struct OamData sOamData_MoveSelector =
@@ -1510,7 +1523,14 @@ static bool8 DecompressGraphics(void)
         LoadCompressedSpriteSheet(&gSpriteSheet_MoveTypes);
         if (P_SHOW_TERA_TYPE >= GEN_9)
         {
-            LoadCompressedSpriteSheet(&gSpriteSheet_TeraTypes);
+            struct SpriteSheet teraSheet =
+            {
+                .data = (const u8 *)GetTeraIndicatorSpriteSrc(TYPE_NORMAL),
+                .size = TERA_TYPE_ICON_GFX_SIZE,
+                .tag = TAG_TERA_TYPES,
+            };
+            LoadSpriteSheet(&teraSheet);
+            LoadSpritePalette(&sSpritePalette_TeraType);
         }
         sMonSummaryScreen->switchCounter++;
         break;
@@ -4599,6 +4619,28 @@ void SetTypeSpritePosAndPal(enum Type typeId, u8 x, u8 y, u8 spriteArrayId)
     SetSpriteInvisibility(spriteArrayId, FALSE);
 }
 
+static void SetTeraTypeIcon(enum Type teraType, s16 x, s16 y)
+{
+    u16 tileStart;
+
+    if (sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_TERATYPE] == SPRITE_NONE)
+        return;
+
+    teraType = BXPY_TransformTypeIfHidden(sMonSummaryScreen->mode, teraType, SPRITE_ARR_ID_TERATYPE, sMonSummaryScreen->summary.species, sMonSummaryScreen->currPageIndex);
+    tileStart = GetSpriteTileStartByTag(TAG_TERA_TYPES);
+    // There is no battle indicator for an unknown (hidden) Tera type.
+    if (teraType <= TYPE_NONE || teraType > TYPE_STELLAR || teraType == TYPE_MYSTERY || tileStart == 0xFFFF)
+    {
+        SetSpriteInvisibility(SPRITE_ARR_ID_TERATYPE, TRUE);
+        return;
+    }
+
+    CpuCopy32(GetTeraIndicatorSpriteSrc(teraType), (void *)(OBJ_VRAM0 + tileStart * TILE_SIZE_4BPP), TERA_TYPE_ICON_GFX_SIZE);
+    gSprites[sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_TERATYPE]].x = x;
+    gSprites[sMonSummaryScreen->spriteIds[SPRITE_ARR_ID_TERATYPE]].y = y;
+    SetSpriteInvisibility(SPRITE_ARR_ID_TERATYPE, FALSE);
+}
+
 static void SetMonTypeIcons(void)
 {
     struct PokeSummary *summary = &sMonSummaryScreen->summary;
@@ -4621,7 +4663,9 @@ static void SetMonTypeIcons(void)
         }
         if (P_SHOW_TERA_TYPE >= GEN_9)
         {
-            SetTypeSpritePosAndPal(summary->teraType, 200, 48, SPRITE_ARR_ID_TERATYPE);
+            // The indicator art fills the bottom 9 rows of its 8x16 sprite. Center it on the
+            // type badges (y 49-62) and in the free space right of the second type (x 194-237).
+            SetTeraTypeIcon(summary->teraType, 216, 52);
         }
     }
 }

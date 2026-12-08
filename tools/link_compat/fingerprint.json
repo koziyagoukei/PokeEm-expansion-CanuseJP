@@ -48,7 +48,7 @@
     "data_layout": "dde7dce8b04469146d26d033aeeeb157895bda160a7280f804db4b97508e3b77",
     "protocol": "71402c5dcbcc863beae7ce01795bb5f9c80b2a417776624ad8f0d9c071166392"
   },
-  "link_compat_version": 24,
+  "link_compat_version": 25,
   "schema_version": 1,
   "summary": {
     "buffer_sizes": {

@@ -9,6 +9,7 @@
 #include "constants/battle_frontier.h"
 
 #define TOWER_FOLLOW_UP (BATTLE_TYPE_BATTLE_TOWER | RECORDED_BATTLE_Z_FOLLOW_UP)
+#define INDEPENDENT_GIMMICKS (RECORDED_BATTLE_Z_FOLLOW_UP | RECORDED_BATTLE_INDEPENDENT_GIMMICKS)
 
 static void ConfigureFollowUp(enum Gimmick gimmick)
 {
@@ -18,6 +19,101 @@ static void ConfigureFollowUp(enum Gimmick gimmick)
         DynamaxLevel_(0, 10);
 }
 
+static void ConfigureGimmick(enum Gimmick gimmick)
+{
+    if (gimmick == GIMMICK_Z_MOVE)
+        Item(ITEM_NORMALIUM_Z);
+    else
+        ConfigureFollowUp(gimmick);
+}
+
+SINGLE_BATTLE_TEST("Independent gimmicks: separate Pokemon can use all three once in any order")
+{
+    enum Gimmick first, second, third;
+    PARAMETRIZE { first = GIMMICK_Z_MOVE; second = GIMMICK_TERA; third = GIMMICK_DYNAMAX; }
+    PARAMETRIZE { first = GIMMICK_Z_MOVE; second = GIMMICK_DYNAMAX; third = GIMMICK_TERA; }
+    PARAMETRIZE { first = GIMMICK_TERA; second = GIMMICK_Z_MOVE; third = GIMMICK_DYNAMAX; }
+    PARAMETRIZE { first = GIMMICK_TERA; second = GIMMICK_DYNAMAX; third = GIMMICK_Z_MOVE; }
+    PARAMETRIZE { first = GIMMICK_DYNAMAX; second = GIMMICK_Z_MOVE; third = GIMMICK_TERA; }
+    PARAMETRIZE { first = GIMMICK_DYNAMAX; second = GIMMICK_TERA; third = GIMMICK_Z_MOVE; }
+
+    GIVEN {
+        gBattleTestRunnerState->data.recordedBattle.battleFlags |= INDEPENDENT_GIMMICKS;
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
+        PLAYER(SPECIES_WOBBUFFET) { ConfigureGimmick(first); }
+        PLAYER(SPECIES_SNORLAX) { ConfigureGimmick(second); }
+        PLAYER(SPECIES_BLISSEY) { ConfigureGimmick(third); }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        TURN { MOVE(player, MOVE_CELEBRATE, gimmick: first); }
+        TURN { SWITCH(player, 1); }
+        TURN { MOVE(player, MOVE_CELEBRATE, gimmick: second); }
+        TURN { SWITCH(player, 2); }
+        TURN { MOVE(player, MOVE_CELEBRATE, gimmick: third); }
+    } THEN {
+        EXPECT(IsGimmickLimitReached(B_BATTLER_0, GIMMICK_Z_MOVE));
+        EXPECT(IsGimmickLimitReached(B_BATTLER_0, GIMMICK_TERA));
+        EXPECT(IsGimmickLimitReached(B_BATTLER_0, GIMMICK_DYNAMAX));
+        EXPECT(!IsGimmickLimitReached(B_BATTLER_0, GIMMICK_MEGA));
+        EXPECT(!IsGimmickLimitReached(B_BATTLER_1, first));
+    }
+}
+
+SINGLE_BATTLE_TEST("Independent gimmicks: a Pokemon cannot use both Tera and Dynamax, including after a Z-Move")
+{
+    enum Gimmick first, other;
+    bool32 useZFirst;
+    PARAMETRIZE { first = GIMMICK_TERA; other = GIMMICK_DYNAMAX; useZFirst = FALSE; }
+    PARAMETRIZE { first = GIMMICK_TERA; other = GIMMICK_DYNAMAX; useZFirst = TRUE; }
+    PARAMETRIZE { first = GIMMICK_DYNAMAX; other = GIMMICK_TERA; useZFirst = FALSE; }
+    PARAMETRIZE { first = GIMMICK_DYNAMAX; other = GIMMICK_TERA; useZFirst = TRUE; }
+
+    GIVEN {
+        gBattleTestRunnerState->data.recordedBattle.battleFlags |= INDEPENDENT_GIMMICKS;
+        GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
+        PLAYER(SPECIES_WOBBUFFET) {
+            ConfigureFollowUp(first);
+            if (useZFirst)
+                Item(ITEM_NORMALIUM_Z);
+        }
+        OPPONENT(SPECIES_WOBBUFFET);
+    } WHEN {
+        if (useZFirst)
+            TURN { MOVE(player, MOVE_CELEBRATE, gimmick: GIMMICK_Z_MOVE); }
+        TURN { MOVE(player, MOVE_CELEBRATE, gimmick: first); }
+        TURN { MOVE(player, MOVE_SPLASH); }
+        TURN { MOVE(player, MOVE_SPLASH); }
+    } THEN {
+        EXPECT_EQ(GetActiveGimmick(B_BATTLER_0), first == GIMMICK_TERA ? GIMMICK_TERA : GIMMICK_NONE);
+        EXPECT(HasTrainerUsedGimmick(B_BATTLER_0, first));
+        EXPECT(!IsGimmickLimitReached(B_BATTLER_0, other));
+        EXPECT(!HasBattlerUsedZMoveForFollowUp(B_BATTLER_0));
+        player->item = ITEM_NONE;
+        gBattleTestRunnerState->data.chosenGimmick[B_TRAINER_PLAYER][0] = other;
+        EXPECT(!CanActivateGimmick(B_BATTLER_0, other));
+    }
+}
+
+SINGLE_BATTLE_TEST("Factory: a defeated Mega Pokemon returns to its base form before swapping")
+{
+    GIVEN {
+        gBattleTestRunnerState->data.recordedBattle.battleFlags |= BATTLE_TYPE_FACTORY;
+        WITH_CONFIG(B_FAINTING_KEEPS_FORM, GEN_CHAMPIONS);
+        PLAYER(SPECIES_WOBBUFFET) { Speed(1); }
+        OPPONENT(SPECIES_VENUSAUR) { HP(1); Speed(2); Item(ITEM_VENUSAURITE); }
+    } WHEN {
+        TURN {
+            MOVE(opponent, MOVE_CELEBRATE, gimmick: GIMMICK_MEGA);
+            MOVE(player, MOVE_AERIAL_ACE);
+        }
+    } THEN {
+        EXPECT_EQ(gBattleOutcome, B_OUTCOME_WON);
+        EXPECT_EQ(opponent->species, SPECIES_VENUSAUR_MEGA);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES), SPECIES_VENUSAUR);
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_HELD_ITEM), ITEM_VENUSAURITE);
+    }
+}
+
 AI_SINGLE_BATTLE_TEST("Tower Z follow-up: both sides can use their own follow-up while holding a spent Z-Crystal")
 {
     enum Gimmick followUp;
@@ -25,7 +121,7 @@ AI_SINGLE_BATTLE_TEST("Tower Z follow-up: both sides can use their own follow-up
     PARAMETRIZE { followUp = GIMMICK_DYNAMAX; }
 
     GIVEN {
-        gBattleTestRunnerState->data.recordedBattle.battleFlags |= TOWER_FOLLOW_UP;
+        gBattleTestRunnerState->data.recordedBattle.battleFlags |= BATTLE_TYPE_BATTLE_TOWER | INDEPENDENT_GIMMICKS;
         GIVE_PLAYER_ITEM(ITEM_Z_POWER_RING, 1);
         PLAYER(SPECIES_WOBBUFFET) { Speed(2); Item(ITEM_NORMALIUM_Z); }
         AI_FLAGS(AI_FLAG_BASIC_TRAINER);
@@ -312,10 +408,14 @@ DOUBLE_BATTLE_TEST("Z follow-up: a same-turn Z request cannot unlock a partner f
     }
 }
 
-DOUBLE_BATTLE_TEST("Z follow-up: simultaneous Tera and Dynamax requests can spend only one allowance")
+DOUBLE_BATTLE_TEST("Independent gimmicks: two Pokemon can use Tera and Dynamax on the same turn")
 {
+    bool32 independent;
+    PARAMETRIZE { independent = FALSE; }
+    PARAMETRIZE { independent = TRUE; }
+
     GIVEN {
-        gBattleTestRunnerState->data.recordedBattle.battleFlags |= RECORDED_BATTLE_Z_FOLLOW_UP;
+        gBattleTestRunnerState->data.recordedBattle.battleFlags |= independent ? INDEPENDENT_GIMMICKS : RECORDED_BATTLE_Z_FOLLOW_UP;
         PLAYER(SPECIES_WOBBUFFET) { TeraType(TYPE_NORMAL); }
         PLAYER(SPECIES_WOBBUFFET) { DynamaxLevel(10); }
         OPPONENT(SPECIES_WOBBUFFET);
@@ -326,8 +426,16 @@ DOUBLE_BATTLE_TEST("Z follow-up: simultaneous Tera and Dynamax requests can spen
             MOVE(playerRight, MOVE_CELEBRATE, gimmick: GIMMICK_DYNAMAX);
         }
     } THEN {
-        EXPECT_NE(HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_TERA), HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_DYNAMAX));
-        EXPECT(IsGimmickLimitReached(B_BATTLER_0, GIMMICK_Z_MOVE));
+        if (independent)
+        {
+            EXPECT(HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_TERA));
+            EXPECT(HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_DYNAMAX));
+        }
+        else
+        {
+            EXPECT_NE(HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_TERA), HasTrainerUsedGimmick(B_BATTLER_0, GIMMICK_DYNAMAX));
+        }
+        EXPECT_EQ(IsGimmickLimitReached(B_BATTLER_0, GIMMICK_Z_MOVE), !independent);
         EXPECT(IsGimmickLimitReached(B_BATTLER_2, GIMMICK_TERA));
         EXPECT(IsGimmickLimitReached(B_BATTLER_2, GIMMICK_DYNAMAX));
     }

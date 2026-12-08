@@ -9074,19 +9074,21 @@ static bool32 CanBattlerFormChange(enum BattlerId battler, enum FormChanges meth
     return DoesSpeciesHaveFormChangeMethod(gBattleMons[battler].species, method);
 }
 
-bool32 TryRevertPartyMonFormChange(enum PartySlot partyIndex)
+bool32 TryRevertPartyMonFormChange(enum BattleTrainer trainer, enum PartySlot partyIndex)
 {
-     bool32 changedForm = FALSE;
+    bool32 changedForm = FALSE;
+    struct Pokemon *mon = &gParties[trainer][partyIndex];
+    struct PartyState *state = &gBattleStruct->partyState[trainer][partyIndex];
 
     // Appeared in battle and didn't faint
-    if (gBattleStruct->partyState[B_SIDE_PLAYER][partyIndex].sentOut && GetMonData(&gParties[B_TRAINER_PLAYER][partyIndex], MON_DATA_HP) != 0)
-        changedForm = TryFormChange(&gParties[B_TRAINER_PLAYER][partyIndex], FORM_CHANGE_END_BATTLE_ENVIRONMENT, B_TRAINER_PLAYER);
+    if (state->sentOut && GetMonData(mon, MON_DATA_HP) != 0)
+        changedForm = TryFormChange(mon, FORM_CHANGE_END_BATTLE_ENVIRONMENT, trainer);
 
     if (!changedForm)
-        changedForm = TryFormChange(&gParties[B_TRAINER_PLAYER][partyIndex], FORM_CHANGE_END_BATTLE, B_TRAINER_PLAYER);
+        changedForm = TryFormChange(mon, FORM_CHANGE_END_BATTLE, trainer);
 
     // Clear original species field
-    gBattleStruct->partyState[B_SIDE_PLAYER][partyIndex].changedSpecies = SPECIES_NONE;
+    state->changedSpecies = SPECIES_NONE;
 
     return changedForm;
 }

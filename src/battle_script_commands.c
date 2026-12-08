@@ -6155,7 +6155,7 @@ static void Cmd_givecaughtmon(void)
     case GIVECAUGHTMON_HANDLE_CHOSEN_MON:
         if (gSelectedMonPartyId != PARTY_SLOT_CANCEL)
         {
-            TryRevertPartyMonFormChange(gSelectedMonPartyId);
+            TryRevertPartyMonFormChange(B_TRAINER_PLAYER, gSelectedMonPartyId);
             // Mon chosen, try to put it in the PC
             if (CopyMonToPC(&gParties[B_TRAINER_PLAYER][gSelectedMonPartyId]) == MON_GIVEN_TO_PC)
             {
