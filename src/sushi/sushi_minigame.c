@@ -72,7 +72,7 @@ static void Task_WaitFadeThenStart(u8 taskId)
 
 void CB2_StartSushiMinigame(void)
 {
-    sSushi = AllocZeroed(sizeof(*sSushi));
+    sSushi = AllocZeroedUnchecked(sizeof(*sSushi)); // AllocZeroed は失敗すると停止画面になる
     if (sSushi == NULL)
     {
         SetMainCallback2(gMain.savedCallback);
@@ -106,7 +106,10 @@ static u32 ChooseSeed(void)
 {
     if (SUSHI_FIXED_SEED != 0)
         return SUSHI_FIXED_SEED;
-    return Random32();
+    // 本編の乱数は、読むだけで進めない（写しから1つ取り出す）。
+    rng_value_t copy = gRngValue;
+
+    return LocalRandom32(&copy);
 }
 
 // ---------------- メインループ ----------------
@@ -152,6 +155,7 @@ static void CB2_SushiMinigame(void)
         BlendPalettes(PALETTES_ALL, 16, RGB_BLACK);
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
         EnableInterrupts(INTR_FLAG_VBLANK);
+        SushiSound_Begin();
         SetVBlankCallback(VBlankCB_SushiMinigame);
         sSushi->state++;
         break;
@@ -196,7 +200,7 @@ static void VBlankCB_SushiMinigame(void)
 static void SushiMinigame_Free(void)
 {
     SetVBlankCallback(NULL);
-    SushiSound_Stop();
+    SushiSound_End();
     SushiRender_Free();
     ResetTasks();
     FREE_AND_SET_NULL(sSushi);

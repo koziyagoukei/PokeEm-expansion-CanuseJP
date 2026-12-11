@@ -153,9 +153,58 @@ def ingredient_sheet():
     img.save(os.path.join(OUT, "ingredients.png"))
 
 
-# ---------------- sushi 16x16 x6 (0 = shari only) ----------------
+# ---------------- sushi 16x16 x13 ----------------
+# 0 シャリだけ / 1-5 鮨 / 6-10 提供済みの鮨（1-5 を網目に薄くし、緑の印を重ねる） / 11 会計済み / 12 時間切れ
+CHECK_MARK = (
+    "..........XX",
+    ".........XX.",
+    "XX......XX..",
+    ".XX....XX...",
+    "..XX..XX....",
+    "...XXXX.....",
+    "....XX......",
+)
+NOTE = (
+    "....XXXXXX..",
+    "....XXXXXX..",
+    "....X....X..",
+    "....X....X..",
+    "....X....X..",
+    "....X....X..",
+    ".XXXX.XXXX..",
+    "XXXXXXXXXX..",
+    "XXXXXXXXXX..",
+    ".XXX..XXX...",
+)
+ANGER = (
+    "...XX..XX...",
+    "...XX..XX...",
+    "...XX..XX...",
+    "XXXX....XXXX",
+    "XXX......XXX",
+    "............",
+    "............",
+    "XXX......XXX",
+    "XXXX....XXXX",
+    "...XX..XX...",
+    "...XX..XX...",
+    "...XX..XX...",
+)
+
+
+def stamp(img, rows, x0, y0, color):
+    """rows の形を、黒い縁取り付きで置く"""
+    dots = [(x0 + x, y0 + y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch == "X"]
+    top = y0 // 16 * 16
+    for (x, y) in dots:
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            if 0 <= x + dx < 16 and top <= y + dy < top + 16:
+                img.putpixel((x + dx, y + dy), 1)
+    for p in dots:
+        img.putpixel(p, color)
+
 def sushi_sheet():
-    img = new_img(16, 16 * 6, FOOD_PAL)
+    img = new_img(16, 16 * 13, FOOD_PAL)
 
     def rice(o):
         ellipse(img, 7.5, o + 11, 6, 3, 2, 1)
@@ -186,6 +235,14 @@ def sushi_sheet():
                 rect(img, x, o + 2, x, o + 9, 13)
                 img.putpixel((x, o + 2), 14)
             rect(img, 6, o + 3, 9, o + 13, 12)
+    for k in range(1, 6):
+        for y in range(16):
+            for x in range(16):
+                if (x + y) % 2 == 0:
+                    img.putpixel((x, 16 * (k + 5) + y), img.getpixel((x, 16 * k + y)))
+        stamp(img, CHECK_MARK, 2, 16 * (k + 5) + 5, 13)
+    stamp(img, NOTE, 3, 16 * 11 + 3, 10)
+    stamp(img, ANGER, 2, 16 * 12 + 2, 5)
     img.save(os.path.join(OUT, "sushi.png"))
 
 

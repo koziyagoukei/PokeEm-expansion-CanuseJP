@@ -11,6 +11,7 @@
 #include "text.h"
 #include "window.h"
 #include "constants/event_objects.h"
+#include "constants/event_object_movement.h"
 #include "constants/rgb.h"
 #include "sushi/sushi_render.h"
 
@@ -107,13 +108,23 @@ FRAME_ANIM(sAnim_T32_0, 0);   FRAME_ANIM(sAnim_T32_1, 16);  FRAME_ANIM(sAnim_T32
 FRAME_ANIM(sAnim_T32_3, 48);  FRAME_ANIM(sAnim_T32_4, 64);  FRAME_ANIM(sAnim_T32_5, 80);
 FRAME_ANIM(sAnim_T16_0, 0);   FRAME_ANIM(sAnim_T16_1, 4);   FRAME_ANIM(sAnim_T16_2, 8);
 FRAME_ANIM(sAnim_T16_3, 12);  FRAME_ANIM(sAnim_T16_4, 16);  FRAME_ANIM(sAnim_T16_5, 20);
+FRAME_ANIM(sAnim_T16_6, 24);  FRAME_ANIM(sAnim_T16_7, 28);  FRAME_ANIM(sAnim_T16_8, 32);
+FRAME_ANIM(sAnim_T16_9, 36);  FRAME_ANIM(sAnim_T16_10, 40); FRAME_ANIM(sAnim_T16_11, 44);
+FRAME_ANIM(sAnim_T16_12, 48);
 FRAME_ANIM(sAnim_G0, 0);  FRAME_ANIM(sAnim_G1, 4);  FRAME_ANIM(sAnim_G2, 8);
 FRAME_ANIM(sAnim_G3, 12); FRAME_ANIM(sAnim_G4, 16); FRAME_ANIM(sAnim_G5, 20);
 FRAME_ANIM(sAnim_G6, 24); FRAME_ANIM(sAnim_G7, 28); FRAME_ANIM(sAnim_G8, 32);
 FRAME_ANIM(sAnim_GOk, 36); FRAME_ANIM(sAnim_GFull, 40);
 
 static const union AnimCmd *const sAnims_32[] = { sAnim_T32_0, sAnim_T32_1, sAnim_T32_2, sAnim_T32_3, sAnim_T32_4, sAnim_T32_5 };
-static const union AnimCmd *const sAnims_16[] = { sAnim_T16_0, sAnim_T16_1, sAnim_T16_2, sAnim_T16_3, sAnim_T16_4, sAnim_T16_5 };
+static const union AnimCmd *const sAnims_16[] =
+{
+    sAnim_T16_0, sAnim_T16_1, sAnim_T16_2, sAnim_T16_3, sAnim_T16_4, sAnim_T16_5,
+    sAnim_T16_6, sAnim_T16_7, sAnim_T16_8, sAnim_T16_9, sAnim_T16_10, sAnim_T16_11, sAnim_T16_12,
+};
+#define SUSHI_ANIM_SERVED(kind)  ((kind) + 5)   // 提供済み（薄くして緑の印を重ねた絵）
+#define SUSHI_ANIM_HAPPY         11
+#define SUSHI_ANIM_ANGRY         12
 static const union AnimCmd *const sAnims_Gauge[] = { sAnim_G0, sAnim_G1, sAnim_G2, sAnim_G3, sAnim_G4, sAnim_G5, sAnim_G6, sAnim_G7, sAnim_G8, sAnim_GOk, sAnim_GFull };
 #define GAUGE_LEVELS     8
 #define GAUGE_ANIM_OK    9    // 完成したが提供皿が満杯で待っている
@@ -128,7 +139,11 @@ static const struct SpriteTemplate sTemplate_Gauge      = { TAG_GAUGE,       TAG
 static const struct SpriteTemplate sTemplate_Bubble     = { TAG_BUBBLE,      TAG_UI,   &sOam_64x32, gDummySpriteAnimTable, NULL, gDummySpriteAffineAnimTable, SpriteCallbackDummy };
 
 // 客の見た目（暫定: 既存NPC素材）
-static const u16 sCustomerGfx[] = { OBJ_EVENT_GFX_MAN_1, OBJ_EVENT_GFX_WOMAN_2, OBJ_EVENT_GFX_EXPERT_M };
+static const u16 sCustomerGfx[SUSHI_LOOK_COUNT] =
+{
+    OBJ_EVENT_GFX_MAN_1, OBJ_EVENT_GFX_WOMAN_2, OBJ_EVENT_GFX_EXPERT_M,
+    OBJ_EVENT_GFX_FAT_MAN, OBJ_EVENT_GFX_LITTLE_GIRL, OBJ_EVENT_GFX_GENTLEMAN,
+};
 
 // ---- 座標 ----
 #define SEAT_X(i)         (40 + 80 * (i))
@@ -150,11 +165,25 @@ static const u16 sCustomerGfx[] = { OBJ_EVENT_GFX_MAN_1, OBJ_EVENT_GFX_WOMAN_2, 
 // 操作の手ごたえを返す短い演出（フレーム数）。ロジックには影響しない。
 #define FX_POP_FRAMES     8    // 完成・搬出した鮨が跳ねる
 #define FX_BLINK_FRAMES   16   // 拒否されたときの点滅
+#define FX_SHAKE_FRAMES   20   // 注文と違う鮨を出された客が首を振る
+
+// HUD の数字は1つずつ描き直す（1フレームに重ねない）
+enum { HUD_TIME, HUD_SALES, HUD_COUNT };
+static const struct { u8 x, digits; } sHudNumbers[HUD_COUNT] =
+{
+    [HUD_TIME]  = { 36, 2 },
+    [HUD_SALES] = { 182, 5 },
+};
+
+enum { MESSAGE_DONE, MESSAGE_TITLE, MESSAGE_HELP };
 
 struct SushiRenderData
 {
     u16 *sceneTilemap;
+    struct SpriteTemplate customerTemplate;
+    u32 seatSignature[SUSHI_SEATS];   // 前に描いた客の状態。変わったときだけ描き直す
     u8 customer[SUSHI_SEATS];
+    u8 shake[SUSHI_SEATS];
     u8 bubble[SUSHI_SEATS];
     u8 order[SUSHI_SEATS][SUSHI_MAX_ORDER];
     u8 patience[SUSHI_SEATS];
@@ -173,8 +202,8 @@ struct SushiRenderData
     u8 lastPhase;
     u32 lastSeconds;
     u32 lastSales;
-    u16 lastCombo;
-    bool8 messagePending;
+    u8 messageStep;
+    bool8 closeHelpShown;
     bool8 windowsInitialized;
 };
 
@@ -238,48 +267,75 @@ static void BuildScene(void)
 static const u8 sText_Time[]    = _("のこり");
 static const u8 sText_Sales[]   = _("うりあげ");
 static const u8 sText_Yen[]     = _("えん");
-static const u8 sText_Combo[]   = _("コンボ");
 static const u8 sText_Paused[]  = _("きゅうけいちゅう");
 static const u8 sText_PauseHelp[] = _("{START_BUTTON}さいかい  {SELECT_BUTTON}みせを しめる");
 static const u8 sText_Closed[]  = _("えいぎょう しゅうりょう！");
 static const u8 sText_ClosedHelp[] = _("{A_BUTTON}もどる");
 
-static void PrintNumber(u8 windowId, u32 x, u32 value, u32 digits, const u8 *color)
+static void DrawHudNumber(const struct SushiGame *game, u32 id)
 {
+    u32 x = sHudNumbers[id].x, digits = sHudNumbers[id].digits;
+    u32 left = x / 8, right = (x + digits * 6 + 7) / 8;
+    u32 value;
+    const u8 *color = sTextColor_Normal;
     u8 buf[16];
     u8 *p = StringCopy(buf, COMPOUND_STRING("{ENG}"));
 
+    if (id == HUD_TIME)
+    {
+        value = sRender->lastSeconds = SushiLogic_SecondsLeft(game);
+        if (value <= 10)
+            color = sTextColor_Accent;
+    }
+    else
+    {
+        value = sRender->lastSales = game->stats.sales;
+    }
     ConvertIntToDecimalStringN(p, value, STR_CONV_MODE_RIGHT_ALIGN, digits);
-    AddTextPrinterParameterized3(windowId, FONT_NORMAL, x, 1, color, TEXT_SKIP_DRAW, buf);
+    FillWindowPixelRect(WIN_HUD, PIXEL_FILL(1), x, 0, digits * 6, 16);
+    AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, x, 1, color, TEXT_SKIP_DRAW, buf);
+    CopyWindowRectToVram(WIN_HUD, COPYWIN_GFX, left, 0, right - left, 2);
 }
 
 static void DrawHud(const struct SushiGame *game)
 {
-    u32 seconds = SushiLogic_SecondsLeft(game);
+    u32 i;
 
     FillWindowPixelBuffer(WIN_HUD, PIXEL_FILL(1));
     AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 4, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Time);
-    PrintNumber(WIN_HUD, 36, seconds, 2, seconds <= 10 ? sTextColor_Accent : sTextColor_Normal);
-    AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 72, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Sales);
-    PrintNumber(WIN_HUD, 114, game->stats.sales, 5, sTextColor_Normal);
-    AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 146, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Yen);
-    AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 180, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Combo);
-    PrintNumber(WIN_HUD, 214, game->stats.combo, 2, game->stats.combo > 0 ? sTextColor_Accent : sTextColor_Normal);
+    AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 140, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Sales);
+    AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 214, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Yen);
+    for (i = 0; i < HUD_COUNT; i++)
+        DrawHudNumber(game, i);
     PutWindowTilemap(WIN_HUD);
     CopyWindowToVram(WIN_HUD, COPYWIN_FULL);
-
-    sRender->lastSeconds = seconds;
-    sRender->lastSales = game->stats.sales;
-    sRender->lastCombo = game->stats.combo;
 }
 
-static void ShowMessage(const u8 *line1, const u8 *line2)
+// 変わった数字を1つだけ描く。描いたら TRUE。
+static bool32 UpdateHud(const struct SushiGame *game)
+{
+    if (sRender->lastSales != game->stats.sales)
+        DrawHudNumber(game, HUD_SALES);
+    else if (sRender->lastSeconds != SushiLogic_SecondsLeft(game))
+        DrawHudNumber(game, HUD_TIME);
+    else
+        return FALSE;
+    return TRUE;
+}
+
+// 1行目と2行目は別のフレームに描く（1フレームの処理時間を抑えるため）
+static void ShowMessage(const u8 *line1)
 {
     FillWindowPixelBuffer(WIN_MESSAGE, PIXEL_FILL(1));
     AddTextPrinterParameterized3(WIN_MESSAGE, FONT_NORMAL, 8, 1, sTextColor_Accent, TEXT_SKIP_DRAW, line1);
-    AddTextPrinterParameterized3(WIN_MESSAGE, FONT_NORMAL, 8, 17, sTextColor_Normal, TEXT_SKIP_DRAW, line2);
     PutWindowTilemap(WIN_MESSAGE);
     CopyWindowToVram(WIN_MESSAGE, COPYWIN_FULL);
+}
+
+static void ShowMessageHelp(const u8 *line2)
+{
+    AddTextPrinterParameterized3(WIN_MESSAGE, FONT_NORMAL, 8, 17, sTextColor_Normal, TEXT_SKIP_DRAW, line2);
+    CopyWindowToVram(WIN_MESSAGE, COPYWIN_GFX);
 }
 
 static void HideMessage(void)
@@ -322,15 +378,48 @@ static u8 GaugeLevel(u32 value, u32 max)
     return (value * GAUGE_LEVELS + max - 1) / max;
 }
 
+// 客のスプライトは3つだけ作り、来店のたびに絵とパレットを差し替える。
+// 6種の見た目のパレットは開始時に読み込んでおくので、営業中に確保や解放は起きない。
+static void SetCustomerLook(u8 spriteId, u32 look)
+{
+    const struct ObjectEventGraphicsInfo *info = GetObjectEventGraphicsInfo(sCustomerGfx[look]);
+
+    if (spriteId >= MAX_SPRITES)
+        return;
+    gSprites[spriteId].images = info->images;
+    gSprites[spriteId].oam.paletteNum = IndexOfSpritePaletteTag(info->paletteTag);
+}
+
+static void CreateCustomerSprites(void)
+{
+    const struct ObjectEventGraphicsInfo *info = GetObjectEventGraphicsInfo(sCustomerGfx[0]);
+    u32 i;
+
+    for (i = 0; i < SUSHI_LOOK_COUNT; i++)
+        LoadObjectEventPalette(GetObjectEventGraphicsInfo(sCustomerGfx[i])->paletteTag);
+    // CreateObjectGraphicsSprite は中で Alloc を使い、失敗すると停止画面になるので、雛形を自前で用意する
+    sRender->customerTemplate.tileTag = TAG_NONE;
+    sRender->customerTemplate.paletteTag = info->paletteTag;
+    sRender->customerTemplate.oam = info->oam;
+    sRender->customerTemplate.anims = info->anims;
+    sRender->customerTemplate.images = info->images;
+    sRender->customerTemplate.affineAnims = gDummySpriteAffineAnimTable;
+    sRender->customerTemplate.callback = SpriteCallbackDummy;
+    for (i = 0; i < SUSHI_SEATS; i++)
+    {
+        sRender->customer[i] = CreateSprite(&sRender->customerTemplate, SEAT_X(i), CUSTOMER_Y, 4);
+        if (sRender->customer[i] < MAX_SPRITES)
+            gSprites[sRender->customer[i]].oam.priority = 2;
+    }
+}
+
 static void CreateSprites(void)
 {
     u32 i, j;
 
+    CreateCustomerSprites();
     for (i = 0; i < SUSHI_SEATS; i++)
     {
-        sRender->customer[i] = CreateObjectGraphicsSprite(sCustomerGfx[i % ARRAY_COUNT(sCustomerGfx)], SpriteCallbackDummy, SEAT_X(i), CUSTOMER_Y, 4);
-        if (sRender->customer[i] < MAX_SPRITES)
-            gSprites[sRender->customer[i]].oam.priority = 2;
         sRender->bubble[i] = MakeSprite(&sTemplate_Bubble, SEAT_X(i), BUBBLE_Y, 10);
         for (j = 0; j < SUSHI_MAX_ORDER; j++)
             sRender->order[i][j] = MakeSprite(&sTemplate_Sushi, SEAT_X(i), ORDER_Y, 2);
@@ -356,47 +445,102 @@ static void CreateSprites(void)
     SetFrame(sRender->fullLabel, GAUGE_ANIM_FULL);
 }
 
-static void UpdateCustomers(const struct SushiGame *game)
-{
-    u32 i, j;
-
-    for (i = 0; i < SUSHI_SEATS; i++)
-    {
-        const struct SushiCustomer *c = &game->seat[i];
-        bool32 active = c->active;
-        s32 count = c->orderCount;
-
-        SetVisible(sRender->customer[i], active);
-        SetVisible(sRender->bubble[i], active);
-        SetVisible(sRender->patience[i], active);
-        if (active)
-            SetFrame(sRender->patience[i], GaugeLevel(c->patience, c->patienceMax));
-        for (j = 0; j < SUSHI_MAX_ORDER; j++)
-        {
-            u8 id = sRender->order[i][j];
-            bool32 show = active && (s32)j < count;
-
-            SetVisible(id, show);
-            if (!show)
-                continue;
-            SetFrame(id, c->order[j]);
-            // 3個まで中央揃えで18px間隔
-            SetPos(id, SEAT_X(i) + (2 * (s32)j - (count - 1)) * 9, ORDER_Y);
-            // 提供済みは半透明の代わりに一段下げて表示（暫定）
-            if (c->servedMask & (1 << j))
-                gSprites[id].y2 = 2;
-            else
-                gSprites[id].y2 = 0;
-        }
-    }
-}
-
 static void SetOffset(u8 spriteId, s16 x2, s16 y2)
 {
     if (spriteId < MAX_SPRITES)
     {
         gSprites[spriteId].x2 = x2;
         gSprites[spriteId].y2 = y2;
+    }
+}
+
+// 来店・退店で席とのれんの間を動く距離
+#define WALK_DISTANCE 14
+
+static void DrawSeat(const struct SushiGame *game, u32 i, u8 heldKind)
+{
+    const struct SushiCustomer *c = &game->seat[i];
+    bool32 waiting = c->state == SUSHI_SEAT_WAITING;
+    bool32 reacting = c->state == SUSHI_SEAT_COMPLETED || c->state == SUSHI_SEAT_TIMED_OUT;
+    s32 j, count = c->orderCount;
+
+    SetVisible(sRender->customer[i], c->state != SUSHI_SEAT_EMPTY);
+    SetVisible(sRender->bubble[i], waiting || reacting);
+    SetVisible(sRender->patience[i], waiting);
+    if (c->state != SUSHI_SEAT_EMPTY)
+    {
+        SetCustomerLook(sRender->customer[i], c->look);
+        if (sRender->customer[i] < MAX_SPRITES)
+            StartSpriteAnim(&gSprites[sRender->customer[i]], c->state == SUSHI_SEAT_ARRIVING ? ANIM_STD_GO_SOUTH
+                                                           : c->state == SUSHI_SEAT_LEAVING ? ANIM_STD_GO_NORTH
+                                                           : ANIM_STD_FACE_SOUTH);
+        SetOffset(sRender->customer[i], 0, 0);
+    }
+    for (j = 0; j < SUSHI_MAX_ORDER; j++)
+    {
+        u8 id = sRender->order[i][j];
+
+        if (reacting)
+        {
+            // 会計済みは音符、時間切れは怒りの印を吹き出しに出す
+            SetVisible(id, j == 0);
+            SetFrame(id, c->state == SUSHI_SEAT_COMPLETED ? SUSHI_ANIM_HAPPY : SUSHI_ANIM_ANGRY);
+            SetPos(id, SEAT_X(i), ORDER_Y);
+            SetOffset(id, 0, 0);
+            continue;
+        }
+        SetVisible(id, waiting && j < count);
+        if (!waiting || j >= count)
+            continue;
+        // 3個まで中央揃えで18px間隔
+        SetPos(id, SEAT_X(i) + (2 * j - (count - 1)) * 9, ORDER_Y);
+        if (c->servedMask & (1 << j))
+        {
+            SetFrame(id, SUSHI_ANIM_SERVED(c->order[j]));
+            SetOffset(id, 0, 0);
+        }
+        else
+        {
+            SetFrame(id, c->order[j]);
+            SetOffset(id, 0, c->order[j] == heldKind ? -2 : 0); // 持っている鮨を待っている注文を少し持ち上げる
+        }
+    }
+}
+
+static void UpdateCustomers(const struct SushiGame *game, bool32 force)
+{
+    u8 heldKind = (game->phase == SUSHI_PHASE_PLAYING && game->focus == SUSHI_FOCUS_SEAT) ? game->plate[game->plateCursor] : SUSHI_KIND_NONE;
+    u32 i;
+
+    for (i = 0; i < SUSHI_SEATS; i++)
+    {
+        const struct SushiCustomer *c = &game->seat[i];
+        u32 signature = c->state | (c->servedMask << 4) | (heldKind << 8) | (c->visitId << 16);
+
+        if (force || signature != sRender->seatSignature[i])
+        {
+            sRender->seatSignature[i] = signature;
+            DrawSeat(game, i, heldKind);
+        }
+        switch (c->state)
+        {
+        case SUSHI_SEAT_ARRIVING:
+            SetOffset(sRender->customer[i], 0, -(s16)(c->timer * WALK_DISTANCE / SUSHI_ARRIVE_FRAMES));
+            break;
+        case SUSHI_SEAT_WAITING:
+            SetFrame(sRender->patience[i], GaugeLevel(c->patience, c->patienceMax));
+            SetOffset(sRender->customer[i], sRender->shake[i] == 0 ? 0 : (sRender->shake[i] & 4) ? 2 : -2, 0);
+            break;
+        case SUSHI_SEAT_COMPLETED:
+            SetOffset(sRender->customer[i], 0, (c->timer & 8) ? -2 : 0);
+            break;
+        case SUSHI_SEAT_TIMED_OUT:
+            SetOffset(sRender->customer[i], (c->timer & 2) ? 1 : -1, 0);
+            break;
+        case SUSHI_SEAT_LEAVING:
+            SetOffset(sRender->customer[i], 0, (s16)(c->timer * WALK_DISTANCE / SUSHI_LEAVE_FRAMES) - WALK_DISTANCE);
+            break;
+        }
     }
 }
 
@@ -419,6 +563,8 @@ static void UpdateEffects(const struct SushiGame *game)
             sRender->cookPop[i] = 0;
         for (i = 0; i < SUSHI_PLATES; i++)
             sRender->platePop[i] = 0;
+        for (i = 0; i < SUSHI_SEATS; i++)
+            sRender->shake[i] = 0;
         return;
     }
     TickDown(&sRender->cookBlink);
@@ -435,6 +581,10 @@ static void UpdateEffects(const struct SushiGame *game)
         if (game->eventPlates & (1 << i))
             sRender->platePop[i] = FX_POP_FRAMES;
     }
+    for (i = 0; i < SUSHI_SEATS; i++)
+        TickDown(&sRender->shake[i]);
+    if (game->events & SUSHI_EV_SERVE_WRONG)
+        sRender->shake[game->eventArg2] = FX_SHAKE_FRAMES;
     if (game->events & SUSHI_EV_NO_SLOT)
         sRender->cookBlink = FX_BLINK_FRAMES;
     if (game->events & SUSHI_EV_NO_SHARI)
@@ -530,18 +680,21 @@ static void UpdateCursor(const struct SushiGame *game)
 // ---------------- 公開関数 ----------------
 bool32 SushiRender_Init(const struct SushiGame *game)
 {
-    sRender = AllocZeroed(sizeof(*sRender));
+    // Alloc・InitWindows は失敗すると停止画面になる。戻り値で失敗がわかる Unchecked 版を使い、
+    // FALSE を返したら呼び出し側が SushiRender_Free で途中までの確保を解放する。
+    sRender = AllocZeroedUnchecked(sizeof(*sRender));
     if (sRender == NULL)
         return FALSE;
-    sRender->sceneTilemap = AllocZeroed(BG_SCREEN_SIZE);
+    sRender->sceneTilemap = AllocZeroedUnchecked(BG_SCREEN_SIZE);
     if (sRender->sceneTilemap == NULL)
         return FALSE;
 
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
     SetBgTilemapBuffer(BG_SCENE, sRender->sceneTilemap);
-    InitWindows(sWindowTemplates);
-    sRender->windowsInitialized = TRUE;
+    sRender->windowsInitialized = TRUE; // 途中で失敗しても、作れた分は FreeAllWindowBuffers が解放する
+    if (!InitWindowsUnchecked(sWindowTemplates))
+        return FALSE;
     DeactivateAllTextPrinters();
 
     LoadBgTiles(BG_SCENE, sBgTiles_Gfx, sizeof(sBgTiles_Gfx), 0);
@@ -555,7 +708,7 @@ bool32 SushiRender_Init(const struct SushiGame *game)
 
     sRender->lastPhase = game->phase;
     DrawHud(game);
-    UpdateCustomers(game);
+    UpdateCustomers(game, TRUE);
     UpdateKitchen(game);
     UpdateCursor(game);
 
@@ -573,16 +726,10 @@ void SushiRender_Update(const struct SushiGame *game)
     if (sRender == NULL)
         return;
 
-    if (sRender->lastSeconds != SushiLogic_SecondsLeft(game)
-     || sRender->lastSales != game->stats.sales
-     || sRender->lastCombo != game->stats.combo)
-        DrawHud(game);
-
+    // 重い描画（明暗の切り替え・HUD の数字・文言）は、1フレームに1つまで。
     if (game->phase != sRender->lastPhase)
     {
-        // 文言の描画は重いので、暗転（と閉店時の HUD 更新）の次のフレームに回す。
-        // 同じフレームに重ねると1フレームの予算を超えて処理落ちする。
-        sRender->messagePending = (game->phase == SUSHI_PHASE_PAUSED || game->phase == SUSHI_PHASE_CLOSED);
+        sRender->messageStep = (game->phase == SUSHI_PHASE_PAUSED || game->phase == SUSHI_PHASE_CLOSED) ? MESSAGE_TITLE : MESSAGE_DONE;
         if (game->phase == SUSHI_PHASE_PAUSED)
         {
             // 文字用パレット以外を暗くする
@@ -599,17 +746,30 @@ void SushiRender_Update(const struct SushiGame *game)
         }
         sRender->lastPhase = game->phase;
     }
-    else if (sRender->messagePending)
+    else if (UpdateHud(game))
     {
-        if (game->phase == SUSHI_PHASE_PAUSED)
-            ShowMessage(sText_Paused, sText_PauseHelp);
-        else
-            ShowMessage(sText_Closed, sText_ClosedHelp);
-        sRender->messagePending = FALSE;
+    }
+    else if (sRender->messageStep == MESSAGE_TITLE)
+    {
+        bool32 paused = game->phase == SUSHI_PHASE_PAUSED;
+
+        ShowMessage(paused ? sText_Paused : sText_Closed);
+        sRender->messageStep = paused ? MESSAGE_HELP : MESSAGE_DONE;
+    }
+    else if (sRender->messageStep == MESSAGE_HELP)
+    {
+        ShowMessageHelp(sText_PauseHelp);
+        sRender->messageStep = MESSAGE_DONE;
+    }
+    else if (SushiLogic_CanClose(game) && !sRender->closeHelpShown)
+    {
+        // 閉店の案内は、退出できるようになってから出す
+        ShowMessageHelp(sText_ClosedHelp);
+        sRender->closeHelpShown = TRUE;
     }
 
     UpdateEffects(game);
-    UpdateCustomers(game);
+    UpdateCustomers(game, FALSE);
     UpdateKitchen(game);
     UpdateCursor(game);
 }
@@ -619,7 +779,6 @@ void SushiRender_Free(void)
     if (sRender == NULL)
         return;
     // スプライト・パレット・OBJタイルは個別に消さず、まとめて初期化する。
-    // 客のNPC素材は共有シートを読むため、個別解放よりこの方が確実。
     ResetSpriteData();
     FreeAllSpritePalettes();
     if (sRender->windowsInitialized)
