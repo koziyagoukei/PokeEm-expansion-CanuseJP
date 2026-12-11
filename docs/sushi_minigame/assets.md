@@ -1,0 +1,36 @@
+# 鮨屋ミニゲームの素材と出典
+
+| 素材 | ファイル | 出典・利用条件 |
+| --- | --- | --- |
+| 背景タイル・カウンター・調理台・提供皿 | `graphics/sushi/bg_tiles.png` | 本試作で自作（`tools/sushi/gen_placeholder_gfx.py` が生成）。暫定素材 |
+| 食材アイコン6種（32×32） | `graphics/sushi/ingredients.png` | 同上 |
+| 鮨アイコン5種＋シャリ（16×16） | `graphics/sushi/sushi.png` | 同上 |
+| カーソル・矢印 | `graphics/sushi/cursor.png` | 同上 |
+| 待ち時間・調理ゲージ | `graphics/sushi/gauge.png` | 同上 |
+| 注文の吹き出し | `graphics/sushi/bubble.png` | 同上 |
+| 客の見た目 | 既存 NPC（`OBJ_EVENT_GFX_MAN_1` / `WOMAN_2` / `EXPERT_M`） | 開発基盤の既存素材を暫定利用（指示書で許可済み） |
+| 効果音 | 既存 SE（`SE_SELECT` `SE_BOO` `SE_WIN_OPEN` `SE_DING_DONG`） | 開発基盤の既存素材。この基盤ではビルド時に baserom から抽出される |
+| 肉声8種 | `sound/direct_sound_samples/sushi/voice_*.wav` | マスター様ご本人の収録（2026-12-11 受領）。下記の変換のみ実施 |
+
+## 肉声の変換内容
+
+元: 44.1kHz / 16bit / ステレオ WAV（0.7〜1.7秒）
+
+1. モノラル化
+2. 前後の無音を除去（-42dB 未満）
+3. 80Hz 以下と 6kHz 以上をカット（GBA の再生帯域に合わせる）
+4. ピークを -1dB に揃える（元の多くがピーク 0dB で、一部クリップの可能性あり）
+5. 13,379Hz に変換（GBA の標準ミキサー周波数）
+
+ビルド時に `wav2agb -b` で 8bit の GBA 波形（`.bin`）へ変換される。合計 約78KB。
+
+| ファイル | 内容 | 長さ | 割り当て（Phase 1 時点） |
+| --- | --- | --- | --- |
+| `voice_irasshai.wav` | へいらっしゃい | 0.88秒 | 開店時（暫定）→ Phase 3 で来店時 |
+| `voice_rice_is_beautiful.wav` | ライスイズビューティフル | 1.47秒 | シャリで A |
+| `voice_maguro.wav` | まぐろ | 0.62秒 | まぐろで A |
+| `voice_salmon.wav` | サーモン | 0.59秒 | サーモンで A |
+| `voice_ika.wav` | いか | 0.45秒 | イカで A |
+| `voice_tamago.wav` | たまご | 0.49秒 | たまごで A |
+| `voice_menegi.wav` | めねぎ | 0.69秒 | 芽ネギで A |
+| `voice_okanjou.wav` | お勘定 | 0.78秒 | 未使用 → Phase 3 で注文完了時 |

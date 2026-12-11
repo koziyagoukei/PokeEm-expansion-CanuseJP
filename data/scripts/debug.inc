@@ -841,3 +841,10 @@ Debug_EventScript_TellTheTime_Text_0:
 
 DebugEventScript_PrintWeekday_Text_0:
 	.string "じかんたい: {STR_VAR_1}$"
+
+@ 鮨屋ミニゲーム（試作）
+Debug_EventScript_SushiMinigame::
+	lockall
+	special StartSushiMinigame
+	releaseall
+	end

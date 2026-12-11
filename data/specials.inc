@@ -653,3 +653,4 @@ gSpecials::
 	def_special Special_SetFrontierAiNormal
 	def_special Special_SetFrontierAiHard
 	def_special Special_SetFrontierAiStrongest
+	def_special StartSushiMinigame, waitstate=1
