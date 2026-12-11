@@ -167,6 +167,7 @@ Expansion に含まれるコード・データ・追加機能等については�
 | 素材 | 出典と利用条件 |
 | --- | --- |
 | `sound/direct_sound_samples/sushi/voice_*.wav`（肉声8種） | 開発者本人が収録し、公開を許可した音源。ソースコードと併せた公開、再配布、加工（音量調整・ノイズ除去・圧縮・形式変換）、ミニゲーム内での再生と演出、他のROMハックへのミニゲーム移植に伴う利用を許可する |
+| `sound/direct_sound_samples/sushi/unused/unused_*.wav`（肉声8種、**ゲームでは未使用**） | 同上。ROMには入らない |
 | `graphics/sushi/*.png`（背景・食材・鮨・カーソル・ゲージ・吹き出し・評価の文字） | この試作のために作成した仮の素材。`tools/sushi/gen_placeholder_gfx.py` が生成する |
 | 客の見た目、文字、効果音、BGM | 開発基盤の既存素材。権利は各権利者に帰属する |
 | `docs/sushi_minigame/` の画面写真と動画 | 開発中の画面。上記の基盤の素材が写っている |
