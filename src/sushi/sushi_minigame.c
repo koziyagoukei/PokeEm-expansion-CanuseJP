@@ -11,25 +11,30 @@
 #include "random.h"
 #include "scanline_effect.h"
 #include "script.h"
+#include "sound.h"
 #include "sprite.h"
 #include "task.h"
 #include "text.h"
 #include "window.h"
 #include "constants/rgb.h"
+#include "constants/songs.h"
 #include "sushi/sushi_minigame.h"
 #include "sushi/sushi_logic.h"
 #include "sushi/sushi_render.h"
+#include "sushi/sushi_result_screen.h"
 #include "sushi/sushi_sound.h"
 
 // 鮨屋ミニゲームの画面（CB2）。
 // 1フレームの流れ: 入力を読む → SushiLogic_Step を1回 → 描画・音がイベントを読む → エンジン共通処理。
-// 確保（ヒープ・BG・Window・スプライト・パレット）は SushiRender_Init / SushiMinigame_Free に集約する。
+// 営業画面と成績画面は同じ手順で切り替える: 暗くする → 前の画面を全て解放 → 次の画面を確保 → 明るくする。
+// 確保（ヒープ・BG・Window・スプライト・パレット）は各画面の Init / Free に集約する。
 
 enum
 {
     STATE_SETUP_RESET,
     STATE_SETUP_SPRITES,
     STATE_SETUP_LOAD,
+    STATE_SETUP_DRAW,
     STATE_SETUP_START,
     STATE_FADE_IN,
     STATE_RUN,
@@ -37,10 +42,23 @@ enum
     STATE_FREE,
 };
 
+enum
+{
+    SCREEN_GAME,
+    SCREEN_RESULT,
+    SCREEN_EXIT,       // フィールドへ戻る
+};
+
 struct SushiMinigame
 {
     struct SushiGame game;
     u8 state;
+    u8 screen;
+    u8 nextScreen;
+    struct SushiSession session;
+    struct SushiVoiceDirector voice;
+    struct SushiReport result;
+    struct SushiResultMenu menu;
 };
 
 static EWRAM_DATA struct SushiMinigame *sSushi = NULL;
@@ -78,6 +96,8 @@ void CB2_StartSushiMinigame(void)
         SetMainCallback2(gMain.savedCallback);
         return;
     }
+    SushiSession_Init(&sSushi->session);
+    sSushi->screen = SCREEN_GAME;
     sSushi->state = STATE_SETUP_RESET;
     SetMainCallback2(CB2_SushiMinigame);
 }
@@ -104,12 +124,10 @@ static u16 ReadSushiKeys(void)
 
 static u32 ChooseSeed(void)
 {
-    if (SUSHI_FIXED_SEED != 0)
-        return SUSHI_FIXED_SEED;
     // 本編の乱数は、読むだけで進めない（写しから1つ取り出す）。
     rng_value_t copy = gRngValue;
 
-    return LocalRandom32(&copy);
+    return SushiSession_NextSeed(&sSushi->session, LocalRandom32(&copy));
 }
 
 // ---------------- メインループ ----------------
@@ -120,6 +138,81 @@ static void RunEngine(void)
     BuildOamBuffer();
     DoScheduledBgTilemapCopiesToVram();
     UpdatePaletteFade();
+}
+
+// 次の画面を用意する。FALSE なら確保に失敗した。
+static bool32 LoadScreen(void)
+{
+    if (sSushi->screen == SCREEN_GAME)
+    {
+        u32 seed = ChooseSeed();
+
+        SushiSound_Stop();
+        SushiLogic_Init(&sSushi->game, seed);
+        SushiVoice_Init(&sSushi->voice, seed);
+        return SushiRender_Init(&sSushi->game);
+    }
+    SushiResultMenu_Init(&sSushi->menu);
+    return SushiResultScreen_Init(&sSushi->result, &sSushi->session.record);
+}
+
+static void FreeScreen(void)
+{
+    SushiRender_Free();
+    SushiResultScreen_Free();
+}
+
+// startBlend: いまの画面の暗さ（休憩・閉店の画面は少し暗い）
+static void LeaveScreen(u32 nextScreen, u32 startBlend)
+{
+    sSushi->nextScreen = nextScreen;
+    BeginNormalPaletteFade(PALETTES_ALL, 0, startBlend, 16, RGB_BLACK);
+    sSushi->state = STATE_FADE_OUT;
+}
+
+static void RunGame(void)
+{
+    struct SushiGame *game = &sSushi->game;
+    struct SushiSession *session = &sSushi->session;
+
+    SushiLogic_Step(game, ReadSushiKeys());
+    if (game->events & (SUSHI_EV_OPTION_PREV | SUSHI_EV_OPTION_NEXT))
+    {
+        SushiSession_ChangeVoiceMode(session, (game->events & SUSHI_EV_OPTION_NEXT) ? 1 : -1);
+        if (session->voiceMode == SUSHI_VOICE_MODE_OFF)
+            SushiSound_Stop();
+    }
+    SushiRender_Update(game, session->voiceMode);
+    SushiSound_HandleEvents(game);
+    SushiSound_PlayVoice(SushiVoice_Step(&sSushi->voice, game, session->voiceMode, SushiSound_IsVoicePlaying()));
+    RunEngine();
+    if (game->phase != SUSHI_PHASE_EXIT)
+        return;
+    if (game->exitReason == SUSHI_EXIT_FINISHED)
+    {
+        SushiReport_Make(&sSushi->result, game);
+        sSushi->result.newRecord = SushiRecord_Submit(&session->record, &sSushi->result);
+        SushiSound_PlayVoice(SushiVoice_Close(&sSushi->voice, game, session->voiceMode));
+        LeaveScreen(SCREEN_RESULT, SUSHI_CLOSED_BLEND);
+    }
+    else
+    {
+        LeaveScreen(SCREEN_EXIT, SUSHI_PAUSED_BLEND);
+    }
+}
+
+static void RunResult(void)
+{
+    enum SushiMenuAction action = SushiResultMenu_Step(&sSushi->menu, ReadSushiKeys());
+
+    SushiResultScreen_Update(&sSushi->menu);
+    if (action != SUSHI_MENU_ACTION_NONE)
+        PlaySE(SE_SELECT);
+    RunEngine();
+    if (action == SUSHI_MENU_ACTION_RETRY)
+        LeaveScreen(SCREEN_GAME, 0);
+    else if (action == SUSHI_MENU_ACTION_LEAVE)
+        LeaveScreen(SCREEN_EXIT, 0);
 }
 
 static void CB2_SushiMinigame(void)
@@ -142,14 +235,12 @@ static void CB2_SushiMinigame(void)
         sSushi->state++;
         break;
     case STATE_SETUP_LOAD:
-        SushiLogic_Init(&sSushi->game, ChooseSeed());
-        if (!SushiRender_Init(&sSushi->game))
-        {
-            // メモリ不足など。確保済みのものを解放してフィールドへ戻る。
-            sSushi->state = STATE_FREE;
-            break;
-        }
-        sSushi->state++;
+        // メモリ不足などのときは、確保済みのものを解放してフィールドへ戻る。
+        sSushi->state = LoadScreen() ? STATE_SETUP_DRAW : STATE_FREE;
+        break;
+    case STATE_SETUP_DRAW:
+        if (sSushi->screen != SCREEN_RESULT || SushiResultScreen_DrawStep())
+            sSushi->state++;
         break;
     case STATE_SETUP_START:
         BlendPalettes(PALETTES_ALL, 16, RGB_BLACK);
@@ -163,25 +254,30 @@ static void CB2_SushiMinigame(void)
         RunEngine();
         if (!gPaletteFade.active)
         {
-            SushiSound_PlayVoice(SUSHI_VOICE_IRASSHAI);
+            if (sSushi->screen == SCREEN_GAME)
+                SushiSound_PlayVoice(SushiVoice_Open(&sSushi->voice, sSushi->session.voiceMode));
             sSushi->state++;
         }
         return;
     case STATE_RUN:
-        SushiLogic_Step(&sSushi->game, ReadSushiKeys());
-        SushiRender_Update(&sSushi->game);
-        SushiSound_HandleEvents(&sSushi->game);
-        RunEngine();
-        if (sSushi->game.phase == SUSHI_PHASE_EXIT)
-        {
-            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
-            sSushi->state++;
-        }
+        if (sSushi->screen == SCREEN_GAME)
+            RunGame();
+        else
+            RunResult();
         return;
     case STATE_FADE_OUT:
         RunEngine();
-        if (!gPaletteFade.active)
-            sSushi->state++;
+        if (gPaletteFade.active)
+            return;
+        if (sSushi->nextScreen == SCREEN_EXIT)
+        {
+            sSushi->state = STATE_FREE;
+            return;
+        }
+        SetVBlankCallback(NULL);
+        FreeScreen();
+        sSushi->screen = sSushi->nextScreen;
+        sSushi->state = STATE_SETUP_RESET;
         return;
     case STATE_FREE:
         SushiMinigame_Free();
@@ -201,7 +297,7 @@ static void SushiMinigame_Free(void)
 {
     SetVBlankCallback(NULL);
     SushiSound_End();
-    SushiRender_Free();
+    FreeScreen();
     ResetTasks();
     FREE_AND_SET_NULL(sSushi);
 }

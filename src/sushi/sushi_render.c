@@ -33,7 +33,7 @@ enum
     TAG_BUBBLE,
 };
 
-enum { WIN_HUD, WIN_MESSAGE, WIN_COUNT };
+enum { WIN_HUD, WIN_MESSAGE, WIN_VOICE, WIN_COUNT };
 
 #define BG_TEXT    0
 #define BG_SCENE   3
@@ -77,6 +77,7 @@ static const struct WindowTemplate sWindowTemplates[] =
 {
     [WIN_HUD]     = { .bg = BG_TEXT, .tilemapLeft = 0, .tilemapTop = 0, .width = 30, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 1 },
     [WIN_MESSAGE] = { .bg = BG_TEXT, .tilemapLeft = 5, .tilemapTop = 7, .width = 20, .height = 4, .paletteNum = TEXT_PAL, .baseBlock = 61 },
+    [WIN_VOICE]   = { .bg = BG_TEXT, .tilemapLeft = 5, .tilemapTop = 11, .width = 20, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 141 },
     DUMMY_WIN_TEMPLATE,
 };
 
@@ -114,7 +115,7 @@ FRAME_ANIM(sAnim_T16_12, 48);
 FRAME_ANIM(sAnim_G0, 0);  FRAME_ANIM(sAnim_G1, 4);  FRAME_ANIM(sAnim_G2, 8);
 FRAME_ANIM(sAnim_G3, 12); FRAME_ANIM(sAnim_G4, 16); FRAME_ANIM(sAnim_G5, 20);
 FRAME_ANIM(sAnim_G6, 24); FRAME_ANIM(sAnim_G7, 28); FRAME_ANIM(sAnim_G8, 32);
-FRAME_ANIM(sAnim_GOk, 36); FRAME_ANIM(sAnim_GFull, 40);
+FRAME_ANIM(sAnim_GOk, 36); FRAME_ANIM(sAnim_GFull, 40); FRAME_ANIM(sAnim_GFast, 44);
 
 static const union AnimCmd *const sAnims_32[] = { sAnim_T32_0, sAnim_T32_1, sAnim_T32_2, sAnim_T32_3, sAnim_T32_4, sAnim_T32_5 };
 static const union AnimCmd *const sAnims_16[] =
@@ -125,10 +126,11 @@ static const union AnimCmd *const sAnims_16[] =
 #define SUSHI_ANIM_SERVED(kind)  ((kind) + 5)   // 提供済み（薄くして緑の印を重ねた絵）
 #define SUSHI_ANIM_HAPPY         11
 #define SUSHI_ANIM_ANGRY         12
-static const union AnimCmd *const sAnims_Gauge[] = { sAnim_G0, sAnim_G1, sAnim_G2, sAnim_G3, sAnim_G4, sAnim_G5, sAnim_G6, sAnim_G7, sAnim_G8, sAnim_GOk, sAnim_GFull };
+static const union AnimCmd *const sAnims_Gauge[] = { sAnim_G0, sAnim_G1, sAnim_G2, sAnim_G3, sAnim_G4, sAnim_G5, sAnim_G6, sAnim_G7, sAnim_G8, sAnim_GOk, sAnim_GFull, sAnim_GFast };
 #define GAUGE_LEVELS     8
 #define GAUGE_ANIM_OK    9    // 完成したが提供皿が満杯で待っている
 #define GAUGE_ANIM_FULL  10   // 提供皿が満杯
+#define GAUGE_ANIM_FAST  11   // スピードボーナスが付いた会計
 
 enum { CURSOR_ANIM_BRACKET, CURSOR_ANIM_ARROW };
 
@@ -168,14 +170,15 @@ static const u16 sCustomerGfx[SUSHI_LOOK_COUNT] =
 #define FX_SHAKE_FRAMES   20   // 注文と違う鮨を出された客が首を振る
 
 // HUD の数字は1つずつ描き直す（1フレームに重ねない）
-enum { HUD_TIME, HUD_SALES, HUD_COUNT };
+enum { HUD_TIME, HUD_COMBO, HUD_SALES, HUD_COUNT };
 static const struct { u8 x, digits; } sHudNumbers[HUD_COUNT] =
 {
     [HUD_TIME]  = { 36, 2 },
+    [HUD_COMBO] = { 102, 2 },
     [HUD_SALES] = { 182, 5 },
 };
 
-enum { MESSAGE_DONE, MESSAGE_TITLE, MESSAGE_HELP };
+enum { MESSAGE_DONE, MESSAGE_TITLE, MESSAGE_HELP, MESSAGE_VOICE };
 
 struct SushiRenderData
 {
@@ -202,6 +205,8 @@ struct SushiRenderData
     u8 lastPhase;
     u32 lastSeconds;
     u32 lastSales;
+    u16 lastCombo;
+    u8 lastVoiceMode;
     u8 messageStep;
     bool8 closeHelpShown;
     bool8 windowsInitialized;
@@ -265,12 +270,19 @@ static void BuildScene(void)
 
 // ---------------- HUD・文言 ----------------
 static const u8 sText_Time[]    = _("のこり");
+static const u8 sText_Combo[]   = _("コンボ");
 static const u8 sText_Sales[]   = _("うりあげ");
 static const u8 sText_Yen[]     = _("えん");
 static const u8 sText_Paused[]  = _("きゅうけいちゅう");
 static const u8 sText_PauseHelp[] = _("{START_BUTTON}さいかい  {SELECT_BUTTON}みせを しめる");
 static const u8 sText_Closed[]  = _("えいぎょう しゅうりょう！");
-static const u8 sText_ClosedHelp[] = _("{A_BUTTON}もどる");
+static const u8 sText_ClosedHelp[] = _("{A_BUTTON}せいせきを みる");
+static const u8 *const sText_VoiceModes[SUSHI_VOICE_MODE_COUNT] =
+{
+    [SUSHI_VOICE_MODE_NORMAL] = COMPOUND_STRING("こえ  {LEFT_ARROW} ふつう {RIGHT_ARROW}"),
+    [SUSHI_VOICE_MODE_QUIET]  = COMPOUND_STRING("こえ  {LEFT_ARROW} ひかえめ {RIGHT_ARROW}"),
+    [SUSHI_VOICE_MODE_OFF]    = COMPOUND_STRING("こえ  {LEFT_ARROW} なし {RIGHT_ARROW}"),
+};
 
 static void DrawHudNumber(const struct SushiGame *game, u32 id)
 {
@@ -287,9 +299,15 @@ static void DrawHudNumber(const struct SushiGame *game, u32 id)
         if (value <= 10)
             color = sTextColor_Accent;
     }
+    else if (id == HUD_COMBO)
+    {
+        value = sRender->lastCombo = game->stats.combo;
+        if (Sushi_ComboBonusPercent(value) > 0)
+            color = sTextColor_Accent; // ボーナスが付いている
+    }
     else
     {
-        value = sRender->lastSales = game->stats.sales;
+        value = sRender->lastSales = SushiLogic_TotalSales(&game->stats);
     }
     ConvertIntToDecimalStringN(p, value, STR_CONV_MODE_RIGHT_ALIGN, digits);
     FillWindowPixelRect(WIN_HUD, PIXEL_FILL(1), x, 0, digits * 6, 16);
@@ -303,6 +321,7 @@ static void DrawHud(const struct SushiGame *game)
 
     FillWindowPixelBuffer(WIN_HUD, PIXEL_FILL(1));
     AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 4, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Time);
+    AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 70, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Combo);
     AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 140, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Sales);
     AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 214, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Yen);
     for (i = 0; i < HUD_COUNT; i++)
@@ -314,8 +333,10 @@ static void DrawHud(const struct SushiGame *game)
 // 変わった数字を1つだけ描く。描いたら TRUE。
 static bool32 UpdateHud(const struct SushiGame *game)
 {
-    if (sRender->lastSales != game->stats.sales)
+    if (sRender->lastSales != SushiLogic_TotalSales(&game->stats))
         DrawHudNumber(game, HUD_SALES);
+    else if (sRender->lastCombo != game->stats.combo)
+        DrawHudNumber(game, HUD_COMBO);
     else if (sRender->lastSeconds != SushiLogic_SecondsLeft(game))
         DrawHudNumber(game, HUD_TIME);
     else
@@ -338,8 +359,18 @@ static void ShowMessageHelp(const u8 *line2)
     CopyWindowToVram(WIN_MESSAGE, COPYWIN_GFX);
 }
 
+static void ShowVoiceMode(u32 voiceMode)
+{
+    sRender->lastVoiceMode = voiceMode;
+    FillWindowPixelBuffer(WIN_VOICE, PIXEL_FILL(1));
+    AddTextPrinterParameterized3(WIN_VOICE, FONT_NORMAL, 8, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_VoiceModes[voiceMode]);
+    PutWindowTilemap(WIN_VOICE);
+    CopyWindowToVram(WIN_VOICE, COPYWIN_FULL);
+}
+
 static void HideMessage(void)
 {
+    ClearWindowTilemap(WIN_VOICE);
     ClearWindowTilemap(WIN_MESSAGE);
     CopyWindowToVram(WIN_MESSAGE, COPYWIN_MAP);
 }
@@ -466,7 +497,10 @@ static void DrawSeat(const struct SushiGame *game, u32 i, u8 heldKind)
 
     SetVisible(sRender->customer[i], c->state != SUSHI_SEAT_EMPTY);
     SetVisible(sRender->bubble[i], waiting || reacting);
-    SetVisible(sRender->patience[i], waiting);
+    // ゲージの場所は、会計の演出中はスピードボーナスの札に使う
+    SetVisible(sRender->patience[i], waiting || (c->state == SUSHI_SEAT_COMPLETED && c->speedBonus > 0));
+    if (c->state == SUSHI_SEAT_COMPLETED)
+        SetFrame(sRender->patience[i], GAUGE_ANIM_FAST);
     if (c->state != SUSHI_SEAT_EMPTY)
     {
         SetCustomerLook(sRender->customer[i], c->look);
@@ -572,7 +606,7 @@ static void UpdateEffects(const struct SushiGame *game)
     for (i = 0; i < SUSHI_COOK_SLOTS; i++)
     {
         TickDown(&sRender->cookPop[i]);
-        if (game->eventDoneSlots & (1 << i))
+        if ((game->eventDoneSlots | game->eventSlots) & (1 << i))
             sRender->cookPop[i] = FX_POP_FRAMES;
     }
     for (i = 0; i < SUSHI_PLATES; i++)
@@ -721,7 +755,7 @@ bool32 SushiRender_Init(const struct SushiGame *game)
     return TRUE;
 }
 
-void SushiRender_Update(const struct SushiGame *game)
+void SushiRender_Update(const struct SushiGame *game, u32 voiceMode)
 {
     if (sRender == NULL)
         return;
@@ -733,7 +767,7 @@ void SushiRender_Update(const struct SushiGame *game)
         if (game->phase == SUSHI_PHASE_PAUSED)
         {
             // 文字用パレット以外を暗くする
-            BlendPalettes(PALETTES_ALL & ~(1 << TEXT_PAL), 8, RGB_BLACK);
+            BlendPalettes(PALETTES_ALL & ~(1 << TEXT_PAL), SUSHI_PAUSED_BLEND, RGB_BLACK);
         }
         else if (game->phase == SUSHI_PHASE_PLAYING)
         {
@@ -742,7 +776,7 @@ void SushiRender_Update(const struct SushiGame *game)
         }
         else if (game->phase == SUSHI_PHASE_CLOSED)
         {
-            BlendPalettes(PALETTES_ALL & ~(1 << TEXT_PAL), 6, RGB_BLACK);
+            BlendPalettes(PALETTES_ALL & ~(1 << TEXT_PAL), SUSHI_CLOSED_BLEND, RGB_BLACK);
         }
         sRender->lastPhase = game->phase;
     }
@@ -759,6 +793,12 @@ void SushiRender_Update(const struct SushiGame *game)
     else if (sRender->messageStep == MESSAGE_HELP)
     {
         ShowMessageHelp(sText_PauseHelp);
+        sRender->messageStep = MESSAGE_VOICE;
+    }
+    else if (sRender->messageStep == MESSAGE_VOICE
+          || (game->phase == SUSHI_PHASE_PAUSED && sRender->messageStep == MESSAGE_DONE && voiceMode != sRender->lastVoiceMode))
+    {
+        ShowVoiceMode(voiceMode);
         sRender->messageStep = MESSAGE_DONE;
     }
     else if (SushiLogic_CanClose(game) && !sRender->closeHelpShown)

@@ -268,13 +268,16 @@ def cursor_sheet():
     img.save(os.path.join(OUT, "cursor.png"))
 
 
-# ---------------- gauge 32x8 x11 (fill level 0..8, "OK", "FULL") ----------------
+# ---------------- gauge 32x8 x12 (fill level 0..8, "OK", "FULL", "FAST") ----------------
 GLYPHS = {
     "O": ("111", "101", "101", "101", "111"),
     "K": ("101", "101", "110", "101", "101"),
     "F": ("111", "100", "110", "100", "100"),
     "U": ("101", "101", "101", "101", "111"),
     "L": ("100", "100", "100", "100", "111"),
+    "A": ("010", "101", "111", "101", "101"),
+    "S": ("111", "100", "111", "001", "111"),
+    "T": ("111", "010", "010", "010", "010"),
 }
 
 
@@ -290,7 +293,7 @@ def label(img, o, text, fill):
 
 
 def gauge_sheet():
-    img = new_img(32, 8 * 11, UI_PAL)
+    img = new_img(32, 8 * 12, UI_PAL)
     for lv in range(9):
         o = 8 * lv
         outline_rect(img, 0, o + 1, 31, o + 6, 8)
@@ -300,7 +303,34 @@ def gauge_sheet():
             rect(img, 1, o + 2, w, o + 5, col)
     label(img, 8 * 9, "OK", 12)
     label(img, 8 * 10, "FULL", 7)
+    label(img, 8 * 11, "FAST", 4)
     img.save(os.path.join(OUT, "gauge.png"))
+
+
+# ---------------- rank 32x32 x6 (enum SushiRank: -, D, C, B, A, S) ----------------
+RANK_GLYPHS = (
+    ((".....", ".....", ".....", "#####", ".....", ".....", "....."), 11),
+    (("####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."), 12),
+    ((".####", "#....", "#....", "#....", "#....", "#....", ".####"), 5),
+    (("####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."), 6),
+    ((".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"), 4),
+    ((".####", "#....", "#....", ".###.", "....#", "....#", "####."), 3),
+)
+
+
+def rank_sheet():
+    img = new_img(32, 32 * len(RANK_GLYPHS), UI_PAL)
+    for i, (rows, color) in enumerate(RANK_GLYPHS):
+        on = {(6 + 4 * x + dx, 32 * i + 2 + 4 * y + dy)
+              for y, row in enumerate(rows) for x, ch in enumerate(row) if ch == "#"
+              for dx in range(4) for dy in range(4)}
+        for (x, y) in on:
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    img.putpixel((x + dx, y + dy), 2)
+        for (x, y) in on:
+            img.putpixel((x, y), color)
+    img.save(os.path.join(OUT, "rank.png"))
 
 
 # ---------------- order bubble 64x32 ----------------
@@ -396,6 +426,7 @@ def main():
     sushi_sheet()
     cursor_sheet()
     gauge_sheet()
+    rank_sheet()
     bubble_sheet()
     names = bg_tiles()
     for i, n in enumerate(names):

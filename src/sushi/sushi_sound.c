@@ -32,18 +32,7 @@ static const struct ToneData sVoiceTones[SUSHI_VOICE_COUNT] =
     [SUSHI_VOICE_OKANJOU]  = VOICE_TONE(sVoice_Okanjou),
 };
 
-static const u8 sNetaVoices[SUSHI_ING_COUNT] =
-{
-    [SUSHI_ING_SHARI]  = SUSHI_VOICE_RICE,
-    [SUSHI_ING_MAGURO] = SUSHI_VOICE_MAGURO,
-    [SUSHI_ING_SALMON] = SUSHI_VOICE_SALMON,
-    [SUSHI_ING_IKA]    = SUSHI_VOICE_IKA,
-    [SUSHI_ING_TAMAGO] = SUSHI_VOICE_TAMAGO,
-    [SUSHI_ING_MENEGI] = SUSHI_VOICE_MENEGI,
-};
-
 static EWRAM_DATA struct MusicPlayerInfo *sVoicePlayer = NULL;
-static EWRAM_DATA u8 sVoicePlaying = 0;      // sVoicePlayer で最後に鳴らした声
 static EWRAM_DATA bool8 sBgmLowered = FALSE;
 static EWRAM_DATA u8 sSavedBgmVolume = 0;    // トラックの volX（64 = 通常）
 
@@ -66,13 +55,13 @@ void SushiSound_End(void)
     sBgmLowered = FALSE;
 }
 
-void SushiSound_PlayVoice(enum SushiVoice voice)
+void SushiSound_PlayVoice(s32 voice)
 {
-    if (voice >= SUSHI_VOICE_COUNT)
+    if (voice < 0 || voice >= SUSHI_VOICE_COUNT)
         return;
     // 同時に鳴るのは1声まで。前の声は止めて、連打しても重ならないようにする。
     SushiSound_Stop();
-    SetPokemonCryVolume(120);
+    SetPokemonCryVolume(SUSHI_VOICE_VOLUME);
     SetPokemonCryPanpot(0);
     SetPokemonCryPitch(15360); // key 60 = 収録時の高さ
     SetPokemonCryLength(255);
@@ -81,7 +70,6 @@ void SushiSound_PlayVoice(enum SushiVoice voice)
     SetPokemonCryChorus(0);
     SetPokemonCryPriority(CRY_PRIORITY_NORMAL);
     sVoicePlayer = SetPokemonCryTone((struct ToneData *)&sVoiceTones[voice]);
-    sVoicePlaying = voice;
 }
 
 void SushiSound_Stop(void)
@@ -93,10 +81,9 @@ void SushiSound_Stop(void)
     }
 }
 
-// 会計の声は、その間の調理の声より優先する。調理の声は鳴らさないだけで、操作は待たせない。
-static bool32 IsCheckoutVoicePlaying(void)
+bool32 SushiSound_IsVoicePlaying(void)
 {
-    return sVoicePlayer != NULL && sVoicePlaying == SUSHI_VOICE_OKANJOU && IsPokemonCryPlaying(sVoicePlayer);
+    return sVoicePlayer != NULL && IsPokemonCryPlaying(sVoicePlayer);
 }
 
 void SushiSound_HandleEvents(const struct SushiGame *game)
@@ -106,13 +93,7 @@ void SushiSound_HandleEvents(const struct SushiGame *game)
     if (ev == 0)
         return;
 
-    // 肉声: 会計が済んだときと、シャリ・ネタを実際に置けたときだけ。拒否された操作ではイベント自体が立たない。
-    if (ev & SUSHI_EV_ORDER_COMPLETE)
-        SushiSound_PlayVoice(SUSHI_VOICE_OKANJOU);
-    else if ((ev & (SUSHI_EV_PICK_SHARI | SUSHI_EV_PICK_NETA)) && !IsCheckoutVoicePlaying())
-        SushiSound_PlayVoice(sNetaVoices[game->eventArg]);
-
-    // 効果音: 肉声とは別の再生経路なので重ねてよい。1フレームに1つだけ選ぶ（操作の結果を優先する）。
+    // 肉声とは別の再生経路なので重ねてよい。1フレームに1つだけ選ぶ（操作の結果を優先する）。
     if (ev & SUSHI_EV_TIME_UP)
         PlaySE(SE_DING_DONG);           // 営業終了（暫定）
     else if (ev & SUSHI_EV_PAUSED)
@@ -131,9 +112,14 @@ void SushiSound_HandleEvents(const struct SushiGame *game)
         PlaySE(SE_CONTEST_CONDITION_LOSE);
     else if (ev & (SUSHI_EV_COOK_CANCELED | SUSHI_EV_DISCARDED))
         PlaySE(SE_FLEE);
+    else if (ev & SUSHI_EV_PICK_SHARI)
+        PlaySE(SE_CLICK);
+    else if (ev & SUSHI_EV_PICK_NETA)
+        PlaySE(SE_SWITCH);
     else if (ev & SUSHI_EV_COOK_DONE)
         PlaySE(SE_PIN);
-    else if (ev & (SUSHI_EV_DEBUG_CONSUMED | SUSHI_EV_PLATE_PICKED | SUSHI_EV_FOCUS_CHANGED | SUSHI_EV_CANCEL))
+    else if (ev & (SUSHI_EV_DEBUG_CONSUMED | SUSHI_EV_PLATE_PICKED | SUSHI_EV_FOCUS_CHANGED | SUSHI_EV_CANCEL
+                 | SUSHI_EV_OPTION_PREV | SUSHI_EV_OPTION_NEXT))
         PlaySE(SE_SELECT);
     else if (ev & SUSHI_EV_ARRIVED)
         PlaySE(SE_DOOR);
