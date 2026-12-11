@@ -43,9 +43,10 @@
 新規ファイル:
 
 ```
-include/sushi/        sushi_types.h sushi_config.h sushi_logic.h sushi_render.h sushi_sound.h sushi_minigame.h
-src/sushi/            sushi_logic.c sushi_recipes.c sushi_render.c sushi_sound.c sushi_minigame.c
-graphics/sushi/       暫定ドット絵 PNG（6枚）
+include/sushi/        ヘッダー（src/sushi/ と同名。ほかに sushi_types.h sushi_config.h）
+src/sushi/            ロジック: sushi_logic.c sushi_recipes.c sushi_result.c sushi_session.c sushi_voice.c
+                      画面と音: sushi_minigame.c sushi_render.c sushi_result_screen.c sushi_sound.c
+graphics/sushi/       暫定ドット絵 PNG（7枚）
 sound/direct_sound_samples/sushi/  マスター様の肉声（変換済み WAV 8本）
 tools/sushi/          gen_placeholder_gfx.py  layout_preview.py  compile_check.sh  host_test/
 docs/sushi_minigame/  設計書・報告・手順書
@@ -112,7 +113,7 @@ ROM無しでも確認できる補助試験:
 
 ```bash
 sh tools/sushi/host_test/run.sh                 # ロジックの自動試験（PCのgcc）
-sh tools/sushi/host_test/autoplay.sh            # 自動プレイの集計表（Phase 3。合否は判定しない）
+sh tools/sushi/host_test/autoplay.sh            # 自動プレイの集計表（合否は判定しない）
 tools/sushi/compile_check.sh src/sushi/*.c src/debug.c   # ARM向けコンパイルとイベントスクリプトの組み立て確認
 ```
 
@@ -123,8 +124,8 @@ tools/sushi/compile_check.sh src/sushi/*.c src/debug.c   # ARM向けコンパイ
 3. **R を押しながら START** でデバッグメニューを開く。
 4. 「べんりきのう」→「すしやミニゲーム」を選ぶ。
 5. 画面が暗転して鮨屋の画面になり、「へいらっしゃい」が鳴れば成功。
-6. 確認したい操作は `phase3_report.md` の「人の試遊で確認したいこと」を参照。
-7. START → SELECT（店じまい）、または90秒待って A で、フィールドへ戻れることを確認。
+6. 確認したい操作は `phase4_report.md` の「管理者の再試遊で確認したいこと」を参照。
+7. START → SELECT（店じまい）、または90秒待って A で成績画面へ進み「おみせをでる」を選んで、フィールドへ戻れることを確認。
 
 ## 9. 外部公開について
 
