@@ -112,6 +112,7 @@ ROM無しでも確認できる補助試験:
 
 ```bash
 sh tools/sushi/host_test/run.sh                 # ロジックの自動試験（PCのgcc）
+sh tools/sushi/host_test/autoplay.sh            # 自動プレイの集計表（Phase 3。合否は判定しない）
 tools/sushi/compile_check.sh src/sushi/*.c src/debug.c   # ARM向けコンパイルとイベントスクリプトの組み立て確認
 ```
 
@@ -122,7 +123,7 @@ tools/sushi/compile_check.sh src/sushi/*.c src/debug.c   # ARM向けコンパイ
 3. **R を押しながら START** でデバッグメニューを開く。
 4. 「べんりきのう」→「すしやミニゲーム」を選ぶ。
 5. 画面が暗転して鮨屋の画面になり、「へいらっしゃい」が鳴れば成功。
-6. 確認したい操作は `phase1_report.md` の「未検証項目」を参照。
+6. 確認したい操作は `phase3_report.md` の「人の試遊で確認したいこと」を参照。
 7. START → SELECT（店じまい）、または90秒待って A で、フィールドへ戻れることを確認。
 
 ## 9. 外部公開について

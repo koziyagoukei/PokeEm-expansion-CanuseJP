@@ -4,12 +4,12 @@
 | --- | --- | --- |
 | 背景タイル・カウンター・調理台・提供皿 | `graphics/sushi/bg_tiles.png` | 本試作で自作（`tools/sushi/gen_placeholder_gfx.py` が生成）。暫定素材 |
 | 食材アイコン6種（32×32） | `graphics/sushi/ingredients.png` | 同上 |
-| 鮨アイコン5種＋シャリ（16×16） | `graphics/sushi/sushi.png` | 同上 |
+| 鮨アイコン5種＋シャリ、提供済み5種、会計・時間切れの印（16×16） | `graphics/sushi/sushi.png` | 同上 |
 | カーソル・矢印 | `graphics/sushi/cursor.png` | 同上 |
 | 待ち時間・調理ゲージ、「OK」「FULL」の札 | `graphics/sushi/gauge.png` | 同上 |
 | 注文の吹き出し | `graphics/sushi/bubble.png` | 同上 |
-| 客の見た目 | 既存 NPC（`OBJ_EVENT_GFX_MAN_1` / `WOMAN_2` / `EXPERT_M`） | 開発基盤の既存素材を暫定利用（指示書で許可済み） |
-| 効果音 | 既存 SE（`SE_SELECT` `SE_BOO` `SE_WIN_OPEN` `SE_DING_DONG` `SE_PIN` `SE_FLEE`） | 開発基盤の既存素材。この基盤ではビルド時に baserom から抽出される |
+| 客の見た目 | 既存 NPC（`OBJ_EVENT_GFX_MAN_1` / `WOMAN_2` / `EXPERT_M` / `FAT_MAN` / `LITTLE_GIRL` / `GENTLEMAN`） | 開発基盤の既存素材を暫定利用（指示書で許可済み） |
+| 効果音 | 既存 SE（`SE_SELECT` `SE_BOO` `SE_WIN_OPEN` `SE_DING_DONG` `SE_PIN` `SE_FLEE`、Phase 3 で `SE_SUCCESS` `SE_FAILURE` `SE_SHOP` `SE_DOOR` `SE_CONTEST_CONDITION_LOSE` を追加） | 開発基盤の既存素材。この基盤ではビルド時に baserom から抽出される |
 | 肉声8種 | `sound/direct_sound_samples/sushi/voice_*.wav` | マスター様ご本人の収録（2026-12-11 受領）。下記の変換のみ実施 |
 
 ## 肉声の変換内容
@@ -26,11 +26,11 @@
 
 | ファイル | 内容 | 長さ | 割り当て（Phase 1 時点） |
 | --- | --- | --- | --- |
-| `voice_irasshai.wav` | へいらっしゃい | 0.88秒 | 開店時（暫定）→ Phase 3 で来店時 |
+| `voice_irasshai.wav` | へいらっしゃい | 0.88秒 | 開店時 |
 | `voice_rice_is_beautiful.wav` | ライスイズビューティフル | 1.47秒 | シャリで A |
 | `voice_maguro.wav` | まぐろ | 0.62秒 | まぐろで A |
 | `voice_salmon.wav` | サーモン | 0.59秒 | サーモンで A |
 | `voice_ika.wav` | いか | 0.45秒 | イカで A |
 | `voice_tamago.wav` | たまご | 0.49秒 | たまごで A |
 | `voice_menegi.wav` | めねぎ | 0.69秒 | 芽ネギで A |
-| `voice_okanjou.wav` | お勘定 | 0.78秒 | 未使用 → Phase 3 で注文完了時 |
+| `voice_okanjou.wav` | お勘定 | 0.78秒 | 注文完了時（Phase 3 から） |
