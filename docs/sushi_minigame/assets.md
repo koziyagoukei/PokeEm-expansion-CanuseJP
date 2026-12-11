@@ -6,10 +6,10 @@
 | 食材アイコン6種（32×32） | `graphics/sushi/ingredients.png` | 同上 |
 | 鮨アイコン5種＋シャリ（16×16） | `graphics/sushi/sushi.png` | 同上 |
 | カーソル・矢印 | `graphics/sushi/cursor.png` | 同上 |
-| 待ち時間・調理ゲージ | `graphics/sushi/gauge.png` | 同上 |
+| 待ち時間・調理ゲージ、「OK」「FULL」の札 | `graphics/sushi/gauge.png` | 同上 |
 | 注文の吹き出し | `graphics/sushi/bubble.png` | 同上 |
 | 客の見た目 | 既存 NPC（`OBJ_EVENT_GFX_MAN_1` / `WOMAN_2` / `EXPERT_M`） | 開発基盤の既存素材を暫定利用（指示書で許可済み） |
-| 効果音 | 既存 SE（`SE_SELECT` `SE_BOO` `SE_WIN_OPEN` `SE_DING_DONG`） | 開発基盤の既存素材。この基盤ではビルド時に baserom から抽出される |
+| 効果音 | 既存 SE（`SE_SELECT` `SE_BOO` `SE_WIN_OPEN` `SE_DING_DONG` `SE_PIN` `SE_FLEE`） | 開発基盤の既存素材。この基盤ではビルド時に baserom から抽出される |
 | 肉声8種 | `sound/direct_sound_samples/sushi/voice_*.wav` | マスター様ご本人の収録（2026-12-11 受領）。下記の変換のみ実施 |
 
 ## 肉声の変換内容
