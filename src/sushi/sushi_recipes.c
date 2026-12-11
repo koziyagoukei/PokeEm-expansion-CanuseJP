@@ -12,6 +12,28 @@ const struct SushiRecipe gSushiRecipes[SUSHI_KIND_COUNT] =
     [SUSHI_KIND_MENEGI] = { .neta = SUSHI_ING_MENEGI, .unlockLevel = 0, .price = 180, .cookFrames = 30 },
 };
 
+// コンボの倍率表。minCombo の小さい順に並べる。
+const struct SushiComboTier gSushiComboTiers[SUSHI_COMBO_TIER_COUNT] =
+{
+    { .minCombo = 1,  .bonusPercent = 0 },
+    { .minCombo = 5,  .bonusPercent = 5 },
+    { .minCombo = 10, .bonusPercent = 10 },
+    { .minCombo = 20, .bonusPercent = 15 },
+    { .minCombo = 30, .bonusPercent = 20 },
+};
+
+u32 Sushi_ComboBonusPercent(u32 combo)
+{
+    u32 i, percent = 0;
+
+    for (i = 0; i < SUSHI_COMBO_TIER_COUNT; i++)
+    {
+        if (combo >= gSushiComboTiers[i].minCombo)
+            percent = gSushiComboTiers[i].bonusPercent;
+    }
+    return percent;
+}
+
 enum SushiKind Sushi_KindFromNeta(enum SushiIngredient neta)
 {
     u32 i;

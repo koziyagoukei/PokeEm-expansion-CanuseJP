@@ -39,13 +39,28 @@
 #define SUSHI_LEAVE_FRAMES           24   // 席を立って出ていくまで
 #define SUSHI_LOOK_COUNT             6    // 客の見た目の種類
 
+// ---- ボーナス（暫定値。コンボの段は sushi_recipes.c の gSushiComboTiers） ----
+#define SUSHI_SPEED_BONUS_KEEP_PERCENT  75   // 会計のとき、待ち時間をこの割合以上残していれば付く
+#define SUSHI_SPEED_BONUS_PERCENT       10   // 基本注文額に対する割合
+
+// ---- 成績画面 ----
+#define SUSHI_RESULT_LOCK_FRAMES     60   // 表示してから選択を受け付けるまで
+#define SUSHI_RESULT_QUIET_FRAMES    20   // 連打が続いている間は、最後の A からこのフレーム数だけ待つ
+
 // ---- 乱数 ----
-// 0 以外にすると、その値を固定シードとして使う（試験・再現用）。
+// 0 以外にすると、その値を固定シードとして使う（試験・再現用）。再挑戦の2回目以降も、この値から決まる。
 #define SUSHI_FIXED_SEED             0
 
 // ---- 音 ----
 // ミニゲーム中の BGM の音量（256 = 通常）。効果音・肉声と重なったときに GBA の出力の上限を超えないように下げる。
 #define SUSHI_BGM_VOLUME             176
+
+// ---- 肉声 ----
+// 音量（0〜127）。提供の声は正解音と同時に始まるので、重なっても出力の上限を超えにくい値にしてある。
+#define SUSHI_VOICE_VOLUME           104
+// 頻度（暫定値）
+#define SUSHI_VOICE_INTERVAL_FRAMES  120  // 肉声が始まってから、次の提供の声を鳴らせるまで
+#define SUSHI_VOICE_RARE_PERCENT     10   // 開店の声が「ライスイズビューティフル」になる確率
 
 // ---- 試作中だけの設定 ----
 // TRUE なら提供皿を選んで SELECT を押すと、その皿の鮨を消費する（調理だけの試験用）。

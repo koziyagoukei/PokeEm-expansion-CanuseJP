@@ -786,6 +786,13 @@ static int CheckTransition(const struct SushiGame *a, const struct SushiGame *b,
         struct SushiStats stats = b->stats;
 
         stats.discarded = a->stats.discarded; // 廃棄数だけは調理場の操作で増える
+        if (b->phase == SUSHI_PHASE_CLOSED)
+        {
+            // 閉店の瞬間だけ、皿と枠に残った完成品を数える（Phase 4 で追加した項目）
+            if (stats.leftover != CountPlates(b) + CountSlots(b, SUSHI_COOK_DONE))
+                return 30;
+            stats.leftover = 0;
+        }
         if (memcmp(&a->stats, &stats, sizeof(stats)) || memcmp(a->seat, b->seat, sizeof(a->seat))
          || b->stats.discarded != (u16)(b->kitchen.discardedPlate + b->kitchen.discardedSlot))
             return 8;

@@ -4,5 +4,5 @@ set -e
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 OUT=${TMPDIR:-/tmp}/sushi_autoplay
 ${CC:-cc} -std=c11 -Wall -Wextra -Werror -O2 -DSUSHI_HOST_TEST -I"$ROOT/include" \
-    "$ROOT/tools/sushi/host_test/autoplay.c" "$ROOT/src/sushi/sushi_logic.c" "$ROOT/src/sushi/sushi_recipes.c" -o "$OUT"
+    "$ROOT/tools/sushi/host_test/autoplay.c" "$ROOT/src/sushi/sushi_logic.c" "$ROOT/src/sushi/sushi_recipes.c" "$ROOT/src/sushi/sushi_result.c" -o "$OUT"
 "$OUT" "$@"

@@ -1,11 +1,12 @@
 #include "sushi/sushi_logic.h"
 
-// 鮨屋ミニゲームのロジック（Phase 3）。
+// 鮨屋ミニゲームのロジック（Phase 4）。
 // ・営業時間のカウントダウン、一時停止、終了
 // ・食材列 / 調理枠 / 提供皿 / 客席 のフォーカスとカーソル
 // ・十字キーのリピート、A/B/L/R/START/SELECT の単発入力、B の長押し
 // ・調理（シャリ → ネタ → 調理時間 → 完成 → 提供皿）、取り消し、廃棄
 // ・来店、注文、提供の判定、会計、待ち時間切れ、退店
+// ・コンボと、2種類のボーナス（成績の評価は sushi_result.c）
 // 描画や音の関数は呼ばない。
 
 enum { DIR_RIGHT, DIR_LEFT, DIR_UP, DIR_DOWN, DIR_COUNT };
@@ -84,6 +85,19 @@ u32 SushiLogic_OrderPrice(const struct SushiCustomer *customer)
     for (i = 0; i < customer->orderCount; i++)
         price += gSushiRecipes[customer->order[i]].price;
     return price;
+}
+
+u32 SushiLogic_TotalSales(const struct SushiStats *stats)
+{
+    return stats->sales + stats->comboBonus + stats->speedBonus;
+}
+
+// 会計のときの残り時間で決まる。ちょうど 75% は付く。コンボの分には掛けない。
+static u32 SpeedBonus(const struct SushiCustomer *customer)
+{
+    if ((u32)customer->patience * 100 < (u32)customer->patienceMax * SUSHI_SPEED_BONUS_KEEP_PERCENT)
+        return 0;
+    return SushiLogic_OrderPrice(customer) * SUSHI_SPEED_BONUS_PERCENT / 100;
 }
 
 bool32 SushiLogic_CanClose(const struct SushiGame *game)
@@ -278,6 +292,7 @@ enum SushiResult SushiLogic_PlaceShari(struct SushiGame *game)
     game->kitchen.shariPlaced++;
     game->events |= SUSHI_EV_PICK_SHARI;
     game->eventArg = SUSHI_ING_SHARI;
+    game->eventSlots |= 1 << id;
     return SUSHI_OK;
 }
 
@@ -305,6 +320,7 @@ enum SushiResult SushiLogic_AddNeta(struct SushiGame *game, u32 ingredient)
     game->kitchen.cookStarted++;
     game->events |= SUSHI_EV_PICK_NETA;
     game->eventArg = ingredient;
+    game->eventSlots |= 1 << id;
     return SUSHI_OK;
 }
 
@@ -396,13 +412,19 @@ enum SushiResult SushiLogic_Serve(struct SushiGame *game, u32 plateId, u32 seatI
     if (orderId < 0)
     {
         game->stats.mistakes++;
+        game->stats.combo = 0;
         game->events |= SUSHI_EV_SERVE_WRONG;
         return SUSHI_NG_WRONG_ORDER;
     }
 
+    game->eventKind = game->plate[plateId];
     game->plate[plateId] = SUSHI_KIND_NONE;
     game->kitchen.served++;
     game->stats.sushiServed++;
+    if (++game->stats.combo > game->stats.maxCombo)
+        game->stats.maxCombo = game->stats.combo;
+    // 端数は1貫ごとに切り捨てる。会計までは客が持ち、売上には入らない。
+    c->pendingBonus += gSushiRecipes[game->eventKind].price * Sushi_ComboBonusPercent(game->stats.combo) / 100;
     c->servedMask |= 1 << orderId;
     game->events |= SUSHI_EV_SERVED;
     if (c->servedMask == (1 << c->orderCount) - 1)
@@ -412,7 +434,11 @@ enum SushiResult SushiLogic_Serve(struct SushiGame *game, u32 plateId, u32 seatI
         c->timer = SUSHI_COMPLETE_FRAMES;
         c->paid = TRUE;
         game->stats.completed++;
+        c->speedBonus = SpeedBonus(c);
         game->stats.sales += SushiLogic_OrderPrice(c);
+        game->stats.comboBonus += c->pendingBonus;
+        game->stats.speedBonus += c->speedBonus;
+        c->pendingBonus = 0;
         game->events |= SUSHI_EV_ORDER_COMPLETE;
     }
     return SUSHI_OK;
@@ -463,7 +489,9 @@ static void TickSeat(struct SushiGame *game, struct SushiCustomer *c)
         {
             c->state = SUSHI_SEAT_TIMED_OUT;
             c->timer = SUSHI_TIMEOUT_FRAMES;
+            c->pendingBonus = 0;
             game->stats.timeouts++;
+            game->stats.combo = 0;
             game->events |= SUSHI_EV_TIMED_OUT;
         }
         return;
@@ -533,6 +561,17 @@ static u32 CountUnfinished(const struct SushiGame *game)
         if (game->seat[i].state == SUSHI_SEAT_ARRIVING || game->seat[i].state == SUSHI_SEAT_WAITING)
             count++;
     }
+    return count;
+}
+
+static u32 CountLeftover(const struct SushiGame *game)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < SUSHI_PLATES; i++)
+        count += game->plate[i] != SUSHI_KIND_NONE;
+    for (i = 0; i < SUSHI_COOK_SLOTS; i++)
+        count += game->cook[i].state == SUSHI_COOK_DONE;
     return count;
 }
 
@@ -749,6 +788,8 @@ void SushiLogic_Step(struct SushiGame *game, u16 held)
     game->eventArg2 = 0;
     game->eventDoneSlots = 0;
     game->eventPlates = 0;
+    game->eventKind = SUSHI_KIND_NONE;
+    game->eventSlots = 0;
     dirKeys = ComputeDirPresses(game, held);
 
     switch (game->phase)
@@ -791,6 +832,7 @@ void SushiLogic_Step(struct SushiGame *game, u16 held)
         {
             game->phase = SUSHI_PHASE_CLOSED;
             game->stats.unfinished = CountUnfinished(game);
+            game->stats.leftover = CountLeftover(game);
             game->events |= SUSHI_EV_TIME_UP;
             StopHold(game);
         }
@@ -808,6 +850,10 @@ void SushiLogic_Step(struct SushiGame *game, u16 held)
             game->exitReason = SUSHI_EXIT_QUIT;
             game->events |= SUSHI_EV_EXIT;
         }
+        else if (newKeys & SUSHI_KEY_RIGHT)
+            game->events |= SUSHI_EV_OPTION_NEXT;
+        else if (newKeys & SUSHI_KEY_LEFT)
+            game->events |= SUSHI_EV_OPTION_PREV;
         break;
     case SUSHI_PHASE_CLOSED:
         // 営業中の A の連打・長押しで閉じないよう、しばらく受け付けない。その後も押し直しだけが有効。

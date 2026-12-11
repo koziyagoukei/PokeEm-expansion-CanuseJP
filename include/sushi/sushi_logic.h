@@ -52,6 +52,17 @@ struct SushiRecipe
 };
 
 extern const struct SushiRecipe gSushiRecipes[SUSHI_KIND_COUNT];
+
+// コンボの段。combo（増やした後の値）が minCombo 以上の、いちばん上の段を使う。
+struct SushiComboTier
+{
+    u16 minCombo;
+    u16 bonusPercent;  // 基本価格への上乗せ（倍率 105% なら 5）
+};
+
+#define SUSHI_COMBO_TIER_COUNT 5
+extern const struct SushiComboTier gSushiComboTiers[SUSHI_COMBO_TIER_COUNT];
+u32 Sushi_ComboBonusPercent(u32 combo);
 enum SushiKind Sushi_KindFromNeta(enum SushiIngredient neta);
 
 enum SushiPhase
@@ -130,13 +141,15 @@ struct SushiCustomer
     u16 timer;                     // 来店・完了・時間切れ・退店の残りフレーム
     u16 patience;
     u16 patienceMax;
+    u16 pendingBonus;              // 未確定のコンボボーナス。会計で確定し、未完了なら客と一緒に消える
+    u16 speedBonus;                // 会計で付いたスピードボーナス（表示用）
 };
 
-// 成績。定義は docs/sushi_minigame/phase3_report.md にまとめる。閉店後は次が成り立つ。
+// 成績。定義は docs/sushi_minigame/phase4_report.md にまとめる。閉店後は次が成り立つ。
 //   visitors = completed + timeouts + unfinished
 struct SushiStats
 {
-    u32 sales;          // 会計が済んだ客の代金だけ
+    u32 sales;          // 基本売上。会計が済んだ客の代金だけ（ボーナスは含まない）
     u16 visitors;       // 席に向かい始めた客
     u16 completed;
     u16 sushiOrdered;   // 注文を受けた時点で数える
@@ -145,8 +158,11 @@ struct SushiStats
     u16 timeouts;
     u16 discarded;      // 捨てた完成品（調理枠・提供皿）。シャリ・調理中の取り消しは含まない
     u16 unfinished;     // 閉店の瞬間に来店中・提供待ちだった客。時間切れには数えない
-    u16 combo;          // Phase 4 用。まだ使わない
+    u16 combo;          // 正しい提供の連続数。注文ミスと待ち時間切れで 0 に戻る
     u16 maxCombo;
+    u16 leftover;       // 閉店の瞬間に皿と枠に残っていた完成品。discarded には数えない
+    u32 comboBonus;     // 会計で確定した分だけ
+    u32 speedBonus;
 };
 
 // ---- イベント（1フレーム分。描画・音が読む） ----
@@ -179,6 +195,8 @@ struct SushiStats
 #define SUSHI_EV_TIMED_OUT      (1 << 26)
 #define SUSHI_EV_TARGET_LOST    (1 << 27)  // 提供先に選んでいた客が帰った
 #define SUSHI_EV_CLOSE_READY    (1 << 28)  // 閉店後の入力待ちが終わり、A を受け付ける
+#define SUSHI_EV_OPTION_PREV    (1 << 29)  // 休憩中の左右。ロジックの状態は変わらず、画面側が設定を切り替える
+#define SUSHI_EV_OPTION_NEXT    (1 << 30)
 
 // 操作の結果。OK 以外では状態を一切変えない（WRONG_ORDER だけは注文ミスの回数を増やす）。
 enum SushiResult
@@ -236,6 +254,8 @@ struct SushiGame
     u8 eventArg2;
     u8 eventDoneSlots;
     u8 eventPlates;
+    u8 eventKind;        // SERVED で提供した鮨（enum SushiKind）
+    u8 eventSlots;       // PICK_SHARI・PICK_NETA で使った調理枠のビット
 };
 
 void SushiLogic_Init(struct SushiGame *game, u32 seed);
@@ -255,6 +275,7 @@ bool32 SushiLogic_PlatesFull(const struct SushiGame *game);
 // 提供。visitId は提供先を選んだときの客の番号で、今その席にいる客と違えば何もしない。
 enum SushiResult SushiLogic_Serve(struct SushiGame *game, u32 plateId, u32 seatId, u32 visitId);
 u32 SushiLogic_OrderPrice(const struct SushiCustomer *customer);
+u32 SushiLogic_TotalSales(const struct SushiStats *stats);   // 最終売上 = 基本売上 + 2種のボーナス
 bool32 SushiLogic_CanClose(const struct SushiGame *game);   // 閉店画面で A を受け付けるか
 
 #endif // GUARD_SUSHI_LOGIC_H
