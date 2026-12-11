@@ -1,8 +1,10 @@
-// 自動プレイによるバランスの目安（Phase 4）。合否は判定しない。
-//   sh tools/sushi/host_test/autoplay.sh [営業回数]
+// 自動プレイによるバランスの目安（Phase 4、Phase 5A で難易度別に拡張）。合否は判定しない。
+//   sh tools/sushi/host_test/autoplay.sh [営業回数] [難易度 0=初級 1=中級 2=上級。省略時は3つとも]
+// 同じ難易度・同じ条件では、シード 1〜営業回数 を使う。条件・難易度が違っても同じシードの並びを使う。
 // 操作はすべてボタン入力で、調理や提供を直接書き換えることはしない。人の遊びやすさを決めるものではない。
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "sushi/sushi_result.h"
 #include "sushi_bot.h"
 
@@ -23,11 +25,65 @@ static const struct Style sStyles[] =
     { "ランダム入力（12f間隔）",               12,  0,  0, TRUE },
 };
 
+static const char *const sDifficultyNames[SUSHI_DIFFICULTY_COUNT] = { "初級", "中級", "上級" };
+
+static int CompareU32(const void *a, const void *b)
+{
+    u32 x = *(const u32 *)a, y = *(const u32 *)b;
+    return x < y ? -1 : x > y;
+}
+
 int main(int argc, char **argv)
 {
     u32 sessions = argc > 1 ? atoi(argv[1]) : 1000;
-    u32 s, seed, i;
+    u32 onlyDifficulty = argc > 2 ? atoi(argv[2]) : SUSHI_DIFFICULTY_COUNT;
+    u32 *totals = malloc(sizeof(u32) * sessions);
+    u32 d, s, seed, i;
 
+    for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
+    {
+    if (onlyDifficulty < SUSHI_DIFFICULTY_COUNT && d != onlyDifficulty)
+        continue;
+    printf("\n### %s（%u 営業ずつ）\n\n", sDifficultyNames[d], sessions);
+    printf("| 条件 | 最終売上 中央値 | 注文/分 | 提供/分 | 操作回数 |\n| --- | ---: | ---: | ---: | ---: |\n");
+    for (s = 0; s < ARRAY_COUNT(sStyles); s++)
+    {
+        const struct Style *style = &sStyles[s];
+        double ordered = 0, served = 0, presses = 0;
+
+        for (seed = 1; seed <= sessions; seed++)
+        {
+            struct SushiGame g;
+            struct SushiBot bot;
+            struct SushiReport r;
+            u32 f = 0;
+            u16 key = 0, prev = 0;
+
+            SushiLogic_InitDifficulty(&g, seed, d);
+            SushiBot_Init(&bot, style->interval, style->reaction, style->slipPercent, seed);
+            while (g.phase == SUSHI_PHASE_PLAYING)
+            {
+                if (!style->random)
+                    key = SushiBot_NextKeys(&bot, &g);
+                else if (f % style->interval == 0)
+                    key = 1 << (u32[]){ 0, 0, 0, 1, 4, 5, 6, 7, 8, 9 }[SushiBot_Random(&bot, 10)];
+                else if (f % style->interval >= 2)
+                    key = 0;
+                f++;
+                presses += (key & ~prev) != 0;
+                prev = key;
+                SushiLogic_Step(&g, key);
+            }
+            SushiReport_Make(&r, &g);
+            totals[seed - 1] = r.totalSales;
+            ordered += g.stats.sushiOrdered;
+            served += g.stats.sushiServed;
+        }
+        qsort(totals, sessions, sizeof(u32), CompareU32);
+        printf("| %s | %u | %.1f | %.1f | %.0f |\n", style->name, totals[sessions / 2],
+               ordered / sessions / 1.5, served / sessions / 1.5, presses / sessions);
+    }
+    printf("\n");
     printf("| 条件 | 売上 平均（最小〜最大） | 来店 | 会計 | 完了率 | 時間切れ | 未完了 | 注文ミス | 廃棄 | 調理枠の使用 | 完成待ち | 皿の平均 | 皿満杯 | 満席 | 最終売上 平均（最小〜最大） | コンボ分 | はやさ分 | 最大コンボ 平均（最大） | S | A | B | C | D | 未完了を除けばS |\n");
     printf("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");
     for (s = 0; s < ARRAY_COUNT(sStyles); s++)
@@ -46,7 +102,7 @@ int main(int argc, char **argv)
             u32 f = 0, waiting;
             u16 key = 0;
 
-            SushiLogic_Init(&g, seed);
+            SushiLogic_InitDifficulty(&g, seed, d);
             SushiBot_Init(&bot, style->interval, style->reaction, style->slipPercent, seed);
             while (g.phase == SUSHI_PHASE_PLAYING)
             {
@@ -104,5 +160,7 @@ int main(int argc, char **argv)
                100.0 * ranks[SUSHI_RANK_S] / sessions, 100.0 * ranks[SUSHI_RANK_A] / sessions, 100.0 * ranks[SUSHI_RANK_B] / sessions,
                100.0 * ranks[SUSHI_RANK_C] / sessions, 100.0 * ranks[SUSHI_RANK_D] / sessions, 100.0 * lateS / sessions);
     }
+    }
+    free(totals);
     return 0;
 }

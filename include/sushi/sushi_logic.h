@@ -65,6 +65,32 @@ extern const struct SushiComboTier gSushiComboTiers[SUSHI_COMBO_TIER_COUNT];
 u32 Sushi_ComboBonusPercent(u32 combo);
 enum SushiKind Sushi_KindFromNeta(enum SushiIngredient neta);
 
+// 難易度。並びは画面の並びと同じ。セーブデータには入らない。
+enum SushiDifficulty
+{
+    SUSHI_DIFFICULTY_EASY,     // 初級
+    SUSHI_DIFFICULTY_NORMAL,   // 中級（Phase 4 公開版と同じ）
+    SUSHI_DIFFICULTY_HARD,     // 上級
+    SUSHI_DIFFICULTY_COUNT,
+};
+#define SUSHI_DIFFICULTY_DEFAULT SUSHI_DIFFICULTY_NORMAL
+
+// 難易度で変わる値。これ以外（価格・調理時間・操作・コンボ・席や枠の数）は難易度で変えない。
+struct SushiDifficultyParams
+{
+    u16 businessFrames;     // 営業時間
+    u16 firstArrivalFrames; // 営業開始から最初の来店まで
+    u16 arrivalMinFrames;   // 来店から次の来店まで（下限・上限を含む）
+    u16 arrivalMaxFrames;
+    u16 patienceFrames;     // 注文してから怒って帰るまで
+    u8 orderMin;            // 1人の注文数（下限・上限を含む）
+    u8 orderMax;
+};
+
+extern const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT];
+u32 Sushi_ValidDifficulty(u32 difficulty);   // 範囲外は中級にする
+const struct SushiDifficultyParams *Sushi_DifficultyParams(u32 difficulty);
+
 enum SushiPhase
 {
     SUSHI_PHASE_PLAYING,
@@ -256,9 +282,13 @@ struct SushiGame
     u8 eventPlates;
     u8 eventKind;        // SERVED で提供した鮨（enum SushiKind）
     u8 eventSlots;       // PICK_SHARI・PICK_NETA で使った調理枠のビット
+    // Phase 5A。Phase 4 までの項目の位置を変えないよう、末尾に置く。
+    u8 difficulty;       // enum SushiDifficulty
+    struct SushiDifficultyParams params;   // Init で難易度の表から写す
 };
 
-void SushiLogic_Init(struct SushiGame *game, u32 seed);
+void SushiLogic_Init(struct SushiGame *game, u32 seed);   // 中級で始める
+void SushiLogic_InitDifficulty(struct SushiGame *game, u32 seed, u32 difficulty);
 void SushiLogic_Step(struct SushiGame *game, u16 heldKeys);
 u32 SushiLogic_Random(struct SushiGame *game);
 u32 SushiLogic_SecondsLeft(const struct SushiGame *game);

@@ -33,6 +33,7 @@ struct SushiReport
     u32 totalSales;
     u8 rank;             // enum SushiRank
     u8 achievement;      // 注文達成率（%、切り捨て）。来店客数が0なら0
+    u8 difficulty;       // enum SushiDifficulty
     bool8 finished;      // 正常に閉店した
     bool8 newRecord;     // ハイスコアを更新した（SushiRecord_Submit の結果を入れる）
 };
@@ -41,7 +42,8 @@ void SushiReport_Make(struct SushiReport *result, const struct SushiGame *game);
 enum SushiRank SushiReport_Rank(u32 completed, u32 visitors, u32 mistakes, u32 timeouts);
 
 // ---- 成績画面の操作 ----
-enum { SUSHI_MENU_RETRY, SUSHI_MENU_LEAVE, SUSHI_MENU_COUNT };
+// 上下で 0 → 1 → 2 → 0 の順に動く。画面では「もういちど」「なんいどを かえる」を左の列、「おみせをでる」を右の列に置く。
+enum { SUSHI_MENU_RETRY, SUSHI_MENU_DIFFICULTY, SUSHI_MENU_LEAVE, SUSHI_MENU_COUNT };
 enum { SUSHI_PAGE_SUMMARY, SUSHI_PAGE_DETAIL, SUSHI_PAGE_COUNT };
 
 enum SushiMenuAction
@@ -49,7 +51,8 @@ enum SushiMenuAction
     SUSHI_MENU_ACTION_NONE,
     SUSHI_MENU_ACTION_CURSOR,
     SUSHI_MENU_ACTION_PAGE,
-    SUSHI_MENU_ACTION_RETRY,
+    SUSHI_MENU_ACTION_RETRY,       // 同じ難易度ですぐに始める
+    SUSHI_MENU_ACTION_DIFFICULTY,  // 難易度の画面へ
     SUSHI_MENU_ACTION_LEAVE,
 };
 
@@ -64,5 +67,25 @@ struct SushiResultMenu
 
 void SushiResultMenu_Init(struct SushiResultMenu *menu);
 enum SushiMenuAction SushiResultMenu_Step(struct SushiResultMenu *menu, u16 heldKeys);
+
+// ---- 難易度の画面の操作（Phase 5A） ----
+enum SushiDifficultyAction
+{
+    SUSHI_DIFFICULTY_ACTION_NONE,
+    SUSHI_DIFFICULTY_ACTION_CURSOR,
+    SUSHI_DIFFICULTY_ACTION_DECIDE,   // cursor の難易度で営業を始める
+    SUSHI_DIFFICULTY_ACTION_LEAVE,    // B: 店を出る
+};
+
+struct SushiDifficultyMenu
+{
+    u8 lock;             // 0 になるまで A を受け付けない
+    u8 cursor;           // enum SushiDifficulty
+    bool8 decided;
+    u16 prevHeld;
+};
+
+void SushiDifficultyMenu_Init(struct SushiDifficultyMenu *menu, u32 difficulty);
+enum SushiDifficultyAction SushiDifficultyMenu_Step(struct SushiDifficultyMenu *menu, u16 heldKeys);
 
 #endif // GUARD_SUSHI_RESULT_H

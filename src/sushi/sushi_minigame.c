@@ -21,12 +21,14 @@
 #include "sushi/sushi_minigame.h"
 #include "sushi/sushi_logic.h"
 #include "sushi/sushi_render.h"
+#include "sushi/sushi_difficulty_screen.h"
 #include "sushi/sushi_result_screen.h"
 #include "sushi/sushi_sound.h"
 
 // 鮨屋ミニゲームの画面（CB2）。
 // 1フレームの流れ: 入力を読む → SushiLogic_Step を1回 → 描画・音がイベントを読む → エンジン共通処理。
-// 営業画面と成績画面は同じ手順で切り替える: 暗くする → 前の画面を全て解放 → 次の画面を確保 → 明るくする。
+// 画面は 難易度 → 営業 → 成績 →（もういちど: 営業 / なんいどを かえる: 難易度 / おみせをでる）。
+// どの画面も同じ手順で切り替える: 暗くする → 前の画面を全て解放 → 次の画面を確保 → 明るくする。
 // 確保（ヒープ・BG・Window・スプライト・パレット）は各画面の Init / Free に集約する。
 
 enum
@@ -44,6 +46,7 @@ enum
 
 enum
 {
+    SCREEN_DIFFICULTY,  // 入店した直後と「なんいどを かえる」（Phase 5A）
     SCREEN_GAME,
     SCREEN_RESULT,
     SCREEN_EXIT,       // フィールドへ戻る
@@ -59,10 +62,11 @@ struct SushiMinigame
     struct SushiVoiceDirector voice;
     struct SushiReport result;
     struct SushiResultMenu menu;
+    struct SushiDifficultyMenu difficultyMenu;
 };
 
 static EWRAM_DATA struct SushiMinigame *sSushi = NULL;
-// ハイスコア。店を出ても残し、電源断やリセットで消える（EWRAM は起動時に0になる）。
+// 難易度ごとのハイスコアと、最後に選んだ難易度。店を出ても残し、電源断やリセットで消える（EWRAM は起動時に0になる）。
 static EWRAM_DATA struct SushiRecord sRecord = {0};
 
 static void CB2_SushiMinigame(void);
@@ -98,8 +102,10 @@ void CB2_StartSushiMinigame(void)
         SetMainCallback2(gMain.savedCallback);
         return;
     }
+    SushiRecord_Prepare(&sRecord);
     SushiSession_Init(&sSushi->session);
-    sSushi->screen = SCREEN_GAME;
+    SushiSession_SetDifficulty(&sSushi->session, &sRecord, sRecord.lastDifficulty);
+    sSushi->screen = SCREEN_DIFFICULTY;
     sSushi->state = STATE_SETUP_RESET;
     SetMainCallback2(CB2_SushiMinigame);
 }
@@ -150,9 +156,14 @@ static bool32 LoadScreen(void)
         u32 seed = ChooseSeed();
 
         SushiSound_Stop();
-        SushiLogic_Init(&sSushi->game, seed);
+        SushiLogic_InitDifficulty(&sSushi->game, seed, sSushi->session.difficulty);
         SushiVoice_Init(&sSushi->voice, seed);
         return SushiRender_Init(&sSushi->game);
+    }
+    if (sSushi->screen == SCREEN_DIFFICULTY)
+    {
+        SushiDifficultyMenu_Init(&sSushi->difficultyMenu, sSushi->session.difficulty);
+        return SushiDifficultyScreen_Init(&sRecord);
     }
     SushiResultMenu_Init(&sSushi->menu);
     return SushiResultScreen_Init(&sSushi->result, &sRecord);
@@ -162,6 +173,7 @@ static void FreeScreen(void)
 {
     SushiRender_Free();
     SushiResultScreen_Free();
+    SushiDifficultyScreen_Free();
 }
 
 // startBlend: いまの画面の暗さ（休憩・閉店の画面は少し暗い）
@@ -213,8 +225,30 @@ static void RunResult(void)
     RunEngine();
     if (action == SUSHI_MENU_ACTION_RETRY)
         LeaveScreen(SCREEN_GAME, 0);
+    else if (action == SUSHI_MENU_ACTION_DIFFICULTY)
+        LeaveScreen(SCREEN_DIFFICULTY, 0);
     else if (action == SUSHI_MENU_ACTION_LEAVE)
         LeaveScreen(SCREEN_EXIT, 0);
+}
+
+static void RunDifficulty(void)
+{
+    struct SushiDifficultyMenu *menu = &sSushi->difficultyMenu;
+    enum SushiDifficultyAction action = SushiDifficultyMenu_Step(menu, ReadSushiKeys());
+
+    SushiDifficultyScreen_Update(menu);
+    if (action != SUSHI_DIFFICULTY_ACTION_NONE)
+        PlaySE(SE_SELECT);
+    RunEngine();
+    if (action == SUSHI_DIFFICULTY_ACTION_DECIDE)
+    {
+        SushiSession_SetDifficulty(&sSushi->session, &sRecord, menu->cursor);
+        LeaveScreen(SCREEN_GAME, 0);
+    }
+    else if (action == SUSHI_DIFFICULTY_ACTION_LEAVE)
+    {
+        LeaveScreen(SCREEN_EXIT, 0);
+    }
 }
 
 static void CB2_SushiMinigame(void)
@@ -241,7 +275,9 @@ static void CB2_SushiMinigame(void)
         sSushi->state = LoadScreen() ? STATE_SETUP_DRAW : STATE_FREE;
         break;
     case STATE_SETUP_DRAW:
-        if (sSushi->screen != SCREEN_RESULT || SushiResultScreen_DrawStep())
+        if (sSushi->screen == SCREEN_RESULT ? SushiResultScreen_DrawStep()
+          : sSushi->screen == SCREEN_DIFFICULTY ? SushiDifficultyScreen_DrawStep(&sSushi->difficultyMenu)
+          : TRUE)
             sSushi->state++;
         break;
     case STATE_SETUP_START:
@@ -264,6 +300,8 @@ static void CB2_SushiMinigame(void)
     case STATE_RUN:
         if (sSushi->screen == SCREEN_GAME)
             RunGame();
+        else if (sSushi->screen == SCREEN_DIFFICULTY)
+            RunDifficulty();
         else
             RunResult();
         return;

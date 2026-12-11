@@ -2,22 +2,48 @@
 
 void SushiRecord_Init(struct SushiRecord *record)
 {
-    record->bestSales = 0;
+    u32 i;
+
+    for (i = 0; i < SUSHI_DIFFICULTY_COUNT; i++)
+        record->bestSales[i] = 0;
+    record->lastDifficulty = SUSHI_DIFFICULTY_DEFAULT;
+    record->initialized = TRUE;
+}
+
+void SushiRecord_Prepare(struct SushiRecord *record)
+{
+    if (!record->initialized)
+        SushiRecord_Init(record);
+    record->lastDifficulty = Sushi_ValidDifficulty(record->lastDifficulty);
 }
 
 bool32 SushiRecord_Submit(struct SushiRecord *record, const struct SushiReport *result)
 {
-    // 正常に閉店した営業だけが対象。同額は更新としない。
-    if (!result->finished || result->totalSales <= record->bestSales)
+    u32 difficulty = result->difficulty;
+
+    // 正常に閉店した営業だけが対象。同額は更新としない。難易度の記録は互いに影響しない。
+    if (!result->finished || difficulty >= SUSHI_DIFFICULTY_COUNT || result->totalSales <= record->bestSales[difficulty])
         return FALSE;
-    record->bestSales = result->totalSales;
+    record->bestSales[difficulty] = result->totalSales;
     return TRUE;
+}
+
+u32 SushiRecord_Best(const struct SushiRecord *record, u32 difficulty)
+{
+    return record->bestSales[Sushi_ValidDifficulty(difficulty)];
 }
 
 void SushiSession_Init(struct SushiSession *session)
 {
     session->voiceMode = SUSHI_VOICE_MODE_NORMAL;
+    session->difficulty = SUSHI_DIFFICULTY_DEFAULT;
     session->round = 0;
+}
+
+void SushiSession_SetDifficulty(struct SushiSession *session, struct SushiRecord *record, u32 difficulty)
+{
+    session->difficulty = Sushi_ValidDifficulty(difficulty);
+    record->lastDifficulty = session->difficulty;
 }
 
 u32 SushiSession_NextSeed(struct SushiSession *session, u32 entropy)

@@ -10,11 +10,12 @@
 #include "window.h"
 #include "constants/rgb.h"
 #include "sushi/sushi_result_screen.h"
+#include "sushi/sushi_difficulty_screen.h"
 
 // 成績画面 240x160
-//  y   0- 15 見出し
+//  y   0- 15 見出し（難易度の名前も出す）
 //  y  16-127 左: 評価（OBJ） / 右: 成績7行。まとめ（BG0）と くわしく（BG1）は先に両方描き、表示だけを切り替える
-//  y 128-159 選択肢
+//  y 128-159 選択肢3つ。左の列に「もういちど」「なんいどを かえる」、右の列に「おみせをでる」（Phase 5A）
 
 #define BG_MAIN    0
 #define BG_DETAIL  1
@@ -46,7 +47,7 @@ static const struct WindowTemplate sWindowTemplates[] =
     [WIN_TITLE]   = { .bg = BG_MAIN,   .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2,  .paletteNum = TEXT_PAL, .baseBlock = 1 },
     [WIN_RANK]    = { .bg = BG_MAIN,   .tilemapLeft = 1, .tilemapTop = 4,  .width = 6,  .height = 2,  .paletteNum = TEXT_PAL, .baseBlock = 61 },
     [WIN_SUMMARY] = { .bg = BG_MAIN,   .tilemapLeft = 8, .tilemapTop = 2,  .width = 22, .height = 14, .paletteNum = TEXT_PAL, .baseBlock = 73 },
-    [WIN_MENU]    = { .bg = BG_MAIN,   .tilemapLeft = 8, .tilemapTop = 16, .width = 22, .height = 4,  .paletteNum = TEXT_PAL, .baseBlock = 381 },
+    [WIN_MENU]    = { .bg = BG_MAIN,   .tilemapLeft = 0, .tilemapTop = 16, .width = 30, .height = 4,  .paletteNum = TEXT_PAL, .baseBlock = 381 },
     [WIN_DETAIL]  = { .bg = BG_DETAIL, .tilemapLeft = 8, .tilemapTop = 2,  .width = 22, .height = 14, .paletteNum = TEXT_PAL, .baseBlock = 1 },
     DUMMY_WIN_TEMPLATE,
 };
@@ -65,7 +66,17 @@ static const u8 sText_Page[]      = _("{LEFT_ARROW}{RIGHT_ARROW} ページ");
 static const u8 sText_Rank[]      = _("ひょうか");
 static const u8 sText_NewRecord[] = _("ハイスコア こうしん！");
 static const u8 sText_Retry[]     = _("もういちど");
+static const u8 sText_Difficulty[] = _("なんいどを かえる");
 static const u8 sText_Leave[]     = _("おみせをでる");
+
+// 選択肢の矢印の位置（文字はその 10px 右）
+static const u8 sMenuPos[SUSHI_MENU_COUNT][2] =
+{
+    [SUSHI_MENU_RETRY]      = { 4, 1 },
+    [SUSHI_MENU_DIFFICULTY] = { 4, 17 },
+    [SUSHI_MENU_LEAVE]      = { 124, 1 },
+};
+static const u8 *const sMenuTexts[SUSHI_MENU_COUNT] = { sText_Retry, sText_Difficulty, sText_Leave };
 static const u8 sText_Arrow[]     = _("▶");
 
 static const u8 sUnit_Yen[]     = _("えん");
@@ -148,7 +159,7 @@ static void DrawRow(u32 page, u32 row)
                 Print(windowId, 4, y, sTextColor_Accent, sText_NewRecord);
                 return;
             }
-            value = sScreen->record->bestSales; unit = sUnit_Yen;
+            value = SushiRecord_Best(sScreen->record, result->difficulty); unit = sUnit_Yen;
             break;
         case 2: value = stats->visitors; unit = sUnit_People; break;
         case 3: value = stats->sushiServed; unit = sUnit_Pieces; break;
@@ -190,10 +201,10 @@ static void DrawArrow(u32 row)
     if (sScreen->arrow == row)
         return;
     if (sScreen->arrow != ARROW_HIDDEN)
-        FillWindowPixelRect(WIN_MENU, PIXEL_FILL(1), 4, sScreen->arrow * 16, 8, 16);
+        FillWindowPixelRect(WIN_MENU, PIXEL_FILL(1), sMenuPos[sScreen->arrow][0], sMenuPos[sScreen->arrow][1] - 1, 10, 16);
     sScreen->arrow = row;
-    Print(WIN_MENU, 4, row * 16 + 1, sTextColor_Accent, sText_Arrow);
-    CopyWindowRectToVram(WIN_MENU, COPYWIN_GFX, 0, 0, 2, 4);
+    Print(WIN_MENU, sMenuPos[row][0], sMenuPos[row][1], sTextColor_Accent, sText_Arrow);
+    CopyWindowToVram(WIN_MENU, COPYWIN_GFX);
 }
 
 bool32 SushiResultScreen_Init(const struct SushiReport *result, const struct SushiRecord *record)
@@ -240,13 +251,14 @@ bool32 SushiResultScreen_DrawStep(void)
     if (step == DRAW_TITLE)
     {
         Print(WIN_TITLE, 4, 1, sTextColor_Normal, sText_Title);
+        Print(WIN_TITLE, 104, 1, sTextColor_Accent, gSushiDifficultyNames[Sushi_ValidDifficulty(sScreen->result->difficulty)]);
         Print(WIN_TITLE, 180, 1, sTextColor_Normal, sText_Page);
         Print(WIN_RANK, 4, 1, sTextColor_Normal, sText_Rank);
     }
     else if (step == DRAW_MENU)
     {
-        Print(WIN_MENU, 14, 1, sTextColor_Normal, sText_Retry);
-        Print(WIN_MENU, 14, 17, sTextColor_Normal, sText_Leave);
+        for (i = 0; i < SUSHI_MENU_COUNT; i++)
+            Print(WIN_MENU, sMenuPos[i][0] + 10, sMenuPos[i][1], sTextColor_Normal, sMenuTexts[i]);
     }
     else if (step < DRAW_COPY)
     {

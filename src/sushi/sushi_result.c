@@ -36,6 +36,7 @@ void SushiReport_Make(struct SushiReport *result, const struct SushiGame *game)
     result->stats = *stats;
     result->totalSales = SushiLogic_TotalSales(stats);
     result->finished = game->phase == SUSHI_PHASE_CLOSED || game->exitReason == SUSHI_EXIT_FINISHED;
+    result->difficulty = game->difficulty;
     result->achievement = stats->visitors != 0 ? stats->completed * 100 / stats->visitors : 0;
     result->rank = result->finished ? SushiReport_Rank(stats->completed, stats->visitors, stats->mistakes, stats->timeouts)
                                     : SUSHI_RANK_NONE;
@@ -68,11 +69,16 @@ enum SushiMenuAction SushiResultMenu_Step(struct SushiResultMenu *menu, u16 held
     else if (newKeys & SUSHI_KEY_A)
     {
         menu->decided = TRUE;
-        return menu->cursor == SUSHI_MENU_RETRY ? SUSHI_MENU_ACTION_RETRY : SUSHI_MENU_ACTION_LEAVE;
+        if (menu->cursor == SUSHI_MENU_RETRY)
+            return SUSHI_MENU_ACTION_RETRY;
+        if (menu->cursor == SUSHI_MENU_DIFFICULTY)
+            return SUSHI_MENU_ACTION_DIFFICULTY;
+        return SUSHI_MENU_ACTION_LEAVE;
     }
     if (newKeys & (SUSHI_KEY_UP | SUSHI_KEY_DOWN))
     {
-        menu->cursor ^= 1;
+        // 同時に押したら下を優先する。
+        menu->cursor = (menu->cursor + ((newKeys & SUSHI_KEY_DOWN) ? 1 : SUSHI_MENU_COUNT - 1)) % SUSHI_MENU_COUNT;
         return SUSHI_MENU_ACTION_CURSOR;
     }
     if (newKeys & (SUSHI_KEY_LEFT | SUSHI_KEY_RIGHT | SUSHI_KEY_L | SUSHI_KEY_R))
@@ -81,4 +87,44 @@ enum SushiMenuAction SushiResultMenu_Step(struct SushiResultMenu *menu, u16 held
         return SUSHI_MENU_ACTION_PAGE;
     }
     return SUSHI_MENU_ACTION_NONE;
+}
+
+void SushiDifficultyMenu_Init(struct SushiDifficultyMenu *menu, u32 difficulty)
+{
+    menu->lock = SUSHI_DIFFICULTY_LOCK_FRAMES;
+    menu->cursor = Sushi_ValidDifficulty(difficulty);
+    menu->decided = FALSE;
+    menu->prevHeld = 0xFFFF; // 前の画面から押しっぱなしのキーは無視
+}
+
+enum SushiDifficultyAction SushiDifficultyMenu_Step(struct SushiDifficultyMenu *menu, u16 held)
+{
+    u16 newKeys = held & ~menu->prevHeld;
+
+    menu->prevHeld = held;
+    if (menu->decided)
+        return SUSHI_DIFFICULTY_ACTION_NONE;
+    if (menu->lock > 0)
+    {
+        // 話しかけたときや成績画面からの A 連打で決めてしまわないよう、連打が止まるまで待つ。B も同じ。
+        menu->lock--;
+        if ((newKeys & (SUSHI_KEY_A | SUSHI_KEY_B)) && menu->lock < SUSHI_RESULT_QUIET_FRAMES)
+            menu->lock = SUSHI_RESULT_QUIET_FRAMES;
+    }
+    else if (newKeys & SUSHI_KEY_A)
+    {
+        menu->decided = TRUE;
+        return SUSHI_DIFFICULTY_ACTION_DECIDE;
+    }
+    else if (newKeys & SUSHI_KEY_B)
+    {
+        menu->decided = TRUE;
+        return SUSHI_DIFFICULTY_ACTION_LEAVE;
+    }
+    if (newKeys & (SUSHI_KEY_UP | SUSHI_KEY_DOWN))
+    {
+        menu->cursor = (menu->cursor + ((newKeys & SUSHI_KEY_DOWN) ? 1 : SUSHI_DIFFICULTY_COUNT - 1)) % SUSHI_DIFFICULTY_COUNT;
+        return SUSHI_DIFFICULTY_ACTION_CURSOR;
+    }
+    return SUSHI_DIFFICULTY_ACTION_NONE;
 }

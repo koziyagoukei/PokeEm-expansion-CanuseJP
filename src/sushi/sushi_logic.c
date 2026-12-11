@@ -42,14 +42,21 @@ static u32 RandomRange(struct SushiGame *game, u32 min, u32 max)
 
 void SushiLogic_Init(struct SushiGame *game, u32 seed)
 {
+    SushiLogic_InitDifficulty(game, seed, SUSHI_DIFFICULTY_NORMAL);
+}
+
+void SushiLogic_InitDifficulty(struct SushiGame *game, u32 seed, u32 difficulty)
+{
     ClearGame(game);
+    game->difficulty = Sushi_ValidDifficulty(difficulty);
+    game->params = *Sushi_DifficultyParams(game->difficulty);
     game->phase = SUSHI_PHASE_PLAYING;
     game->focus = SUSHI_FOCUS_INGREDIENT;
-    game->framesLeft = SUSHI_BUSINESS_FRAMES;
+    game->framesLeft = game->params.businessFrames;
     game->rngState = (seed != 0) ? seed : 0x5A5A1234;
     // 開始時点で押されているキーは「押した瞬間」とみなさない。
     game->prevHeld = 0xFFFF;
-    game->arrivalTimer = SUSHI_FIRST_ARRIVAL_FRAMES;
+    game->arrivalTimer = game->params.firstArrivalFrames;
     game->nextVisitId = 1;
 }
 
@@ -469,10 +476,10 @@ static void TakeOrder(struct SushiGame *game, struct SushiCustomer *c)
     u32 i;
 
     c->state = SUSHI_SEAT_WAITING;
-    c->orderCount = RandomRange(game, SUSHI_ORDER_MIN, SUSHI_ORDER_MAX);
+    c->orderCount = RandomRange(game, game->params.orderMin, game->params.orderMax);
     for (i = 0; i < c->orderCount; i++)
         c->order[i] = RandomRange(game, SUSHI_KIND_NONE + 1, SUSHI_KIND_COUNT - 1);
-    c->patience = c->patienceMax = SUSHI_PATIENCE_FRAMES;
+    c->patience = c->patienceMax = game->params.patienceFrames;
     game->stats.sushiOrdered += c->orderCount;
     game->events |= SUSHI_EV_ORDERED;
 }
@@ -536,7 +543,7 @@ static void TickCustomers(struct SushiGame *game)
     if (game->arrivalTimer == 0 && freeSeat >= 0)
     {
         SeatCustomer(game, &game->seat[freeSeat]);
-        game->arrivalTimer = RandomRange(game, SUSHI_ARRIVAL_MIN_FRAMES, SUSHI_ARRIVAL_MAX_FRAMES);
+        game->arrivalTimer = RandomRange(game, game->params.arrivalMinFrames, game->params.arrivalMaxFrames);
     }
 
     // 選んでいた客が帰ったら、別の客へは移さずに提供皿へ戻す（続けて押した A で誤って出さないため）。

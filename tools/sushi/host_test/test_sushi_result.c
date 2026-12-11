@@ -572,20 +572,21 @@ static void Test_HighScore(void)
 
     printf("Test_HighScore\n");
     memset(&r, 0, sizeof(r));
+    r.difficulty = SUSHI_DIFFICULTY_NORMAL;           // Phase 5A: 記録は難易度ごと。この試験は中級の記録を見る
     SushiRecord_Init(&record);
-    CHECK(record.bestSales == 0);
+    CHECK(record.bestSales[SUSHI_DIFFICULTY_NORMAL] == 0);
     r.finished = TRUE;
     CHECK(!SushiRecord_Submit(&record, &r));          // 売上0は更新としない
     r.totalSales = 500;
-    CHECK(SushiRecord_Submit(&record, &r) && record.bestSales == 500);
+    CHECK(SushiRecord_Submit(&record, &r) && record.bestSales[SUSHI_DIFFICULTY_NORMAL] == 500);
     CHECK(!SushiRecord_Submit(&record, &r));          // 同額
     r.totalSales = 499;
-    CHECK(!SushiRecord_Submit(&record, &r) && record.bestSales == 500);
+    CHECK(!SushiRecord_Submit(&record, &r) && record.bestSales[SUSHI_DIFFICULTY_NORMAL] == 500);
     r.totalSales = 9999;
     r.finished = FALSE;                               // 途中中断
-    CHECK(!SushiRecord_Submit(&record, &r) && record.bestSales == 500);
+    CHECK(!SushiRecord_Submit(&record, &r) && record.bestSales[SUSHI_DIFFICULTY_NORMAL] == 500);
     r.finished = TRUE;
-    CHECK(SushiRecord_Submit(&record, &r) && record.bestSales == 9999);
+    CHECK(SushiRecord_Submit(&record, &r) && record.bestSales[SUSHI_DIFFICULTY_NORMAL] == 9999);
 }
 
 static void Test_ResultMenu(void)
@@ -631,6 +632,9 @@ static void Test_ResultMenu(void)
     CHECK(m.lock == 0 && m.cursor == SUSHI_MENU_RETRY && m.page == SUSHI_PAGE_SUMMARY);
     CHECK(SushiResultMenu_Step(&m, SUSHI_KEY_RIGHT) == SUSHI_MENU_ACTION_PAGE && m.page == SUSHI_PAGE_DETAIL);
     SushiResultMenu_Step(&m, 0);
+    // Phase 5A: 選択肢が3つになり、下1回では「なんいどを かえる」、下2回で「おみせをでる」（Phase 4 では下1回で「おみせをでる」）
+    CHECK(SushiResultMenu_Step(&m, SUSHI_KEY_DOWN) == SUSHI_MENU_ACTION_CURSOR && m.cursor == SUSHI_MENU_DIFFICULTY);
+    SushiResultMenu_Step(&m, 0);
     CHECK(SushiResultMenu_Step(&m, SUSHI_KEY_DOWN) == SUSHI_MENU_ACTION_CURSOR && m.cursor == SUSHI_MENU_LEAVE);
     SushiResultMenu_Step(&m, 0);
     CHECK(SushiResultMenu_Step(&m, SUSHI_KEY_B | SUSHI_KEY_START | SUSHI_KEY_SELECT) == SUSHI_MENU_ACTION_NONE);
@@ -671,11 +675,11 @@ static void Test_Retry(void)
     SushiVoice_Init(&v2, 777);
     CHECK(memcmp(&v, &v2, sizeof(v)) == 0 && v.cooldown == 0);
     // ハイスコアと肉声の設定は残る
-    CHECK(r.newRecord && record.bestSales == 132 && s.voiceMode == SUSHI_VOICE_MODE_QUIET);
+    CHECK(r.newRecord && record.bestSales[SUSHI_DIFFICULTY_NORMAL] == 132 && s.voiceMode == SUSHI_VOICE_MODE_QUIET);
     // 入り直すと肉声の設定は初期値に戻り、ハイスコアは残る。売上が届かなければ更新しない
     SushiSession_Init(&s);
-    CHECK(record.bestSales == 132 && s.voiceMode == SUSHI_VOICE_MODE_NORMAL && s.round == 0);
-    CHECK(!SushiRecord_Submit(&record, &r) && record.bestSales == 132);
+    CHECK(record.bestSales[SUSHI_DIFFICULTY_NORMAL] == 132 && s.voiceMode == SUSHI_VOICE_MODE_NORMAL && s.round == 0);
+    CHECK(!SushiRecord_Submit(&record, &r) && record.bestSales[SUSHI_DIFFICULTY_NORMAL] == 132);
     // 元の値が毎回同じでも、営業ごとに違うシード。並びは再現できる
     SushiSession_Init(&s2);
     for (i = 0; i < ARRAY_COUNT(seeds); i++)
@@ -838,7 +842,7 @@ static void Test_RandomResult(void)
             CHECK(!r.newRecord && r.rank == SUSHI_RANK_NONE);
             quits++;
         }
-        CHECK(record.bestSales == best);
+        CHECK(record.bestSales[SUSHI_DIFFICULTY_NORMAL] == best);
         ranks[r.rank]++;
         voices += v.started;
         skipped += v.skipped;

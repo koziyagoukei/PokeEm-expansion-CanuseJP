@@ -27,6 +27,8 @@
 #define SUSHI_CLOSE_LOCK_FRAMES      60   // 閉店してから A（退出）を受け付けるまで。その後に押し直した A だけが有効
 
 // ---- 来店と注文（すべて暫定値） ----
+// ここの値は中級のもの。初級・上級の値は sushi_difficulty.c の gSushiDifficulties にある。
+// 営業時間、来店の間隔、待ち時間、注文数は難易度ごとに決まり、ロジックは難易度の表だけを読む。
 #define SUSHI_FIRST_ARRIVAL_FRAMES   60   // 営業開始から最初の来店まで
 #define SUSHI_ARRIVAL_MIN_FRAMES     180  // 来店から次の来店まで（下限・上限を含む）
 #define SUSHI_ARRIVAL_MAX_FRAMES     300
@@ -38,6 +40,9 @@
 #define SUSHI_TIMEOUT_FRAMES         45   // 待ち時間切れの演出
 #define SUSHI_LEAVE_FRAMES           24   // 席を立って出ていくまで
 #define SUSHI_LOOK_COUNT             6    // 客の見た目の種類
+
+// ---- 難易度（Phase 5A） ----
+#define SUSHI_DIFFICULTY_LOCK_FRAMES 20   // 難易度の画面を出してから A を受け付けるまで（連打の持ち越し防止）
 
 // ---- ボーナス（暫定値。コンボの段は sushi_recipes.c の gSushiComboTiers） ----
 #define SUSHI_SPEED_BONUS_KEEP_PERCENT  75   // 会計のとき、待ち時間をこの割合以上残していれば付く
