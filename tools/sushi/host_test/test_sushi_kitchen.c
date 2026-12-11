@@ -15,9 +15,13 @@ static void Press(struct SushiGame *g, u16 key) { Step(g, key); Step(g, 0); }
 static void Idle(struct SushiGame *g, u32 frames) { while (frames--) Step(g, 0); }
 static void Hold(struct SushiGame *g, u16 key, u32 frames) { while (frames--) Step(g, key); }
 
+// 調理だけを調べるため、この試験では客を来させない（接客は test_sushi_service.c）。
+static void NoCustomers(struct SushiGame *g) { g->arrivalTimer = 0xFFFF; }
+
 static void Begin(struct SushiGame *g)
 {
     SushiLogic_Init(g, 12345);
+    NoCustomers(g);
     Step(g, 0);
 }
 
@@ -69,7 +73,7 @@ static int Conserved(const struct SushiGame *g)
     return k->shariPlaced == (u16)(k->canceledShari + k->cookStarted + CountSlots(g, SUSHI_COOK_SHARI))
         && k->cookStarted == (u16)(k->canceledCook + k->cookFinished + CountSlots(g, SUSHI_COOK_COOKING))
         && k->cookFinished == (u16)(k->plated + k->discardedSlot + CountSlots(g, SUSHI_COOK_DONE))
-        && k->plated == (u16)(k->discardedPlate + k->debugConsumed + CountPlates(g));
+        && k->plated == (u16)(k->served + k->discardedPlate + k->debugConsumed + CountPlates(g));
 }
 
 // 時間・入力以外の「調理場の状態」だけを比べる
@@ -686,25 +690,21 @@ static void Test_ReentryStartsClean(void)
     CHECK(memcmp(&g, &fresh, sizeof(g)) == 0);
 }
 
-static void Test_ServingIsNotImplementedYet(void)
+// Phase 2 の Test_ServingIsNotImplementedYet を、提供処理の実装にあわせて置き換えたもの。
+// 「判定も消費もしない」→「客がいなければ、どの皿・席の組でも拒否して何も変えない」。
+static void Test_ServingNeedsCustomer(void)
 {
     struct SushiGame g;
     u32 plate, seat;
 
-    printf("Test_ServingIsNotImplementedYet\n");
+    printf("Test_ServingNeedsCustomer\n");
     Begin(&g);
     FillEverything(&g);
     for (plate = 0; plate < SUSHI_PLATES; plate++)
     {
         for (seat = 0; seat < SUSHI_SEATS; seat++)
         {
-            g.focus = SUSHI_FOCUS_PLATE;
-            g.plateCursor = plate;
-            Press(&g, SUSHI_KEY_A);
-            g.seatCursor = seat;
-            Step(&g, SUSHI_KEY_A);
-            CHECK(g.events & SUSHI_EV_SERVE_TRY);
-            Step(&g, 0);
+            CHECK(SushiLogic_Serve(&g, plate, seat, g.seat[seat].visitId) == SUSHI_NG_NO_CUSTOMER);
         }
     }
     CHECK(CountPlates(&g) == 3 && g.seat[0].servedMask == 0);
@@ -782,8 +782,14 @@ static int CheckTransition(const struct SushiGame *a, const struct SushiGame *b,
         return 6; // 皿が空いているのに搬出されていない
     if ((b->events & (SUSHI_EV_PICK_SHARI | SUSHI_EV_PICK_NETA)) && (!(newKeys & SUSHI_KEY_A) || (b->events & SUSHI_EV_INVALID)))
         return 7;
-    if (memcmp(&a->stats, &b->stats, sizeof(a->stats)) || memcmp(a->seat, b->seat, sizeof(a->seat)))
-        return 8;
+    {
+        struct SushiStats stats = b->stats;
+
+        stats.discarded = a->stats.discarded; // 廃棄数だけは調理場の操作で増える
+        if (memcmp(&a->stats, &stats, sizeof(stats)) || memcmp(a->seat, b->seat, sizeof(a->seat))
+         || b->stats.discarded != (u16)(b->kitchen.discardedPlate + b->kitchen.discardedSlot))
+            return 8;
+    }
 
     // 鮨の種類ごとの数: 増えるのは調理開始、減るのは選択中の対象の取り消し・廃棄・試験用消費だけ
     CountKinds(a, before);
@@ -886,6 +892,7 @@ static void Test_RandomInput(void)
 
         sRng = (seed * 2654435761u) | 1;
         SushiLogic_Init(&g, seed);
+        NoCustomers(&g);
         sessions++;
         while (g.phase != SUSHI_PHASE_EXIT)
         {
@@ -938,6 +945,7 @@ static void Test_RandomInputLongRun(void)
         if (g.phase == SUSHI_PHASE_PAUSED)
             held &= ~SUSHI_KEY_SELECT;        // 中断させずに続ける
         g.framesLeft = SUSHI_BUSINESS_FRAMES; // 閉店させない
+        NoCustomers(&g);
         before = g;
         Step(&g, held);
         bad = CheckTransition(&before, &g, held);
@@ -975,7 +983,7 @@ int main(void)
     Test_PauseFreezesCooking();
     Test_ClosingFreezesKitchen();
     Test_ReentryStartsClean();
-    Test_ServingIsNotImplementedYet();
+    Test_ServingNeedsCustomer();
     Test_RandomInput();
     Test_RandomInputLongRun();
     printf("%d checks, %d failures\n", sChecks, sFailures);

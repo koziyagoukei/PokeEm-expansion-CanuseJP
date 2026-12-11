@@ -58,7 +58,7 @@ enum SushiPhase
 {
     SUSHI_PHASE_PLAYING,
     SUSHI_PHASE_PAUSED,
-    SUSHI_PHASE_CLOSED,   // 営業終了。以降は加算・提供を受け付けない
+    SUSHI_PHASE_CLOSED,   // 営業終了。以降は来店・調理・提供・加算をしない
     SUSHI_PHASE_EXIT,     // 画面を閉じてよい
 };
 
@@ -91,7 +91,7 @@ struct SushiCookSlot
 //   shariPlaced  = canceledShari + cookStarted + SHARIの枠数
 //   cookStarted  = canceledCook + cookFinished + COOKINGの枠数
 //   cookFinished = plated + discardedSlot + DONEの枠数
-//   plated       = discardedPlate + debugConsumed + 提供皿の鮨の数
+//   plated       = served + discardedPlate + debugConsumed + 提供皿の鮨の数
 struct SushiKitchenStats
 {
     u16 shariPlaced;
@@ -103,28 +103,49 @@ struct SushiKitchenStats
     u16 discardedSlot;
     u16 discardedPlate;
     u16 debugConsumed;
+    u16 served;
+};
+
+// 空席 → 来店中 → 提供待ち → 注文完了 → 退店中 → 空席
+//                        └→ 待ち時間切れ ┘
+enum SushiSeatState
+{
+    SUSHI_SEAT_EMPTY,
+    SUSHI_SEAT_ARRIVING,
+    SUSHI_SEAT_WAITING,    // 注文済み。提供できるのはこの状態だけ
+    SUSHI_SEAT_COMPLETED,
+    SUSHI_SEAT_TIMED_OUT,
+    SUSHI_SEAT_LEAVING,
 };
 
 struct SushiCustomer
 {
-    u8 active;
-    u8 look;                       // 見た目の索引
+    u8 state;                      // enum SushiSeatState
+    u8 look;                       // 見た目の索引（0 〜 SUSHI_LOOK_COUNT-1）
     u8 orderCount;
     u8 order[SUSHI_MAX_ORDER];     // enum SushiKind
-    u8 servedMask;
+    u8 servedMask;                 // order[i] を提供済みなら 1 << i
+    bool8 paid;                    // 退店中の見せ方に使う（会計済み / 怒って帰る）
+    u16 visitId;                   // 来店ごとの通し番号（1〜）。同じ席の別の客と取り違えないため
+    u16 timer;                     // 来店・完了・時間切れ・退店の残りフレーム
     u16 patience;
     u16 patienceMax;
 };
 
+// 成績。定義は docs/sushi_minigame/phase3_report.md にまとめる。閉店後は次が成り立つ。
+//   visitors = completed + timeouts + unfinished
 struct SushiStats
 {
-    u32 sales;
-    u16 visitors;
+    u32 sales;          // 会計が済んだ客の代金だけ
+    u16 visitors;       // 席に向かい始めた客
     u16 completed;
-    u16 sushiServed;
+    u16 sushiOrdered;   // 注文を受けた時点で数える
+    u16 sushiServed;    // 正しく提供した数（後で時間切れになった客の分も含む）
     u16 mistakes;
     u16 timeouts;
-    u16 combo;
+    u16 discarded;      // 捨てた完成品（調理枠・提供皿）。シャリ・調理中の取り消しは含まない
+    u16 unfinished;     // 閉店の瞬間に来店中・提供待ちだった客。時間切れには数えない
+    u16 combo;          // Phase 4 用。まだ使わない
     u16 maxCombo;
 };
 
@@ -140,7 +161,7 @@ struct SushiStats
 #define SUSHI_EV_TIME_UP        (1 << 8)
 #define SUSHI_EV_EXIT           (1 << 9)
 #define SUSHI_EV_SECOND_TICK    (1 << 10)  // 表示上の秒が変わった
-#define SUSHI_EV_SERVE_TRY      (1 << 11)  // eventArg = plate, eventArg2 = seat（Phase 3 まで判定も消費もしない）
+#define SUSHI_EV_SERVE_TRY      (1 << 11)  // 提供を決定した。eventArg = plate, eventArg2 = seat。結果は下の SERVED / SERVE_WRONG
 #define SUSHI_EV_PLATE_PICKED   (1 << 12)  // 提供皿の鮨を持って客席選択へ
 #define SUSHI_EV_NO_SLOT        (1 << 13)  // INVALID の理由: 空いた調理枠が無い
 #define SUSHI_EV_NO_SHARI       (1 << 14)  // INVALID の理由: シャリだけの枠が無い
@@ -149,8 +170,17 @@ struct SushiStats
 #define SUSHI_EV_COOK_CANCELED  (1 << 17)  // シャリ・調理中の品を取り消した
 #define SUSHI_EV_DISCARDED      (1 << 18)  // 完成品を捨てた
 #define SUSHI_EV_DEBUG_CONSUMED (1 << 19)  // 試験用の消費（提供ではない）
+#define SUSHI_EV_SERVED         (1 << 20)  // 正しい提供。eventArg = plate, eventArg2 = seat
+#define SUSHI_EV_SERVE_WRONG    (1 << 21)  // 注文に無い鮨。eventArg = plate, eventArg2 = seat
+#define SUSHI_EV_NO_CUSTOMER    (1 << 22)  // INVALID の理由: 提供できる客がいない
+#define SUSHI_EV_ORDER_COMPLETE (1 << 23)  // 全部提供して会計した
+#define SUSHI_EV_ARRIVED        (1 << 24)
+#define SUSHI_EV_ORDERED        (1 << 25)
+#define SUSHI_EV_TIMED_OUT      (1 << 26)
+#define SUSHI_EV_TARGET_LOST    (1 << 27)  // 提供先に選んでいた客が帰った
+#define SUSHI_EV_CLOSE_READY    (1 << 28)  // 閉店後の入力待ちが終わり、A を受け付ける
 
-// 操作の結果。OK 以外では状態を一切変えない。
+// 操作の結果。OK 以外では状態を一切変えない（WRONG_ORDER だけは注文ミスの回数を増やす）。
 enum SushiResult
 {
     SUSHI_OK,
@@ -159,6 +189,8 @@ enum SushiResult
     SUSHI_NG_NO_SLOT,
     SUSHI_NG_NO_SHARI,
     SUSHI_NG_EMPTY,        // 対象に何も無い
+    SUSHI_NG_NO_CUSTOMER,  // 空席、提供待ちでない客、選んだときと別の客
+    SUSHI_NG_WRONG_ORDER,  // 注文に無い鮨（注文ミス）
 };
 
 enum SushiExitReason
@@ -193,6 +225,10 @@ struct SushiGame
     u32 cookSeq;                            // seq の発番
     u8 plate[SUSHI_PLATES];                 // enum SushiKind
     struct SushiCustomer seat[SUSHI_SEATS];
+    u16 arrivalTimer;                       // 次の来店まで。満席なら 0 のまま空席を待つ
+    u16 nextVisitId;
+    u16 targetVisitId;                      // 提供先に選んでいる客（SUSHI_FOCUS_SEAT の間だけ有効）
+    u16 closedFrames;                       // 閉店してからのフレーム数（SUSHI_CLOSE_LOCK_FRAMES で止まる）
     struct SushiStats stats;
     struct SushiKitchenStats kitchen;
     u32 events;
@@ -215,5 +251,10 @@ enum SushiResult SushiLogic_ClearCookSlot(struct SushiGame *game, u32 slotId);  
 enum SushiResult SushiLogic_DiscardPlate(struct SushiGame *game, u32 plateId);
 enum SushiResult SushiLogic_DebugConsumePlate(struct SushiGame *game, u32 plateId);
 bool32 SushiLogic_PlatesFull(const struct SushiGame *game);
+
+// 提供。visitId は提供先を選んだときの客の番号で、今その席にいる客と違えば何もしない。
+enum SushiResult SushiLogic_Serve(struct SushiGame *game, u32 plateId, u32 seatId, u32 visitId);
+u32 SushiLogic_OrderPrice(const struct SushiCustomer *customer);
+bool32 SushiLogic_CanClose(const struct SushiGame *game);   // 閉店画面で A を受け付けるか
 
 #endif // GUARD_SUSHI_LOGIC_H

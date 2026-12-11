@@ -1,11 +1,12 @@
 #include "sushi/sushi_logic.h"
 
-// 鮨屋ミニゲームのロジック（Phase 2）。
+// 鮨屋ミニゲームのロジック（Phase 3）。
 // ・営業時間のカウントダウン、一時停止、終了
 // ・食材列 / 調理枠 / 提供皿 / 客席 のフォーカスとカーソル
 // ・十字キーのリピート、A/B/L/R/START/SELECT の単発入力、B の長押し
 // ・調理（シャリ → ネタ → 調理時間 → 完成 → 提供皿）、取り消し、廃棄
-// 来店・注文・採点は Phase 3 以降でここに足す。描画や音の関数は呼ばない。
+// ・来店、注文、提供の判定、会計、待ち時間切れ、退店
+// 描画や音の関数は呼ばない。
 
 enum { DIR_RIGHT, DIR_LEFT, DIR_UP, DIR_DOWN, DIR_COUNT };
 
@@ -32,30 +33,10 @@ u32 SushiLogic_Random(struct SushiGame *game)
     return x;
 }
 
-static void SetSampleCustomers(struct SushiGame *game)
+// min 以上 max 以下
+static u32 RandomRange(struct SushiGame *game, u32 min, u32 max)
 {
-    // 客席選択の操作を試すための固定の見本。来店処理は未実装で、状態は変化しない。
-    static const u8 sOrders[SUSHI_SEATS][SUSHI_MAX_ORDER] =
-    {
-        { SUSHI_KIND_MAGURO, SUSHI_KIND_MAGURO, SUSHI_KIND_NONE },
-        { SUSHI_KIND_SALMON, SUSHI_KIND_IKA,    SUSHI_KIND_TAMAGO },
-        { SUSHI_KIND_MENEGI, SUSHI_KIND_NONE,   SUSHI_KIND_NONE },
-    };
-    static const u8 sOrderCounts[SUSHI_SEATS] = { 2, 3, 1 };
-    u32 i, j;
-
-    for (i = 0; i < SUSHI_SEATS; i++)
-    {
-        struct SushiCustomer *c = &game->seat[i];
-
-        c->active = TRUE;
-        c->look = i;
-        c->orderCount = sOrderCounts[i];
-        for (j = 0; j < SUSHI_MAX_ORDER; j++)
-            c->order[j] = sOrders[i][j];
-        c->patienceMax = SUSHI_SECONDS_TO_FRAMES(30);
-        c->patience = c->patienceMax * (3 - i) / 3;
-    }
+    return min + (SushiLogic_Random(game) >> 8) % (max - min + 1);
 }
 
 void SushiLogic_Init(struct SushiGame *game, u32 seed)
@@ -67,8 +48,8 @@ void SushiLogic_Init(struct SushiGame *game, u32 seed)
     game->rngState = (seed != 0) ? seed : 0x5A5A1234;
     // 開始時点で押されているキーは「押した瞬間」とみなさない。
     game->prevHeld = 0xFFFF;
-    if (SUSHI_SAMPLE_CUSTOMERS)
-        SetSampleCustomers(game);
+    game->arrivalTimer = SUSHI_FIRST_ARRIVAL_FRAMES;
+    game->nextVisitId = 1;
 }
 
 u32 SushiLogic_SecondsLeft(const struct SushiGame *game)
@@ -76,18 +57,38 @@ u32 SushiLogic_SecondsLeft(const struct SushiGame *game)
     return SUSHI_FRAMES_TO_SECONDS_CEIL(game->framesLeft);
 }
 
-bool32 SushiLogic_CustomerWants(const struct SushiCustomer *customer, u8 kind)
+// まだ出していない注文のうち、kind の最初の1つ。無ければ -1。
+static s32 FindOpenOrder(const struct SushiCustomer *customer, u8 kind)
 {
     u32 i;
 
-    if (!customer->active || kind == SUSHI_KIND_NONE)
-        return FALSE;
+    if (customer->state != SUSHI_SEAT_WAITING || kind == SUSHI_KIND_NONE)
+        return -1;
     for (i = 0; i < customer->orderCount; i++)
     {
         if (customer->order[i] == kind && !(customer->servedMask & (1 << i)))
-            return TRUE;
+            return i;
     }
-    return FALSE;
+    return -1;
+}
+
+bool32 SushiLogic_CustomerWants(const struct SushiCustomer *customer, u8 kind)
+{
+    return FindOpenOrder(customer, kind) >= 0;
+}
+
+u32 SushiLogic_OrderPrice(const struct SushiCustomer *customer)
+{
+    u32 i, price = 0;
+
+    for (i = 0; i < customer->orderCount; i++)
+        price += gSushiRecipes[customer->order[i]].price;
+    return price;
+}
+
+bool32 SushiLogic_CanClose(const struct SushiGame *game)
+{
+    return game->phase == SUSHI_PHASE_CLOSED && game->closedFrames >= SUSHI_CLOSE_LOCK_FRAMES;
 }
 
 // 十字キー：押した瞬間に1回、その後 DELAY 経過で INTERVAL ごとに1回。
@@ -153,16 +154,49 @@ static void MoveCursor(struct SushiGame *game, u8 *cursor, s32 delta, u32 count)
     }
 }
 
-static u8 FindSeatFor(const struct SushiGame *game, u8 kind, u8 fallback)
+// 鮨を持ったときに最初に指す客。その鮨を待っている客のうち、残り時間が最も短い客（同じなら左）。
+// 誰も待っていなければ、前に選んだ席か、いちばん左の提供待ちの客。提供待ちの客がいなければ -1。
+static s32 FindSeatFor(const struct SushiGame *game, u8 kind)
 {
+    s32 wanting = -1, waiting = -1;
     u32 i;
 
     for (i = 0; i < SUSHI_SEATS; i++)
     {
-        if (SushiLogic_CustomerWants(&game->seat[i], kind))
-            return i;
+        const struct SushiCustomer *c = &game->seat[i];
+
+        if (c->state != SUSHI_SEAT_WAITING)
+            continue;
+        if (waiting < 0 || i == game->seatCursor)
+            waiting = i;
+        if (SushiLogic_CustomerWants(c, kind) && (wanting < 0 || c->patience < game->seat[wanting].patience))
+            wanting = i;
     }
-    return fallback;
+    return wanting >= 0 ? wanting : waiting;
+}
+
+static void SelectSeat(struct SushiGame *game, u32 seatId)
+{
+    game->seatCursor = seatId;
+    game->targetVisitId = game->seat[seatId].visitId;
+}
+
+// 提供待ちの客だけを順に選ぶ（端で折り返す）。空席・来店中・退店中の席は飛ばす。
+static void MoveSeatCursor(struct SushiGame *game, s32 delta)
+{
+    u8 seatId = game->seatCursor;
+    u32 i;
+
+    for (i = 1; i < SUSHI_SEATS; i++)
+    {
+        seatId = Wrap((s32)seatId + delta, SUSHI_SEATS);
+        if (game->seat[seatId].state == SUSHI_SEAT_WAITING)
+        {
+            SelectSeat(game, seatId);
+            game->events |= SUSHI_EV_CURSOR_MOVED;
+            return;
+        }
+    }
 }
 
 // ---------------- 調理 ----------------
@@ -225,6 +259,8 @@ static enum SushiResult Reject(struct SushiGame *game, enum SushiResult result)
         game->events |= SUSHI_EV_NO_SLOT;
     else if (result == SUSHI_NG_NO_SHARI)
         game->events |= SUSHI_EV_NO_SHARI;
+    else if (result == SUSHI_NG_NO_CUSTOMER)
+        game->events |= SUSHI_EV_NO_CUSTOMER;
     return result;
 }
 
@@ -292,6 +328,7 @@ enum SushiResult SushiLogic_ClearCookSlot(struct SushiGame *game, u32 slotId)
         break;
     case SUSHI_COOK_DONE:
         game->kitchen.discardedSlot++;
+        game->stats.discarded++;
         game->events |= SUSHI_EV_DISCARDED;
         break;
     }
@@ -318,6 +355,7 @@ enum SushiResult SushiLogic_DiscardPlate(struct SushiGame *game, u32 plateId)
     {
         game->plate[plateId] = SUSHI_KIND_NONE;
         game->kitchen.discardedPlate++;
+        game->stats.discarded++;
         game->events |= SUSHI_EV_DISCARDED;
     }
     return result;
@@ -337,6 +375,168 @@ enum SushiResult SushiLogic_DebugConsumePlate(struct SushiGame *game, u32 plateI
     return result;
 }
 
+// ---------------- 接客 ----------------
+enum SushiResult SushiLogic_Serve(struct SushiGame *game, u32 plateId, u32 seatId, u32 visitId)
+{
+    enum SushiResult result = CheckPlate(game, plateId);
+    struct SushiCustomer *c;
+    s32 orderId;
+
+    if (result != SUSHI_OK)
+        return result;
+    if (seatId >= SUSHI_SEATS)
+        return Reject(game, SUSHI_NG_BAD_TARGET);
+    c = &game->seat[seatId];
+    if (c->state != SUSHI_SEAT_WAITING || c->visitId != visitId)
+        return Reject(game, SUSHI_NG_NO_CUSTOMER);
+
+    game->eventArg = plateId;
+    game->eventArg2 = seatId;
+    orderId = FindOpenOrder(c, game->plate[plateId]);
+    if (orderId < 0)
+    {
+        game->stats.mistakes++;
+        game->events |= SUSHI_EV_SERVE_WRONG;
+        return SUSHI_NG_WRONG_ORDER;
+    }
+
+    game->plate[plateId] = SUSHI_KIND_NONE;
+    game->kitchen.served++;
+    game->stats.sushiServed++;
+    c->servedMask |= 1 << orderId;
+    game->events |= SUSHI_EV_SERVED;
+    if (c->servedMask == (1 << c->orderCount) - 1)
+    {
+        // 会計はここだけ。状態が変わるので、同じ客から二度は受け取れない。
+        c->state = SUSHI_SEAT_COMPLETED;
+        c->timer = SUSHI_COMPLETE_FRAMES;
+        c->paid = TRUE;
+        game->stats.completed++;
+        game->stats.sales += SushiLogic_OrderPrice(c);
+        game->events |= SUSHI_EV_ORDER_COMPLETE;
+    }
+    return SUSHI_OK;
+}
+
+static void ClearSeat(struct SushiCustomer *c)
+{
+    static const struct SushiCustomer sEmptySeat = { 0 };
+
+    *c = sEmptySeat;
+}
+
+static void SeatCustomer(struct SushiGame *game, struct SushiCustomer *c)
+{
+    ClearSeat(c);
+    c->state = SUSHI_SEAT_ARRIVING;
+    c->timer = SUSHI_ARRIVE_FRAMES;
+    c->look = RandomRange(game, 0, SUSHI_LOOK_COUNT - 1);
+    c->visitId = game->nextVisitId++;
+    if (game->nextVisitId == 0)
+        game->nextVisitId = 1;
+    game->stats.visitors++;
+    game->events |= SUSHI_EV_ARRIVED;
+}
+
+static void TakeOrder(struct SushiGame *game, struct SushiCustomer *c)
+{
+    u32 i;
+
+    c->state = SUSHI_SEAT_WAITING;
+    c->orderCount = RandomRange(game, SUSHI_ORDER_MIN, SUSHI_ORDER_MAX);
+    for (i = 0; i < c->orderCount; i++)
+        c->order[i] = RandomRange(game, SUSHI_KIND_NONE + 1, SUSHI_KIND_COUNT - 1);
+    c->patience = c->patienceMax = SUSHI_PATIENCE_FRAMES;
+    game->stats.sushiOrdered += c->orderCount;
+    game->events |= SUSHI_EV_ORDERED;
+}
+
+static void TickSeat(struct SushiGame *game, struct SushiCustomer *c)
+{
+    if (c->state == SUSHI_SEAT_EMPTY)
+        return;
+    if (c->state == SUSHI_SEAT_WAITING)
+    {
+        if (c->patience > 0)
+            c->patience--;
+        if (c->patience == 0)
+        {
+            c->state = SUSHI_SEAT_TIMED_OUT;
+            c->timer = SUSHI_TIMEOUT_FRAMES;
+            game->stats.timeouts++;
+            game->events |= SUSHI_EV_TIMED_OUT;
+        }
+        return;
+    }
+    if (c->timer > 0)
+        c->timer--;
+    if (c->timer > 0)
+        return;
+    switch (c->state)
+    {
+    case SUSHI_SEAT_ARRIVING:
+        TakeOrder(game, c);
+        break;
+    case SUSHI_SEAT_COMPLETED:
+    case SUSHI_SEAT_TIMED_OUT:
+        c->state = SUSHI_SEAT_LEAVING;
+        c->timer = SUSHI_LEAVE_FRAMES;
+        break;
+    case SUSHI_SEAT_LEAVING:
+        ClearSeat(c);
+        break;
+    }
+}
+
+static void TickCustomers(struct SushiGame *game)
+{
+    s32 freeSeat = -1;
+    u32 i;
+
+    // 来店できるのは、このフレームの初めに空いていた席だけ（退店と来店が同じフレームに重ならない）。
+    for (i = 0; i < SUSHI_SEATS && freeSeat < 0; i++)
+    {
+        if (game->seat[i].state == SUSHI_SEAT_EMPTY)
+            freeSeat = i;
+    }
+    for (i = 0; i < SUSHI_SEATS; i++)
+        TickSeat(game, &game->seat[i]);
+
+    // 満席なら来店を取りやめず、席が空くまで待たせる。次の間隔は実際に来店した時点から数える。
+    if (game->arrivalTimer > 0)
+        game->arrivalTimer--;
+    if (game->arrivalTimer == 0 && freeSeat >= 0)
+    {
+        SeatCustomer(game, &game->seat[freeSeat]);
+        game->arrivalTimer = RandomRange(game, SUSHI_ARRIVAL_MIN_FRAMES, SUSHI_ARRIVAL_MAX_FRAMES);
+    }
+
+    // 選んでいた客が帰ったら、別の客へは移さずに提供皿へ戻す（続けて押した A で誤って出さないため）。
+    if (game->focus == SUSHI_FOCUS_SEAT)
+    {
+        const struct SushiCustomer *c = &game->seat[game->seatCursor];
+
+        if (c->state != SUSHI_SEAT_WAITING || c->visitId != game->targetVisitId)
+        {
+            game->events |= SUSHI_EV_TARGET_LOST;
+            SetFocus(game, SUSHI_FOCUS_PLATE);
+        }
+    }
+}
+
+static u32 CountUnfinished(const struct SushiGame *game)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < SUSHI_SEATS; i++)
+    {
+        if (game->seat[i].state == SUSHI_SEAT_ARRIVING || game->seat[i].state == SUSHI_SEAT_WAITING)
+            count++;
+    }
+    return count;
+}
+
+// ---------------- 調理の進行 ----------------
 static void TickCooking(struct SushiGame *game)
 {
     u32 i;
@@ -485,14 +685,19 @@ static void HandlePlateFocus(struct SushiGame *game, u16 held, u16 newKeys, u16 
     else if (newKeys & SUSHI_KEY_A)
     {
         u8 kind = game->plate[game->plateCursor];
+        s32 seatId = FindSeatFor(game, kind);
 
         if (kind == SUSHI_KIND_NONE)
         {
-            game->events |= SUSHI_EV_INVALID;
+            Reject(game, SUSHI_NG_EMPTY);
+        }
+        else if (seatId < 0)
+        {
+            Reject(game, SUSHI_NG_NO_CUSTOMER);
         }
         else
         {
-            game->seatCursor = FindSeatFor(game, kind, game->seatCursor);
+            SelectSeat(game, seatId);
             game->events |= SUSHI_EV_PLATE_PICKED;
             SetFocus(game, SUSHI_FOCUS_SEAT);
         }
@@ -505,18 +710,17 @@ static void HandlePlateFocus(struct SushiGame *game, u16 held, u16 newKeys, u16 
 
 static void HandleSeatFocus(struct SushiGame *game, u16 newKeys, u16 dirKeys)
 {
-    if (dirKeys & SUSHI_KEY_RIGHT)
-        MoveCursor(game, &game->seatCursor, 1, SUSHI_SEATS);
-    else if (dirKeys & SUSHI_KEY_LEFT)
-        MoveCursor(game, &game->seatCursor, -1, SUSHI_SEATS);
-    else if (newKeys & SUSHI_KEY_A)
+    // A は、いま画面で指している客に効く。同じフレームに十字が重なっても、別の客へは出さない。
+    if (newKeys & SUSHI_KEY_A)
     {
-        // 提供先の選択までを確認する。正誤判定・消費・加算は Phase 3。
         game->events |= SUSHI_EV_SERVE_TRY;
-        game->eventArg = game->plateCursor;
-        game->eventArg2 = game->seatCursor;
+        SushiLogic_Serve(game, game->plateCursor, game->seatCursor, game->targetVisitId);
         SetFocus(game, SUSHI_FOCUS_PLATE);
     }
+    else if (dirKeys & SUSHI_KEY_RIGHT)
+        MoveSeatCursor(game, 1);
+    else if (dirKeys & SUSHI_KEY_LEFT)
+        MoveSeatCursor(game, -1);
     else if (newKeys & (SUSHI_KEY_B | SUSHI_KEY_DOWN))
     {
         game->events |= SUSHI_EV_CANCEL;
@@ -533,7 +737,6 @@ static void TickTimers(struct SushiGame *game)
         game->framesLeft--;
     if (SushiLogic_SecondsLeft(game) != before)
         game->events |= SUSHI_EV_SECOND_TICK;
-    // 客の待ち時間は Phase 3 でここに足す（一時停止中は呼ばれない）。
 }
 
 void SushiLogic_Step(struct SushiGame *game, u16 held)
@@ -558,8 +761,10 @@ void SushiLogic_Step(struct SushiGame *game, u16 held)
             StopHold(game);
             break;
         }
-        // 1フレームの順序: 調理を進める → 搬出 → 入力 → 搬出（空いた皿へ） → 営業時間。
-        // 調理開始のフレームは数えないので、ちょうど cookFrames フレーム後に完成する。
+        // 1フレームの順序: 調理を進める → 搬出 → 入力（提供・会計） → 搬出（空いた皿へ）
+        //                → 客（待ち時間・退店 → 来店） → 営業時間 → 閉店。
+        // ・待ち時間の最後のフレームに押した提供は間に合う。閉店と同じフレームの提供・時間切れも数える。
+        // ・調理開始のフレームは数えないので、ちょうど cookFrames フレーム後に完成する。
         TickCooking(game);
         MoveDoneToPlates(game);
         if ((newKeys & ~SUSHI_KEY_B) || dirKeys)
@@ -580,10 +785,12 @@ void SushiLogic_Step(struct SushiGame *game, u16 held)
             break;
         }
         MoveDoneToPlates(game);
+        TickCustomers(game);
         TickTimers(game);
         if (game->framesLeft == 0)
         {
             game->phase = SUSHI_PHASE_CLOSED;
+            game->stats.unfinished = CountUnfinished(game);
             game->events |= SUSHI_EV_TIME_UP;
             StopHold(game);
         }
@@ -603,7 +810,13 @@ void SushiLogic_Step(struct SushiGame *game, u16 held)
         }
         break;
     case SUSHI_PHASE_CLOSED:
-        if (newKeys & SUSHI_KEY_A)
+        // 営業中の A の連打・長押しで閉じないよう、しばらく受け付けない。その後も押し直しだけが有効。
+        if (!SushiLogic_CanClose(game))
+        {
+            if (++game->closedFrames >= SUSHI_CLOSE_LOCK_FRAMES)
+                game->events |= SUSHI_EV_CLOSE_READY;
+        }
+        else if (newKeys & SUSHI_KEY_A)
         {
             game->phase = SUSHI_PHASE_EXIT;
             game->exitReason = SUSHI_EXIT_FINISHED;

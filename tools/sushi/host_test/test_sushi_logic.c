@@ -47,9 +47,10 @@ static void Test_BusinessEndsAfter90Seconds(void)
     CHECK(g.phase == SUSHI_PHASE_CLOSED);
     CHECK(g.events & SUSHI_EV_TIME_UP);
     CHECK(ticks == 90);
-    // 終了後は A で退出のみ
+    // 終了後は A で退出のみ（Phase 3 から、閉店直後の入力待ちが終わってから受け付ける）
     Press(&g, SUSHI_KEY_RIGHT);
     CHECK(g.phase == SUSHI_PHASE_CLOSED);
+    Idle(&g, SUSHI_CLOSE_LOCK_FRAMES);
     Press(&g, SUSHI_KEY_A);
     CHECK(g.phase == SUSHI_PHASE_EXIT);
     CHECK(g.exitReason == SUSHI_EXIT_FINISHED);
@@ -174,12 +175,35 @@ static void Test_FocusSwitchWithLR(void)
     CHECK(g.focus == SUSHI_FOCUS_INGREDIENT);
 }
 
+// Phase 1・2 で画面に置いていた固定の見本客と同じ客を、試験側で用意する。
+static void SeatSampleCustomers(struct SushiGame *g)
+{
+    static const u8 sOrders[SUSHI_SEATS][SUSHI_MAX_ORDER] =
+    {
+        { SUSHI_KIND_MAGURO, SUSHI_KIND_MAGURO, SUSHI_KIND_NONE },
+        { SUSHI_KIND_SALMON, SUSHI_KIND_IKA,    SUSHI_KIND_TAMAGO },
+        { SUSHI_KIND_MENEGI, SUSHI_KIND_NONE,   SUSHI_KIND_NONE },
+    };
+    static const u8 sCounts[SUSHI_SEATS] = { 2, 3, 1 };
+    u32 i;
+
+    for (i = 0; i < SUSHI_SEATS; i++)
+    {
+        g->seat[i].state = SUSHI_SEAT_WAITING;
+        g->seat[i].visitId = i + 1;
+        g->seat[i].orderCount = sCounts[i];
+        memcpy(g->seat[i].order, sOrders[i], sizeof(sOrders[i]));
+        g->seat[i].patience = g->seat[i].patienceMax = 1200;
+    }
+}
+
 static void Test_ServeFlowSelectsMatchingSeat(void)
 {
     struct SushiGame g;
 
     printf("Test_ServeFlowSelectsMatchingSeat\n");
     Begin(&g);
+    SeatSampleCustomers(&g);
     // 皿0=まぐろ(客0が注文), 皿1=イカ(客1が注文), 皿2=空
     // （Phase 2 から皿は空で始まるので、Phase 1 と同じ見本の皿を試験側で用意する）
     g.plate[0] = SUSHI_KIND_MAGURO;
