@@ -1,7 +1,8 @@
 # 鮨屋ミニゲーム試作 受け渡し手順書
 
-この文書は、作業コンテナで作った `pokeemerald-sushi-minigame` を、マスター様のPC（Windows + WSL）へ移して
-ビルド・動作確認するための手順です。
+基盤からの変更点と、手元でビルド・動作確認するための詳しい手順です。概要は [README.md](README.md) をご覧ください。
+
+2・5節のアーカイブは、開発中の受け渡しに使った形式です。公開ブランチから取得する場合は、README の `git clone` の手順に置き換えてください。
 
 ## 1. この試作の素性
 
@@ -12,7 +13,7 @@
 | 基盤コミット | `c92b875abb815d7f6ca04e156b1cf57b1422eb84` |
 | 基盤に含まれる本家 | rh-hideout/pokeemerald-expansion `73ffe21a3448c67e6665cec4a168549e6e31e9c0` まで |
 | フロンティアハック | 同リポジトリ `frontier-hack` ブランチ。**本試作では一切使っておらず、変更もしていない** |
-| Git | ローカルブランチ `sushi-minigame` のみ。リモートは登録していない（push 先が無い状態） |
+| Git | ブランチ `sushi-minigame`。`master` と `frontier-hack` へのマージは行わない |
 | 履歴 | 基盤は浅いクローン（shallow, 384コミット分）。`git log` は基盤コミットまで辿れる |
 
 ## 2. アーカイブの中身
@@ -129,5 +130,5 @@ tools/sushi/compile_check.sh src/sushi/*.c src/debug.c   # ARM向けコンパイ
 
 ## 9. 外部公開について
 
-このプロジェクトはリモートを登録していません。GitHub などへの push・公開はしないでください（管理者指示）。
-ROM・完成ROMの配布も禁止です。
+公開するのは `sushi-minigame` ブランチのソースコードだけです。公開先・内容・コミットについて管理者の承認を受けてから、通常の push を行います。
+ベースROM、完成ROM、パッチ（BPS・IPS・PPF）は配布しません。GitHub Release も作成しません。
