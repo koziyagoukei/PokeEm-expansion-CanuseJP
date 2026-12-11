@@ -414,12 +414,13 @@ static void UpdateCursor(const struct SushiGame *game)
         y = CUSTOMER_Y;
         break;
     }
+    bool32 showSelection = game->phase == SUSHI_PHASE_PLAYING;
+
     SetPos(sRender->cursor, x, y);
-    // 客席を選んでいる間は、持っている皿に矢印を出す
-    SetVisible(sRender->heldArrow, game->focus == SUSHI_FOCUS_SEAT);
+    SetVisible(sRender->cursor, showSelection);
+    // 営業中に客席を選んでいる間だけ、持っている皿に矢印を出す
     SetPos(sRender->heldArrow, PLATE_X(game->plateCursor), PLATE_Y - 20);
-    // 一時停止中・終了後はカーソルを隠す
-    SetVisible(sRender->cursor, game->phase == SUSHI_PHASE_PLAYING);
+    SetVisible(sRender->heldArrow, showSelection && game->focus == SUSHI_FOCUS_SEAT);
 }
 
 // ---------------- 公開関数 ----------------
