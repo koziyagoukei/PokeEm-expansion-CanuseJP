@@ -1,8 +1,10 @@
 #ifndef GUARD_SUSHI_SESSION_H
 #define GUARD_SUSHI_SESSION_H
 
-// 入場してから「おみせをでる」までの間、営業をまたいで残すもの（ハイスコア・肉声の設定・乱数の更新）。
-// セーブデータには触れない。将来保存するときは struct SushiRecord だけを読み書きすればよい。
+// 営業をまたいで残すもの。セーブデータには触れない。
+// ・struct SushiRecord   ゲームの起動中は残る（ハイスコア）。置き場所は sushi_minigame.c
+// ・struct SushiSession  入場してから店を出るまで残る（肉声の設定・乱数の更新）
+// 将来セーブするときは struct SushiRecord だけを読み書きすればよい。
 
 #include "sushi/sushi_result.h"
 #include "sushi/sushi_voice.h"
@@ -14,7 +16,6 @@ struct SushiRecord
 
 struct SushiSession
 {
-    struct SushiRecord record;
     u8 voiceMode;        // enum SushiVoiceMode
     u16 round;           // 始めた営業の数
 };

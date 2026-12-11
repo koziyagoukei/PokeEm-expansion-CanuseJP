@@ -62,6 +62,8 @@ struct SushiMinigame
 };
 
 static EWRAM_DATA struct SushiMinigame *sSushi = NULL;
+// ハイスコア。店を出ても残し、電源断やリセットで消える（EWRAM は起動時に0になる）。
+static EWRAM_DATA struct SushiRecord sRecord = {0};
 
 static void CB2_SushiMinigame(void);
 static void VBlankCB_SushiMinigame(void);
@@ -153,7 +155,7 @@ static bool32 LoadScreen(void)
         return SushiRender_Init(&sSushi->game);
     }
     SushiResultMenu_Init(&sSushi->menu);
-    return SushiResultScreen_Init(&sSushi->result, &sSushi->session.record);
+    return SushiResultScreen_Init(&sSushi->result, &sRecord);
 }
 
 static void FreeScreen(void)
@@ -191,7 +193,7 @@ static void RunGame(void)
     if (game->exitReason == SUSHI_EXIT_FINISHED)
     {
         SushiReport_Make(&sSushi->result, game);
-        sSushi->result.newRecord = SushiRecord_Submit(&session->record, &sSushi->result);
+        sSushi->result.newRecord = SushiRecord_Submit(&sRecord, &sSushi->result);
         SushiSound_PlayVoice(SushiVoice_Close(&sSushi->voice, game, session->voiceMode));
         LeaveScreen(SCREEN_RESULT, SUSHI_CLOSED_BLEND);
     }

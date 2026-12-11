@@ -16,7 +16,6 @@ bool32 SushiRecord_Submit(struct SushiRecord *record, const struct SushiReport *
 
 void SushiSession_Init(struct SushiSession *session)
 {
-    SushiRecord_Init(&session->record);
     session->voiceMode = SUSHI_VOICE_MODE_NORMAL;
     session->round = 0;
 }

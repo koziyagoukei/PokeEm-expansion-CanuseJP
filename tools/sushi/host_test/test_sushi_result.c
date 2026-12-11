@@ -642,11 +642,13 @@ static void Test_Retry(void)
 {
     static struct SushiGame used, fresh;
     struct SushiSession s, s2;
+    struct SushiRecord record;
     struct SushiVoiceDirector v, v2;
     struct SushiReport r;
     u32 seeds[50], i, j, same = 0, orders[2][4];
 
     printf("Test_Retry\n");
+    SushiRecord_Init(&record);
     SushiSession_Init(&s);
     SushiLogic_Init(&used, SushiSession_NextSeed(&s, 1));
     SushiVoice_Init(&v, 1);
@@ -656,7 +658,7 @@ static void Test_Retry(void)
     Give(&used, 0, SUSHI_KIND_IKA);
     Close(&used);
     SushiReport_Make(&r, &used);
-    r.newRecord = SushiRecord_Submit(&s.record, &r);
+    r.newRecord = SushiRecord_Submit(&record, &r);
     SushiSession_ChangeVoiceMode(&s, 1);
     // 使い終わった状態からでも、まっさらな状態からでも、初期化の結果は1バイトも違わない
     memset(&fresh, 0xA5, sizeof(fresh));
@@ -669,9 +671,12 @@ static void Test_Retry(void)
     SushiVoice_Init(&v2, 777);
     CHECK(memcmp(&v, &v2, sizeof(v)) == 0 && v.cooldown == 0);
     // ハイスコアと肉声の設定は残る
-    CHECK(r.newRecord && s.record.bestSales == 132 && s.voiceMode == SUSHI_VOICE_MODE_QUIET);
-    // 元の値が毎回同じでも、営業ごとに違うシード。並びは再現できる
+    CHECK(r.newRecord && record.bestSales == 132 && s.voiceMode == SUSHI_VOICE_MODE_QUIET);
+    // 入り直すと肉声の設定は初期値に戻り、ハイスコアは残る。売上が届かなければ更新しない
     SushiSession_Init(&s);
+    CHECK(record.bestSales == 132 && s.voiceMode == SUSHI_VOICE_MODE_NORMAL && s.round == 0);
+    CHECK(!SushiRecord_Submit(&record, &r) && record.bestSales == 132);
+    // 元の値が毎回同じでも、営業ごとに違うシード。並びは再現できる
     SushiSession_Init(&s2);
     for (i = 0; i < ARRAY_COUNT(seeds); i++)
     {
@@ -711,11 +716,13 @@ static void Test_RandomResult(void)
 {
     static struct SushiGame g, before;
     struct SushiSession session;
+    struct SushiRecord record;
     u32 seed, i, frames = 0, violations = 0, best = 0, quits = 0, closed = 0;
     u32 ranks[SUSHI_RANK_COUNT] = { 0 }, voices = 0, skipped = 0, comboSum = 0, speedSum = 0, maxCombo = 0, resets = 0;
 
     printf("Test_RandomResult\n");
     sRng = 0x4D415A;
+    SushiRecord_Init(&record);
     SushiSession_Init(&session);
     for (seed = 1; seed <= 2000 && violations == 0; seed++)
     {
@@ -816,7 +823,7 @@ static void Test_RandomResult(void)
             }
         }
         SushiReport_Make(&r, &g);
-        r.newRecord = SushiRecord_Submit(&session.record, &r);
+        r.newRecord = SushiRecord_Submit(&record, &r);
         CHECK(v.requested == v.skipped + v.started - 1);
         if (r.finished)
         {
@@ -831,7 +838,7 @@ static void Test_RandomResult(void)
             CHECK(!r.newRecord && r.rank == SUSHI_RANK_NONE);
             quits++;
         }
-        CHECK(session.record.bestSales == best);
+        CHECK(record.bestSales == best);
         ranks[r.rank]++;
         voices += v.started;
         skipped += v.skipped;

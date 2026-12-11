@@ -34,7 +34,7 @@ struct SushiReport
     u8 rank;             // enum SushiRank
     u8 achievement;      // 注文達成率（%、切り捨て）。来店客数が0なら0
     bool8 finished;      // 正常に閉店した
-    bool8 newRecord;     // ハイスコアを更新した（SushiSession_Finish が入れる）
+    bool8 newRecord;     // ハイスコアを更新した（SushiRecord_Submit の結果を入れる）
 };
 
 void SushiReport_Make(struct SushiReport *result, const struct SushiGame *game);
