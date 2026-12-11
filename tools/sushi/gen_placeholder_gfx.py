@@ -44,7 +44,8 @@ UI_PAL = [
     (240, 240, 232), # 9 bubble
     (160, 160, 168), # 10 bubble edge
     (120, 120, 120), # 11 served gray
-    (0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0),
+    (64, 176, 248),  # 12 "OK" label
+    (0, 0, 0), (0, 0, 0), (0, 0, 0),
 ]
 BG_PAL = [
     (40, 28, 24),    # 0 backdrop
@@ -210,9 +211,29 @@ def cursor_sheet():
     img.save(os.path.join(OUT, "cursor.png"))
 
 
-# ---------------- gauge 32x8 x9 (fill level 0..8) ----------------
+# ---------------- gauge 32x8 x11 (fill level 0..8, "OK", "FULL") ----------------
+GLYPHS = {
+    "O": ("111", "101", "101", "101", "111"),
+    "K": ("101", "101", "110", "101", "101"),
+    "F": ("111", "100", "110", "100", "100"),
+    "U": ("101", "101", "101", "101", "111"),
+    "L": ("100", "100", "100", "100", "111"),
+}
+
+
+def label(img, o, text, fill):
+    outline_rect(img, 4, o, 27, o + 7, fill)
+    x = 16 - (4 * len(text) - 1) // 2
+    for ch in text:
+        for dy, row in enumerate(GLYPHS[ch]):
+            for dx, bit in enumerate(row):
+                if bit == "1":
+                    img.putpixel((x + dx, o + 1 + dy), 2)
+        x += 4
+
+
 def gauge_sheet():
-    img = new_img(32, 8 * 9, UI_PAL)
+    img = new_img(32, 8 * 11, UI_PAL)
     for lv in range(9):
         o = 8 * lv
         outline_rect(img, 0, o + 1, 31, o + 6, 8)
@@ -220,6 +241,8 @@ def gauge_sheet():
         col = 5 if lv >= 5 else (6 if lv >= 3 else 7)
         if w > 0:
             rect(img, 1, o + 2, w, o + 5, col)
+    label(img, 8 * 9, "OK", 12)
+    label(img, 8 * 10, "FULL", 7)
     img.save(os.path.join(OUT, "gauge.png"))
 
 

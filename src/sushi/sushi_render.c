@@ -110,11 +110,14 @@ FRAME_ANIM(sAnim_T16_3, 12);  FRAME_ANIM(sAnim_T16_4, 16);  FRAME_ANIM(sAnim_T16
 FRAME_ANIM(sAnim_G0, 0);  FRAME_ANIM(sAnim_G1, 4);  FRAME_ANIM(sAnim_G2, 8);
 FRAME_ANIM(sAnim_G3, 12); FRAME_ANIM(sAnim_G4, 16); FRAME_ANIM(sAnim_G5, 20);
 FRAME_ANIM(sAnim_G6, 24); FRAME_ANIM(sAnim_G7, 28); FRAME_ANIM(sAnim_G8, 32);
+FRAME_ANIM(sAnim_GOk, 36); FRAME_ANIM(sAnim_GFull, 40);
 
 static const union AnimCmd *const sAnims_32[] = { sAnim_T32_0, sAnim_T32_1, sAnim_T32_2, sAnim_T32_3, sAnim_T32_4, sAnim_T32_5 };
 static const union AnimCmd *const sAnims_16[] = { sAnim_T16_0, sAnim_T16_1, sAnim_T16_2, sAnim_T16_3, sAnim_T16_4, sAnim_T16_5 };
-static const union AnimCmd *const sAnims_Gauge[] = { sAnim_G0, sAnim_G1, sAnim_G2, sAnim_G3, sAnim_G4, sAnim_G5, sAnim_G6, sAnim_G7, sAnim_G8 };
-#define GAUGE_LEVELS 8
+static const union AnimCmd *const sAnims_Gauge[] = { sAnim_G0, sAnim_G1, sAnim_G2, sAnim_G3, sAnim_G4, sAnim_G5, sAnim_G6, sAnim_G7, sAnim_G8, sAnim_GOk, sAnim_GFull };
+#define GAUGE_LEVELS     8
+#define GAUGE_ANIM_OK    9    // 完成したが提供皿が満杯で待っている
+#define GAUGE_ANIM_FULL  10   // 提供皿が満杯
 
 enum { CURSOR_ANIM_BRACKET, CURSOR_ANIM_ARROW };
 
@@ -139,8 +142,14 @@ static const u16 sCustomerGfx[] = { OBJ_EVENT_GFX_MAN_1, OBJ_EVENT_GFX_WOMAN_2, 
 #define COOK_GAUGE_Y      108
 #define PLATE_X(i)        (144 + 32 * (i))
 #define PLATE_Y           100
+#define HOLD_GAUGE_Y      88
+#define FULL_LABEL_Y      88
 #define INGREDIENT_X(i)   (20 + 40 * (i))
 #define INGREDIENT_Y      136
+
+// 操作の手ごたえを返す短い演出（フレーム数）。ロジックには影響しない。
+#define FX_POP_FRAMES     8    // 完成・搬出した鮨が跳ねる
+#define FX_BLINK_FRAMES   16   // 拒否されたときの点滅
 
 struct SushiRenderData
 {
@@ -155,11 +164,17 @@ struct SushiRenderData
     u8 ingredient[SUSHI_ING_COUNT];
     u8 cursor;
     u8 heldArrow;
+    u8 holdGauge;
+    u8 fullLabel;
+    u8 cookPop[SUSHI_COOK_SLOTS];
+    u8 platePop[SUSHI_PLATES];
+    u8 cookBlink;      // 空いた調理枠が無い
+    u8 shariBlink;     // 先にシャリが必要
     u8 lastPhase;
     u32 lastSeconds;
     u32 lastSales;
     u16 lastCombo;
-    bool8 hudDirty;
+    bool8 messagePending;
     bool8 windowsInitialized;
 };
 
@@ -336,6 +351,9 @@ static void CreateSprites(void)
     sRender->cursor = MakeSprite(&sTemplate_Cursor, INGREDIENT_X(0), INGREDIENT_Y, 0);
     sRender->heldArrow = MakeSprite(&sTemplate_Cursor, PLATE_X(0), PLATE_Y - 18, 0);
     SetFrame(sRender->heldArrow, CURSOR_ANIM_ARROW);
+    sRender->holdGauge = MakeSprite(&sTemplate_Gauge, COOK_X(0), HOLD_GAUGE_Y, 1);
+    sRender->fullLabel = MakeSprite(&sTemplate_Gauge, PLATE_X(1), FULL_LABEL_Y, 2);
+    SetFrame(sRender->fullLabel, GAUGE_ANIM_FULL);
 }
 
 static void UpdateCustomers(const struct SushiGame *game)
@@ -373,24 +391,106 @@ static void UpdateCustomers(const struct SushiGame *game)
     }
 }
 
+static void SetOffset(u8 spriteId, s16 x2, s16 y2)
+{
+    if (spriteId < MAX_SPRITES)
+    {
+        gSprites[spriteId].x2 = x2;
+        gSprites[spriteId].y2 = y2;
+    }
+}
+
+static void TickDown(u8 *timer)
+{
+    if (*timer > 0)
+        (*timer)--;
+}
+
+// イベントから演出を始め、営業中だけ進める。休憩・終了中は点滅を止めて必ず見える状態にする。
+static void UpdateEffects(const struct SushiGame *game)
+{
+    u32 i;
+
+    if (game->phase != SUSHI_PHASE_PLAYING)
+    {
+        sRender->cookBlink = 0;
+        sRender->shariBlink = 0;
+        for (i = 0; i < SUSHI_COOK_SLOTS; i++)
+            sRender->cookPop[i] = 0;
+        for (i = 0; i < SUSHI_PLATES; i++)
+            sRender->platePop[i] = 0;
+        return;
+    }
+    TickDown(&sRender->cookBlink);
+    TickDown(&sRender->shariBlink);
+    for (i = 0; i < SUSHI_COOK_SLOTS; i++)
+    {
+        TickDown(&sRender->cookPop[i]);
+        if (game->eventDoneSlots & (1 << i))
+            sRender->cookPop[i] = FX_POP_FRAMES;
+    }
+    for (i = 0; i < SUSHI_PLATES; i++)
+    {
+        TickDown(&sRender->platePop[i]);
+        if (game->eventPlates & (1 << i))
+            sRender->platePop[i] = FX_POP_FRAMES;
+    }
+    if (game->events & SUSHI_EV_NO_SLOT)
+        sRender->cookBlink = FX_BLINK_FRAMES;
+    if (game->events & SUSHI_EV_NO_SHARI)
+        sRender->shariBlink = FX_BLINK_FRAMES;
+}
+
+static s16 PopOffset(u8 timer)
+{
+    return -(s16)((timer + 1) / 2);
+}
+
 static void UpdateKitchen(const struct SushiGame *game)
 {
+    // 長押し中は、捨てる対象の品だけを左右に揺らす
+    bool32 holding = game->holdFrames > 0 && game->holdHasItem;
+    s16 shake = (game->holdFrames & 2) ? 1 : -1;
     u32 i;
 
     for (i = 0; i < SUSHI_COOK_SLOTS; i++)
     {
         const struct SushiCookSlot *slot = &game->cook[i];
+        bool32 target = holding && game->focus == SUSHI_FOCUS_COOK && game->cookCursor == i;
+        s16 y2 = PopOffset(sRender->cookPop[i]);
 
-        SetVisible(sRender->cookSushi[i], slot->state != SUSHI_COOK_EMPTY);
+        SetVisible(sRender->cookSushi[i], slot->state != SUSHI_COOK_EMPTY && !(sRender->cookBlink & 4));
         SetFrame(sRender->cookSushi[i], slot->state == SUSHI_COOK_SHARI ? 0 : slot->kind);
-        SetVisible(sRender->cookGauge[i], slot->state == SUSHI_COOK_COOKING);
+        SetVisible(sRender->cookGauge[i], slot->state == SUSHI_COOK_COOKING || slot->state == SUSHI_COOK_DONE);
         if (slot->state == SUSHI_COOK_COOKING)
+        {
             SetFrame(sRender->cookGauge[i], GaugeLevel(slot->timerMax - slot->timer, slot->timerMax));
+            y2 = (slot->timer & 4) ? -1 : 0; // 握っている間の小さな動き（調理が止まれば止まる）
+        }
+        else if (slot->state == SUSHI_COOK_DONE)
+        {
+            SetFrame(sRender->cookGauge[i], GAUGE_ANIM_OK);
+        }
+        SetOffset(sRender->cookSushi[i], target ? shake : 0, y2);
     }
     for (i = 0; i < SUSHI_PLATES; i++)
     {
+        bool32 target = holding && game->focus == SUSHI_FOCUS_PLATE && game->plateCursor == i;
+
         SetVisible(sRender->plateSushi[i], game->plate[i] != SUSHI_KIND_NONE);
         SetFrame(sRender->plateSushi[i], game->plate[i]);
+        SetOffset(sRender->plateSushi[i], target ? shake : 0, PopOffset(sRender->platePop[i]));
+    }
+    // 休憩・閉店の文言の枠と重なるので、営業中だけ出す
+    SetVisible(sRender->fullLabel, game->phase == SUSHI_PHASE_PLAYING && SushiLogic_PlatesFull(game));
+    SetVisible(sRender->ingredient[SUSHI_ING_SHARI], !(sRender->shariBlink & 4));
+
+    // 捨てるまでの残り。満タンから減っていき、空になると捨てる
+    SetVisible(sRender->holdGauge, holding);
+    if (holding)
+    {
+        SetPos(sRender->holdGauge, game->focus == SUSHI_FOCUS_COOK ? COOK_X(game->cookCursor) : PLATE_X(game->plateCursor), HOLD_GAUGE_Y);
+        SetFrame(sRender->holdGauge, GaugeLevel(SUSHI_DISCARD_HOLD_FRAMES - game->holdFrames, SUSHI_DISCARD_HOLD_FRAMES));
     }
 }
 
@@ -408,6 +508,10 @@ static void UpdateCursor(const struct SushiGame *game)
     case SUSHI_FOCUS_PLATE:
         x = PLATE_X(game->plateCursor);
         y = PLATE_Y + 2;
+        break;
+    case SUSHI_FOCUS_COOK:
+        x = COOK_X(game->cookCursor);
+        y = COOK_Y + 4;
         break;
     case SUSHI_FOCUS_SEAT:
         x = SEAT_X(game->seatCursor);
@@ -476,11 +580,13 @@ void SushiRender_Update(const struct SushiGame *game)
 
     if (game->phase != sRender->lastPhase)
     {
+        // 文言の描画は重いので、暗転（と閉店時の HUD 更新）の次のフレームに回す。
+        // 同じフレームに重ねると1フレームの予算を超えて処理落ちする。
+        sRender->messagePending = (game->phase == SUSHI_PHASE_PAUSED || game->phase == SUSHI_PHASE_CLOSED);
         if (game->phase == SUSHI_PHASE_PAUSED)
         {
             // 文字用パレット以外を暗くする
             BlendPalettes(PALETTES_ALL & ~(1 << TEXT_PAL), 8, RGB_BLACK);
-            ShowMessage(sText_Paused, sText_PauseHelp);
         }
         else if (game->phase == SUSHI_PHASE_PLAYING)
         {
@@ -490,11 +596,19 @@ void SushiRender_Update(const struct SushiGame *game)
         else if (game->phase == SUSHI_PHASE_CLOSED)
         {
             BlendPalettes(PALETTES_ALL & ~(1 << TEXT_PAL), 6, RGB_BLACK);
-            ShowMessage(sText_Closed, sText_ClosedHelp);
         }
         sRender->lastPhase = game->phase;
     }
+    else if (sRender->messagePending)
+    {
+        if (game->phase == SUSHI_PHASE_PAUSED)
+            ShowMessage(sText_Paused, sText_PauseHelp);
+        else
+            ShowMessage(sText_Closed, sText_ClosedHelp);
+        sRender->messagePending = FALSE;
+    }
 
+    UpdateEffects(game);
     UpdateCustomers(game);
     UpdateKitchen(game);
     UpdateCursor(game);

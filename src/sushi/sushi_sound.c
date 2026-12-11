@@ -76,16 +76,24 @@ void SushiSound_HandleEvents(const struct SushiGame *game)
 
     if (ev == 0)
         return;
+
+    // 肉声: シャリ・ネタを実際に置けたときだけ。拒否された操作ではイベント自体が立たない。
+    if (ev & (SUSHI_EV_PICK_SHARI | SUSHI_EV_PICK_NETA))
+        SushiSound_PlayVoice(sNetaVoices[game->eventArg]);
+
+    // 効果音: 肉声とは別の再生経路なので重ねてよい。1フレームに1つだけ選ぶ。
     if (ev & SUSHI_EV_TIME_UP)
         PlaySE(SE_DING_DONG);           // 営業終了（暫定）
     else if (ev & SUSHI_EV_PAUSED)
         PlaySE(SE_WIN_OPEN);
     else if (ev & SUSHI_EV_RESUMED)
         PlaySE(SE_SELECT);
-    else if (ev & (SUSHI_EV_PICK_SHARI | SUSHI_EV_PICK_NETA))
-        SushiSound_PlayVoice(sNetaVoices[game->eventArg]);
     else if (ev & SUSHI_EV_INVALID)
         PlaySE(SE_BOO);
-    else if (ev & (SUSHI_EV_PLATE_PICKED | SUSHI_EV_SERVE_TRY | SUSHI_EV_FOCUS_CHANGED | SUSHI_EV_CANCEL))
+    else if (ev & (SUSHI_EV_COOK_CANCELED | SUSHI_EV_DISCARDED))
+        PlaySE(SE_FLEE);
+    else if (ev & SUSHI_EV_COOK_DONE)
+        PlaySE(SE_PIN);
+    else if (ev & (SUSHI_EV_DEBUG_CONSUMED | SUSHI_EV_PLATE_PICKED | SUSHI_EV_SERVE_TRY | SUSHI_EV_FOCUS_CHANGED | SUSHI_EV_CANCEL))
         PlaySE(SE_SELECT);
 }
