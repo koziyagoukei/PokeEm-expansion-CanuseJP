@@ -22,15 +22,18 @@
 // 十字キーは押しっぱなしでリピートする。A/B/L/R/START/SELECTは押した瞬間のみ有効。
 #define SUSHI_REPEAT_DELAY           14   // 最初のリピートまでのフレーム数
 #define SUSHI_REPEAT_INTERVAL        5    // 2回目以降のリピート間隔
-#define SUSHI_DISCARD_HOLD_FRAMES    30   // 提供皿でBを長押しして廃棄するまで（Phase 2で使用）
+#define SUSHI_DISCARD_HOLD_FRAMES    30   // 調理枠・提供皿でBを長押しして捨てるまで
 
 // ---- 乱数 ----
 // 0 以外にすると、その値を固定シードとして使う（試験・再現用）。
 #define SUSHI_FIXED_SEED             0
 
-// ---- Phase 1 の表示確認用 ----
-// TRUE なら客3人・提供皿・調理枠にサンプルを置き、客席選択までの操作を試せるようにする。
-// Phase 2/3 で実際の調理・来店処理が入ったら FALSE にする。
-#define SUSHI_PHASE1_SAMPLE_STATE    TRUE
+// ---- 試作中だけの設定 ----
+// TRUE なら客席3つに固定の見本客を置き、客席選択までの操作を試せるようにする（動かない・判定しない）。
+// Phase 3 で来店処理が入ったら FALSE にする。
+#define SUSHI_SAMPLE_CUSTOMERS       TRUE
+// TRUE なら提供皿を選んで SELECT を押すと、その皿の鮨を消費する（連続調理の試験用）。
+// 注文・売上・コンボには一切触れない。正式な提供処理が入ったら FALSE にする。
+#define SUSHI_DEBUG_CONSUME          TRUE
 
 #endif // GUARD_SUSHI_CONFIG_H

@@ -1,13 +1,21 @@
 #!/bin/sh
 # 鮨屋ミニゲームのロジック試験をPC上で実行する。gcc（または cc）があれば動く。
+#   test_sushi_logic.c    Phase 1 からの基本試験（時間・入力・フォーカス）
+#   test_sushi_kitchen.c  Phase 2 の調理試験とランダム入力試験
+# SUSHI_SRC を指定すると、別の場所に置いたロジックを試験できる（試験自体の検査用）。
 set -e
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+SRC=${SUSHI_SRC:-$ROOT/src/sushi}
 OUT=${TMPDIR:-/tmp}/sushi_host_test
 CC=${CC:-cc}
-$CC -std=c11 -Wall -Wextra -Werror -O1 -DSUSHI_HOST_TEST \
-    -I"$ROOT/include" \
-    "$ROOT/tools/sushi/host_test/test_sushi_logic.c" \
-    "$ROOT/src/sushi/sushi_logic.c" \
-    "$ROOT/src/sushi/sushi_recipes.c" \
-    -o "$OUT"
-"$OUT"
+status=0
+for name in test_sushi_logic test_sushi_kitchen; do
+    $CC -std=c11 -Wall -Wextra -Werror -O1 -DSUSHI_HOST_TEST \
+        -I"$ROOT/include" \
+        "$ROOT/tools/sushi/host_test/$name.c" \
+        "$SRC/sushi_logic.c" \
+        "$SRC/sushi_recipes.c" \
+        -o "${OUT}_$name"
+    "${OUT}_$name" || status=1
+done
+exit $status

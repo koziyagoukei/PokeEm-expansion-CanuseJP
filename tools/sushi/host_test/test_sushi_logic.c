@@ -180,7 +180,10 @@ static void Test_ServeFlowSelectsMatchingSeat(void)
 
     printf("Test_ServeFlowSelectsMatchingSeat\n");
     Begin(&g);
-    // サンプル状態: 皿0=まぐろ(客0が注文), 皿1=イカ(客1が注文), 皿2=空
+    // 皿0=まぐろ(客0が注文), 皿1=イカ(客1が注文), 皿2=空
+    // （Phase 2 から皿は空で始まるので、Phase 1 と同じ見本の皿を試験側で用意する）
+    g.plate[0] = SUSHI_KIND_MAGURO;
+    g.plate[1] = SUSHI_KIND_IKA;
     Press(&g, SUSHI_KEY_R);
     Press(&g, SUSHI_KEY_RIGHT); // 皿1 イカ
     Step(&g, SUSHI_KEY_A);
