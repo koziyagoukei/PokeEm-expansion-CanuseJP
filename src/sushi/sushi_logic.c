@@ -99,6 +99,11 @@ u32 SushiLogic_OrderPrice(const struct SushiCustomer *customer)
     return price;
 }
 
+bool32 SushiLogic_LastOrderPassed(const struct SushiGame *game)
+{
+    return game->params.lastOrderFrames != 0 && game->framesLeft <= game->params.lastOrderFrames;
+}
+
 u32 SushiLogic_TotalSales(const struct SushiStats *stats)
 {
     return stats->sales + stats->comboBonus + stats->speedBonus;
@@ -545,7 +550,8 @@ static void TickCustomers(struct SushiGame *game)
     // 満席なら来店を取りやめず、席が空くまで待たせる。次の間隔は実際に来店した時点から数える。
     if (game->arrivalTimer > 0)
         game->arrivalTimer--;
-    if (game->arrivalTimer == 0 && freeSeat >= 0)
+    // ラストオーダーを過ぎたら入れない（来店の間隔の乱数も引かない。ラストオーダーまでは現行と同じ並びになる）。
+    if (game->arrivalTimer == 0 && freeSeat >= 0 && !SushiLogic_LastOrderPassed(game))
     {
         SeatCustomer(game, &game->seat[freeSeat]);
         game->arrivalTimer = RandomRange(game, game->params.arrivalMinFrames, game->params.arrivalMaxFrames);

@@ -16,6 +16,7 @@ const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT] =
         .patienceFrames = 1800,
         .orderMin = 1,
         .orderMax = 2,
+        .lastOrderFrames = SUSHI_LAST_ORDER_FRAMES,
     },
     [SUSHI_DIFFICULTY_NORMAL] =
     {
@@ -26,6 +27,7 @@ const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT] =
         .patienceFrames = SUSHI_PATIENCE_FRAMES,
         .orderMin = SUSHI_ORDER_MIN,
         .orderMax = SUSHI_ORDER_MAX,
+        .lastOrderFrames = SUSHI_LAST_ORDER_FRAMES,
     },
 };
 

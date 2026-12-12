@@ -89,6 +89,9 @@ struct SushiDifficultyParams
     u16 patienceFrames;     // 注文してから怒って帰るまで
     u8 orderMin;            // 1人の注文数（下限・上限を含む）
     u8 orderMax;
+    // ラストオーダー（Phase 5E）: 残りがこのフレーム数以下になったら、新しい客を入れない。
+    // すでに来ている客の調理・提供・会計はそのまま続き、待ち時間も変えない。0 は閉店まで客を入れる（現行の標準）。
+    u16 lastOrderFrames;
 };
 
 extern const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT];
@@ -311,6 +314,7 @@ bool32 SushiLogic_PlatesFull(const struct SushiGame *game);
 // 提供。visitId は提供先を選んだときの客の番号で、今その席にいる客と違えば何もしない。
 enum SushiResult SushiLogic_Serve(struct SushiGame *game, u32 plateId, u32 seatId, u32 visitId);
 u32 SushiLogic_OrderPrice(const struct SushiCustomer *customer);
+bool32 SushiLogic_LastOrderPassed(const struct SushiGame *game); // ラストオーダーを過ぎて、新しい客を入れない
 u32 SushiLogic_TotalSales(const struct SushiStats *stats);   // 最終売上 = 基本売上 + 2種のボーナス
 bool32 SushiLogic_CanClose(const struct SushiGame *game);   // 閉店画面で A を受け付けるか
 
