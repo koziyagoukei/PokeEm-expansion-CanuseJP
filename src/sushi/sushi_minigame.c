@@ -22,12 +22,14 @@
 #include "sushi/sushi_logic.h"
 #include "sushi/sushi_render.h"
 #include "sushi/sushi_difficulty_screen.h"
+#include "sushi/sushi_help_screen.h"
 #include "sushi/sushi_result_screen.h"
 #include "sushi/sushi_sound.h"
 
 // 鮨屋ミニゲームの画面（CB2）。
 // 1フレームの流れ: 入力を読む → SushiLogic_Step を1回 → 描画・音がイベントを読む → エンジン共通処理。
-// 画面は 難易度 → 営業 → 成績 →（もういちど: 営業 / なんいどを かえる: 難易度 / おみせをでる）。
+// 画面は（操作案内 →）難易度 → 営業 → 成績 →（もういちど: 営業 / なんいどを かえる: 難易度 / おみせをでる）。
+// 操作案内は、起動してから初めて入店したときに出す。難易度の画面の SELECT でいつでも見られる（Phase 5C）。
 // どの画面も同じ手順で切り替える: 暗くする → 前の画面を全て解放 → 次の画面を確保 → 明るくする。
 // 確保（ヒープ・BG・Window・スプライト・パレット）は各画面の Init / Free に集約する。
 
@@ -50,6 +52,7 @@ enum
     SCREEN_GAME,
     SCREEN_RESULT,
     SCREEN_EXIT,       // フィールドへ戻る
+    SCREEN_HELP,       // 操作案内（Phase 5C）。閉じると難易度の画面へ
 };
 
 struct SushiMinigame
@@ -63,6 +66,8 @@ struct SushiMinigame
     struct SushiReport result;
     struct SushiResultMenu menu;
     struct SushiDifficultyMenu difficultyMenu;
+    struct SushiHelpMenu helpMenu;
+    bool8 keepDifficultyCursor;   // 操作案内から戻ったときは、難易度の画面のカーソルを元の位置に戻す
 };
 
 static EWRAM_DATA struct SushiMinigame *sSushi = NULL;
@@ -105,7 +110,7 @@ void CB2_StartSushiMinigame(void)
     SushiRecord_Prepare(&sRecord);
     SushiSession_Init(&sSushi->session);
     SushiSession_SetDifficulty(&sSushi->session, &sRecord, sRecord.lastDifficulty);
-    sSushi->screen = SCREEN_DIFFICULTY;
+    sSushi->screen = SushiRecord_ShouldShowHelp(&sRecord) ? SCREEN_HELP : SCREEN_DIFFICULTY;
     sSushi->state = STATE_SETUP_RESET;
     SetMainCallback2(CB2_SushiMinigame);
 }
@@ -162,8 +167,15 @@ static bool32 LoadScreen(void)
     }
     if (sSushi->screen == SCREEN_DIFFICULTY)
     {
-        SushiDifficultyMenu_Init(&sSushi->difficultyMenu, sSushi->session.difficulty);
+        SushiDifficultyMenu_Init(&sSushi->difficultyMenu, sSushi->keepDifficultyCursor ? sSushi->difficultyMenu.cursor : sSushi->session.difficulty);
+        sSushi->keepDifficultyCursor = FALSE;
         return SushiDifficultyScreen_Init(&sRecord);
+    }
+    if (sSushi->screen == SCREEN_HELP)
+    {
+        // 営業はまだ用意しない（時間・客・乱数・肉声は動かない）
+        SushiHelpMenu_Init(&sSushi->helpMenu);
+        return SushiHelpScreen_Init();
     }
     SushiResultMenu_Init(&sSushi->menu);
     return SushiResultScreen_Init(&sSushi->result, &sRecord);
@@ -174,6 +186,7 @@ static void FreeScreen(void)
     SushiRender_Free();
     SushiResultScreen_Free();
     SushiDifficultyScreen_Free();
+    SushiHelpScreen_Free();
 }
 
 // startBlend: いまの画面の暗さ（休憩・閉店の画面は少し暗い）
@@ -249,6 +262,27 @@ static void RunDifficulty(void)
     {
         LeaveScreen(SCREEN_EXIT, 0);
     }
+    else if (action == SUSHI_DIFFICULTY_ACTION_HELP)
+    {
+        sSushi->keepDifficultyCursor = TRUE;
+        LeaveScreen(SCREEN_HELP, 0);
+    }
+}
+
+static void RunHelp(void)
+{
+    enum SushiHelpAction action = SushiHelpMenu_Step(&sSushi->helpMenu, ReadSushiKeys());
+
+    SushiHelpScreen_Update(&sSushi->helpMenu);
+    if (action != SUSHI_HELP_ACTION_NONE)
+        PlaySE(SE_SELECT);
+    RunEngine();
+    if (action == SUSHI_HELP_ACTION_CLOSE)
+    {
+        // 閉じたら（最後まで読んでも、途中で閉じても）見たことにする。次の入店からは出さない
+        SushiRecord_MarkHelpSeen(&sRecord);
+        LeaveScreen(SCREEN_DIFFICULTY, 0);
+    }
 }
 
 static void CB2_SushiMinigame(void)
@@ -277,6 +311,7 @@ static void CB2_SushiMinigame(void)
     case STATE_SETUP_DRAW:
         if (sSushi->screen == SCREEN_RESULT ? SushiResultScreen_DrawStep()
           : sSushi->screen == SCREEN_DIFFICULTY ? SushiDifficultyScreen_DrawStep(&sSushi->difficultyMenu)
+          : sSushi->screen == SCREEN_HELP ? SushiHelpScreen_DrawStep(&sSushi->helpMenu)
           : TRUE)
             sSushi->state++;
         break;
@@ -302,6 +337,8 @@ static void CB2_SushiMinigame(void)
             RunGame();
         else if (sSushi->screen == SCREEN_DIFFICULTY)
             RunDifficulty();
+        else if (sSushi->screen == SCREEN_HELP)
+            RunHelp();
         else
             RunResult();
         return;

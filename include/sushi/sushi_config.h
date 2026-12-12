@@ -44,6 +44,9 @@
 // ---- 難易度（Phase 5A） ----
 #define SUSHI_DIFFICULTY_LOCK_FRAMES 20   // 難易度の画面を出してから A を受け付けるまで（連打の持ち越し防止）
 
+// ---- 操作案内（Phase 5C） ----
+#define SUSHI_HELP_LOCK_FRAMES       20   // 案内を出してから操作を受け付けるまで（入店や SELECT の押しっぱなし・連打の持ち越し防止）
+
 // ---- ボーナス（暫定値。コンボの段は sushi_recipes.c の gSushiComboTiers） ----
 #define SUSHI_SPEED_BONUS_KEEP_PERCENT  75   // 会計のとき、待ち時間をこの割合以上残していれば付く
 #define SUSHI_SPEED_BONUS_PERCENT       10   // 基本注文額に対する割合

@@ -485,9 +485,10 @@ static void Test_DifficultyMenu(void)
     }
     SushiDifficultyMenu_Init(&m, SUSHI_DIFFICULTY_NORMAL);
     SushiDifficultyMenu_Step(&m, 0);
-    // 左右・START・SELECT・L・R では何も起きない
+    // 左右・START・L・R では何も起きない
+    // Phase 5C: SELECT は操作案内の入口になったので、この確認から外した（test_sushi_help.c の Test_HelpEntry で確かめる）
     for (i = 0, n = 0; i < 100; i++)
-        n += SushiDifficultyMenu_Step(&m, (i & 1) ? (SUSHI_KEY_LEFT | SUSHI_KEY_RIGHT | SUSHI_KEY_START | SUSHI_KEY_SELECT | SUSHI_KEY_L | SUSHI_KEY_R) : 0) != SUSHI_DIFFICULTY_ACTION_NONE;
+        n += SushiDifficultyMenu_Step(&m, (i & 1) ? (SUSHI_KEY_LEFT | SUSHI_KEY_RIGHT | SUSHI_KEY_START | SUSHI_KEY_L | SUSHI_KEY_R) : 0) != SUSHI_DIFFICULTY_ACTION_NONE;
     CHECK(n == 0 && m.cursor == SUSHI_DIFFICULTY_NORMAL);
     CHECK(SushiDifficultyMenu_Step(&m, SUSHI_KEY_B) == SUSHI_DIFFICULTY_ACTION_LEAVE);
     // 店を出ると決めたあとも、何も受け付けない

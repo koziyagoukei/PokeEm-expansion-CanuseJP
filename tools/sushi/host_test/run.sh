@@ -6,6 +6,7 @@
 #   test_sushi_result.c   Phase 4 の肉声・コンボ・ボーナス・成績・再挑戦の試験とランダム入力試験
 #   test_sushi_difficulty.c Phase 5A の難易度・難易度別ハイスコア・難易度の画面の操作の試験
 #   test_sushi_voice.c      Phase 5B の声の設定（にぎやか）・Phase 4 と同じ判断・間隔の境界の試験
+#   test_sushi_help.c       Phase 5C の操作案内（表示する条件・ページの操作・入力の保護・営業に影響しないこと）の試験
 # SUSHI_SRC を指定すると、別の場所に置いたロジックを試験できる（試験自体の検査用）。
 set -e
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -13,7 +14,7 @@ SRC=${SUSHI_SRC:-$ROOT/src/sushi}
 OUT=${TMPDIR:-/tmp}/sushi_host_test
 CC=${CC:-cc}
 status=0
-for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_result test_sushi_difficulty test_sushi_voice; do
+for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_result test_sushi_difficulty test_sushi_voice test_sushi_help; do
     flags=
     [ $name = test_sushi_kitchen ] && flags=-DSUSHI_DEBUG_CONSUME=1
     $CC -std=c11 -Wall -Wextra -Werror -O1 -DSUSHI_HOST_TEST $flags \

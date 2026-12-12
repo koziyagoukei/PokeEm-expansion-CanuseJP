@@ -8,6 +8,7 @@ void SushiRecord_Init(struct SushiRecord *record)
         record->bestSales[i] = 0;
     record->lastDifficulty = SUSHI_DIFFICULTY_DEFAULT;
     record->initialized = TRUE;
+    record->helpSeen = FALSE;
 }
 
 void SushiRecord_Prepare(struct SushiRecord *record)
@@ -31,6 +32,16 @@ bool32 SushiRecord_Submit(struct SushiRecord *record, const struct SushiReport *
 u32 SushiRecord_Best(const struct SushiRecord *record, u32 difficulty)
 {
     return record->bestSales[Sushi_ValidDifficulty(difficulty)];
+}
+
+bool32 SushiRecord_ShouldShowHelp(const struct SushiRecord *record)
+{
+    return !record->helpSeen;
+}
+
+void SushiRecord_MarkHelpSeen(struct SushiRecord *record)
+{
+    record->helpSeen = TRUE;
 }
 
 void SushiSession_Init(struct SushiSession *session)

@@ -815,6 +815,37 @@ void SushiRender_Update(const struct SushiGame *game, u32 voiceMode)
     UpdateCursor(game);
 }
 
+// ---------------- ほかの画面で使う絵（Phase 5C） ----------------
+static const struct SpriteTemplate *const sIconTemplates[SUSHI_ICON_COUNT] =
+{
+    [SUSHI_ICON_INGREDIENT] = &sTemplate_Ingredient,
+    [SUSHI_ICON_SUSHI]      = &sTemplate_Sushi,
+    [SUSHI_ICON_GAUGE]      = &sTemplate_Gauge,
+    [SUSHI_ICON_BUBBLE]     = &sTemplate_Bubble,
+    [SUSHI_ICON_CURSOR]     = &sTemplate_Cursor,
+};
+
+void SushiRender_LoadIcons(void)
+{
+    LoadSpriteSheets(sSpriteSheets);
+    LoadSpritePalettes(sSpritePalettes);
+}
+
+u8 SushiRender_CreateIcon(u32 icon, u32 frame, s16 x, s16 y)
+{
+    u8 spriteId;
+
+    if (icon >= SUSHI_ICON_COUNT)
+        return MAX_SPRITES;
+    spriteId = MakeSprite(sIconTemplates[icon], x, y, 0);
+    if (spriteId < MAX_SPRITES)
+    {
+        gSprites[spriteId].oam.priority = 0;
+        SetFrame(spriteId, frame);
+    }
+    return spriteId;
+}
+
 void SushiRender_Free(void)
 {
     if (sRender == NULL)

@@ -75,6 +75,7 @@ enum SushiDifficultyAction
     SUSHI_DIFFICULTY_ACTION_CURSOR,
     SUSHI_DIFFICULTY_ACTION_DECIDE,   // cursor の難易度で営業を始める
     SUSHI_DIFFICULTY_ACTION_LEAVE,    // B: 店を出る
+    SUSHI_DIFFICULTY_ACTION_HELP,     // SELECT: 操作案内を見る（Phase 5C）
 };
 
 struct SushiDifficultyMenu
@@ -87,5 +88,28 @@ struct SushiDifficultyMenu
 
 void SushiDifficultyMenu_Init(struct SushiDifficultyMenu *menu, u32 difficulty);
 enum SushiDifficultyAction SushiDifficultyMenu_Step(struct SushiDifficultyMenu *menu, u16 heldKeys);
+
+// ---- 操作案内の操作（Phase 5C） ----
+// ページの中身は sushi_help_screen.c の表（sHelpPages）にある。ページ数を変えるときは両方を合わせる。
+#define SUSHI_HELP_PAGE_COUNT 3
+
+enum SushiHelpAction
+{
+    SUSHI_HELP_ACTION_NONE,
+    SUSHI_HELP_ACTION_PAGE,    // page が変わった
+    SUSHI_HELP_ACTION_CLOSE,   // 案内を終える（最後のページで A、B、START）
+};
+
+// A: 次のページ（最後のページなら終える） / 左右: 前後のページ（端で止まる） / B: 閉じる / START: スキップ
+struct SushiHelpMenu
+{
+    u8 lock;             // 0 になるまで操作を受け付けない
+    u8 page;             // 0 〜 SUSHI_HELP_PAGE_COUNT - 1
+    bool8 closed;
+    u16 prevHeld;
+};
+
+void SushiHelpMenu_Init(struct SushiHelpMenu *menu);
+enum SushiHelpAction SushiHelpMenu_Step(struct SushiHelpMenu *menu, u16 heldKeys);
 
 #endif // GUARD_SUSHI_RESULT_H

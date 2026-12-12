@@ -11,7 +11,7 @@
 #include "sushi/sushi_difficulty_screen.h"
 
 // 難易度の画面 240x160（Phase 5A、5A-2 で2行にした）。色と文字は成績画面と同じ。
-//  y   0- 15 見出し
+//  y   0- 15 見出し（右に操作案内の入口、Phase 5C）
 //  y  24- 55 難易度2行（名前とハイスコア）
 //  y  72-119 選んでいる難易度の説明3行
 //  y 136-151 操作の案内
@@ -68,6 +68,7 @@ static const u8 *const sDescriptions[SUSHI_DIFFICULTY_COUNT][DESC_LINES] =
 };
 
 static const u8 sText_Title[] = _("なんいどを えらんでね");
+static const u8 sText_Help[]  = _("{SELECT_BUTTON}あそびかた");   // Phase 5C: 操作案内を見る
 static const u8 sText_Best[]  = _("ハイスコア");
 static const u8 sText_Yen[]   = _("えん");
 static const u8 sText_Arrow[] = _("▶");
@@ -160,6 +161,7 @@ bool32 SushiDifficultyScreen_DrawStep(const struct SushiDifficultyMenu *menu)
     if (step == DRAW_TITLE)
     {
         Print(WIN_TITLE, 4, 1, sTextColor_Normal, sText_Title);
+        Print(WIN_TITLE, 160, 1, sTextColor_Normal, sText_Help);
         Print(WIN_HINT, 8, 1, sTextColor_Normal, sText_Hint);
     }
     else if (step < DRAW_DESC)

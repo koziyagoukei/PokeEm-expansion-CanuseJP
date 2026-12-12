@@ -121,10 +121,67 @@ enum SushiDifficultyAction SushiDifficultyMenu_Step(struct SushiDifficultyMenu *
         menu->decided = TRUE;
         return SUSHI_DIFFICULTY_ACTION_LEAVE;
     }
+    else if (newKeys & SUSHI_KEY_SELECT)
+    {
+        menu->decided = TRUE;
+        return SUSHI_DIFFICULTY_ACTION_HELP;
+    }
     if (newKeys & (SUSHI_KEY_UP | SUSHI_KEY_DOWN))
     {
         menu->cursor = (menu->cursor + ((newKeys & SUSHI_KEY_DOWN) ? 1 : SUSHI_DIFFICULTY_COUNT - 1)) % SUSHI_DIFFICULTY_COUNT;
         return SUSHI_DIFFICULTY_ACTION_CURSOR;
     }
     return SUSHI_DIFFICULTY_ACTION_NONE;
+}
+
+void SushiHelpMenu_Init(struct SushiHelpMenu *menu)
+{
+    menu->lock = SUSHI_HELP_LOCK_FRAMES;
+    menu->page = 0;
+    menu->closed = FALSE;
+    menu->prevHeld = 0xFFFF; // 前の画面から押しっぱなしのキーは無視
+}
+
+enum SushiHelpAction SushiHelpMenu_Step(struct SushiHelpMenu *menu, u16 held)
+{
+    u16 newKeys = held & ~menu->prevHeld;
+
+    menu->prevHeld = held;
+    if (menu->closed)
+        return SUSHI_HELP_ACTION_NONE;
+    if (menu->lock > 0)
+    {
+        // 入店や SELECT の連打で、読まずに進めてしまわないよう、連打が止まるまで待つ。
+        menu->lock--;
+        if ((newKeys & (SUSHI_KEY_A | SUSHI_KEY_B | SUSHI_KEY_START)) && menu->lock < SUSHI_RESULT_QUIET_FRAMES)
+            menu->lock = SUSHI_RESULT_QUIET_FRAMES;
+        return SUSHI_HELP_ACTION_NONE;
+    }
+    if (newKeys & (SUSHI_KEY_B | SUSHI_KEY_START))
+    {
+        menu->closed = TRUE;
+        return SUSHI_HELP_ACTION_CLOSE;
+    }
+    if (newKeys & SUSHI_KEY_A)
+    {
+        if (menu->page + 1 >= SUSHI_HELP_PAGE_COUNT)
+        {
+            menu->closed = TRUE;
+            return SUSHI_HELP_ACTION_CLOSE;
+        }
+        menu->page++;
+        return SUSHI_HELP_ACTION_PAGE;
+    }
+    // 左右は端で止まる（回り込まない）。同時に押したら何もしない。
+    if ((newKeys & SUSHI_KEY_RIGHT) && !(newKeys & SUSHI_KEY_LEFT) && menu->page + 1 < SUSHI_HELP_PAGE_COUNT)
+    {
+        menu->page++;
+        return SUSHI_HELP_ACTION_PAGE;
+    }
+    if ((newKeys & SUSHI_KEY_LEFT) && !(newKeys & SUSHI_KEY_RIGHT) && menu->page > 0)
+    {
+        menu->page--;
+        return SUSHI_HELP_ACTION_PAGE;
+    }
+    return SUSHI_HELP_ACTION_NONE;
 }
