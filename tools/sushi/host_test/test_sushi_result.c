@@ -227,7 +227,8 @@ static void Test_VoiceModes(void)
         v.cooldown = 0;
         g.events = SUSHI_EV_SERVED;
         g.eventKind = SUSHI_KIND_IKA;
-        CHECK((SushiVoice_Step(&v, &g, mode, FALSE) == SUSHI_VOICE_IKA) == (mode == SUSHI_VOICE_MODE_NORMAL));
+        // Phase 5B: 提供の声は「ふつう」に加えて「にぎやか」でも鳴る（Phase 4 では「ふつう」だけ）
+        CHECK((SushiVoice_Step(&v, &g, mode, FALSE) == SUSHI_VOICE_IKA) == (mode == SUSHI_VOICE_MODE_NORMAL || mode == SUSHI_VOICE_MODE_LIVELY));
         g.exitReason = SUSHI_EXIT_FINISHED;
         CHECK((SushiVoice_Close(&v, &g, mode) == SUSHI_VOICE_OKANJOU) == (mode != SUSHI_VOICE_MODE_OFF));
     }
@@ -237,8 +238,14 @@ static void Test_VoiceModes(void)
     CHECK(s.voiceMode == SUSHI_VOICE_MODE_QUIET);
     SushiSession_ChangeVoiceMode(&s, 1);
     CHECK(s.voiceMode == SUSHI_VOICE_MODE_OFF);
+    // Phase 5B: 「なし」の右は「にぎやか」、その右が「ふつう」（Phase 4 では「なし」の右が「ふつう」）
+    SushiSession_ChangeVoiceMode(&s, 1);
+    CHECK(s.voiceMode == SUSHI_VOICE_MODE_LIVELY);
     SushiSession_ChangeVoiceMode(&s, 1);
     CHECK(s.voiceMode == SUSHI_VOICE_MODE_NORMAL);
+    // Phase 5B: 「ふつう」の左は「にぎやか」、その左が「なし」（Phase 4 では「ふつう」の左が「なし」）
+    SushiSession_ChangeVoiceMode(&s, -1);
+    CHECK(s.voiceMode == SUSHI_VOICE_MODE_LIVELY);
     SushiSession_ChangeVoiceMode(&s, -1);
     CHECK(s.voiceMode == SUSHI_VOICE_MODE_OFF);
     // 設定の切り替えは休憩中だけ。営業の状態は変わらない

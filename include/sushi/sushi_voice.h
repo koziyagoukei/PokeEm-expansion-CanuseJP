@@ -3,6 +3,7 @@
 
 // どの肉声を、いつ鳴らすかを決める。実際の再生は sushi_sound.c が行う。
 // ・同時に鳴らすのは1本。提供の声は、前の声が鳴っている間と、前の声から一定時間は見送る
+// ・どの場面で鳴らすか、間隔を何フレームにするかは、設定ごとの表（sushi_voice.c の sVoiceModeRules）で決める
 // ・見送った声は後から鳴らさない
 // ・乱数はここだけの系列を使い、客の注文には影響しない
 
@@ -22,13 +23,25 @@ enum SushiVoice
 };
 #define SUSHI_VOICE_NONE  (-1)
 
+// 番号は Phase 4 と同じ。「にぎやか」は Phase 5B で末尾に足した。
+// 休憩中の左右で、ふつう → ひかえめ → なし → にぎやか → ふつう の順に回る（右）。
 enum SushiVoiceMode
 {
-    SUSHI_VOICE_MODE_NORMAL,       // 開閉店と提供
+    SUSHI_VOICE_MODE_NORMAL,       // 開閉店と提供。提供の声は120フレームあける（Phase 4 と同じ）
     SUSHI_VOICE_MODE_QUIET,        // 開閉店だけ
     SUSHI_VOICE_MODE_OFF,
+    SUSHI_VOICE_MODE_LIVELY,       // にぎやか: 開閉店と提供。提供の声は60フレームあける
     SUSHI_VOICE_MODE_COUNT,
 };
+
+// 設定ごとの鳴らし方
+struct SushiVoiceModeRule
+{
+    bool8 openClose;     // 開店の声と「お勘定」
+    bool8 serve;         // 正しい提供の声
+    u16 interval;        // 声が始まってから、次の提供の声を鳴らせるまでのフレーム数
+};
+const struct SushiVoiceModeRule *SushiVoice_ModeRule(u32 mode);   // 範囲外は「なし」
 
 struct SushiVoiceDirector
 {

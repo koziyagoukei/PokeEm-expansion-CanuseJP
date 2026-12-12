@@ -193,8 +193,8 @@ static void RunGame(void)
     if (game->events & (SUSHI_EV_OPTION_PREV | SUSHI_EV_OPTION_NEXT))
     {
         SushiSession_ChangeVoiceMode(session, (game->events & SUSHI_EV_OPTION_NEXT) ? 1 : -1);
-        if (session->voiceMode == SUSHI_VOICE_MODE_OFF)
-            SushiSound_Stop();
+        if (!SushiVoice_ModeRule(session->voiceMode)->openClose && !SushiVoice_ModeRule(session->voiceMode)->serve)
+            SushiSound_Stop();   // 「なし」にしたら、鳴っている声も止める
     }
     SushiRender_Update(game, session->voiceMode);
     SushiSound_HandleEvents(game);

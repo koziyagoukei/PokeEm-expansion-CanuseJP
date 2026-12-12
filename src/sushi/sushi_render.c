@@ -282,6 +282,7 @@ static const u8 *const sText_VoiceModes[SUSHI_VOICE_MODE_COUNT] =
     [SUSHI_VOICE_MODE_NORMAL] = COMPOUND_STRING("こえ  {LEFT_ARROW} ふつう {RIGHT_ARROW}"),
     [SUSHI_VOICE_MODE_QUIET]  = COMPOUND_STRING("こえ  {LEFT_ARROW} ひかえめ {RIGHT_ARROW}"),
     [SUSHI_VOICE_MODE_OFF]    = COMPOUND_STRING("こえ  {LEFT_ARROW} なし {RIGHT_ARROW}"),
+    [SUSHI_VOICE_MODE_LIVELY] = COMPOUND_STRING("こえ  {LEFT_ARROW} にぎやか {RIGHT_ARROW}"),
 };
 
 static void DrawHudNumber(const struct SushiGame *game, u32 id)

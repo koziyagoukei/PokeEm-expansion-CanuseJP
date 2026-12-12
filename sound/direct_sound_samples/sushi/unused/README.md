@@ -5,13 +5,17 @@
 開発者本人が収録し、公開を許可した音源です。利用条件は、ゲームで使っている肉声と同じです（[THIRD_PARTY_NOTICES.md](../../../../THIRD_PARTY_NOTICES.md)）。
 使っている肉声と同じく、13,379Hz・16bit・モノラルに変換してあります。
 
-| ファイル | 内容 | 長さ |
-| --- | --- | ---: |
-| `unused_aanmou.wav` | ああんもう | 1.25秒 |
-| `unused_gari.wav` | がり | 0.44秒 |
-| `unused_machigaechatta.wav` | まちがえちゃった | 0.72秒 |
-| `unused_oo_shakariki.wav` | おーしゃかりき | 2.61秒 |
-| `unused_shouga.wav` | しょうが | 0.79秒 |
-| `unused_sushi_wo_tabero.wav` | 寿司を食べろ | 1.87秒 |
-| `unused_wasabi.wav` | わさび | 0.65秒 |
-| `unused_yasuiyo.wav` | やすいよやすいよ | 1.34秒 |
+| ファイル | 内容（ファイル名による） | 長さ | サンプル数 | ピーク | 平均の大きさ（RMS） | ファイルの大きさ |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `unused_aanmou.wav` | ああんもう | 1.25秒 | 16,677 | −1.0 dBFS | −11.4 dBFS | 33,398 B |
+| `unused_gari.wav` | がり | 0.44秒 | 5,927 | −1.0 dBFS | −14.0 dBFS | 11,898 B |
+| `unused_machigaechatta.wav` | まちがえちゃった | 0.72秒 | 9,651 | −1.0 dBFS | −16.0 dBFS | 19,346 B |
+| `unused_oo_shakariki.wav` | おーしゃかりき | 2.61秒 | 34,944 | −1.0 dBFS | −12.3 dBFS | 69,932 B |
+| `unused_shouga.wav` | しょうが | 0.79秒 | 10,532 | −1.0 dBFS | −10.9 dBFS | 21,108 B |
+| `unused_sushi_wo_tabero.wav` | 寿司を食べろ | 1.87秒 | 24,952 | −1.0 dBFS | −15.2 dBFS | 49,948 B |
+| `unused_wasabi.wav` | わさび | 0.65秒 | 8,650 | −1.0 dBFS | −15.8 dBFS | 17,344 B |
+| `unused_yasuiyo.wav` | やすいよやすいよ | 1.34秒 | 17,988 | −1.0 dBFS | −10.1 dBFS | 36,020 B |
+
+- 内容は、受け取ったときのファイル名から書いたもの。音を聞いての確認はしていない（未確認）
+- どれも 13,379Hz・16bit・モノラル。ピークはすべて同じ値（29,203、−1.0 dBFS）にそろえてあり、上限に張り付いたサンプルは無い
+- ROMに入っていないことは、各音声の中ほど64サンプルを、ゲームと同じ方法で8bitにした並びがROMの中に無いことで確かめた（同じ方法で、使っている「まぐろ」の声は見つかる）。調べ方と使い道の案は [Phase 5B の報告書](../../../../docs/sushi_minigame/phase5b_report.md) の4節にある

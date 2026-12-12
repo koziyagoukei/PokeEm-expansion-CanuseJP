@@ -64,7 +64,8 @@
 // 音量（0〜127）。提供の声は正解音と同時に始まるので、重なっても出力の上限を超えにくい値にしてある。
 #define SUSHI_VOICE_VOLUME           104
 // 頻度（暫定値）
-#define SUSHI_VOICE_INTERVAL_FRAMES  120  // 肉声が始まってから、次の提供の声を鳴らせるまで
+#define SUSHI_VOICE_INTERVAL_FRAMES  120  // 肉声が始まってから、次の提供の声を鳴らせるまで（ふつう・ひかえめ）
+#define SUSHI_VOICE_LIVELY_INTERVAL_FRAMES 60   // 同じ間隔の「にぎやか」の値（Phase 5B、初期案）
 #define SUSHI_VOICE_RARE_PERCENT     10   // 開店の声が「ライスイズビューティフル」になる確率
 
 // ---- 試作中だけの設定 ----
