@@ -415,11 +415,19 @@ static u8 GaugeLevel(u32 value, u32 max)
 static void SetCustomerLook(u8 spriteId, u32 look)
 {
     const struct ObjectEventGraphicsInfo *info = GetObjectEventGraphicsInfo(sCustomerGfx[look]);
+    struct Sprite *sprite;
 
     if (spriteId >= MAX_SPRITES)
         return;
-    gSprites[spriteId].images = info->images;
-    gSprites[spriteId].oam.paletteNum = IndexOfSpritePaletteTag(info->paletteTag);
+    sprite = &gSprites[spriteId];
+    sprite->images = info->images;
+    sprite->oam.paletteNum = IndexOfSpritePaletteTag(info->paletteTag);
+    // 見た目ごとに絵の大きさが違う（小さな女の子だけ 16x16、ほかは 16x32）。Phase 5C までは 16x32 のまま出していたので、
+    // 16x16 の絵の下に次のこまと前の客の絵の残りが重なっていた。形を絵に合わせ、足元の高さをそろえる。
+    sprite->oam.shape = info->oam->shape;
+    sprite->oam.size = info->oam->size;
+    CalcCenterToCornerVec(sprite, info->oam->shape, info->oam->size, sprite->oam.affineMode);
+    sprite->y = CUSTOMER_Y + (32 - info->height) / 2;
 }
 
 static void CreateCustomerSprites(void)
