@@ -10,10 +10,10 @@
 #include "constants/rgb.h"
 #include "sushi/sushi_difficulty_screen.h"
 
-// 難易度の画面 240x160（Phase 5A）。色と文字は成績画面と同じ。
+// 難易度の画面 240x160（Phase 5A、5A-2 で2行にした）。色と文字は成績画面と同じ。
 //  y   0- 15 見出し
-//  y  24- 71 難易度3行（名前とハイスコア）
-//  y  80-127 選んでいる難易度の説明3行
+//  y  24- 55 難易度2行（名前とハイスコア）
+//  y  72-119 選んでいる難易度の説明3行
 //  y 136-151 操作の案内
 
 #define BG_MAIN   0
@@ -38,17 +38,16 @@ static const struct BgTemplate sBgTemplates[] =
 static const struct WindowTemplate sWindowTemplates[] =
 {
     [WIN_TITLE] = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 1 },
-    [WIN_LIST]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 3,  .width = 28, .height = 6, .paletteNum = TEXT_PAL, .baseBlock = 61 },
-    [WIN_DESC]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 10, .width = 28, .height = 6, .paletteNum = TEXT_PAL, .baseBlock = 229 },
-    [WIN_HINT]  = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 17, .width = 30, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 397 },
+    [WIN_LIST]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 3,  .width = 28, .height = 2 * SUSHI_DIFFICULTY_COUNT, .paletteNum = TEXT_PAL, .baseBlock = 61 },
+    [WIN_DESC]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 9,  .width = 28, .height = 6, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * SUSHI_DIFFICULTY_COUNT },
+    [WIN_HINT]  = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 17, .width = 30, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * SUSHI_DIFFICULTY_COUNT + 28 * 6 },
     DUMMY_WIN_TEMPLATE,
 };
 
 const u8 *const gSushiDifficultyNames[SUSHI_DIFFICULTY_COUNT] =
 {
-    [SUSHI_DIFFICULTY_EASY]   = COMPOUND_STRING("しょきゅう"),
-    [SUSHI_DIFFICULTY_NORMAL] = COMPOUND_STRING("ちゅうきゅう"),
-    [SUSHI_DIFFICULTY_HARD]   = COMPOUND_STRING("じょうきゅう"),
+    [SUSHI_DIFFICULTY_EASY]   = COMPOUND_STRING("やさしい"),
+    [SUSHI_DIFFICULTY_NORMAL] = COMPOUND_STRING("ふつう"),
 };
 
 #define DESC_LINES 3
@@ -65,12 +64,6 @@ static const u8 *const sDescriptions[SUSHI_DIFFICULTY_COUNT][DESC_LINES] =
         COMPOUND_STRING("いつもの おみせ"),
         COMPOUND_STRING("ちゅうもんは 1かんから 3かん"),
         COMPOUND_STRING("まちじかんは ふつう"),
-    },
-    [SUSHI_DIFFICULTY_HARD] =
-    {
-        COMPOUND_STRING("おきゃくさんが どんどん くる"),
-        COMPOUND_STRING("ちゅうもんは 2かんか 3かん"),
-        COMPOUND_STRING("まちじかんが みじかい"),
     },
 };
 

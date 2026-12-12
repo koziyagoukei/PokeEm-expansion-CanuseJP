@@ -1,5 +1,5 @@
 // 自動プレイによるバランスの目安（Phase 4、Phase 5A で難易度別に拡張）。合否は判定しない。
-//   sh tools/sushi/host_test/autoplay.sh [営業回数] [難易度 0=初級 1=中級 2=上級。省略時は3つとも]
+//   sh tools/sushi/host_test/autoplay.sh [営業回数] [難易度 0=やさしい 1=ふつう。省略時は両方]
 // 同じ難易度・同じ条件では、シード 1〜営業回数 を使う。条件・難易度が違っても同じシードの並びを使う。
 // 操作はすべてボタン入力で、調理や提供を直接書き換えることはしない。人の遊びやすさを決めるものではない。
 #include <stdio.h>
@@ -25,7 +25,7 @@ static const struct Style sStyles[] =
     { "ランダム入力（12f間隔）",               12,  0,  0, TRUE },
 };
 
-static const char *const sDifficultyNames[SUSHI_DIFFICULTY_COUNT] = { "初級", "中級", "上級" };
+static const char *const sDifficultyNames[SUSHI_DIFFICULTY_COUNT] = { "やさしい", "ふつう" };
 
 static int CompareU32(const void *a, const void *b)
 {

@@ -47,9 +47,14 @@ void SushiLogic_Init(struct SushiGame *game, u32 seed)
 
 void SushiLogic_InitDifficulty(struct SushiGame *game, u32 seed, u32 difficulty)
 {
+    SushiLogic_InitWithParams(game, seed, difficulty, Sushi_DifficultyParams(difficulty));
+}
+
+void SushiLogic_InitWithParams(struct SushiGame *game, u32 seed, u32 difficulty, const struct SushiDifficultyParams *params)
+{
     ClearGame(game);
     game->difficulty = Sushi_ValidDifficulty(difficulty);
-    game->params = *Sushi_DifficultyParams(game->difficulty);
+    game->params = *params;
     game->phase = SUSHI_PHASE_PLAYING;
     game->focus = SUSHI_FOCUS_INGREDIENT;
     game->framesLeft = game->params.businessFrames;

@@ -1,5 +1,7 @@
-// Phase 5A の試験: 難易度の表、中級が Phase 4 公開版と同じに動くこと、難易度別の注文、
+// Phase 5A の試験: 難易度の表、ふつうが Phase 4 公開版と同じに動くこと、難易度別の注文、
 // 難易度別のハイスコア、難易度を変えたあとの初期化、難易度の画面の操作。
+// Phase 5A-2 で難易度を「やさしい」（5A の初級）と「ふつう」（5A の中級）の2つにした。
+// 上級だけを見ていた確認は、除いた理由とともに phase5a2_report.md に記録してある。
 #include <stdio.h>
 #include <string.h>
 #include "sushi/sushi_session.h"
@@ -11,6 +13,8 @@ static u32 sChecks, sFailures;
 // Phase 4 公開版（3adf5d71）のロジックで SushiTrace_Run を seed 1〜300 に流したときの値。
 // 中級の挙動を変えたらここが合わなくなる。値を直すときは、理由と公開版との比較を報告書に書くこと。
 static const u32 sPhase4Trace[3] = { 0x1FD2ACFC, 0x958A8238, 0x1528A024 };
+// Phase 5A（31fd43bd）の初級で同じことをしたときの値。「やさしい」は 5A の初級と同じに動く。
+static const u32 sPhase5AEasyTrace[3] = { 0x88E84C4D, 0xD49EA8AB, 0xB593EA22 };
 #define TRACE_SEEDS 300
 
 static u32 TraceAll(u32 difficulty, u32 style, bool32 legacyInit)
@@ -40,7 +44,6 @@ static void Test_DifficultyTable(void)
 {
     const struct SushiDifficultyParams *e = &gSushiDifficulties[SUSHI_DIFFICULTY_EASY];
     const struct SushiDifficultyParams *n = &gSushiDifficulties[SUSHI_DIFFICULTY_NORMAL];
-    const struct SushiDifficultyParams *h = &gSushiDifficulties[SUSHI_DIFFICULTY_HARD];
     u32 d;
 
     printf("Test_DifficultyTable\n");
@@ -48,9 +51,12 @@ static void Test_DifficultyTable(void)
     CHECK(n->businessFrames == 5377 && n->firstArrivalFrames == 60 && n->arrivalMinFrames == 180 && n->arrivalMaxFrames == 300);
     CHECK(n->patienceFrames == 1200 && n->orderMin == 1 && n->orderMax == 3);
     CHECK(n->businessFrames == SUSHI_BUSINESS_FRAMES && n->patienceFrames == SUSHI_PATIENCE_FRAMES);
-    // 初級・上級（暫定値）
+    // やさしい（Phase 5A の初級の値）
     CHECK(e->businessFrames == 5377 && e->arrivalMinFrames == 300 && e->arrivalMaxFrames == 420 && e->patienceFrames == 1800 && e->orderMin == 1 && e->orderMax == 2);
-    CHECK(h->businessFrames == 5377 && h->arrivalMinFrames == 120 && h->arrivalMaxFrames == 180 && h->patienceFrames == 720 && h->orderMin == 2 && h->orderMax == 3);
+    CHECK(e->firstArrivalFrames == 60);
+    // 難易度は2つ（Phase 5A-2）
+    CHECK(SUSHI_DIFFICULTY_COUNT == 2 && SUSHI_DIFFICULTY_EASY == 0 && SUSHI_DIFFICULTY_NORMAL == 1 && SUSHI_DIFFICULTY_DEFAULT == SUSHI_DIFFICULTY_NORMAL);
+    CHECK(sizeof(gSushiDifficulties) == 2 * sizeof(gSushiDifficulties[0]));
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
     {
         const struct SushiDifficultyParams *p = &gSushiDifficulties[d];
@@ -79,9 +85,96 @@ static void Test_NormalMatchesPhase4(void)
         CHECK(legacy == sPhase4Trace[style]);
         CHECK(normal == sPhase4Trace[style]);
         // 他の難易度は別の動きになる（表が実際に効いている）
+        // やさしいは別の動きになる（表が実際に効いている）。Phase 5A の初級と同じ
         CHECK(TraceAll(SUSHI_DIFFICULTY_EASY, style, FALSE) != normal);
-        CHECK(TraceAll(SUSHI_DIFFICULTY_HARD, style, FALSE) != normal);
+        CHECK(TraceAll(SUSHI_DIFFICULTY_EASY, style, FALSE) == sPhase5AEasyTrace[style]);
     }
+}
+
+// Phase 5A-2: 除いた上級（番号2）が、どこからも参照されないこと
+static void Test_RemovedHard(void)
+{
+    static struct SushiGame g, ref;
+    struct SushiRecord record;
+    struct SushiSession s;
+    struct SushiDifficultyMenu m;
+    struct SushiReport r;
+    u32 i;
+
+    printf("Test_RemovedHard\n");
+    CHECK(Sushi_ValidDifficulty(2) == SUSHI_DIFFICULTY_NORMAL);
+    CHECK(Sushi_DifficultyParams(2) == &gSushiDifficulties[SUSHI_DIFFICULTY_NORMAL]);
+    // 上級の値（来店120〜180、待ち720、注文2〜3）を持つ難易度は無い
+    for (i = 0; i < SUSHI_DIFFICULTY_COUNT; i++)
+        CHECK(gSushiDifficulties[i].patienceFrames != 720 && gSushiDifficulties[i].arrivalMinFrames != 120 && gSushiDifficulties[i].orderMin != 2);
+    // 2 で始めても「ふつう」と1バイトも違わない
+    SushiLogic_InitDifficulty(&ref, 7, SUSHI_DIFFICULTY_NORMAL);
+    memset(&g, 0xA5, sizeof(g));
+    SushiLogic_InitDifficulty(&g, 7, 2);
+    CHECK(memcmp(&g, &ref, sizeof(g)) == 0 && g.difficulty == SUSHI_DIFFICULTY_NORMAL);
+    // 記録に上級が最後の難易度として残っていても、ふつうから始まる
+    SushiRecord_Init(&record);
+    record.lastDifficulty = 2;
+    SushiRecord_Prepare(&record);
+    CHECK(record.lastDifficulty == SUSHI_DIFFICULTY_NORMAL);
+    SushiSession_Init(&s);
+    SushiSession_SetDifficulty(&s, &record, 2);
+    CHECK(s.difficulty == SUSHI_DIFFICULTY_NORMAL && record.lastDifficulty == SUSHI_DIFFICULTY_NORMAL);
+    SushiDifficultyMenu_Init(&m, 2);
+    CHECK(m.cursor == SUSHI_DIFFICULTY_NORMAL);
+    // 上級の成績は、どの記録も変えない
+    memset(&r, 0, sizeof(r));
+    r.finished = TRUE;
+    r.totalSales = 50000;
+    r.difficulty = 2;
+    CHECK(!SushiRecord_Submit(&record, &r) && record.bestSales[0] == 0 && record.bestSales[1] == 0);
+    CHECK(SushiRecord_Best(&record, 2) == record.bestSales[SUSHI_DIFFICULTY_NORMAL]);
+    // 記録は2つ分だけ
+    CHECK(ARRAY_COUNT(record.bestSales) == 2);
+}
+
+// Phase 5A-2: 値を外から渡して始める入口。将来、店の成長で値を作るときに使う。
+// 難易度の表の値を渡せば、表から始めたのと1バイトも違わない。違う値を渡せば、その値で動く
+static void Test_InitWithParams(void)
+{
+    static struct SushiGame a, b;
+    struct SushiDifficultyParams p;
+    struct SushiReport r;
+    u32 d;
+
+    printf("Test_InitWithParams\n");
+    for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
+    {
+        memset(&a, 0x11, sizeof(a));
+        memset(&b, 0x77, sizeof(b));
+        SushiLogic_InitDifficulty(&a, 321, d);
+        SushiLogic_InitWithParams(&b, 321, d, &gSushiDifficulties[d]);
+        CHECK(memcmp(&a, &b, sizeof(a)) == 0);
+    }
+    p = gSushiDifficulties[SUSHI_DIFFICULTY_NORMAL];
+    p.patienceFrames = 900;
+    p.orderMin = p.orderMax = 2;
+    SushiLogic_InitWithParams(&b, 321, SUSHI_DIFFICULTY_NORMAL, &p);
+    p.patienceFrames = 1;   // 渡した値は写しなので、あとで変えても影響しない
+    CHECK(b.params.patienceFrames == 900 && gSushiDifficulties[SUSHI_DIFFICULTY_NORMAL].patienceFrames == 1200);
+    {
+        u32 i, waiting = 0, bad = 0;
+
+        while (b.phase == SUSHI_PHASE_PLAYING && b.frameCount < 2000)
+        {
+            SushiLogic_Step(&b, 0);
+            for (i = 0; i < SUSHI_SEATS; i++)
+            {
+                if (b.seat[i].state != SUSHI_SEAT_WAITING)
+                    continue;
+                waiting++;
+                bad += b.seat[i].orderCount != 2 || b.seat[i].patienceMax != 900;
+            }
+        }
+        CHECK(waiting > 0 && bad == 0 && b.stats.timeouts > 0);
+    }
+    SushiReport_Make(&r, &b);
+    CHECK(r.difficulty == SUSHI_DIFFICULTY_NORMAL);
 }
 
 static void Test_InvalidDifficulty(void)
@@ -118,9 +211,9 @@ static void Test_InvalidDifficulty(void)
         if (r.difficulty < SUSHI_DIFFICULTY_COUNT)
             continue;
         CHECK(!SushiRecord_Submit(&record, &r));
-        CHECK(record.bestSales[0] == 0 && record.bestSales[1] == 0 && record.bestSales[2] == 0);
+        CHECK(record.bestSales[0] == 0 && record.bestSales[1] == 0);
     }
-    // 記録に壊れた難易度が入っていても、中級に直す
+    // 記録に壊れた難易度が入っていても、ふつうに直す
     record.lastDifficulty = 200;
     SushiRecord_Prepare(&record);
     CHECK(record.lastDifficulty == SUSHI_DIFFICULTY_NORMAL);
@@ -213,10 +306,10 @@ static void Test_HighScoreByDifficulty(void)
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
         CHECK(zero.bestSales[d] == 0 && SushiRecord_Best(&zero, d) == 0);
     // 2回目以降の準備では何も変えない
-    zero.bestSales[2] = 77;
-    zero.lastDifficulty = SUSHI_DIFFICULTY_HARD;
+    zero.bestSales[SUSHI_DIFFICULTY_EASY] = 77;
+    zero.lastDifficulty = SUSHI_DIFFICULTY_EASY;
     SushiRecord_Prepare(&zero);
-    CHECK(zero.bestSales[2] == 77 && zero.lastDifficulty == SUSHI_DIFFICULTY_HARD);
+    CHECK(zero.bestSales[SUSHI_DIFFICULTY_EASY] == 77 && zero.lastDifficulty == SUSHI_DIFFICULTY_EASY);
 
     SushiRecord_Init(&record);
     memset(&r, 0, sizeof(r));
@@ -224,18 +317,19 @@ static void Test_HighScoreByDifficulty(void)
     r.difficulty = SUSHI_DIFFICULTY_EASY;
     r.totalSales = 3000;
     CHECK(SushiRecord_Submit(&record, &r));
-    r.difficulty = SUSHI_DIFFICULTY_HARD;
-    r.totalSales = 1000;
-    CHECK(SushiRecord_Submit(&record, &r));                       // 初級より低くても、上級では更新
-    CHECK(record.bestSales[0] == 3000 && record.bestSales[1] == 0 && record.bestSales[2] == 1000);
+    CHECK(record.bestSales[0] == 3000 && record.bestSales[1] == 0);
     r.difficulty = SUSHI_DIFFICULTY_NORMAL;
     r.totalSales = 2000;
-    CHECK(SushiRecord_Submit(&record, &r));
+    CHECK(SushiRecord_Submit(&record, &r));                       // やさしいより低くても、ふつうでは更新
     CHECK(!SushiRecord_Submit(&record, &r));                      // 同額は更新しない
     r.totalSales = 2500;
     r.finished = FALSE;                                           // 途中中断は更新しない
     CHECK(!SushiRecord_Submit(&record, &r));
-    CHECK(record.bestSales[0] == 3000 && record.bestSales[1] == 2000 && record.bestSales[2] == 1000);
+    CHECK(record.bestSales[0] == 3000 && record.bestSales[1] == 2000);
+    r.difficulty = SUSHI_DIFFICULTY_EASY;
+    r.totalSales = 2999;
+    r.finished = TRUE;
+    CHECK(!SushiRecord_Submit(&record, &r) && record.bestSales[0] == 3000);   // ふつうの記録より高くても、やさしいの記録以下なら更新しない
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
         CHECK(SushiRecord_Best(&record, d) == record.bestSales[d]);
 }
@@ -269,8 +363,8 @@ static void Test_QuitDoesNotUpdate(void)
         updates += SushiRecord_Submit(&record, &r);
         quits++;
     }
-    CHECK(quits > 100 && updates == 0);
-    CHECK(record.bestSales[0] == 0 && record.bestSales[1] == 0 && record.bestSales[2] == 0);
+    CHECK(quits > 60 && updates == 0);
+    CHECK(record.bestSales[0] == 0 && record.bestSales[1] == 0);
 }
 
 static void Test_DifficultyChangeReset(void)
@@ -312,15 +406,15 @@ static void Test_DifficultyChangeReset(void)
         CHECK(used.stats.visitors == 0 && used.stats.combo == 0 && SushiLogic_TotalSales(&used.stats) == 0);
         CHECK(used.framesLeft == gSushiDifficulties[to].businessFrames && used.prevHeld == 0xFFFF);
     }
-    // 「もういちど」は同じ難易度。店を出て入り直すと、セッションは中級から始まるが、記録には最後の難易度が残る
-    CHECK(s.difficulty == SUSHI_DIFFICULTY_HARD);
+    // 「もういちど」は同じ難易度。店を出て入り直すと、セッションはふつうから始まるが、記録には最後の難易度が残る
+    SushiSession_SetDifficulty(&s, &record, SUSHI_DIFFICULTY_EASY);
     SushiSession_Init(&s);
-    CHECK(s.difficulty == SUSHI_DIFFICULTY_NORMAL && record.lastDifficulty == SUSHI_DIFFICULTY_HARD);
+    CHECK(s.difficulty == SUSHI_DIFFICULTY_NORMAL && record.lastDifficulty == SUSHI_DIFFICULTY_EASY);
     SushiRecord_Prepare(&record);
     SushiSession_SetDifficulty(&s, &record, record.lastDifficulty);   // CB2_StartSushiMinigame と同じ手順
-    CHECK(s.difficulty == SUSHI_DIFFICULTY_HARD);
-    CHECK(finished[0] == 3 && finished[1] == 3 && finished[2] == 3);
-    CHECK(record.bestSales[0] > 0 && record.bestSales[1] > 0 && record.bestSales[2] > 0);
+    CHECK(s.difficulty == SUSHI_DIFFICULTY_EASY);
+    CHECK(finished[0] == 2 && finished[1] == 2);
+    CHECK(record.bestSales[0] > 0 && record.bestSales[1] > 0);
 }
 
 static void Test_DifficultyMenu(void)
@@ -368,20 +462,29 @@ static void Test_DifficultyMenu(void)
     for (i = 0, n = 0; i < 100; i++)
         n += SushiDifficultyMenu_Step(&m, (i & 1) ? SUSHI_KEY_DOWN | SUSHI_KEY_A | SUSHI_KEY_B : 0) != SUSHI_DIFFICULTY_ACTION_NONE;
     CHECK(n == 0 && m.cursor == SUSHI_DIFFICULTY_EASY);
-    // 上下は端で回り込む。ロック中でも動かせる
+    // 上下は端で回り込む（2つなので、上も下も入れ替わる）。ロック中でも動かせる
     SushiDifficultyMenu_Init(&m, SUSHI_DIFFICULTY_NORMAL);
-    SushiDifficultyMenu_Step(&m, 0);
-    CHECK(SushiDifficultyMenu_Step(&m, SUSHI_KEY_DOWN) == SUSHI_DIFFICULTY_ACTION_CURSOR && m.cursor == SUSHI_DIFFICULTY_HARD);
     SushiDifficultyMenu_Step(&m, 0);
     CHECK(SushiDifficultyMenu_Step(&m, SUSHI_KEY_DOWN) == SUSHI_DIFFICULTY_ACTION_CURSOR && m.cursor == SUSHI_DIFFICULTY_EASY);
     SushiDifficultyMenu_Step(&m, 0);
-    CHECK(SushiDifficultyMenu_Step(&m, SUSHI_KEY_UP) == SUSHI_DIFFICULTY_ACTION_CURSOR && m.cursor == SUSHI_DIFFICULTY_HARD);
+    CHECK(SushiDifficultyMenu_Step(&m, SUSHI_KEY_DOWN) == SUSHI_DIFFICULTY_ACTION_CURSOR && m.cursor == SUSHI_DIFFICULTY_NORMAL);
+    SushiDifficultyMenu_Step(&m, 0);
+    CHECK(SushiDifficultyMenu_Step(&m, SUSHI_KEY_UP) == SUSHI_DIFFICULTY_ACTION_CURSOR && m.cursor == SUSHI_DIFFICULTY_EASY);
     // 押しっぱなしでは1つしか動かない
     for (i = 0; i < 100; i++)
         SushiDifficultyMenu_Step(&m, SUSHI_KEY_UP);
-    CHECK(m.cursor == SUSHI_DIFFICULTY_HARD);
+    CHECK(m.cursor == SUSHI_DIFFICULTY_EASY);
     SushiDifficultyMenu_Step(&m, 0);
     CHECK(SushiDifficultyMenu_Step(&m, SUSHI_KEY_UP) == SUSHI_DIFFICULTY_ACTION_CURSOR && m.cursor == SUSHI_DIFFICULTY_NORMAL);
+    // カーソルは表の範囲の外へ出ない
+    for (i = 0; i < 50; i++)
+    {
+        SushiDifficultyMenu_Step(&m, (i % 3) ? SUSHI_KEY_UP : SUSHI_KEY_DOWN);
+        SushiDifficultyMenu_Step(&m, 0);
+        CHECK(m.cursor < SUSHI_DIFFICULTY_COUNT);
+    }
+    SushiDifficultyMenu_Init(&m, SUSHI_DIFFICULTY_NORMAL);
+    SushiDifficultyMenu_Step(&m, 0);
     // 左右・START・SELECT・L・R では何も起きない
     for (i = 0, n = 0; i < 100; i++)
         n += SushiDifficultyMenu_Step(&m, (i & 1) ? (SUSHI_KEY_LEFT | SUSHI_KEY_RIGHT | SUSHI_KEY_START | SUSHI_KEY_SELECT | SUSHI_KEY_L | SUSHI_KEY_R) : 0) != SUSHI_DIFFICULTY_ACTION_NONE;
@@ -400,10 +503,10 @@ static void Test_DifficultyMenu(void)
         SushiDifficultyMenu_Step(&m, 0);
     CHECK(SushiDifficultyMenu_Step(&m, SUSHI_KEY_B) == SUSHI_DIFFICULTY_ACTION_LEAVE);
     // A と B を同時に押したら A（営業を始める）
-    SushiDifficultyMenu_Init(&m, SUSHI_DIFFICULTY_HARD);
+    SushiDifficultyMenu_Init(&m, SUSHI_DIFFICULTY_EASY);
     for (i = 0; i < SUSHI_DIFFICULTY_LOCK_FRAMES; i++)
         SushiDifficultyMenu_Step(&m, 0);
-    CHECK(SushiDifficultyMenu_Step(&m, SUSHI_KEY_A | SUSHI_KEY_B) == SUSHI_DIFFICULTY_ACTION_DECIDE && m.cursor == SUSHI_DIFFICULTY_HARD);
+    CHECK(SushiDifficultyMenu_Step(&m, SUSHI_KEY_A | SUSHI_KEY_B) == SUSHI_DIFFICULTY_ACTION_DECIDE && m.cursor == SUSHI_DIFFICULTY_EASY);
 }
 
 static void Test_ResultMenuDifficulty(void)
@@ -436,14 +539,14 @@ static void Test_ResultMenuDifficulty(void)
     CHECK(SushiResultMenu_Step(&m, SUSHI_KEY_A) == SUSHI_MENU_ACTION_RETRY);
 }
 
-// 3つの難易度で、自動プレイとランダム入力を長く回し、成績の整合を確かめる。
+// すべての難易度で、自動プレイとランダム入力を長く回し、成績の整合を確かめる。
 static void Test_RandomAllDifficulties(void)
 {
     u32 d, seed, bad = 0, sessions = 0;
 
     printf("Test_RandomAllDifficulties\n");
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
-    for (seed = 1; seed <= 1500; seed++)
+    for (seed = 1; seed <= 2250; seed++)   // 5A-2 で難易度が2つになったので、1つあたりを増やして合計4,500営業のまま
     {
         struct SushiGame g;
         struct SushiBot bot;
@@ -496,6 +599,8 @@ int main(void)
 {
     Test_DifficultyTable();
     Test_NormalMatchesPhase4();
+    Test_RemovedHard();
+    Test_InitWithParams();
     Test_InvalidDifficulty();
     Test_OrdersByDifficulty();
     Test_HighScoreByDifficulty();

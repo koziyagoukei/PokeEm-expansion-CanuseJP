@@ -66,16 +66,20 @@ u32 Sushi_ComboBonusPercent(u32 combo);
 enum SushiKind Sushi_KindFromNeta(enum SushiIngredient neta);
 
 // 難易度。並びは画面の並びと同じ。セーブデータには入らない。
+// Phase 5A-2 で「やさしい」「ふつう」の2つにした（Phase 5A の上級は除いた。経緯は phase5a2_report.md）。
 enum SushiDifficulty
 {
-    SUSHI_DIFFICULTY_EASY,     // 初級
-    SUSHI_DIFFICULTY_NORMAL,   // 中級（Phase 4 公開版と同じ）
-    SUSHI_DIFFICULTY_HARD,     // 上級
+    SUSHI_DIFFICULTY_EASY,     // やさしい（Phase 5A の初級と同じ値）
+    SUSHI_DIFFICULTY_NORMAL,   // ふつう（Phase 4 公開版と同じ）
     SUSHI_DIFFICULTY_COUNT,
 };
 #define SUSHI_DIFFICULTY_DEFAULT SUSHI_DIFFICULTY_NORMAL
 
-// 難易度で変わる値。これ以外（価格・調理時間・操作・コンボ・席や枠の数）は難易度で変えない。
+// 営業の値。ロジックはこの値だけを読み、難易度や店の状態で分岐しない。
+// 今は難易度の表（sushi_difficulty.c）の値をそのまま使う。
+// 将来、店の成長（食材やレシピの解放、設備）で調整するときは、難易度の表とは別の表から
+// この値を作って SushiLogic_InitWithParams に渡す。難易度の表と店の成長は、それぞれ独立に変えられる。
+// これ以外（価格・調理時間・操作・コンボ・席や枠の数）は変えない。
 struct SushiDifficultyParams
 {
     u16 businessFrames;     // 営業時間
@@ -88,7 +92,7 @@ struct SushiDifficultyParams
 };
 
 extern const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT];
-u32 Sushi_ValidDifficulty(u32 difficulty);   // 範囲外は中級にする
+u32 Sushi_ValidDifficulty(u32 difficulty);   // 範囲外（Phase 5A の上級の番号2を含む）は「ふつう」にする
 const struct SushiDifficultyParams *Sushi_DifficultyParams(u32 difficulty);
 
 enum SushiPhase
@@ -287,8 +291,10 @@ struct SushiGame
     struct SushiDifficultyParams params;   // Init で難易度の表から写す
 };
 
-void SushiLogic_Init(struct SushiGame *game, u32 seed);   // 中級で始める
-void SushiLogic_InitDifficulty(struct SushiGame *game, u32 seed, u32 difficulty);
+void SushiLogic_Init(struct SushiGame *game, u32 seed);   // 「ふつう」で始める
+void SushiLogic_InitDifficulty(struct SushiGame *game, u32 seed, u32 difficulty);   // 難易度の表の値で始める
+// 値を外から渡して始める。difficulty は成績と記録に使う。params は写すので、呼んだ側で捨ててよい
+void SushiLogic_InitWithParams(struct SushiGame *game, u32 seed, u32 difficulty, const struct SushiDifficultyParams *params);
 void SushiLogic_Step(struct SushiGame *game, u16 heldKeys);
 u32 SushiLogic_Random(struct SushiGame *game);
 u32 SushiLogic_SecondsLeft(const struct SushiGame *game);

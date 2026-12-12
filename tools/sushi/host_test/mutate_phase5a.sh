@@ -1,5 +1,5 @@
 #!/bin/sh
-# Phase 5A の試験が、わざと入れた誤りを見つけるかを確かめる（試験自体の検査）。
+# Phase 5A（5A-2 を含む）の試験が、わざと入れた誤りを見つけるかを確かめる（試験自体の検査）。
 # ロジックの写しを1か所ずつ書き換えて run.sh を流し、失敗しなかった書き換えを「見逃し」として出す。
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 M=${TMPDIR:-/tmp}/sushi_mutant
@@ -21,16 +21,18 @@ P
     fi
 }
 mutate sushi_difficulty.c ".arrivalMaxFrames = 420" ".arrivalMaxFrames = 419"
-mutate sushi_difficulty.c ".arrivalMinFrames = 120" ".arrivalMinFrames = 121"
+mutate sushi_difficulty.c ".arrivalMinFrames = 300" ".arrivalMinFrames = 301"
 mutate sushi_difficulty.c ".patienceFrames = 1800" ".patienceFrames = 1799"
-mutate sushi_difficulty.c ".orderMin = 2" ".orderMin = 1"
+mutate sushi_difficulty.c ".orderMax = 2," ".orderMax = 3,"
 mutate sushi_difficulty.c "difficulty < SUSHI_DIFFICULTY_COUNT ?" "difficulty <= SUSHI_DIFFICULTY_COUNT ?"
 mutate sushi_logic.c "RandomRange(game, game->params.orderMin, game->params.orderMax)" "RandomRange(game, SUSHI_ORDER_MIN, game->params.orderMax)"
 mutate sushi_logic.c "RandomRange(game, game->params.arrivalMinFrames, game->params.arrivalMaxFrames)" "RandomRange(game, SUSHI_ARRIVAL_MIN_FRAMES, game->params.arrivalMaxFrames)"
 mutate sushi_logic.c "c->patience = c->patienceMax = game->params.patienceFrames;" "c->patience = c->patienceMax = SUSHI_PATIENCE_FRAMES;"
 mutate sushi_logic.c "game->framesLeft = game->params.businessFrames;" "game->framesLeft = game->params.businessFrames - 1;"
 mutate sushi_logic.c "game->arrivalTimer = game->params.firstArrivalFrames;" "game->arrivalTimer = SUSHI_FIRST_ARRIVAL_FRAMES + 1;"
-mutate sushi_logic.c "game->params = *Sushi_DifficultyParams(game->difficulty);" "game->params = *Sushi_DifficultyParams(SUSHI_DIFFICULTY_NORMAL);"
+mutate sushi_logic.c "SushiLogic_InitWithParams(game, seed, difficulty, Sushi_DifficultyParams(difficulty));" "SushiLogic_InitWithParams(game, seed, difficulty, Sushi_DifficultyParams(SUSHI_DIFFICULTY_NORMAL));"
+mutate sushi_logic.c "    game->params = *params;" "    game->params = *Sushi_DifficultyParams(difficulty);"
+mutate sushi_difficulty.c "difficulty < SUSHI_DIFFICULTY_COUNT ? difficulty : SUSHI_DIFFICULTY_DEFAULT" "difficulty < SUSHI_DIFFICULTY_COUNT ? difficulty : SUSHI_DIFFICULTY_EASY"
 mutate sushi_logic.c "game->difficulty = Sushi_ValidDifficulty(difficulty);" "game->difficulty = difficulty % SUSHI_DIFFICULTY_COUNT;"
 mutate sushi_session.c "result->totalSales <= record->bestSales[difficulty]" "result->totalSales <= record->bestSales[0]"
 mutate sushi_session.c "if (!result->finished ||" "if ("
@@ -48,7 +50,9 @@ mutate sushi_result.c "    else if (newKeys & SUSHI_KEY_B)
     {
         menu->decided = TRUE;" "    else if (newKeys & SUSHI_KEY_B)
     {"
-mutate sushi_result.c "((newKeys & SUSHI_KEY_DOWN) ? 1 : SUSHI_DIFFICULTY_COUNT - 1)" "((newKeys & SUSHI_KEY_UP) ? 1 : SUSHI_DIFFICULTY_COUNT - 1)"
+# Phase 5A-2: 難易度の画面の上下の向きを入れ替える書き換えは除いた。難易度が2つになり、上も下も「もう一方へ移る」で
+# 同じ動きになるため、どの試験でも見分けられない（等価な書き換え）。成績画面の上下の向きは下の行で確かめている。
+# mutate sushi_result.c "((newKeys & SUSHI_KEY_DOWN) ? 1 : SUSHI_DIFFICULTY_COUNT - 1)" "((newKeys & SUSHI_KEY_UP) ? 1 : SUSHI_DIFFICULTY_COUNT - 1)"
 rm -rf "$M"
 echo "$total 件中 見逃し $missed 件"
 [ $missed -eq 0 ]

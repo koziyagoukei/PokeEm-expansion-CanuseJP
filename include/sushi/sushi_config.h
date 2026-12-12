@@ -27,7 +27,7 @@
 #define SUSHI_CLOSE_LOCK_FRAMES      60   // 閉店してから A（退出）を受け付けるまで。その後に押し直した A だけが有効
 
 // ---- 来店と注文（すべて暫定値） ----
-// ここの値は中級のもの。初級・上級の値は sushi_difficulty.c の gSushiDifficulties にある。
+// ここの値は「ふつう」のもの。「やさしい」の値は sushi_difficulty.c の gSushiDifficulties にある。
 // 営業時間、来店の間隔、待ち時間、注文数は難易度ごとに決まり、ロジックは難易度の表だけを読む。
 #define SUSHI_FIRST_ARRIVAL_FRAMES   60   // 営業開始から最初の来店まで
 #define SUSHI_ARRIVAL_MIN_FRAMES     180  // 来店から次の来店まで（下限・上限を含む）

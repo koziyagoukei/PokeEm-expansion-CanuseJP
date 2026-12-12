@@ -24,11 +24,11 @@ struct SushiSession
 };
 
 void SushiRecord_Init(struct SushiRecord *record);
-void SushiRecord_Prepare(struct SushiRecord *record);   // 未初期化なら初期化する（初回の難易度は中級）
+void SushiRecord_Prepare(struct SushiRecord *record);   // 未初期化なら初期化する（初回の難易度は「ふつう」）
 bool32 SushiRecord_Submit(struct SushiRecord *record, const struct SushiReport *result);   // 更新したら TRUE
 u32 SushiRecord_Best(const struct SushiRecord *record, u32 difficulty);
 
-void SushiSession_Init(struct SushiSession *session);   // 難易度は中級
+void SushiSession_Init(struct SushiSession *session);   // 難易度は「ふつう」
 void SushiSession_SetDifficulty(struct SushiSession *session, struct SushiRecord *record, u32 difficulty);
 u32 SushiSession_NextSeed(struct SushiSession *session, u32 entropy);   // 営業を始めるたびに1回呼ぶ
 void SushiSession_ChangeVoiceMode(struct SushiSession *session, s32 delta);
