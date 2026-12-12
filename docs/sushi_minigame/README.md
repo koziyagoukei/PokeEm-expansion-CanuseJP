@@ -22,15 +22,31 @@
 | --- | --- |
 | 開発基盤 | [PokeEm-expansion-CanuseJP](https://github.com/koziyagoukei/PokeEm-expansion-CanuseJP) の `master`（`c92b875a`） |
 | 基盤の元 | [rh-hideout/pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion)、[pret/pokeemerald](https://github.com/pret/pokeemerald) |
-| 開発状況 | v0.1.0-alpha 相当の試作版。Phase 4（音声改善・営業成績・評価）まで完了し、管理者の試遊に合格。開発ブランチ `sushi-minigame-phase5` で Phase 5A（難易度選択）、5A-2（難易度を2つに整理）、5B（肉声の設定「にぎやか」）を実装済み |
+| 開発状況 | v0.1.0-alpha 相当の試作版。Phase 4（音声改善・営業成績・評価）まで完了し、管理者の試遊に合格。開発ブランチ `sushi-minigame-phase5` で Phase 5A（難易度選択）、5A-2（難易度を2つに整理）、5B（肉声の設定「にぎやか」）、5C（初心者向けの操作案内）を実装済み |
 
 ## 遊び方
 
 1. フィールドで **R を押しながら START** を押し、デバッグメニューを開く
 2. 「べんりきのう」→「すしやミニゲーム」を選ぶ
-3. 難易度を上下で選び、A で営業を始める（B で店を出る）
+3. 初めて入店したときは、操作案内（3ページ）が出る。読み終えるか閉じると難易度の画面へ進む
+4. 難易度を上下で選び、A で営業を始める（B で店を出る）
 
 ![難易度の画面](phase5a2_screens.png)
+
+### 操作案内
+
+![操作案内](phase5c_screens.png)
+
+| ページ | 内容 |
+| --- | --- |
+| 1 すしを つくる | シャリで A、ネタで A。できた鮨は提供皿へ。2貫まで同時に握れる |
+| 2 すしを だす | 提供皿の鮨を選んで客席へ。注文した客は自動で選ばれる。そろうと売上、違う鮨は注文ミス |
+| 3 おみせの ルール | 営業は約90秒、待ち時間、コンボ、早い会計のボーナス、START で休憩と声の設定 |
+
+- A で次のページ（最後のページでは終わる）、左右でページを戻す・進める、B で閉じる、START でスキップ
+- 案内を見ている間、営業は始まりません（時間、来店、注文、調理は進みません）
+- 一度閉じると、次からの入店では出ません。難易度の画面で **SELECT** を押すと、いつでも見直せます
+- 見たかどうかはセーブしません。ゲームをリセットしたり電源を切ったりすると、次の入店でまた出ます
 
 鮨1貫は、**シャリで A、ネタで A** の2回の入力で握れます。できあがった鮨は自動で提供皿へ移ります。
 
@@ -134,11 +150,11 @@ make -j4 --output-sync=target
 ゲーム規則の試験は、PCのCコンパイラだけで動きます。ベースROMは要りません。
 
 ```bash
-sh tools/sushi/host_test/run.sh        # 86の試験とランダム入力試験
+sh tools/sushi/host_test/run.sh        # 規則の試験とランダム入力試験
 sh tools/sushi/host_test/autoplay.sh   # 自動プレイの集計表
 ```
 
-`0 failures` が5行出れば成功です。mGBA での検証方法は [TECHNICAL.md](TECHNICAL.md) の9節にあります。
+`checks, 0 failures` が7行出れば成功です。mGBA での検証方法は [TECHNICAL.md](TECHNICAL.md) の9節にあります。
 
 ### 動作を確認した環境
 
@@ -146,7 +162,7 @@ sh tools/sushi/host_test/autoplay.sh   # 自動プレイの集計表
 | --- | --- |
 | ビルド | WSL の Ubuntu 26.04、arm-none-eabi-gcc 14.2.1、Python 3.14 |
 | 実行 | mGBA 0.10.5 |
-| ビルドしたROMの SHA-256 | Phase 5B: `02074a98390644b7912bcaefdf2e36ee0c45aa0ab78c2d5acf33880a2a0aa107`（Phase 4 公開版: `0254dc1233bfd333a2b03d412b08136e7002a42bb2581f947eb34ef5e9cad658`） |
+| ビルドしたROMの SHA-256 | Phase 5C: `3a3e8803be718f4de7c37151cd4c58632f94217bc9d68b4d3ab0ff868570f605`（Phase 5B: `02074a98390644b7912bcaefdf2e36ee0c45aa0ab78c2d5acf33880a2a0aa107`、Phase 4 公開版: `0254dc1233bfd333a2b03d412b08136e7002a42bb2581f947eb34ef5e9cad658`） |
 
 コンパイラの版が違うと、SHA-256 は一致しないことがあります。
 
@@ -173,7 +189,7 @@ Phase 5 は小さな工程に分けて進めています。
 | 5A | 難易度選択、難易度別のハイスコア | 試遊済み |
 | 5A-2 | 難易度を「やさしい」「ふつう」の2つに整理 | 実装済み |
 | 5B | 肉声の設定「にぎやか」、音声の品質の検証 | 実装済み |
-| 5C | 初心者向けの操作案内 | 未着手 |
+| 5C | 初心者向けの操作案内 | 実装済み |
 | 5D | グラフィックと画面の改善 | 未着手 |
 | 5E | 成績評価と閉店前の来店の検証 | 未着手 |
 | 5F | 最終の品質検証と資料の整備 | 未着手 |
@@ -189,7 +205,7 @@ Phase 5 は小さな工程に分けて進めています。
 | [TECHNICAL.md](TECHNICAL.md) | 構造、状態遷移、計算、音声、メモリ、負荷、試験、移植 |
 | [assets.md](assets.md) | 素材の一覧と出典 |
 | [phase0_design.md](phase0_design.md) | 最初の設計書。後の Phase で変わった点は各報告書が優先 |
-| [Phase 1](phase1_report.md)・[2](phase2_report.md)・[3](phase3_report.md)・[4](phase4_report.md)・[5A](phase5a_report.md)・[5A-2](phase5a2_report.md)・[5B](phase5b_report.md) の報告書 | 各段階の仕様、試験結果、測定値 |
+| [Phase 1](phase1_report.md)・[2](phase2_report.md)・[3](phase3_report.md)・[4](phase4_report.md)・[5A](phase5a_report.md)・[5A-2](phase5a2_report.md)・[5B](phase5b_report.md)・[5C](phase5c_report.md) の報告書 | 各段階の仕様、試験結果、測定値 |
 | [HANDOVER.md](HANDOVER.md) | 基盤からの変更点とビルドの詳しい手順 |
 
 ## AIの使用について
