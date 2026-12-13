@@ -35,9 +35,10 @@
 #define SUSHI_PATIENCE_FRAMES        1200 // 注文してから怒って帰るまで
 #define SUSHI_ORDER_MIN              1
 #define SUSHI_ORDER_MAX              SUSHI_MAX_ORDER
-// ラストオーダー（Phase 5E）: 閉店の何フレーム前から新しい客を入れないか。0 は閉店まで入れる。
-// 標準は 0（Phase 4 公開版と同じ）。比較検証の結果を見て決めるまで変えない。比較は tools/sushi/host_test/closing_compare.c で行う。
-#define SUSHI_LAST_ORDER_FRAMES      0
+// ラストオーダー: 閉店の何フレーム前から新しい客を入れないか。0 は閉店まで入れる（Phase 4 公開版の動き）。
+// Phase 5E の比較（tools/sushi/host_test/closing_compare.c）の結果、Phase 5F で 300（約5秒）を両方の難易度の標準にした。
+// 来ている客の注文・待ち時間・調理・提供・会計はそのまま。店の成長で変えるときは、営業の値（lastOrderFrames）を別に作って渡す。
+#define SUSHI_LAST_ORDER_FRAMES      300
 #define SUSHI_ARRIVE_FRAMES          24   // 席に着くまで（待ち時間は減らない）
 #define SUSHI_COMPLETE_FRAMES        60   // 会計の演出
 #define SUSHI_TIMEOUT_FRAMES         45   // 待ち時間切れの演出

@@ -612,11 +612,26 @@ static void Test_ClosingCountsUnfinished(void)
     Seat(&g, 1, SUSHI_KIND_IKA, 0, 0);
     Plate(&g, 0, SUSHI_KIND_IKA);
     CHECK(ServeAt(&g, 0, 1) == SUSHI_OK);       // 会計の演出中に閉店 → 完了済み
-    g.arrivalTimer = 3;                         // 来店中のまま閉店 → 未完了
+    // 来店中のまま閉店 → 未完了。Phase 5F でラストオーダー（閉店300フレーム前）を標準にしたので、標準の営業では閉店5フレーム前に客は来ない。
+    // 来店中の客の数え方は、ラストオーダーなし（0）の営業の値で確かめる。標準での動きは下と test_sushi_closing.c で確かめる。
+    before = g;
+    g.params.lastOrderFrames = 0;
+    g.arrivalTimer = 3;
     g.framesLeft = 5;
     Idle(&g, 5);
     CHECK(g.phase == SUSHI_PHASE_CLOSED && g.stats.visitors == 3);
     CHECK(g.stats.completed == 1 && g.stats.unfinished == 2 && g.stats.timeouts == 0 && g.stats.sales == 120);
+    // 標準（ラストオーダー300）では、同じ場面で新しい客は来ず、残っていた1人だけが未完了になる
+    {
+        static struct SushiGame s;
+        s = before;
+        CHECK(s.params.lastOrderFrames == SUSHI_LAST_ORDER_FRAMES);
+        s.arrivalTimer = 3;
+        s.framesLeft = 5;
+        Idle(&s, 5);
+        CHECK(s.phase == SUSHI_PHASE_CLOSED && s.stats.visitors == 2);
+        CHECK(s.stats.completed == 1 && s.stats.unfinished == 1 && s.stats.timeouts == 0 && s.stats.sales == 120);
+    }
     before = g;
     Idle(&g, 3000);
     CHECK(SameService(&g, &before) && g.phase == SUSHI_PHASE_CLOSED);   // 閉店後は誰の待ち時間も進まない

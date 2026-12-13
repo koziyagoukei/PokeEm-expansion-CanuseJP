@@ -1,6 +1,7 @@
 // Phase 5E: 閉店処理の公平性の比較（合否は判定しない）。
 //   sh tools/sushi/host_test/closing_compare.sh [営業回数（省略時 1000）]
-// 来店を止める時期（ラストオーダー）を A 現行（止めない）、B 閉店5秒前、C 10秒前、D 15秒前 の4つにして、
+// 来店を止める時期（ラストオーダー）を A 止めない（Phase 4〜5E の動き）、B 閉店5秒前、C 10秒前、D 15秒前、
+// E Phase 5F で採用した標準（300 フレーム）の5つにして、
 // 2つの難易度 × 4つの操作で、同じシード 1〜N を使って営業を流す。営業時間・待ち時間・来店の間隔・注文数は変えない。
 // ラストオーダーは営業パラメータ（lastOrderFrames）を、この道具の中で写しに入れて渡す。標準の表は変えない。
 //
@@ -23,9 +24,10 @@ static const struct Style sStyles[] =
     { "ミスあり（通常＋押し間違い5%＋出し間違い5%）", 12, 15, 5, 5 },
 };
 #define STYLES ARRAY_COUNT(sStyles)
-static const char *const sConds[] = { "A 現行", "B 5秒前", "C 10秒前", "D 15秒前" };
-static const u16 sLastOrder[] = { 0, SUSHI_SECONDS_TO_FRAMES(5), SUSHI_SECONDS_TO_FRAMES(10), SUSHI_SECONDS_TO_FRAMES(15) };
-#define CONDS 4
+// A は Phase 4〜5E の動き（ラストオーダーなし）。E は Phase 5F で採用した標準（300 フレーム、難易度の表の値）
+static const char *const sConds[] = { "A 停止なし", "B 5秒前", "C 10秒前", "D 15秒前", "E 採用（300f）" };
+static const u16 sLastOrder[] = { 0, SUSHI_SECONDS_TO_FRAMES(5), SUSHI_SECONDS_TO_FRAMES(10), SUSHI_SECONDS_TO_FRAMES(15), SUSHI_LAST_ORDER_FRAMES };
+#define CONDS 5
 static const char *const sDiffs[] = { "やさしい", "ふつう" };
 
 // 評価方式の比較に使う「閉店直前の客」: 閉店の10秒前より後に来て、閉店のときに残っていた客
@@ -238,14 +240,14 @@ int main(int argc, char **argv)
                         sBuf[m++] = all[i].unfinishedArrivedLeft;
                 qsort(sBuf, m, sizeof(u32), CmpU32);
                 if (m > 0)
-                    printf("\nA 現行で閉店のときに残っていた客（%u 営業）が来た時刻: 閉店の %.1f 秒前（中央値）、%.1f 秒前（90%%点）、最も早くて %.1f 秒前\n",
+                    printf("\nA（停止なし）で閉店のときに残っていた客（%u 営業）が来た時刻: 閉店の %.1f 秒前（中央値）、%.1f 秒前（90%%点）、最も早くて %.1f 秒前\n",
                            m, sBuf[m / 2] / 59.75, sBuf[m * 9 / 10] / 59.75, sBuf[m - 1] / 59.75);
             }
             // 放置の確かめ: 閉店の10秒前・20秒前より後に来た客を自動操作から見えなくしたとき（現行の来店）
             {
                 u32 a, k;
                 static const u16 abandon[] = { SUSHI_SECONDS_TO_FRAMES(10), SUSHI_SECONDS_TO_FRAMES(20) };
-                printf("\n放置の確かめ（A 現行の来店。閉店のN秒前より後に来た客を放置）: 方式ごとのSの割合\n\n| 放置 | 現行 | 直前客除外 | 未完了全除外 | 最終売上 平均 |\n| --- | ---: | ---: | ---: | ---: |\n");
+                printf("\n放置の確かめ（A 停止なしの来店。閉店のN秒前より後に来た客を放置）: 方式ごとのSの割合\n\n| 放置 | 現行 | 直前客除外 | 未完了全除外 | 最終売上 平均 |\n| --- | ---: | ---: | ---: | ---: |\n");
                 for (k = 0; k < 3; k++)
                 {
                     u32 sCur = 0, sLate = 0, sAll = 0;

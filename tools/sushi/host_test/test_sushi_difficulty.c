@@ -12,12 +12,18 @@ static u32 sChecks, sFailures;
 
 // Phase 4 公開版（3adf5d71）のロジックで SushiTrace_Run を seed 1〜300 に流したときの値。
 // 中級の挙動を変えたらここが合わなくなる。値を直すときは、理由と公開版との比較を報告書に書くこと。
+// Phase 5F でラストオーダー（閉店300フレーム前）を標準にした。ラストオーダーを 0 にした営業の値では、今もこの値と一致する
+// （ラストオーダーのほかは Phase 4・5A から変わっていない）。標準の値での値は sPhase5F*Trace に記録した。
 static const u32 sPhase4Trace[3] = { 0x1FD2ACFC, 0x958A8238, 0x1528A024 };
 // Phase 5A（31fd43bd）の初級で同じことをしたときの値。「やさしい」は 5A の初級と同じに動く。
 static const u32 sPhase5AEasyTrace[3] = { 0x88E84C4D, 0xD49EA8AB, 0xB593EA22 };
+// Phase 5F の標準（ラストオーダー300フレーム）で同じことをしたときの値（ふつう、やさしい）。
+static const u32 sPhase5FTrace[3] = { 0x24762A8E, 0x6CD8263C, 0x1F399F2B };
+static const u32 sPhase5FEasyTrace[3] = { 0xB9DD0D9C, 0x99508300, 0x552412F4 };
 #define TRACE_SEEDS 300
+#define NO_LAST_ORDER 2   // legacyInit の代わりに渡す: 難易度の表の値で、ラストオーダーだけ 0 にする
 
-static u32 TraceAll(u32 difficulty, u32 style, bool32 legacyInit)
+static u32 TraceAll(u32 difficulty, u32 style, u32 legacyInit)
 {
     u32 seed, h = 2166136261u;
 
@@ -25,7 +31,13 @@ static u32 TraceAll(u32 difficulty, u32 style, bool32 legacyInit)
     {
         static struct SushiGame g;
 
-        if (legacyInit)
+        if (legacyInit == NO_LAST_ORDER)
+        {
+            struct SushiDifficultyParams p = gSushiDifficulties[difficulty];
+            p.lastOrderFrames = 0;
+            SushiLogic_InitWithParams(&g, seed, difficulty, &p);
+        }
+        else if (legacyInit)
             SushiLogic_Init(&g, seed);
         else
             SushiLogic_InitDifficulty(&g, seed, difficulty);
@@ -54,6 +66,8 @@ static void Test_DifficultyTable(void)
     // やさしい（Phase 5A の初級の値）
     CHECK(e->businessFrames == 5377 && e->arrivalMinFrames == 300 && e->arrivalMaxFrames == 420 && e->patienceFrames == 1800 && e->orderMin == 1 && e->orderMax == 2);
     CHECK(e->firstArrivalFrames == 60);
+    // ラストオーダー（Phase 5F で採用）: 両方とも閉店300フレーム前
+    CHECK(e->lastOrderFrames == 300 && n->lastOrderFrames == 300 && SUSHI_LAST_ORDER_FRAMES == 300);
     // 難易度は2つ（Phase 5A-2）
     CHECK(SUSHI_DIFFICULTY_COUNT == 2 && SUSHI_DIFFICULTY_EASY == 0 && SUSHI_DIFFICULTY_NORMAL == 1 && SUSHI_DIFFICULTY_DEFAULT == SUSHI_DIFFICULTY_NORMAL);
     CHECK(sizeof(gSushiDifficulties) == 2 * sizeof(gSushiDifficulties[0]));
@@ -81,13 +95,17 @@ static void Test_NormalMatchesPhase4(void)
     {
         u32 legacy = TraceAll(0, style, TRUE);
         u32 normal = TraceAll(SUSHI_DIFFICULTY_NORMAL, style, FALSE);
+        u32 easy = TraceAll(SUSHI_DIFFICULTY_EASY, style, FALSE);
 
-        CHECK(legacy == sPhase4Trace[style]);
-        CHECK(normal == sPhase4Trace[style]);
-        // 他の難易度は別の動きになる（表が実際に効いている）
-        // やさしいは別の動きになる（表が実際に効いている）。Phase 5A の初級と同じ
-        CHECK(TraceAll(SUSHI_DIFFICULTY_EASY, style, FALSE) != normal);
-        CHECK(TraceAll(SUSHI_DIFFICULTY_EASY, style, FALSE) == sPhase5AEasyTrace[style]);
+        // ラストオーダーを 0 にすれば、ふつうは Phase 4、やさしいは 5A の初級と同じに動く
+        CHECK(TraceAll(SUSHI_DIFFICULTY_NORMAL, style, NO_LAST_ORDER) == sPhase4Trace[style]);
+        CHECK(TraceAll(SUSHI_DIFFICULTY_EASY, style, NO_LAST_ORDER) == sPhase5AEasyTrace[style]);
+        // 標準（ラストオーダー300）は、それとは違う動きになり、記録した値と一致する
+        CHECK(legacy == normal && normal != sPhase4Trace[style] && easy != sPhase5AEasyTrace[style]);
+        CHECK(normal == sPhase5FTrace[style] && easy == sPhase5FEasyTrace[style]);
+        printf("  %u: ふつう 0x%08X、やさしい 0x%08X\n", style, normal, easy);
+        // やさしいは別の動きになる（表が実際に効いている）
+        CHECK(easy != normal);
     }
 }
 

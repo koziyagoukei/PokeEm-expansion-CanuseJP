@@ -10,6 +10,10 @@ static u32 sChecks, sFailures;
 
 // Phase 4 公開版（3adf5d71）の sushi_voice.c で、下の RunAll を流したときの値。
 // 「ふつう」「ひかえめ」「なし」の判断を変えたらここが合わなくなる。
+// Phase 5F でラストオーダー（閉店300フレーム前）を標準にして営業の並びが変わったので、この値と比べるときは
+// ラストオーダーを 0 にした営業で流す（声の判断そのものは変えていない）。標準の営業での値は sPhase5FVoiceTrace に記録した。
+// 「ひかえめ」「なし」は客の並びに関わらないので、標準の営業でも Phase 4 と同じ値になる。
+static const u32 sPhase5FVoiceTrace[3] = { 0x62099575, 0x5CA7A065, 0x2E2AEC85 };
 static const u32 sPhase4VoiceTrace[3] = { 0x080C1F75, 0x5CA7A065, 0x2E2AEC85 };
 
 struct Totals
@@ -17,8 +21,10 @@ struct Totals
     u32 hash, started, skipped, serves, minGap, overlap, okanjou, sessions, playingFrames;
 };
 
-// 4種類の操作 × 300シード × 2つの難易度
-static void RunAll(struct Totals *t, u32 mode)
+// 4種類の操作 × 300シード × 2つの難易度。noLastOrder なら、ラストオーダーだけ 0 にした営業で流す
+static void RunAllWith(struct Totals *t, u32 mode, bool32 noLastOrder);
+static void RunAll(struct Totals *t, u32 mode) { RunAllWith(t, mode, FALSE); }
+static void RunAllWith(struct Totals *t, u32 mode, bool32 noLastOrder)
 {
     u32 style, seed, d;
 
@@ -32,7 +38,16 @@ static void RunAll(struct Totals *t, u32 mode)
         static struct SushiGame g;
         struct SushiVoiceTrace r;
 
-        SushiLogic_InitDifficulty(&g, seed, d);
+        if (noLastOrder)
+        {
+            struct SushiDifficultyParams p = gSushiDifficulties[d];
+            p.lastOrderFrames = 0;
+            SushiLogic_InitWithParams(&g, seed, d, &p);
+        }
+        else
+        {
+            SushiLogic_InitDifficulty(&g, seed, d);
+        }
         SushiVoiceTrace_Run(&r, &g, seed, style, mode);
         t->hash = SushiTrace_Mix(t->hash, r.hash);
         t->started += r.started;
@@ -73,8 +88,12 @@ static void Test_ExistingModesMatchPhase4(void)
     printf("Test_ExistingModesMatchPhase4\n");
     for (mode = 0; mode < 3; mode++)
     {
-        RunAll(&t, mode);
+        RunAllWith(&t, mode, TRUE);
         CHECK(t.hash == sPhase4VoiceTrace[mode]);
+        CHECK(t.overlap == 0);
+        RunAll(&t, mode);
+        CHECK(t.hash == sPhase5FVoiceTrace[mode] && (t.hash != sPhase4VoiceTrace[mode]) == (mode == SUSHI_VOICE_MODE_NORMAL));
+        printf("  標準の営業 0x%08X\n", t.hash);
         CHECK(t.overlap == 0);
         printf("  %u: 声 %u、見送り %u、提供 %u、最短の間隔 %u\n", mode, t.started, t.skipped, t.serves, t.minGap == 0xFFFF ? 0 : t.minGap);
     }

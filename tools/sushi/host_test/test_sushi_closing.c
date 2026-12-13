@@ -1,5 +1,5 @@
-// Phase 5E の試験: ラストオーダー（閉店の何フレーム前から新しい客を入れないか）の営業パラメータ。
-// 標準は 0（閉店まで入れる、Phase 4 公開版と同じ）。比較用の値は試験と比較の道具（closing_compare.c）だけで使う。
+// Phase 5E・5F の試験: ラストオーダー（閉店の何フレーム前から新しい客を入れないか）の営業パラメータ。
+// Phase 5F で標準を 300（両方の難易度）にした。0 は閉店まで入れる（Phase 4 公開版と同じ）。5・10・15秒は Phase 5E の比較の値。
 #include <stdio.h>
 #include <string.h>
 #include "sushi/sushi_result.h"
@@ -9,7 +9,7 @@
 static u32 sChecks, sFailures;
 #define CHECK(cond) do { sChecks++; if (!(cond)) { sFailures++; printf("  NG %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while (0)
 
-static const u16 kLastOrders[] = { 0, SUSHI_SECONDS_TO_FRAMES(5), SUSHI_SECONDS_TO_FRAMES(10), SUSHI_SECONDS_TO_FRAMES(15) };
+static const u16 kLastOrders[] = { 0, SUSHI_SECONDS_TO_FRAMES(5), SUSHI_SECONDS_TO_FRAMES(10), SUSHI_SECONDS_TO_FRAMES(15), SUSHI_LAST_ORDER_FRAMES };
 
 static void Start(struct SushiGame *g, u32 seed, u32 difficulty, u32 lastOrder)
 {
@@ -19,35 +19,48 @@ static void Start(struct SushiGame *g, u32 seed, u32 difficulty, u32 lastOrder)
     SushiLogic_InitWithParams(g, seed, difficulty, &p);
 }
 
-// 標準の値は 0 のままで、通常の遊び（難易度の表から始める）には比較用の値が入らない
-static void Test_StandardIsUnchanged(void)
+// Phase 5F: 標準は閉店300フレーム前のラストオーダー（両方の難易度）。0 にすれば Phase 5E までと同じに動く
+static void Test_StandardLastOrder(void)
 {
     static struct SushiGame a, b;
     u32 d, seed, style;
 
-    printf("Test_StandardIsUnchanged\n");
-    CHECK(SUSHI_LAST_ORDER_FRAMES == 0);
+    printf("Test_StandardLastOrder\n");
+    CHECK(SUSHI_LAST_ORDER_FRAMES == 300);
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
     {
-        CHECK(gSushiDifficulties[d].lastOrderFrames == 0 && Sushi_DifficultyParams(d)->lastOrderFrames == 0);
-        // 表から始めた営業では、最後のフレームまでラストオーダーにならない
+        u32 arrivedAfter = 0;
+        bool32 sawBefore = FALSE;
+
+        CHECK(gSushiDifficulties[d].lastOrderFrames == 300 && Sushi_DifficultyParams(d)->lastOrderFrames == 300);
+        // ほかの値は変えていない
+        CHECK(gSushiDifficulties[d].businessFrames == 5377 && gSushiDifficulties[d].firstArrivalFrames == 60);
+        // 表から始めた営業: 残り301までは過ぎておらず、残り300から過ぎている。過ぎたあとは誰も来ない
         SushiLogic_InitDifficulty(&a, 77, d);
+        CHECK(a.params.lastOrderFrames == 300);
         while (a.phase == SUSHI_PHASE_PLAYING)
         {
-            CHECK(!SushiLogic_LastOrderPassed(&a) || sFailures > 100);
+            bool32 passed = SushiLogic_LastOrderPassed(&a);
+            CHECK(passed == (a.framesLeft <= 300) || sFailures > 100);
+            sawBefore |= a.framesLeft == 301 && !passed;
             SushiLogic_Step(&a, 0);
+            arrivedAfter += passed && (a.events & SUSHI_EV_ARRIVED);
         }
-        // 0 は「ラストオーダーなし」。閉店のあとも、過ぎたことにはならない
-        CHECK(a.framesLeft == 0 && !SushiLogic_LastOrderPassed(&a));
-        // 0 を渡すのと、表から始めるのは1バイトも違わない。営業の並びも同じ
+        CHECK(sawBefore && arrivedAfter == 0 && a.framesLeft == 0 && SushiLogic_LastOrderPassed(&a));
+        // 表から始めるのと、300 を渡すのは1バイトも違わない。0 を渡すと別の営業になる
         for (seed = 1; seed <= 40; seed++)
             for (style = 0; style < 3; style++)
             {
                 SushiLogic_InitDifficulty(&a, seed, d);
-                Start(&b, seed, d, 0);
+                Start(&b, seed, d, 300);
                 CHECK(memcmp(&a, &b, sizeof(a)) == 0);
                 CHECK(SushiTrace_Run(&a, seed, style) == SushiTrace_Run(&b, seed, style));
             }
+        // 0 は「ラストオーダーなし」。閉店のあとも、過ぎたことにはならない
+        Start(&b, 77, d, 0);
+        while (b.phase == SUSHI_PHASE_PLAYING)
+            SushiLogic_Step(&b, 0);
+        CHECK(b.framesLeft == 0 && !SushiLogic_LastOrderPassed(&b));
     }
 }
 
@@ -107,7 +120,7 @@ static void Test_StopAndContinue(void)
                 u32 L = kLastOrders[i], visitorsAtStop = 0, completedAtStop = 0, salesAtStop = 0, servedAtStop = 0;
                 bool32 stopped = FALSE;
 
-                SushiLogic_InitDifficulty(&a, seed, d);
+                Start(&a, seed, d, 0);   // ラストオーダーなし（Phase 4 と同じ）と比べる
                 Start(&b, seed, d, L);
                 SushiBot_Init(&ba, 12, 15, 0, seed);
                 SushiBot_Init(&bb, 12, 15, 0, seed);
@@ -241,9 +254,9 @@ static void Test_Retry(void)
         Start(&g, 6, SUSHI_DIFFICULTY_NORMAL, kLastOrders[i]);
         Start(&fresh, 6, SUSHI_DIFFICULTY_NORMAL, kLastOrders[i]);
         CHECK(memcmp(&g, &fresh, sizeof(g)) == 0 && !SushiLogic_LastOrderPassed(&g) && g.framesLeft == SUSHI_BUSINESS_FRAMES);
-        // 標準の値で始め直せば、標準に戻る
+        // 標準の値で始め直せば、標準（300）に戻る
         SushiLogic_InitDifficulty(&g, 6, SUSHI_DIFFICULTY_NORMAL);
-        CHECK(g.params.lastOrderFrames == 0);
+        CHECK(g.params.lastOrderFrames == 300 && !SushiLogic_LastOrderPassed(&g));
     }
     // ハイスコア: 記録は営業の報告だけを見る。比較用の営業を記録に渡さない限り、記録は変わらない
     best = r.bestSales[SUSHI_DIFFICULTY_NORMAL];
@@ -255,9 +268,115 @@ static void Test_Retry(void)
     CHECK(rep.difficulty == SUSHI_DIFFICULTY_NORMAL);
 }
 
+// 標準のラストオーダーのあと: 調理中の鮨は完成し、来ていた客には提供・会計・ボーナス・時間切れが通常どおり起きる。
+// 自動操作の4つの速さ × 2つの難易度 × 250シードで、ラストオーダー後に起きたことを数え、毎営業の統計の整合を確かめる。
+static void Test_AfterLastOrder(void)
+{
+    static const u16 styles[4][3] = { { 4, 0, 0 }, { 12, 15, 0 }, { 24, 45, 0 }, { 12, 15, 5 } };
+    static struct SushiGame g;
+    u32 d, s, seed, cookDone = 0, served = 0, completed = 0, timeouts = 0, bonus = 0, wrong = 0, games = 0;
+
+    printf("Test_AfterLastOrder\n");
+    for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
+        for (s = 0; s < 4; s++)
+            for (seed = 1; seed <= 250; seed++)
+            {
+                struct SushiBot bot;
+                u32 bonusAt = 0, salesAt = 0;
+                bool32 passed = FALSE;
+
+                SushiLogic_InitDifficulty(&g, seed, d);
+                SushiBot_Init(&bot, styles[s][0], styles[s][1], styles[s][2], seed);
+                while (g.phase == SUSHI_PHASE_PLAYING)
+                {
+                    u32 sales = g.stats.sales;
+
+                    if (!passed && SushiLogic_LastOrderPassed(&g))
+                    {
+                        passed = TRUE;
+                        bonusAt = g.stats.comboBonus + g.stats.speedBonus;
+                        salesAt = g.stats.sales;
+                    }
+                    SushiLogic_Step(&g, SushiBot_NextKeys(&bot, &g));
+                    if (!passed)
+                        continue;
+                    CHECK(!(g.events & SUSHI_EV_ARRIVED));
+                    cookDone += (g.events & SUSHI_EV_COOK_DONE) != 0;
+                    served += (g.events & SUSHI_EV_SERVED) != 0;
+                    completed += (g.events & SUSHI_EV_ORDER_COMPLETE) != 0;
+                    timeouts += (g.events & SUSHI_EV_TIMED_OUT) != 0;
+                    wrong += (g.events & SUSHI_EV_SERVE_WRONG) != 0;
+                    // 基本売上は会計のフレームだけ増え、増えるのは1人分の注文の値段（1貫 100円〜3貫 540円）
+                    if (g.stats.sales != sales)
+                        CHECK((g.events & SUSHI_EV_ORDER_COMPLETE) && g.stats.sales - sales >= 100 && g.stats.sales - sales <= 540);
+                    // 待ち時間は縮めない（最大値は難易度の値のまま）
+                    {
+                        u32 i;
+                        for (i = 0; i < SUSHI_SEATS; i++)
+                            if (g.seat[i].state == SUSHI_SEAT_WAITING)
+                                CHECK(g.seat[i].patienceMax == g.params.patienceFrames || sFailures > 100);
+                    }
+                }
+                CHECK(passed && g.framesLeft == 0);
+                CHECK(g.stats.visitors == g.stats.completed + g.stats.timeouts + g.stats.unfinished);
+                CHECK(SushiLogic_TotalSales(&g.stats) == g.stats.sales + g.stats.comboBonus + g.stats.speedBonus);
+                CHECK(g.stats.sales >= salesAt);
+                bonus += g.stats.comboBonus + g.stats.speedBonus > bonusAt;
+                games++;
+            }
+    printf("  ラストオーダー後（%u 営業）: 調理完了 %u、提供 %u、会計 %u、時間切れ %u、注文ミス %u、ボーナスが増えた営業 %u\n",
+           games, cookDone, served, completed, timeouts, wrong, bonus);
+    CHECK(cookDone > 0 && served > 0 && completed > 0 && timeouts > 0 && bonus > 0);
+}
+
+// 再挑戦・難易度の変更: 前の営業がラストオーダーを過ぎていても、次の営業は来店できる状態から始まる。ハイスコアは標準の営業で更新される
+static void Test_RetryAndDifficulty(void)
+{
+    static struct SushiGame g, fresh;
+    struct SushiSession session;
+    struct SushiRecord record;
+    struct SushiReport rep;
+    u32 round, best[SUSHI_DIFFICULTY_COUNT] = { 0 }, updates = 0;
+
+    printf("Test_RetryAndDifficulty\n");
+    memset(&record, 0, sizeof(record));
+    SushiRecord_Prepare(&record);
+    SushiSession_Init(&session);
+    for (round = 0; round < 12; round++)
+    {
+        u32 d = (round / 3) % SUSHI_DIFFICULTY_COUNT, seed;
+        struct SushiBot bot;
+
+        SushiSession_SetDifficulty(&session, &record, d);
+        seed = SushiSession_NextSeed(&session, round * 7919u);
+        SushiLogic_InitDifficulty(&g, seed, session.difficulty);
+        SushiLogic_InitDifficulty(&fresh, seed, d);
+        CHECK(memcmp(&g, &fresh, sizeof(g)) == 0 && g.difficulty == d);
+        CHECK(!SushiLogic_LastOrderPassed(&g) && g.params.lastOrderFrames == 300 && g.framesLeft == 5377);
+        CHECK(memcmp(&g.params, &gSushiDifficulties[d], sizeof(g.params)) == 0);
+        SushiBot_Init(&bot, round % 2 ? 4 : 12, round % 2 ? 0 : 15, 0, seed);
+        while (g.phase == SUSHI_PHASE_PLAYING)
+            SushiLogic_Step(&g, SushiBot_NextKeys(&bot, &g));
+        CHECK(SushiLogic_LastOrderPassed(&g));
+        SushiReport_Make(&rep, &g);
+        CHECK(rep.finished && rep.difficulty == d);
+        {
+            bool32 higher = rep.totalSales > best[d];
+            bool32 updated = SushiRecord_Submit(&record, &rep);
+            CHECK(updated == higher);
+            if (higher)
+                best[d] = rep.totalSales, updates++;
+        }
+        CHECK(SushiRecord_Best(&record, 0) == best[0] && SushiRecord_Best(&record, 1) == best[1]);
+    }
+    CHECK(updates >= 2 && best[0] > 0 && best[1] > 0);
+}
+
 int main(void)
 {
-    Test_StandardIsUnchanged();
+    Test_StandardLastOrder();
+    Test_AfterLastOrder();
+    Test_RetryAndDifficulty();
     Test_Boundary();
     Test_StopAndContinue();
     Test_PatienceUntouched();

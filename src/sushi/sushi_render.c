@@ -209,6 +209,7 @@ struct SushiRenderData
     u8 lastVoiceMode;
     u8 messageStep;
     bool8 closeHelpShown;
+    bool8 lastOrderShown;   // 「のこり」の見出しを「ラスト」に変えて描いたか（Phase 5F）
     bool8 windowsInitialized;
 };
 
@@ -270,6 +271,7 @@ static void BuildScene(void)
 
 // ---------------- HUD・文言 ----------------
 static const u8 sText_Time[]    = _("のこり");
+static const u8 sText_LastOrder[] = _("ラスト");   // ラストオーダーを過ぎた（新しい客が来ない）
 static const u8 sText_Combo[]   = _("コンボ");
 static const u8 sText_Sales[]   = _("うりあげ");
 static const u8 sText_Yen[]     = _("えん");
@@ -316,12 +318,26 @@ static void DrawHudNumber(const struct SushiGame *game, u32 id)
     CopyWindowRectToVram(WIN_HUD, COPYWIN_GFX, left, 0, right - left, 2);
 }
 
+// 残り時間の見出し。ラストオーダーを過ぎたら「のこり」を目立つ色の「ラスト」に替え、新しい客が来ないことを知らせる（Phase 5F）。
+// 見出しの幅（x 0〜35）だけを描き直し、数字と操作には触れない。
+static void DrawTimeLabel(const struct SushiGame *game, bool32 copy)
+{
+    bool32 lastOrder = SushiLogic_LastOrderPassed(game);
+
+    sRender->lastOrderShown = lastOrder;
+    FillWindowPixelRect(WIN_HUD, PIXEL_FILL(1), 0, 0, 36, 16);
+    AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 4, 1, lastOrder ? sTextColor_Accent : sTextColor_Normal, TEXT_SKIP_DRAW,
+                                 lastOrder ? sText_LastOrder : sText_Time);
+    if (copy)
+        CopyWindowRectToVram(WIN_HUD, COPYWIN_GFX, 0, 0, 5, 2);
+}
+
 static void DrawHud(const struct SushiGame *game)
 {
     u32 i;
 
     FillWindowPixelBuffer(WIN_HUD, PIXEL_FILL(1));
-    AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 4, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Time);
+    DrawTimeLabel(game, FALSE);
     AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 70, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Combo);
     AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 140, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Sales);
     AddTextPrinterParameterized3(WIN_HUD, FONT_NORMAL, 214, 1, sTextColor_Normal, TEXT_SKIP_DRAW, sText_Yen);
@@ -334,7 +350,9 @@ static void DrawHud(const struct SushiGame *game)
 // 変わった数字を1つだけ描く。描いたら TRUE。
 static bool32 UpdateHud(const struct SushiGame *game)
 {
-    if (sRender->lastSales != SushiLogic_TotalSales(&game->stats))
+    if (sRender->lastOrderShown != SushiLogic_LastOrderPassed(game))
+        DrawTimeLabel(game, TRUE);
+    else if (sRender->lastSales != SushiLogic_TotalSales(&game->stats))
         DrawHudNumber(game, HUD_SALES);
     else if (sRender->lastCombo != game->stats.combo)
         DrawHudNumber(game, HUD_COMBO);

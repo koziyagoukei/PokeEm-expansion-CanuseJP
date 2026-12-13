@@ -90,7 +90,8 @@ struct SushiDifficultyParams
     u8 orderMin;            // 1人の注文数（下限・上限を含む）
     u8 orderMax;
     // ラストオーダー（Phase 5E）: 残りがこのフレーム数以下になったら、新しい客を入れない。
-    // すでに来ている客の調理・提供・会計はそのまま続き、待ち時間も変えない。0 は閉店まで客を入れる（現行の標準）。
+    // すでに来ている客の調理・提供・会計はそのまま続き、待ち時間も変えない。0 は閉店まで客を入れる（Phase 4 の動き）。
+    // 標準は両方の難易度とも SUSHI_LAST_ORDER_FRAMES（300、Phase 5F で採用）。
     u16 lastOrderFrames;
 };
 
