@@ -25,6 +25,7 @@
 #include "sushi/sushi_help_screen.h"
 #include "sushi/sushi_result_screen.h"
 #include "sushi/sushi_sound.h"
+#include "sushi/sushi_shop.h"
 
 // 鮨屋ミニゲームの画面（CB2）。
 // 1フレームの流れ: 入力を読む → SushiLogic_Step を1回 → 描画・音がイベントを読む → エンジン共通処理。
@@ -68,11 +69,14 @@ struct SushiMinigame
     struct SushiDifficultyMenu difficultyMenu;
     struct SushiHelpMenu helpMenu;
     bool8 keepDifficultyCursor;   // 操作案内から戻ったときは、難易度の画面のカーソルを元の位置に戻す
+    u32 shopTicket;               // 経営の形で始めた営業の番号（Phase 6A）。0 は無し
 };
 
 static EWRAM_DATA struct SushiMinigame *sSushi = NULL;
 // 難易度ごとのハイスコアと、最後に選んだ難易度。店を出ても残し、電源断やリセットで消える（EWRAM は起動時に0になる）。
 static EWRAM_DATA struct SushiRecord sRecord = {0};
+// 店舗経営のデータ（Phase 6A）。sRecord とは別に持ち、スコアアタックのハイスコアとは混ぜない。同じく電源断とリセットで消える。
+static EWRAM_DATA struct SushiShop sShop = {0};
 
 static void CB2_SushiMinigame(void);
 static void VBlankCB_SushiMinigame(void);
@@ -109,6 +113,11 @@ void CB2_StartSushiMinigame(void)
     }
     SushiRecord_Prepare(&sRecord);
     SushiSession_Init(&sSushi->session);
+    if (SUSHI_SHOP_TEST_MODE)
+    {
+        SushiShop_Prepare(&sShop);
+        sSushi->session.mode = SUSHI_MODE_SHOP;
+    }
     SushiSession_SetDifficulty(&sSushi->session, &sRecord, sRecord.lastDifficulty);
     sSushi->screen = SushiRecord_ShouldShowHelp(&sRecord) ? SCREEN_HELP : SCREEN_DIFFICULTY;
     sSushi->state = STATE_SETUP_RESET;
@@ -162,6 +171,8 @@ static bool32 LoadScreen(void)
 
         SushiSound_Stop();
         SushiLogic_InitDifficulty(&sSushi->game, seed, sSushi->session.difficulty);
+        // 経営の形では、営業ごとに番号を取る。もういちどでも新しい番号になり、前の番号は使えなくなる
+        sSushi->shopTicket = sSushi->session.mode == SUSHI_MODE_SHOP ? SushiShop_BeginDay(&sShop) : 0;
         SushiVoice_Init(&sSushi->voice, seed);
         return SushiRender_Init(&sSushi->game);
     }
@@ -218,12 +229,25 @@ static void RunGame(void)
     if (game->exitReason == SUSHI_EXIT_FINISHED)
     {
         SushiReport_Make(&sSushi->result, game);
-        sSushi->result.newRecord = SushiRecord_Submit(&sRecord, &sSushi->result);
+        if (session->mode == SUSHI_MODE_SHOP)
+        {
+            // 経営の営業は、店にだけ反映する。スコアアタックのハイスコアには入れない
+            sSushi->result.mode = SUSHI_MODE_SHOP;
+            SushiShop_ApplyReport(&sShop, &sSushi->result, sSushi->shopTicket);
+            sSushi->shopTicket = 0;
+        }
+        else
+        {
+            sSushi->result.newRecord = SushiRecord_Submit(&sRecord, &sSushi->result);
+        }
         SushiSound_PlayVoice(SushiVoice_Close(&sSushi->voice, game, session->voiceMode));
         LeaveScreen(SCREEN_RESULT, SUSHI_CLOSED_BLEND);
     }
     else
     {
+        // 途中の店じまい。店には何も反映しない
+        SushiShop_CancelDay(&sShop, sSushi->shopTicket);
+        sSushi->shopTicket = 0;
         LeaveScreen(SCREEN_EXIT, SUSHI_PAUSED_BLEND);
     }
 }

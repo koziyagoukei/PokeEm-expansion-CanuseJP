@@ -27,6 +27,15 @@ struct SushiRankRule
     u16 maxTimeouts;
 };
 
+// 遊ぶ形。データ上は区別するが、Phase 6A の公開向けビルドでは経営の形に入る手段は無い（SUSHI_SHOP_TEST_MODE）。
+enum SushiPlayMode
+{
+    SUSHI_MODE_SCORE_ATTACK,   // Phase 5 公開版と同じ遊び方。経営のデータには何も反映しない
+    SUSHI_MODE_SHOP,           // 経営。正常に閉店した営業の売上だけが店の資金になる
+    SUSHI_MODE_COUNT,
+};
+
+
 struct SushiReport
 {
     struct SushiStats stats;
@@ -36,6 +45,7 @@ struct SushiReport
     u8 difficulty;       // enum SushiDifficulty
     bool8 finished;      // 正常に閉店した
     bool8 newRecord;     // ハイスコアを更新した（SushiRecord_Submit の結果を入れる）
+    u8 mode;             // enum SushiPlayMode。SushiReport_Make はスコアアタックにする。経営の営業では呼ぶ側が書き換える（Phase 6A）
 };
 
 void SushiReport_Make(struct SushiReport *result, const struct SushiGame *game);

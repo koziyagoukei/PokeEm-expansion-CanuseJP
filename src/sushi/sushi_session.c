@@ -22,8 +22,8 @@ bool32 SushiRecord_Submit(struct SushiRecord *record, const struct SushiReport *
 {
     u32 difficulty = result->difficulty;
 
-    // 正常に閉店した営業だけが対象。同額は更新としない。難易度の記録は互いに影響しない。
-    if (!result->finished || difficulty >= SUSHI_DIFFICULTY_COUNT || result->totalSales <= record->bestSales[difficulty])
+    // 正常に閉店したスコアアタックの営業だけが対象（経営の営業は入れない、Phase 6A）。同額は更新としない。難易度の記録は互いに影響しない。
+    if (!result->finished || result->mode != SUSHI_MODE_SCORE_ATTACK || difficulty >= SUSHI_DIFFICULTY_COUNT || result->totalSales <= record->bestSales[difficulty])
         return FALSE;
     record->bestSales[difficulty] = result->totalSales;
     return TRUE;
@@ -49,6 +49,7 @@ void SushiSession_Init(struct SushiSession *session)
     session->voiceMode = SUSHI_VOICE_MODE_NORMAL;
     session->difficulty = SUSHI_DIFFICULTY_DEFAULT;
     session->round = 0;
+    session->mode = SUSHI_MODE_SCORE_ATTACK;
 }
 
 void SushiSession_SetDifficulty(struct SushiSession *session, struct SushiRecord *record, u32 difficulty)

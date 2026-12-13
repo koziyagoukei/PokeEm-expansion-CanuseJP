@@ -39,6 +39,12 @@
 // Phase 5E の比較（tools/sushi/host_test/closing_compare.c）の結果、Phase 5F で 300（約5秒）を両方の難易度の標準にした。
 // 来ている客の注文・待ち時間・調理・提供・会計はそのまま。店の成長で変えるときは、営業の値（lastOrderFrames）を別に作って渡す。
 #define SUSHI_LAST_ORDER_FRAMES      300
+
+// 経営の形を試すための構成（Phase 6A）。1 にすると、入店した営業がすべて経営の形になり、売上が店の資金に入る。
+// 本番向けの経営の画面は Phase 6B で作る。公開向けのビルドでは必ず 0 にする（0 なら経営の形に入る道は無い）。
+#ifndef SUSHI_SHOP_TEST_MODE
+#define SUSHI_SHOP_TEST_MODE         0
+#endif
 #define SUSHI_ARRIVE_FRAMES          24   // 席に着くまで（待ち時間は減らない）
 #define SUSHI_COMPLETE_FRAMES        60   // 会計の演出
 #define SUSHI_TIMEOUT_FRAMES         45   // 待ち時間切れの演出

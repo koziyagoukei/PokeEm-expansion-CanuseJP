@@ -41,6 +41,7 @@ void SushiReport_Make(struct SushiReport *result, const struct SushiGame *game)
     result->rank = result->finished ? SushiReport_Rank(stats->completed, stats->visitors, stats->mistakes, stats->timeouts)
                                     : SUSHI_RANK_NONE;
     result->newRecord = FALSE;
+    result->mode = SUSHI_MODE_SCORE_ATTACK;
 }
 
 void SushiResultMenu_Init(struct SushiResultMenu *menu)

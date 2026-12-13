@@ -98,6 +98,8 @@ struct SushiDifficultyParams
 extern const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT];
 u32 Sushi_ValidDifficulty(u32 difficulty);   // 範囲外（Phase 5A の上級の番号2を含む）は「ふつう」にする
 const struct SushiDifficultyParams *Sushi_DifficultyParams(u32 difficulty);
+// 営業の値が、ロジックが扱える範囲にあるか（Phase 6A）。表の外から値を作ったときは、渡す前にこれで確かめる。
+bool32 Sushi_ValidParams(const struct SushiDifficultyParams *params);
 
 enum SushiPhase
 {

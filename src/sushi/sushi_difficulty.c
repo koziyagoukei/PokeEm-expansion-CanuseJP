@@ -40,3 +40,20 @@ const struct SushiDifficultyParams *Sushi_DifficultyParams(u32 difficulty)
 {
     return &gSushiDifficulties[Sushi_ValidDifficulty(difficulty)];
 }
+
+// 範囲の確かめ。店の成長などで値を合成したあと、SushiLogic_InitWithParams に渡す前の共通の入口（Phase 6A）。
+// 上限はロジックの配列の大きさと、u16 の時間の数え方から決まる。バランスの良し悪しは見ない。
+bool32 Sushi_ValidParams(const struct SushiDifficultyParams *params)
+{
+    if (params == NULL)
+        return FALSE;
+    return params->businessFrames != 0
+        && params->firstArrivalFrames < params->businessFrames
+        && params->arrivalMinFrames != 0
+        && params->arrivalMinFrames <= params->arrivalMaxFrames
+        && params->patienceFrames != 0
+        && params->orderMin >= 1
+        && params->orderMin <= params->orderMax
+        && params->orderMax <= SUSHI_MAX_ORDER
+        && params->lastOrderFrames < params->businessFrames;
+}

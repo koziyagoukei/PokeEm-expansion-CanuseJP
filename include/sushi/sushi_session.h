@@ -22,6 +22,7 @@ struct SushiSession
     u8 voiceMode;        // enum SushiVoiceMode
     u8 difficulty;       // enum SushiDifficulty。「もういちど」はこの難易度で始める
     u16 round;           // 始めた営業の数
+    u8 mode;             // enum SushiPlayMode（Phase 6A）。公開向けのビルドでは常にスコアアタック
 };
 
 void SushiRecord_Init(struct SushiRecord *record);
