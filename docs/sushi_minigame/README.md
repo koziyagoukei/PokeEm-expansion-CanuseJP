@@ -167,7 +167,7 @@ sh tools/sushi/host_test/autoplay.sh   # 自動プレイの集計表
 sh tools/sushi/host_test/closing_compare.sh   # 閉店処理の比較表（Phase 5E）
 ```
 
-`checks, 0 failures` が8行出れば成功です。mGBA での検証方法は [TECHNICAL.md](TECHNICAL.md) の9節にあります。
+`checks, 0 failures` が9行出れば成功です。mGBA での検証方法は [TECHNICAL.md](TECHNICAL.md) の9節にあります。
 
 ### 動作を確認した環境
 
@@ -208,7 +208,7 @@ Phase 5 は小さな工程に分けて進めています。
 | 5E | 閉店処理と成績評価の比較検証。ラストオーダーの値を用意 | 比較済み |
 | 5F | ラストオーダー（閉店の約5秒前）の採用と表示、最終の品質検証、資料の整備 | 実装済み・最終試遊待ち |
 
-次の段階（Phase 6）は、食材・レシピ・設備が増える店舗経営を予定しています。まだ着手していません。調べた内容は [引き継ぎ資料](phase6_handover.md) にあります。
+次の段階（Phase 6）は、売上を店の資金として貯め、材料の解放や設備の強化で店を育てる店舗経営です。開発ブランチ `sushi-minigame-phase6` で、店のデータと売上の受け渡し（6A）を作りました。経営モードの画面はまだ無く、遊べる内容は v0.1.0 と同じです。設計は [phase6_design.md](phase6_design.md)、6A の結果は [phase6a_report.md](phase6a_report.md) にあります。
 
 ## 他の派生プロジェクトへの移植
 
@@ -223,6 +223,7 @@ Phase 5 は小さな工程に分けて進めています。
 | [phase0_design.md](phase0_design.md) | 最初の設計書。後の Phase で変わった点は各報告書が優先 |
 | [Phase 1](phase1_report.md)・[2](phase2_report.md)・[3](phase3_report.md)・[4](phase4_report.md)・[5A](phase5a_report.md)・[5A-2](phase5a2_report.md)・[5B](phase5b_report.md)・[5C](phase5c_report.md)・[5D](phase5d_report.md)・[5E](phase5e_report.md)・[5F](phase5f_report.md) の報告書 | 各段階の仕様、試験結果、測定値 |
 | [HANDOVER.md](HANDOVER.md) | 基盤からの変更点とビルドの詳しい手順 |
+| [phase6_design.md](phase6_design.md)・[phase6a_report.md](phase6a_report.md) | 店舗経営の設計と、Phase 6A（経営データの基盤）の報告 |
 | [phase6_handover.md](phase6_handover.md) | 将来の店舗経営に向けた調査（営業の値、レシピ、上限、画面配置、売上、セーブ） |
 
 ## AIの使用について
