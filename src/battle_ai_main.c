@@ -500,8 +500,11 @@ void ComputeAiBattlerDecisions(enum BattlerId battler)
     gAiLogicData->predictingSwitch = (gAiThinkingStruct->aiFlags[battler] & AI_FLAG_PREDICT_SWITCH) ? RandomPercentage(RNG_AI_PREDICT_SWITCH, PREDICT_SWITCH_CHANCE) : FALSE;
     gAiLogicData->predictingMove = (gAiThinkingStruct->aiFlags[battler] & AI_FLAG_PREDICT_MOVE) ? RandomPercentage(RNG_AI_PREDICT_MOVE, PREDICT_MOVE_CHANCE) : FALSE;
 
-    // AI's switching data
-    enum SwitchType switchType = (gAiThinkingStruct->aiFlags[battler] & AI_FLAG_RISKY) ? SWITCH_AFTER_KO : SWITCH_MID_BATTLE_OPTIONAL; // Risky AI switches aggressively even mid battle
+    // On the strongest setting, score voluntary switches as mid-battle entries.
+    enum SwitchType switchType = SWITCH_MID_BATTLE_OPTIONAL;
+    if ((gAiThinkingStruct->aiFlags[battler] & AI_FLAG_RISKY)
+        && FrontierPractice_GetAiLevel() != FRONTIER_AI_LEVEL_STRONGEST)
+        switchType = SWITCH_AFTER_KO;
     gAiLogicData->mostSuitableMonId[battler] = GetMostSuitableMonToSwitchInto(battler, switchType);
 
     if (ShouldSwitch(battler))
