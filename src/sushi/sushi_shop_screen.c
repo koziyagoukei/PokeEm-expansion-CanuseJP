@@ -12,13 +12,15 @@
 
 // モード選択と経営画面 240x160（Phase 6B）。色と文字は難易度の画面・成績画面と同じ。
 //  y   0- 15 見出し（経営画面は右に「Nにちめ」）
-//  y  24- 87 経営画面: 資金・営業した回数・前回の売上・保存の注意 / モード選択: 選んでいるモードの説明
-//  y  96-143 選択肢3つ
+//  y  16- 63 経営画面: 資金・前回の売上・店の段階と設備 / モード選択: 選んでいるモードの説明
+//  y  64-143 選択肢（経営画面は5つ）
 //  y 144-159 操作の案内
+// Phase 6D: 「せつびを きょうか」を足して選択肢が5つになったので、情報を3行にした。営業した回数は見出しの「Nにちめ」で分かるので外し、
+// 電源を切ると資金が消える注意は、モード選択の「けいえいモード」の説明に残した。3行目に店の段階、メニューの数、設備の段階を出す。
 
 #define BG_MAIN   0
 #define TEXT_PAL  15
-#define INFO_ROWS 4
+#define INFO_ROWS 3
 
 enum { WIN_TITLE, WIN_INFO, WIN_LIST, WIN_HINT, WIN_COUNT };
 
@@ -40,7 +42,7 @@ static const struct WindowTemplate sWindowTemplates[] =
 {
     [WIN_TITLE] = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 1 },
     [WIN_INFO]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 2,  .width = 28, .height = 2 * INFO_ROWS, .paletteNum = TEXT_PAL, .baseBlock = 61 },
-    [WIN_LIST]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 10, .width = 26, .height = 2 * SUSHI_LIST_MAX_ITEMS, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * INFO_ROWS },
+    [WIN_LIST]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 2 + 2 * INFO_ROWS, .width = 26, .height = 2 * SUSHI_LIST_MAX_ITEMS, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * INFO_ROWS },
     [WIN_HINT]  = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 18, .width = 30, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * INFO_ROWS + 26 * 2 * SUSHI_LIST_MAX_ITEMS },
     DUMMY_WIN_TEMPLATE,
 };
@@ -51,7 +53,10 @@ static const u8 sText_ModeTitle[] = _("モードを えらんでね");
 static const u8 sText_ShopTitle[] = _("おすしやさんの けいえい");
 static const u8 sText_Day[]       = _("にちめ");
 static const u8 sText_Yen[]       = _("えん");
-static const u8 sText_Times[]     = _("かい");
+static const u8 sText_Stage[]     = _("おみせ");
+static const u8 sText_Menu[]      = _("メニュー");
+static const u8 sText_Counter[]   = _("ちょうり");
+static const u8 sText_Seating[]   = _("せき");
 static const u8 sText_NoRecord[]  = _("まだ ありません");
 
 static const u8 *const sModeItems[SUSHI_MODE_ITEM_COUNT] =
@@ -65,6 +70,7 @@ static const u8 *const sShopItems[SUSHI_SHOP_ITEM_COUNT] =
 {
     [SUSHI_SHOP_ITEM_OPEN]  = COMPOUND_STRING("えいぎょうする"),
     [SUSHI_SHOP_ITEM_MARKET] = COMPOUND_STRING("ざいりょうを かう"),
+    [SUSHI_SHOP_ITEM_EQUIP] = COMPOUND_STRING("せつびを きょうか"),
     [SUSHI_SHOP_ITEM_VIEW]  = COMPOUND_STRING("まえの せいせき"),
     [SUSHI_SHOP_ITEM_LEAVE] = COMPOUND_STRING("おみせを でる"),
 };
@@ -95,9 +101,8 @@ static const u8 *const sModeDescriptions[SUSHI_MODE_ITEM_COUNT][DESC_LINES] =
 static const u8 *const sShopLabels[INFO_ROWS] =
 {
     COMPOUND_STRING("おみせの しきん"),
-    COMPOUND_STRING("えいぎょう した かいすう"),
     COMPOUND_STRING("まえの うりあげ"),
-    COMPOUND_STRING("でんげんを きると しきんは きえます"),
+    COMPOUND_STRING(""),
 };
 
 enum
@@ -128,6 +133,17 @@ static void Print(u32 windowId, u32 x, u32 y, const u8 *color, const u8 *text)
     AddTextPrinterParameterized3(windowId, FONT_NORMAL, x, y, color, TEXT_SKIP_DRAW, text);
 }
 
+// 「名前Lv.N」を描く（N は 1 から）
+static void PrintLevel(u32 x, u32 y, const u8 *label, u32 level)
+{
+    u8 buf[32];
+    u8 *p = StringCopy(buf, label);
+
+    p = StringCopy(p, COMPOUND_STRING("{ENG}Lv."));
+    ConvertIntToDecimalStringN(p, level, STR_CONV_MODE_LEFT_ALIGN, 1);
+    Print(WIN_INFO, x, y, sTextColor_Normal, buf);
+}
+
 // 数を右寄せで描く。digits 桁まで（資金は6桁、日数は4桁）
 static void PrintNumber(u32 windowId, u32 x, u32 y, const u8 *color, u32 value, u32 digits)
 {
@@ -145,18 +161,28 @@ static void DrawInfoRow(u32 row)
 
     if (sShopScreen->kind != SUSHI_SHOP_SCREEN_SHOP)
         return;
-    Print(WIN_INFO, 8, y, row == INFO_ROWS - 1 ? sTextColor_Dim : sTextColor_Normal, sShopLabels[row]);
+    Print(WIN_INFO, 8, y, sTextColor_Normal, sShopLabels[row]);
     switch (row)
     {
     case 0:
         PrintNumber(WIN_INFO, 140, y, sTextColor_Accent, SushiShop_Funds(shop), 6);
         Print(WIN_INFO, 180, y, sTextColor_Accent, sText_Yen);
         break;
-    case 1:
-        PrintNumber(WIN_INFO, 140, y, sTextColor_Normal, shop->daysCompleted, 6);
-        Print(WIN_INFO, 180, y, sTextColor_Normal, sText_Times);
-        break;
     case 2:
+    {
+        // 店の段階、メニューの数、調理台と客席の段階（Phase 6D）
+        u8 buf[24];
+        u8 *p = StringCopy(buf, sText_Menu);
+
+        PrintLevel(8, y, sText_Stage, SushiShop_Stage(shop));
+        p = StringCopy(p, COMPOUND_STRING("{ENG}"));
+        ConvertIntToDecimalStringN(p, SushiShop_RecipeCount(shop), STR_CONV_MODE_LEFT_ALIGN, 1);
+        Print(WIN_INFO, 64, y, sTextColor_Normal, buf);
+        PrintLevel(120, y, sText_Counter, SushiShop_EquipmentLevel(shop, SUSHI_EQUIP_COUNTER) + 1);
+        PrintLevel(176, y, sText_Seating, SushiShop_EquipmentLevel(shop, SUSHI_EQUIP_SEATING) + 1);
+        break;
+    }
+    case 1:
         if (!shop->lastDay.valid)
         {
             Print(WIN_INFO, 140, y, sTextColor_Dim, sText_NoRecord);

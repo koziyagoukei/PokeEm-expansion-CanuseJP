@@ -149,11 +149,93 @@ enum SushiShopBuy SushiShop_BuyRecipe(struct SushiShop *shop, u32 kind)
     return SUSHI_SHOP_BUY_OK;
 }
 
+// 設備の表（Phase 6D、暫定値）。調理台はレシピの基本調理時間（30フレーム）に対して 200%・150%・100%（60・45・30フレーム）。
+// 客席は難易度の待ち時間に対して 100%・110%・120%。
+const struct SushiEquipLevelInfo gSushiEquipTable[SUSHI_EQUIP_COUNT][SUSHI_EQUIP_LEVELS] =
+{
+    [SUSHI_EQUIP_COUNTER] = { { .price = 0, .percent = 200 }, { .price = 5000, .percent = 150 }, { .price = 10000, .percent = 100 } },
+    [SUSHI_EQUIP_SEATING] = { { .price = 0, .percent = 100 }, { .price = 4000, .percent = 110 }, { .price = 8000, .percent = 120 } },
+};
+
+// 店の段階ごとの来店の間隔の倍率（Phase 6D、暫定値）
+const u8 gSushiShopStageArrival[SUSHI_SHOP_STAGE_MAX + 1] = { [1] = 100, [2] = 95, [3] = 90, [4] = 85 };
+
 u32 SushiShop_EquipmentLevel(const struct SushiShop *shop, u32 equipment)
 {
     if (!SushiShop_IsReady(shop) || equipment >= SUSHI_EQUIP_COUNT)
         return 0;
-    return shop->equipLevel[equipment] <= SUSHI_EQUIP_LEVEL_MAX ? shop->equipLevel[equipment] : SUSHI_EQUIP_LEVEL_MAX;
+    // 壊れた値を「最大まで強化済み」にはしない（6C の解放の扱いと同じ考え方）
+    return shop->equipLevel[equipment] <= SUSHI_EQUIP_LEVEL_MAX ? shop->equipLevel[equipment] : 0;
+}
+
+u32 SushiShop_EquipPercent(u32 equipment, u32 level)
+{
+    if (equipment >= SUSHI_EQUIP_COUNT || level > SUSHI_EQUIP_LEVEL_MAX)
+        return 0;
+    return gSushiEquipTable[equipment][level].percent;
+}
+
+u32 SushiShop_UpgradePrice(const struct SushiShop *shop, u32 equipment)
+{
+    enum SushiShopBuy result = SushiShop_CheckUpgrade(shop, equipment);
+
+    // 次の段階があるとき（買える・資金不足）だけ値段を読む。最大や壊れた値では表の外を読まない
+    if (result != SUSHI_SHOP_BUY_OK && result != SUSHI_SHOP_BUY_NO_FUNDS)
+        return 0;
+    return gSushiEquipTable[equipment][shop->equipLevel[equipment] + 1].price;
+}
+
+enum SushiShopBuy SushiShop_CheckUpgrade(const struct SushiShop *shop, u32 equipment)
+{
+    u32 level, price;
+
+    if (!SushiShop_IsReady(shop) || equipment >= SUSHI_EQUIP_COUNT)
+        return SUSHI_SHOP_BUY_INVALID;
+    level = shop->equipLevel[equipment];
+    if (level > SUSHI_EQUIP_LEVEL_MAX)
+        return SUSHI_SHOP_BUY_INVALID;   // 壊れた値からは上げない（飛び越しや、範囲外への書き込みを作らない）
+    if (level == SUSHI_EQUIP_LEVEL_MAX)
+        return SUSHI_SHOP_BUY_OWNED;
+    price = gSushiEquipTable[equipment][level + 1].price;
+    if (price == 0)
+        return SUSHI_SHOP_BUY_INVALID;
+    if (!SushiShop_CanPay(shop, price))
+        return SUSHI_SHOP_BUY_NO_FUNDS;
+    return SUSHI_SHOP_BUY_OK;
+}
+
+// 先にすべてを確かめるので、支払いと強化は途中で失敗しない。段階は1つずつしか上がらない。
+enum SushiShopBuy SushiShop_Upgrade(struct SushiShop *shop, u32 equipment)
+{
+    enum SushiShopBuy result = SushiShop_CheckUpgrade(shop, equipment);
+    u32 level;
+
+    if (result != SUSHI_SHOP_BUY_OK)
+        return result;
+    level = shop->equipLevel[equipment];
+    if (!SushiShop_Pay(shop, gSushiEquipTable[equipment][level + 1].price))
+        return SUSHI_SHOP_BUY_NO_FUNDS;   // CheckUpgrade が通れば起きない。起きても何も変えていない
+    shop->equipLevel[equipment] = level + 1;
+    return SUSHI_SHOP_BUY_OK;
+}
+
+u32 SushiShop_RecipeCount(const struct SushiShop *shop)
+{
+    return Sushi_KindCount(SushiShop_RecipeMask(shop));
+}
+
+u32 SushiShop_Stage(const struct SushiShop *shop)
+{
+    u32 count = SushiShop_RecipeCount(shop);
+
+    if (count == 0)
+        return 0;
+    // 初期の2種類はいつも入るので、数は2〜5。念のため範囲に収める
+    if (count < 2)
+        count = 2;
+    if (count - 1 > SUSHI_SHOP_STAGE_MAX)
+        return SUSHI_SHOP_STAGE_MAX;
+    return count - 1;
 }
 
 u32 SushiShop_BeginDay(struct SushiShop *shop)
@@ -247,5 +329,11 @@ bool32 SushiShop_MakeParams(const struct SushiShop *shop, u32 difficulty, struct
         return FALSE;
     // 営業を始めるときの解放状態をそのまま写す（その日の間は変わらない）。初期のレシピはいつも入るので、空にはならない
     params->orderKinds = SushiShop_RecipeMask(shop);
+    // 店の段階（6D）: 来店の間隔の下限と上限の両方に同じ倍率をかける（下限 <= 上限は崩れない）
+    params->arrivalMinFrames = Sushi_ScalePercent(params->arrivalMinFrames, gSushiShopStageArrival[SushiShop_Stage(shop)]);
+    params->arrivalMaxFrames = Sushi_ScalePercent(params->arrivalMaxFrames, gSushiShopStageArrival[SushiShop_Stage(shop)]);
+    // 設備（6D）: 段階の値が壊れていれば初期の段階として読む（SushiShop_EquipmentLevel）
+    params->patienceFrames = Sushi_ScalePercent(params->patienceFrames, SushiShop_EquipPercent(SUSHI_EQUIP_SEATING, SushiShop_EquipmentLevel(shop, SUSHI_EQUIP_SEATING)));
+    params->cookPercent = SushiShop_EquipPercent(SUSHI_EQUIP_COUNTER, SushiShop_EquipmentLevel(shop, SUSHI_EQUIP_COUNTER));
     return Sushi_ValidParams(params);
 }

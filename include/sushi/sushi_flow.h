@@ -6,9 +6,11 @@
 //
 //   入店 →（初めての入店だけ 操作案内 →）モード選択
 //   モード選択: けいえいモード → 経営画面 / スコアアタック → 難易度 / もどる・B → フィールド
-//   経営画面: えいぎょうする → 難易度 / ざいりょうを かう → 材料を買う画面 / まえの せいせき → 成績画面（見るだけ）
+//   経営画面: えいぎょうする → 難易度 / ざいりょうを かう → 材料を買う画面 / せつびを きょうか → 設備の画面
+//             / まえの せいせき → 成績画面（見るだけ）
 //             / おみせを でる → フィールド / B → モード選択
 //   材料を買う画面（Phase 6C）: B → 経営画面
+//   設備を強化する画面（Phase 6D）: B → 経営画面
 //   難易度: A → 営業 / B → 経営画面（経営）・モード選択（スコアアタック） / SELECT → 操作案内 → 難易度
 //   営業: 閉店 → 成績画面 / 途中の店じまい → 経営画面（経営）・フィールド（スコアアタック、Phase 5 と同じ）
 //   成績画面（スコアアタック）: もういちど → 営業 / なんいどを かえる → 難易度 / おみせをでる → フィールド
@@ -29,6 +31,7 @@ enum SushiScreen
     SUSHI_SCREEN_MODE,         // モード選択（Phase 6B）
     SUSHI_SCREEN_SHOP,         // 経営画面（Phase 6B）
     SUSHI_SCREEN_MARKET,       // 材料を買う画面（Phase 6C）
+    SUSHI_SCREEN_EQUIP,        // 設備を強化する画面（Phase 6D）
     SUSHI_SCREEN_COUNT,
 };
 
@@ -55,6 +58,8 @@ enum SushiFlowEvent
     SUSHI_FLOW_LOAD_FAILED,
     SUSHI_FLOW_SHOP_MARKET,        // ざいりょうを かう（Phase 6C）
     SUSHI_FLOW_MARKET_BACK,        // 材料を買う画面の B
+    SUSHI_FLOW_SHOP_EQUIP,         // せつびを きょうか（Phase 6D）
+    SUSHI_FLOW_EQUIP_BACK,         // 設備の画面の B
     SUSHI_FLOW_EVENT_COUNT,
 };
 
@@ -73,9 +78,9 @@ u32 SushiFlow_Next(struct SushiFlow *flow, struct SushiSession *session, u32 eve
 
 // ---- モード選択と経営画面の選択肢 ----
 enum { SUSHI_MODE_ITEM_SHOP, SUSHI_MODE_ITEM_SCORE, SUSHI_MODE_ITEM_LEAVE, SUSHI_MODE_ITEM_COUNT };
-// Phase 6C で「ざいりょうを かう」を2番目に足した
-enum { SUSHI_SHOP_ITEM_OPEN, SUSHI_SHOP_ITEM_MARKET, SUSHI_SHOP_ITEM_VIEW, SUSHI_SHOP_ITEM_LEAVE, SUSHI_SHOP_ITEM_COUNT };
-#define SUSHI_LIST_MAX_ITEMS 4
+// Phase 6C で「ざいりょうを かう」を2番目に、Phase 6D で「せつびを きょうか」を3番目に足した
+enum { SUSHI_SHOP_ITEM_OPEN, SUSHI_SHOP_ITEM_MARKET, SUSHI_SHOP_ITEM_EQUIP, SUSHI_SHOP_ITEM_VIEW, SUSHI_SHOP_ITEM_LEAVE, SUSHI_SHOP_ITEM_COUNT };
+#define SUSHI_LIST_MAX_ITEMS 5
 
 enum SushiListAction
 {

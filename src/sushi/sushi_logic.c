@@ -95,6 +95,26 @@ bool32 SushiLogic_KindAvailable(const struct SushiGame *game, u32 kind)
     return kind > SUSHI_KIND_NONE && kind < SUSHI_KIND_COUNT && (Sushi_OrderKinds(game->params.orderKinds) & SUSHI_KIND_BIT(kind));
 }
 
+u32 SushiLogic_CookFrames(const struct SushiGame *game, u32 kind)
+{
+    u32 percent = game->params.cookPercent, frames;
+
+    if (kind >= SUSHI_KIND_COUNT)
+        kind = SUSHI_KIND_NONE;
+    if (percent == 0)
+        percent = SUSHI_COOK_PERCENT_BASE;
+    else if (percent < SUSHI_COOK_PERCENT_MIN)
+        percent = SUSHI_COOK_PERCENT_MIN;
+    else if (percent > SUSHI_COOK_PERCENT_MAX)
+        percent = SUSHI_COOK_PERCENT_MAX;
+    frames = Sushi_ScalePercent(gSushiRecipes[kind].cookFrames, percent);
+    if (frames < SUSHI_COOK_FRAMES_MIN)
+        frames = SUSHI_COOK_FRAMES_MIN;
+    if (frames > SUSHI_COOK_FRAMES_MAX)
+        frames = SUSHI_COOK_FRAMES_MAX;
+    return frames;
+}
+
 bool32 SushiLogic_IngredientAvailable(const struct SushiGame *game, u32 ingredient)
 {
     if (ingredient == SUSHI_ING_SHARI)
@@ -353,9 +373,7 @@ enum SushiResult SushiLogic_AddNeta(struct SushiGame *game, u32 ingredient)
     slot = &game->cook[id];
     slot->state = SUSHI_COOK_COOKING;
     slot->kind = kind;
-    slot->timerMax = gSushiRecipes[kind].cookFrames;
-    if (slot->timerMax == 0)
-        slot->timerMax = 1;
+    slot->timerMax = SushiLogic_CookFrames(game, kind);
     slot->timer = slot->timerMax;
     game->kitchen.cookStarted++;
     game->events |= SUSHI_EV_PICK_NETA;

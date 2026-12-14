@@ -512,12 +512,20 @@ static void Test_FullUnlockSame(void)
     u32 seed, style, d;
 
     printf("Test_FullUnlockSame\n");
-    NewShop(&shop, 9500);
+    // Phase 6D: 経営では、全部を解放すると店 Lv.4 で来店の間隔が 85% になり、調理台 Lv.1 では調理時間が2倍になる。
+    // そこで、調理台を Lv.3（100%）まで上げ、来店の間隔だけを表の値に戻して、ほかの合成がスコアアタックと同じことを確かめる
+    // （6C の「全部を解放した経営はスコアアタックと同じ」の期待を、6D の仕様に合わせて変えた）。
+    NewShop(&shop, 9500 + 15000);
     for (d = 0; d < 3; d++)
         SushiShop_BuyRecipe(&shop, sBuyable[d]);
+    CHECK(SushiShop_Upgrade(&shop, SUSHI_EQUIP_COUNTER) == SUSHI_SHOP_BUY_OK && SushiShop_Upgrade(&shop, SUSHI_EQUIP_COUNTER) == SUSHI_SHOP_BUY_OK);
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
     {
         CHECK(SushiShop_MakeParams(&shop, d, &p));
+        CHECK(p.arrivalMinFrames == (Sushi_DifficultyParams(d)->arrivalMinFrames * 85 + 50) / 100);
+        CHECK(p.arrivalMaxFrames == (Sushi_DifficultyParams(d)->arrivalMaxFrames * 85 + 50) / 100);
+        p.arrivalMinFrames = Sushi_DifficultyParams(d)->arrivalMinFrames;
+        p.arrivalMaxFrames = Sushi_DifficultyParams(d)->arrivalMaxFrames;
         CHECK(memcmp(&p, Sushi_DifficultyParams(d), sizeof(p)) == 0);
         for (seed = 1; seed < 40; seed += 3)
             for (style = 0; style < 3; style++)
@@ -535,6 +543,8 @@ static void Test_FullUnlockSame(void)
             u32 h = 2166136261u;
 
             CHECK(SushiShop_MakeParams(&shop, d, &p));
+            p.arrivalMinFrames = Sushi_DifficultyParams(d)->arrivalMinFrames;
+            p.arrivalMaxFrames = Sushi_DifficultyParams(d)->arrivalMaxFrames;
             for (seed = 1; seed <= 300; seed++)
             {
                 SushiLogic_InitWithParams(&a, seed, d, &p);

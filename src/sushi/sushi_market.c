@@ -7,8 +7,15 @@ const u8 gSushiMarketKinds[SUSHI_MARKET_ROWS] =
 
 void SushiMarketMenu_Init(struct SushiMarketMenu *menu, u32 cursor)
 {
+    SushiMarketMenu_InitList(menu, SUSHI_MARKET_LIST_RECIPES, cursor);
+}
+
+void SushiMarketMenu_InitList(struct SushiMarketMenu *menu, u32 list, u32 cursor)
+{
+    menu->list = list == SUSHI_MARKET_LIST_EQUIPMENT ? SUSHI_MARKET_LIST_EQUIPMENT : SUSHI_MARKET_LIST_RECIPES;
+    menu->rows = menu->list == SUSHI_MARKET_LIST_EQUIPMENT ? SUSHI_EQUIP_COUNT : SUSHI_MARKET_ROWS;
     menu->lock = SUSHI_DIFFICULTY_LOCK_FRAMES;
-    menu->cursor = cursor < SUSHI_MARKET_ROWS ? cursor : 0;
+    menu->cursor = cursor < menu->rows ? cursor : 0;
     menu->confirm = FALSE;
     menu->confirmCursor = SUSHI_MARKET_YES;
     menu->decided = FALSE;
@@ -17,7 +24,23 @@ void SushiMarketMenu_Init(struct SushiMarketMenu *menu, u32 cursor)
 
 u32 SushiMarketMenu_Kind(const struct SushiMarketMenu *menu)
 {
+    if (menu->list != SUSHI_MARKET_LIST_RECIPES)
+        return SUSHI_KIND_NONE;
     return menu->cursor < SUSHI_MARKET_ROWS ? gSushiMarketKinds[menu->cursor] : SUSHI_KIND_NONE;
+}
+
+u32 SushiMarketMenu_Equipment(const struct SushiMarketMenu *menu)
+{
+    if (menu->list != SUSHI_MARKET_LIST_EQUIPMENT)
+        return SUSHI_EQUIP_COUNT;
+    return menu->cursor < SUSHI_EQUIP_COUNT ? menu->cursor : SUSHI_EQUIP_COUNT;
+}
+
+enum SushiShopBuy SushiMarketMenu_Check(const struct SushiMarketMenu *menu, const struct SushiShop *shop)
+{
+    if (menu->list == SUSHI_MARKET_LIST_EQUIPMENT)
+        return SushiShop_CheckUpgrade(shop, SushiMarketMenu_Equipment(menu));
+    return SushiShop_CheckBuy(shop, SushiMarketMenu_Kind(menu));
 }
 
 static void CloseConfirm(struct SushiMarketMenu *menu)
@@ -66,7 +89,7 @@ enum SushiMarketAction SushiMarketMenu_Step(struct SushiMarketMenu *menu, u16 he
 
     if (newKeys & SUSHI_KEY_A)
     {
-        if (SushiShop_CheckBuy(shop, SushiMarketMenu_Kind(menu)) != SUSHI_SHOP_BUY_OK)
+        if (SushiMarketMenu_Check(menu, shop) != SUSHI_SHOP_BUY_OK)
             return SUSHI_MARKET_ACTION_DENIED;
         menu->confirm = TRUE;
         menu->confirmCursor = SUSHI_MARKET_YES;
@@ -81,7 +104,7 @@ enum SushiMarketAction SushiMarketMenu_Step(struct SushiMarketMenu *menu, u16 he
     if (newKeys & (SUSHI_KEY_UP | SUSHI_KEY_DOWN))
     {
         // 同時に押したら下を優先する
-        menu->cursor = (menu->cursor + ((newKeys & SUSHI_KEY_DOWN) ? 1 : SUSHI_MARKET_ROWS - 1)) % SUSHI_MARKET_ROWS;
+        menu->cursor = (menu->cursor + ((newKeys & SUSHI_KEY_DOWN) ? 1 : menu->rows - 1)) % menu->rows;
         return SUSHI_MARKET_ACTION_CURSOR;
     }
     return SUSHI_MARKET_ACTION_NONE;

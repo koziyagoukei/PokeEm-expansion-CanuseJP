@@ -439,8 +439,20 @@ static void Test_Independence(void)
 }
 
 // 営業の値。Phase 6A では難易度の表の値そのものだった。
-// Phase 6C で、注文に使う鮨（orderKinds）だけを解放済みのレシピにした（6A の試験の期待を、この仕様に合わせて変えた）。
-// 5種類すべてを解放した店では、難易度の表の値そのもので、営業は Phase 5 と1フレームも違わない
+// Phase 6C で、注文に使う鮨（orderKinds）を解放済みのレシピにした（6A の試験の期待を、この仕様に合わせて変えた）。
+// Phase 6D で、店の段階（来店の間隔）、客席（待ち時間）、調理台（調理時間の倍率）も合わせるようにした。
+// 6C までの「5種類すべてで表の値そのもの」は、店の段階 Lv.4 の来店の間隔（85%）があるので成り立たなくなった（期待を変えた）。
+// 代わりに、合成した値が次の式どおりであることと、店の分を表の値に戻せば営業が Phase 5 と1フレームも違わないことを確かめる。
+static void ExpectParams(struct SushiDifficultyParams *q, u32 d, u32 mask, u32 arrivalPercent, u32 seatPercent, u32 cookPercent)
+{
+    *q = *Sushi_DifficultyParams(d);
+    q->orderKinds = mask;
+    q->arrivalMinFrames = (q->arrivalMinFrames * arrivalPercent + 50) / 100;
+    q->arrivalMaxFrames = (q->arrivalMaxFrames * arrivalPercent + 50) / 100;
+    q->patienceFrames = (q->patienceFrames * seatPercent + 50) / 100;
+    q->cookPercent = cookPercent;
+}
+
 static void Test_Params(void)
 {
     static struct SushiShop shop;
@@ -450,22 +462,34 @@ static void Test_Params(void)
 
     printf("Test_Params\n");
     SushiShop_Init(&shop);
-    // 一部だけ解放: 注文の種類だけが変わり、ほかは表の値そのもの
+    // 新しい店: 2種類、店 Lv.1（100%）、客席 Lv.1（100%）、調理台 Lv.1（200%）
+    for (d = 0; d < SUSHI_DIFFICULTY_COUNT + 2; d++)
+    {
+        CHECK(SushiShop_MakeParams(&shop, d, &p));
+        ExpectParams(&q, d, SUSHI_KIND_MASK_FALLBACK, 100, 100, 200);
+        CHECK(memcmp(&p, &q, sizeof(p)) == 0);
+    }
+    // 一部だけ解放: 3種類で店 Lv.2（95%）
     SushiShop_UnlockRecipe(&shop, SUSHI_KIND_MENEGI);
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT + 2; d++)
     {
         CHECK(SushiShop_MakeParams(&shop, d, &p));
-        q = *Sushi_DifficultyParams(d);
-        CHECK(p.orderKinds == (SUSHI_KIND_BIT(SUSHI_KIND_MAGURO) | SUSHI_KIND_BIT(SUSHI_KIND_TAMAGO) | SUSHI_KIND_BIT(SUSHI_KIND_MENEGI)));
-        q.orderKinds = p.orderKinds;
+        ExpectParams(&q, d, SUSHI_KIND_MASK_FALLBACK | SUSHI_KIND_BIT(SUSHI_KIND_MENEGI), 95, 100, 200);
         CHECK(memcmp(&p, &q, sizeof(p)) == 0);
     }
+    // 全部を解放し、調理台を Lv.3（100%）にする: 表の値と違うのは来店の間隔（店 Lv.4 の 85%）だけ
     SushiShop_UnlockRecipe(&shop, SUSHI_KIND_SALMON);
     SushiShop_UnlockRecipe(&shop, SUSHI_KIND_IKA);
+    shop.equipLevel[SUSHI_EQUIP_COUNTER] = 2;
     shop.funds = 5000;
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT + 2; d++)
     {
         CHECK(SushiShop_MakeParams(&shop, d, &p));
+        ExpectParams(&q, d, SUSHI_KIND_MASK_ALL, 85, 100, 100);
+        CHECK(memcmp(&p, &q, sizeof(p)) == 0);
+        CHECK(p.arrivalMinFrames < Sushi_DifficultyParams(d)->arrivalMinFrames && p.arrivalMaxFrames < Sushi_DifficultyParams(d)->arrivalMaxFrames);
+        p.arrivalMinFrames = Sushi_DifficultyParams(d)->arrivalMinFrames;
+        p.arrivalMaxFrames = Sushi_DifficultyParams(d)->arrivalMaxFrames;
         CHECK(memcmp(&p, Sushi_DifficultyParams(d), sizeof(p)) == 0);
         CHECK(Sushi_ValidParams(Sushi_DifficultyParams(d)));
         for (seed = 1; seed <= 30; seed++)
@@ -505,6 +529,19 @@ static void Test_Params(void)
     BAD(orderKinds, SUSHI_KIND_BIT(SUSHI_KIND_COUNT));   // 範囲外の種類
     OK(orderKinds, SUSHI_KIND_BIT(SUSHI_KIND_IKA));      // 1種類だけでもよい
     OK(orderKinds, SUSHI_KIND_MASK_ALL);
+    // Phase 6D: 調理時間の倍率、待ち時間の上限、来店の間隔の上限
+    BAD(cookPercent, 0);
+    BAD(cookPercent, SUSHI_COOK_PERCENT_MIN - 1);
+    OK(cookPercent, SUSHI_COOK_PERCENT_MIN);
+    OK(cookPercent, SUSHI_COOK_PERCENT_MAX);
+    BAD(cookPercent, SUSHI_COOK_PERCENT_MAX + 1);
+    BAD(cookPercent, 255);
+    OK(patienceFrames, SUSHI_PATIENCE_FRAMES_MAX);
+    BAD(patienceFrames, SUSHI_PATIENCE_FRAMES_MAX + 1);
+    BAD(patienceFrames, 0xFFFF);
+    p = q; p.arrivalMinFrames = p.arrivalMaxFrames = p.businessFrames; CHECK(Sushi_ValidParams(&p));
+    p = q; p.arrivalMaxFrames = p.businessFrames + 1; CHECK(!Sushi_ValidParams(&p));
+    p = q; p.arrivalMinFrames = p.arrivalMaxFrames = 0xFFFF; CHECK(!Sushi_ValidParams(&p));
 #undef BAD
 #undef OK
 }

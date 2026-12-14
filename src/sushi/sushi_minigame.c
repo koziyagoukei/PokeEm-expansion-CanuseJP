@@ -59,6 +59,7 @@ enum
 #define SCREEN_MODE       SUSHI_SCREEN_MODE
 #define SCREEN_SHOP       SUSHI_SCREEN_SHOP
 #define SCREEN_MARKET     SUSHI_SCREEN_MARKET
+#define SCREEN_EQUIP      SUSHI_SCREEN_EQUIP
 
 struct SushiMinigame
 {
@@ -83,6 +84,8 @@ struct SushiMinigame
     // Phase 6C
     struct SushiMarketMenu marketMenu;     // 材料を買う画面の操作
     u8 marketCursor;                       // 材料を買う画面に戻ったときの行
+    // Phase 6D。設備の画面は材料の画面の操作と描画を共用する（marketMenu の list で見分ける）
+    u8 equipCursor;                        // 設備の画面に戻ったときの行
 };
 
 static EWRAM_DATA struct SushiMinigame *sSushi = NULL;
@@ -228,7 +231,12 @@ static bool32 LoadScreen(void)
     if (sSushi->screen == SCREEN_MARKET)
     {
         SushiMarketMenu_Init(&sSushi->marketMenu, sSushi->marketCursor);
-        return SushiMarketScreen_Init(&sShop);
+        return SushiMarketScreen_Init(&sShop, SUSHI_MARKET_LIST_RECIPES);
+    }
+    if (sSushi->screen == SCREEN_EQUIP)
+    {
+        SushiMarketMenu_InitList(&sSushi->marketMenu, SUSHI_MARKET_LIST_EQUIPMENT, sSushi->equipCursor);
+        return SushiMarketScreen_Init(&sShop, SUSHI_MARKET_LIST_EQUIPMENT);
     }
     if (sSushi->flow.viewOnly)
     {
@@ -390,22 +398,34 @@ static void RunList(void)
     Go(event, 0);
 }
 
-// 材料を買う画面（Phase 6C）。買うのは「はい」で決めたときの1回だけで、資金と解放を SushiShop_BuyRecipe がまとめて変える
+// 材料を買う画面（Phase 6C）と設備を強化する画面（Phase 6D）。買うのは「はい」で決めたときの1回だけで、
+// 資金と解放（段階）を SushiShop_BuyRecipe（SushiShop_Upgrade）がまとめて変える
 static void RunMarket(void)
 {
     struct SushiMarketMenu *menu = &sSushi->marketMenu;
     enum SushiMarketAction action = SushiMarketMenu_Step(menu, ReadSushiKeys(), &sShop);
+    bool32 equipment = menu->list == SUSHI_MARKET_LIST_EQUIPMENT;
 
     if (action == SUSHI_MARKET_ACTION_BUY)
-        PlaySE(SushiShop_BuyRecipe(&sShop, SushiMarketMenu_Kind(menu)) == SUSHI_SHOP_BUY_OK ? SE_SHOP : SE_FAILURE);
+    {
+        enum SushiShopBuy result = equipment ? SushiShop_Upgrade(&sShop, SushiMarketMenu_Equipment(menu))
+                                             : SushiShop_BuyRecipe(&sShop, SushiMarketMenu_Kind(menu));
+        PlaySE(result == SUSHI_SHOP_BUY_OK ? SE_SHOP : SE_FAILURE);
+    }
     else if (action == SUSHI_MARKET_ACTION_DENIED)
         PlaySE(SE_FAILURE);
     else if (action != SUSHI_MARKET_ACTION_NONE)
         PlaySE(SE_SELECT);
     SushiMarketScreen_Update(menu);
     RunEngine();
-    sSushi->marketCursor = menu->cursor;
-    Go(action == SUSHI_MARKET_ACTION_LEAVE ? SUSHI_FLOW_MARKET_BACK : SUSHI_FLOW_NONE, 0);
+    if (equipment)
+        sSushi->equipCursor = menu->cursor;
+    else
+        sSushi->marketCursor = menu->cursor;
+    if (action != SUSHI_MARKET_ACTION_LEAVE)
+        Go(SUSHI_FLOW_NONE, 0);
+    else
+        Go(equipment ? SUSHI_FLOW_EQUIP_BACK : SUSHI_FLOW_MARKET_BACK, 0);
 }
 
 static void RunHelp(void)
@@ -452,7 +472,7 @@ static void CB2_SushiMinigame(void)
           : sSushi->screen == SCREEN_DIFFICULTY ? SushiDifficultyScreen_DrawStep(&sSushi->difficultyMenu)
           : sSushi->screen == SCREEN_HELP ? SushiHelpScreen_DrawStep(&sSushi->helpMenu)
           : sSushi->screen == SCREEN_MODE || sSushi->screen == SCREEN_SHOP ? SushiShopScreen_DrawStep(&sSushi->listMenu)
-          : sSushi->screen == SCREEN_MARKET ? SushiMarketScreen_DrawStep(&sSushi->marketMenu)
+          : sSushi->screen == SCREEN_MARKET || sSushi->screen == SCREEN_EQUIP ? SushiMarketScreen_DrawStep(&sSushi->marketMenu)
           : TRUE)
             sSushi->state++;
         break;
@@ -482,7 +502,7 @@ static void CB2_SushiMinigame(void)
             RunHelp();
         else if (sSushi->screen == SCREEN_MODE || sSushi->screen == SCREEN_SHOP)
             RunList();
-        else if (sSushi->screen == SCREEN_MARKET)
+        else if (sSushi->screen == SCREEN_MARKET || sSushi->screen == SCREEN_EQUIP)
             RunMarket();
         else
             RunResult();

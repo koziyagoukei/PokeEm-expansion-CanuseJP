@@ -104,9 +104,23 @@ struct SushiDifficultyParams
     // 難易度の表（スコアアタック）は5種類すべて。経営では、営業を始めるときに解放済みのレシピから作る（その日の間は変わらない）。
     // 5種類すべてのときの注文の決め方と乱数の使い方は Phase 5 と同じ。
     u8 orderKinds;
+    // 調理時間の倍率（Phase 6D、%）。レシピの基本調理時間（gSushiRecipes の cookFrames）にかける（SushiLogic_CookFrames）。
+    // 難易度の表（スコアアタック）は 100 で、Phase 5 と同じ調理時間。経営では調理台の段階から作る（200・150・100）。
+    u8 cookPercent;
 };
 
+// 営業の値の範囲（Phase 6D）。合成した値はこの範囲に入っていなければ営業を始めない（Sushi_ValidParams）。
+#define SUSHI_COOK_PERCENT_BASE   100   // 倍率の基準（レシピの調理時間そのまま）
+#define SUSHI_COOK_PERCENT_MIN    25
+#define SUSHI_COOK_PERCENT_MAX    250
+#define SUSHI_COOK_FRAMES_MIN     1     // 0フレームの調理は作らない
+#define SUSHI_COOK_FRAMES_MAX     600   // 10秒
+#define SUSHI_PATIENCE_FRAMES_MAX 7200  // 2分。待ち時間に上限を付け、待ち続ける客を作らない
+
 extern const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT];
+// 割合をかける（Phase 6D）。value * percent / 100 を四捨五入する（(value * percent + 50) / 100）。
+// value は u16、percent は 255 以下で使うので、u32 の計算はあふれない。結果は 0xFFFF で止める。範囲の確かめは呼んだ側でする。
+u32 Sushi_ScalePercent(u32 value, u32 percent);
 u32 Sushi_ValidDifficulty(u32 difficulty);   // 範囲外（Phase 5A の上級の番号2を含む）は「ふつう」にする
 const struct SushiDifficultyParams *Sushi_DifficultyParams(u32 difficulty);
 // 営業の値が、ロジックが扱える範囲にあるか（Phase 6A）。表の外から値を作ったときは、渡す前にこれで確かめる。
@@ -320,6 +334,9 @@ bool32 SushiLogic_CustomerWants(const struct SushiCustomer *customer, u8 kind);
 // その日の営業で使える鮨・食材か（Phase 6C）。シャリはいつも使える。範囲外は FALSE
 bool32 SushiLogic_KindAvailable(const struct SushiGame *game, u32 kind);
 bool32 SushiLogic_IngredientAvailable(const struct SushiGame *game, u32 ingredient);
+// その営業での鮨の調理時間（Phase 6D）。レシピの基本調理時間に cookPercent をかけて四捨五入し、
+// SUSHI_COOK_FRAMES_MIN〜MAX に収める。cookPercent が 0（未設定）なら 100、範囲外なら MIN〜MAX に寄せる。
+u32 SushiLogic_CookFrames(const struct SushiGame *game, u32 kind);
 // 種類の集合 mask の中で index 番目（0から）の鮨。数え終わらなければ SUSHI_KIND_NONE
 u32 Sushi_NthKind(u32 mask, u32 index);
 u32 Sushi_KindCount(u32 mask);

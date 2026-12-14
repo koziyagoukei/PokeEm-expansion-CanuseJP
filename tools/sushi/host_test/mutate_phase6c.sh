@@ -34,7 +34,8 @@ mutate $S "    if (SushiShop_IsRecipeUnlocked(shop, kind))\n        return SUSHI
 # 消しても結果が変わらない（同値な書き換え）。値段の表を変えたときの守りとして残し、ここでは書き換えない。
 mutate $S "    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(kind)))\n        return SUSHI_SHOP_BUY_NO_FUNDS;" ""
 mutate $S "    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(kind)))" "    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(kind) + 1))"
-mutate $S "    if (result != SUSHI_SHOP_BUY_OK)\n        return result;" ""
+# Phase 6D で強化にも同じ2行ができたので、購入の側（CheckBuy の結果）に限って書き換える
+mutate $S "    enum SushiShopBuy result = SushiShop_CheckBuy(shop, kind);\n\n    if (result != SUSHI_SHOP_BUY_OK)\n        return result;" "    enum SushiShopBuy result = SushiShop_CheckBuy(shop, kind);\n\n"
 mutate $S "    if (!SushiShop_Pay(shop, SushiShop_RecipePrice(kind)))\n        return SUSHI_SHOP_BUY_NO_FUNDS;   // CheckBuy が通れば起きない。起きても何も変えていない" ""
 mutate $S "    shop->recipeUnlocked[kind] = TRUE;\n    return SUSHI_SHOP_BUY_OK;" "    return SUSHI_SHOP_BUY_OK;"
 mutate $S "    shop->recipeUnlocked[kind] = TRUE;\n    return SUSHI_SHOP_BUY_OK;" "    shop->recipeUnlocked[kind] = TRUE;\n    shop->totalSales += 0 * shop->funds + SushiShop_RecipePrice(kind);\n    return SUSHI_SHOP_BUY_OK;"
@@ -51,19 +52,20 @@ K=sushi_market.c
 mutate $K "    SUSHI_KIND_MAGURO, SUSHI_KIND_SALMON, SUSHI_KIND_IKA, SUSHI_KIND_TAMAGO, SUSHI_KIND_MENEGI," "    SUSHI_KIND_MAGURO, SUSHI_KIND_SALMON, SUSHI_KIND_MENEGI, SUSHI_KIND_TAMAGO, SUSHI_KIND_IKA,"
 mutate $K "    menu->lock = SUSHI_DIFFICULTY_LOCK_FRAMES;" "    menu->lock = 0;"
 mutate $K "    menu->prevHeld = 0xFFFF; // 前の画面から押しっぱなしのキーは無視" "    menu->prevHeld = 0;"
-mutate $K "    menu->cursor = cursor < SUSHI_MARKET_ROWS ? cursor : 0;" "    menu->cursor = cursor;"
+# Phase 6D で材料の画面と設備の画面が操作を共用し、行の数（menu->rows）で回り込むようになったので、その形に書き換える
+mutate $K "    menu->cursor = cursor < menu->rows ? cursor : 0;" "    menu->cursor = cursor;"
 mutate $K "    menu->confirm = FALSE;\n    menu->lock = SUSHI_RESULT_QUIET_FRAMES;" "    menu->confirm = FALSE;"
 mutate $K "        menu->lock = SUSHI_RESULT_QUIET_FRAMES;   // 一覧の A の連打を、そのまま「はい」にしない" ""
 mutate $K "        if ((newKeys & (SUSHI_KEY_A | SUSHI_KEY_B)) && menu->lock < SUSHI_RESULT_QUIET_FRAMES)" "        if ((newKeys & SUSHI_KEY_B) && menu->lock < SUSHI_RESULT_QUIET_FRAMES)"
 mutate $K "            return yes ? SUSHI_MARKET_ACTION_BUY : SUSHI_MARKET_ACTION_CANCEL;" "            return SUSHI_MARKET_ACTION_BUY;"
 mutate $K "            CloseConfirm(menu);\n            return yes" "            return yes"
 mutate $K "        if (newKeys & SUSHI_KEY_B)\n        {\n            CloseConfirm(menu);\n            return SUSHI_MARKET_ACTION_CANCEL;" "        if (newKeys & SUSHI_KEY_B)\n        {\n            CloseConfirm(menu);\n            return SUSHI_MARKET_ACTION_BUY;"
-mutate $K "        if (SushiShop_CheckBuy(shop, SushiMarketMenu_Kind(menu)) != SUSHI_SHOP_BUY_OK)\n            return SUSHI_MARKET_ACTION_DENIED;" ""
+mutate $K "        if (SushiMarketMenu_Check(menu, shop) != SUSHI_SHOP_BUY_OK)\n            return SUSHI_MARKET_ACTION_DENIED;" ""
 mutate $K "        menu->confirmCursor = SUSHI_MARKET_YES;\n        menu->lock" "        menu->confirmCursor = SUSHI_MARKET_NO;\n        menu->lock"
 mutate $K "        menu->decided = TRUE;\n        return SUSHI_MARKET_ACTION_LEAVE;" "        return SUSHI_MARKET_ACTION_LEAVE;"
 mutate $K "    if (menu->decided)\n        return SUSHI_MARKET_ACTION_NONE;" ""
 mutate $K "        if (newKeys & SUSHI_KEY_DPAD)" "        if (newKeys & (SUSHI_KEY_LEFT | SUSHI_KEY_RIGHT))"
-mutate $K "((newKeys & SUSHI_KEY_DOWN) ? 1 : SUSHI_MARKET_ROWS - 1)" "((newKeys & SUSHI_KEY_DOWN) ? 1 : SUSHI_MARKET_ROWS - 2)"
+mutate $K "((newKeys & SUSHI_KEY_DOWN) ? 1 : menu->rows - 1)" "((newKeys & SUSHI_KEY_DOWN) ? 1 : menu->rows - 2)"
 mutate $K "    return menu->cursor < SUSHI_MARKET_ROWS ? gSushiMarketKinds[menu->cursor] : SUSHI_KIND_NONE;" "    return gSushiMarketKinds[menu->cursor % SUSHI_MARKET_ROWS];"
 # 画面の移り変わり（sushi_flow.c）
 F=sushi_flow.c

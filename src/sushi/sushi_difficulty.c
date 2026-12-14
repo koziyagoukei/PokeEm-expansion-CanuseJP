@@ -18,6 +18,7 @@ const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT] =
         .orderMax = 2,
         .lastOrderFrames = SUSHI_LAST_ORDER_FRAMES,
         .orderKinds = SUSHI_KIND_MASK_ALL,
+        .cookPercent = SUSHI_COOK_PERCENT_BASE,
     },
     [SUSHI_DIFFICULTY_NORMAL] =
     {
@@ -30,6 +31,7 @@ const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT] =
         .orderMax = SUSHI_ORDER_MAX,
         .lastOrderFrames = SUSHI_LAST_ORDER_FRAMES,
         .orderKinds = SUSHI_KIND_MASK_ALL,
+        .cookPercent = SUSHI_COOK_PERCENT_BASE,
     },
 };
 
@@ -53,11 +55,23 @@ bool32 Sushi_ValidParams(const struct SushiDifficultyParams *params)
         && params->firstArrivalFrames < params->businessFrames
         && params->arrivalMinFrames != 0
         && params->arrivalMinFrames <= params->arrivalMaxFrames
+        && params->arrivalMaxFrames <= params->businessFrames      // 来店の間隔が営業時間より長い営業は作らない（Phase 6D）
         && params->patienceFrames != 0
+        && params->patienceFrames <= SUSHI_PATIENCE_FRAMES_MAX
         && params->orderMin >= 1
         && params->orderMin <= params->orderMax
         && params->orderMax <= SUSHI_MAX_ORDER
         && params->lastOrderFrames < params->businessFrames
         && params->orderKinds != 0                                // 注文できる鮨が無い営業は始めない
-        && (params->orderKinds & ~SUSHI_KIND_MASK_ALL) == 0;      // 範囲外の種類（なしのビット0を含む）
+        && (params->orderKinds & ~SUSHI_KIND_MASK_ALL) == 0       // 範囲外の種類（なしのビット0を含む）
+        && params->cookPercent >= SUSHI_COOK_PERCENT_MIN         // 調理時間の倍率（Phase 6D）
+        && params->cookPercent <= SUSHI_COOK_PERCENT_MAX;
+}
+
+u32 Sushi_ScalePercent(u32 value, u32 percent)
+{
+    u32 result = (value * percent + 50) / 100;
+
+    // 営業の値は u16 なので、入りきらない値は 0xFFFF で止める（回り込んで小さな値にしない。範囲の確かめで断られる）
+    return result <= 0xFFFF ? result : 0xFFFF;
 }

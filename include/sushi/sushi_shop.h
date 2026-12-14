@@ -17,15 +17,31 @@
 #define SUSHI_SHOP_TOTAL_SALES_MAX  999999999   // 累計売上（円）。資金とは別に、上限で止まるまで数える
 #define SUSHI_SHOP_DAYS_MAX         9999        // 正常に終えた営業の日数
 
-// 設備。強化の中身と値段は Phase 6D で決める。いまは段階を持つだけで、営業には反映しない。
+// 設備（Phase 6D）。段階は 0〜SUSHI_EQUIP_LEVEL_MAX で、画面では Lv.1〜Lv.3 と出す。効果と値段は gSushiEquipTable。
 enum SushiEquipment
 {
-    SUSHI_EQUIP_COUNTER,   // 調理台（調理時間を短くする案）
-    SUSHI_EQUIP_SEATING,   // 客席（待ち時間を長くする案）
+    SUSHI_EQUIP_COUNTER,   // 調理台: 調理時間の倍率
+    SUSHI_EQUIP_SEATING,   // 客席: 客の待ち時間の倍率
     SUSHI_EQUIP_COUNT,
 };
 
-#define SUSHI_EQUIP_LEVEL_MAX 2   // 0 が初期。段階の数は 6D の案（3段階）に合わせた
+#define SUSHI_EQUIP_LEVEL_MAX 2   // 0 が初期（Lv.1）
+#define SUSHI_EQUIP_LEVELS    (SUSHI_EQUIP_LEVEL_MAX + 1)
+
+// 設備の段階ごとの値（Phase 6D、暫定値）。price はその段階へ上げる値段（初期の段階は0）。
+// percent は、調理台なら調理時間の倍率、客席なら待ち時間の倍率（どちらも %）。値を変えるときは、この表だけを直す。
+struct SushiEquipLevelInfo
+{
+    u16 price;
+    u8 percent;
+};
+extern const struct SushiEquipLevelInfo gSushiEquipTable[SUSHI_EQUIP_COUNT][SUSHI_EQUIP_LEVELS];
+
+// 店の段階（Phase 6D）。解放したレシピの数から決め、別には持たない（数と段階が食い違わない）。
+// 2種類で Lv.1、3種類で Lv.2、4種類で Lv.3、5種類で Lv.4。arrivalPercent は来店の間隔（下限と上限の両方）にかける倍率。
+#define SUSHI_SHOP_STAGE_MIN 1
+#define SUSHI_SHOP_STAGE_MAX 4
+extern const u8 gSushiShopStageArrival[SUSHI_SHOP_STAGE_MAX + 1];   // 0 は使わない
 
 // 前回の正式な営業の成績。正常に閉店し、店に反映できた営業だけを残す。
 // Phase 6B: 成績画面でそのまま見直せるよう、営業の集計（struct SushiStats）を丸ごと持つ。
@@ -102,7 +118,18 @@ u32 SushiShop_RecipePrice(u32 kind);                                      // 売
 enum SushiShopBuy SushiShop_CheckBuy(const struct SushiShop *shop, u32 kind);   // 確かめるだけで何も変えない
 // 確かめてから、資金を減らしてレシピを解放する。OK 以外は資金も解放も変えない。累計売上は変えない。
 enum SushiShopBuy SushiShop_BuyRecipe(struct SushiShop *shop, u32 kind);
+// 設備の段階（0〜MAX）。始めていない店、範囲外の設備は0。壊れた値（MAX より大きい）は、強化済みにはせず0（初期）として扱う。
 u32 SushiShop_EquipmentLevel(const struct SushiShop *shop, u32 equipment);
+
+// ---- 設備の強化（Phase 6D） ----
+// 結果は材料の購入と同じ形。OWNED は「もう最大の段階」。INVALID は、店を始めていない、範囲外の設備、段階の値が壊れている。
+u32 SushiShop_UpgradePrice(const struct SushiShop *shop, u32 equipment);   // 次の段階の値段。上げられなければ0
+enum SushiShopBuy SushiShop_CheckUpgrade(const struct SushiShop *shop, u32 equipment);
+// 確かめてから、資金を減らして段階を1つ上げる。OK 以外は資金も段階も変えない。累計売上は変えない。
+enum SushiShopBuy SushiShop_Upgrade(struct SushiShop *shop, u32 equipment);
+u32 SushiShop_EquipPercent(u32 equipment, u32 level);   // 段階の効果（%）。範囲外は0
+u32 SushiShop_RecipeCount(const struct SushiShop *shop); // 解放済みのレシピの数（2〜5）。始めていない店は0
+u32 SushiShop_Stage(const struct SushiShop *shop);       // 店の段階（1〜4）。始めていない店は0
 
 // ---- 営業 ----
 // 経営の形で営業を始めるときに1回呼び、返った番号を営業の終わりまで持つ。0 は失敗。
@@ -117,8 +144,12 @@ enum SushiShopApply SushiShop_ApplyReport(struct SushiShop *shop, const struct S
 bool32 SushiShop_LastReport(const struct SushiShop *shop, struct SushiReport *out);
 
 // 営業の値を作る。難易度の表の値に、店の状態を合わせる。
-// Phase 6C: 注文に使う鮨（orderKinds）を、解放済みのレシピにする。ほかは難易度の表の値そのもの（設備は 6D）。
-// 店を始めていないとき、作った値が Sushi_ValidParams を満たさないときは FALSE。
+//   orderKinds          解放済みのレシピ（6C）
+//   arrivalMin/MaxFrames 店の段階の倍率（6D）
+//   patienceFrames      客席の段階の倍率（6D）
+//   cookPercent         調理台の段階の倍率（6D）。調理時間そのものはレシピごとにロジックが計算する
+// ほか（営業時間、最初の来店、ラストオーダー、注文数）は難易度の表の値そのもの。倍率はどれも Sushi_ScalePercent（四捨五入）。
+// 店を始めていないとき、作った値が Sushi_ValidParams を満たさないときは FALSE（その日は営業しない）。
 bool32 SushiShop_MakeParams(const struct SushiShop *shop, u32 difficulty, struct SushiDifficultyParams *params);
 
 #endif // GUARD_SUSHI_SHOP_H

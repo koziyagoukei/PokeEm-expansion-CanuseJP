@@ -18,6 +18,11 @@
 //  y  96-143 説明（3行）。確認のときは、値段、買う前と買ったあとの資金、「はい」「いいえ」
 //  y 144-159 操作の案内
 // 店のデータは読むだけ。資金や解放が変わったら（買ったら）、変わった所を1フレームに1行ずつ描き直す。
+//
+// Phase 6D: 同じ画面で設備を強化する（list が SUSHI_MARKET_LIST_EQUIPMENT）。絵は出さない。
+//  y  16- 47 設備2行（矢印、名前、いまの段階 → 次の段階、値段、強化できるか）
+//  y  64- 95 店の段階と、解放したメニューの数
+//  y  96-143 説明（3行）。カーソルの設備の効果（いま → 次）、強化できるか、効くのは次の営業から
 
 #define BG_MAIN   0
 #define TEXT_PAL  15
@@ -72,7 +77,30 @@ static const u8 sText_AskWo[]    = _("を ");
 static const u8 sText_AskTail[]  = _("えんで かいますか");
 static const u8 sText_After[]    = _("えん {RIGHT_ARROW} ");
 static const u8 sText_Yes[]      = _("はい");
+// 設備（Phase 6D）
+static const u8 sText_EquipTitle[] = _("せつびを きょうか");
+static const u8 sText_EquipHint[]  = _("{A_BUTTON}きょうか  {B_BUTTON}もどる");
+static const u8 sText_Max[]        = _("さいだい");
+static const u8 sText_NoPrice[]    = _("ーーーー");
+static const u8 sText_Stage[]      = _("おみせ");
+static const u8 sText_Menu[]       = _("メニュー");
+static const u8 sText_Kinds[]      = _("しゅるい");
+static const u8 sText_StageNote[]  = _("メニューを ふやすと おきゃくが ふえます");
+static const u8 sText_CookTime[]   = _("ちょうりじかん ");
+static const u8 sText_Seconds[]    = _("びょう");
+static const u8 sText_Patience[]   = _("おきゃくの まちじかん ");
+static const u8 sText_UpgradeNi[]  = _("に ");
+static const u8 sText_UpgradeOk[]  = _("えんで きょうか できます");
+static const u8 sText_MaxMsg[]     = _("これいじょう きょうか できません");
+static const u8 sText_NextDay[]    = _("きょうかは つぎの えいぎょうから");
+static const u8 sText_AskUpgrade[] = _("えんで きょうか しますか");
 static const u8 sText_No[]       = _("いいえ");
+
+static const u8 *const sEquipNames[SUSHI_EQUIP_COUNT] =
+{
+    [SUSHI_EQUIP_COUNTER] = COMPOUND_STRING("ちょうりだい"),
+    [SUSHI_EQUIP_SEATING] = COMPOUND_STRING("きゃくせき"),
+};
 
 // 行の並びは gSushiMarketKinds と同じ
 static const u8 *const sKindNames[SUSHI_KIND_COUNT] =
@@ -100,6 +128,9 @@ enum
 struct SushiMarketScreen
 {
     const struct SushiShop *shop;
+    u8 list;                // enum SushiMarketList
+    u8 rows;                // 選べる行の数
+    u8 shownLevels[SUSHI_EQUIP_COUNT];
     u16 pending;            // まだ描いていない所
     u8 shownCursor;         // 矢印を描いた行。SUSHI_MARKET_ROWS ならまだ
     bool8 shownConfirm;
@@ -136,6 +167,37 @@ static u8 *AppendNumber(u8 *p, u32 value, u32 digits, enum StringConvertMode mod
     return StringCopy(p, COMPOUND_STRING("{JPN}"));
 }
 
+// 「Lv.N」（N は 1 から）
+static u8 *AppendLevel(u8 *p, u32 level)
+{
+    p = StringCopy(p, COMPOUND_STRING("{ENG}Lv."));
+    p = ConvertIntToDecimalStringN(p, level + 1, STR_CONV_MODE_LEFT_ALIGN, 1);
+    return StringCopy(p, COMPOUND_STRING("{JPN}"));
+}
+
+// 段階の効果を「調理時間（秒、小数2桁）」か「待ち時間（%）」で書く
+static u8 *AppendEffect(u8 *p, u32 equipment, u32 level)
+{
+    u32 percent = SushiShop_EquipPercent(equipment, level);
+
+    if (equipment == SUSHI_EQUIP_COUNTER)
+    {
+        // レシピの基本調理時間（どの鮨も同じ30フレーム）に倍率をかけた時間。60フレームが1秒
+        u32 frames = Sushi_ScalePercent(gSushiRecipes[SUSHI_KIND_MAGURO].cookFrames, percent);
+        u32 centi = (frames * 100 + 30) / 60;
+
+        p = StringCopy(p, COMPOUND_STRING("{ENG}"));
+        p = ConvertIntToDecimalStringN(p, centi / 100, STR_CONV_MODE_LEFT_ALIGN, 2);
+        *p++ = CHAR_PERIOD;
+        p = ConvertIntToDecimalStringN(p, centi % 100, STR_CONV_MODE_LEADING_ZEROS, 2);
+        p = StringCopy(p, COMPOUND_STRING("{JPN}"));
+        return StringCopy(p, sText_Seconds);
+    }
+    p = StringCopy(p, COMPOUND_STRING("{ENG}"));
+    p = ConvertIntToDecimalStringN(p, percent, STR_CONV_MODE_LEFT_ALIGN, 3);
+    return StringCopy(p, COMPOUND_STRING("%{JPN}"));
+}
+
 static void PrintNumber(u32 windowId, u32 x, u32 y, const u8 *color, u32 value, u32 digits)
 {
     u8 buf[16];
@@ -147,10 +209,69 @@ static void PrintNumber(u32 windowId, u32 x, u32 y, const u8 *color, u32 value, 
 static void DrawTitle(void)
 {
     FillWindowPixelBuffer(WIN_TITLE, PIXEL_FILL(1));
-    Print(WIN_TITLE, 4, 1, sTextColor_Normal, sText_Title);
+    Print(WIN_TITLE, 4, 1, sTextColor_Normal, sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? sText_EquipTitle : sText_Title);
     Print(WIN_TITLE, 120, 1, sTextColor_Normal, sText_Funds);
     PrintNumber(WIN_TITLE, 160, 1, sTextColor_Accent, SushiShop_Funds(sMarketScreen->shop), 6);
     Print(WIN_TITLE, 204, 1, sTextColor_Accent, sText_Yen);
+}
+
+// 設備の一覧の行（Phase 6D）。0〜1 は設備、3 は店の段階、4 はその説明、ほかは空き
+static void DrawEquipRow(u32 row)
+{
+    const struct SushiShop *shop = sMarketScreen->shop;
+    u32 y = row * ROW_H + 1;
+    u8 buf[48], *p;
+
+    ClearRow(WIN_LIST, row);
+    if (row < SUSHI_EQUIP_COUNT)
+    {
+        enum SushiShopBuy buy = SushiShop_CheckUpgrade(shop, row);
+        u32 level = SushiShop_EquipmentLevel(shop, row);
+        const u8 *color = buy == SUSHI_SHOP_BUY_OK || buy == SUSHI_SHOP_BUY_NO_FUNDS ? sTextColor_Normal : sTextColor_Dim;
+
+        if (row == sMarketScreen->shownCursor)
+            Print(WIN_LIST, 2, y, sTextColor_Accent, sText_Arrow);
+        // 「Lv.1→Lv.2」は56ドットほどあるので、名前を少し左へ寄せ、値段の前に収める（Phase 6D の画面の確認で直した）
+        Print(WIN_LIST, 14, y, color, sEquipNames[row]);
+        p = AppendLevel(buf, level);
+        if (buy == SUSHI_SHOP_BUY_OK || buy == SUSHI_SHOP_BUY_NO_FUNDS)
+        {
+            p = StringCopy(p, COMPOUND_STRING("{RIGHT_ARROW}"));
+            AppendLevel(p, level + 1);
+        }
+        Print(WIN_LIST, 62, y, color, buf);
+        if (buy == SUSHI_SHOP_BUY_OK || buy == SUSHI_SHOP_BUY_NO_FUNDS)
+        {
+            PrintNumber(WIN_LIST, 124, y, color, SushiShop_UpgradePrice(shop, row), 5);
+            Print(WIN_LIST, 156, y, color, sText_Yen);
+        }
+        else
+        {
+            Print(WIN_LIST, 124, y, sTextColor_Dim, sText_NoPrice);
+        }
+        if (buy == SUSHI_SHOP_BUY_OK)
+            Print(WIN_LIST, 184, y, sTextColor_Accent, sText_CanBuy);
+        else if (buy == SUSHI_SHOP_BUY_NO_FUNDS)
+            Print(WIN_LIST, 184, y, sTextColor_Red, sText_Short);
+        else
+            Print(WIN_LIST, 184, y, sTextColor_Dim, sText_Max);
+    }
+    else if (row == 3)
+    {
+        p = StringCopy(buf, sText_Stage);
+        p = StringCopy(p, COMPOUND_STRING(" "));
+        AppendLevel(p, SushiShop_Stage(shop) - 1);
+        Print(WIN_LIST, 16, y, sTextColor_Normal, buf);
+        p = StringCopy(buf, sText_Menu);
+        p = StringCopy(p, COMPOUND_STRING(" "));
+        p = AppendNumber(p, SushiShop_RecipeCount(shop), 1, STR_CONV_MODE_LEFT_ALIGN);
+        StringCopy(p, sText_Kinds);
+        Print(WIN_LIST, 96, y, sTextColor_Normal, buf);
+    }
+    else if (row == 4)
+    {
+        Print(WIN_LIST, 16, y, sTextColor_Dim, sText_StageNote);
+    }
 }
 
 // 行の文字（矢印の欄は除く）
@@ -160,6 +281,11 @@ static void DrawRow(u32 row)
     u32 y = row * ROW_H + 1;
     enum SushiShopBuy buy = SushiShop_CheckBuy(sMarketScreen->shop, kind);
 
+    if (sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT)
+    {
+        DrawEquipRow(row);
+        return;
+    }
     ClearRow(WIN_LIST, row);
     if (row == sMarketScreen->shownCursor)
         Print(WIN_LIST, 2, y, sTextColor_Accent, sText_Arrow);   // 行ごと消したので矢印も描き直す
@@ -183,10 +309,90 @@ static void DrawRow(u32 row)
 
 static void DrawArrow(u32 row)
 {
-    if (sMarketScreen->shownCursor < SUSHI_MARKET_ROWS)
+    if (sMarketScreen->shownCursor < sMarketScreen->rows)
         FillWindowPixelRect(WIN_LIST, PIXEL_FILL(1), 2, sMarketScreen->shownCursor * ROW_H, 10, ROW_H);
     Print(WIN_LIST, 2, row * ROW_H + 1, sTextColor_Accent, sText_Arrow);
     sMarketScreen->shownCursor = row;
+}
+
+// 設備の説明の1行（Phase 6D）。一覧では、効果（いま → 次）、強化できるか、効くのは次の営業から。
+// 確認では、問い、資金、「はい」「いいえ」
+static void DrawEquipMessageLine(u32 line)
+{
+    const struct SushiShop *shop = sMarketScreen->shop;
+    u32 equipment = sMarketScreen->shownCursor < SUSHI_EQUIP_COUNT ? sMarketScreen->shownCursor : 0;
+    u32 level = SushiShop_EquipmentLevel(shop, equipment);
+    u32 price = SushiShop_UpgradePrice(shop, equipment);
+    enum SushiShopBuy buy = SushiShop_CheckUpgrade(shop, equipment);
+    u32 y = line * ROW_H + 1;
+    u8 buf[64], *p;
+
+    ClearRow(WIN_MSG, line);
+    if (sMarketScreen->shownConfirm)
+    {
+        if (line == 0)
+        {
+            p = StringCopy(buf, sEquipNames[equipment]);
+            p = StringCopy(p, sText_AskWo);
+            p = AppendNumber(p, price, 5, STR_CONV_MODE_LEFT_ALIGN);
+            StringCopy(p, sText_AskUpgrade);
+            Print(WIN_MSG, 8, y, sTextColor_Normal, buf);
+        }
+        else if (line == 1)
+        {
+            p = StringCopy(buf, sText_Funds);
+            p = StringCopy(p, COMPOUND_STRING(" "));
+            p = AppendNumber(p, SushiShop_Funds(shop), 6, STR_CONV_MODE_LEFT_ALIGN);
+            p = StringCopy(p, sText_After);
+            p = AppendNumber(p, SushiShop_Funds(shop) >= price ? SushiShop_Funds(shop) - price : 0, 6, STR_CONV_MODE_LEFT_ALIGN);
+            StringCopy(p, sText_Yen);
+            Print(WIN_MSG, 8, y, sTextColor_Normal, buf);
+        }
+        else
+        {
+            Print(WIN_MSG, 24, y, sTextColor_Normal, sText_Yes);
+            Print(WIN_MSG, 88, y, sTextColor_Normal, sText_No);
+            Print(WIN_MSG, sMarketScreen->shownConfirmCursor == SUSHI_MARKET_YES ? 12 : 76, y, sTextColor_Accent, sText_Arrow);
+        }
+        return;
+    }
+    if (line == 0)
+    {
+        p = StringCopy(buf, equipment == SUSHI_EQUIP_COUNTER ? sText_CookTime : sText_Patience);
+        p = AppendEffect(p, equipment, level);
+        if (buy == SUSHI_SHOP_BUY_OK || buy == SUSHI_SHOP_BUY_NO_FUNDS)
+        {
+            p = StringCopy(p, COMPOUND_STRING(" {RIGHT_ARROW} "));
+            AppendEffect(p, equipment, level + 1);
+        }
+        Print(WIN_MSG, 8, y, sTextColor_Normal, buf);
+    }
+    else if (line == 1)
+    {
+        switch (buy)
+        {
+        case SUSHI_SHOP_BUY_OK:
+            p = AppendLevel(buf, level + 1);
+            p = StringCopy(p, sText_UpgradeNi);
+            p = AppendNumber(p, price, 5, STR_CONV_MODE_LEFT_ALIGN);
+            StringCopy(p, sText_UpgradeOk);
+            Print(WIN_MSG, 8, y, sTextColor_Accent, buf);
+            break;
+        case SUSHI_SHOP_BUY_NO_FUNDS:
+            p = StringCopy(buf, sText_ShortMsg1);
+            p = AppendNumber(p, price - SushiShop_Funds(shop), 5, STR_CONV_MODE_LEFT_ALIGN);
+            StringCopy(p, sText_ShortMsg2);
+            Print(WIN_MSG, 8, y, sTextColor_Red, buf);
+            break;
+        default:
+            Print(WIN_MSG, 8, y, sTextColor_Dim, sText_MaxMsg);
+            break;
+        }
+    }
+    else
+    {
+        Print(WIN_MSG, 8, y, sTextColor_Dim, sText_NextDay);
+    }
 }
 
 // 説明の1行。一覧では、上2行が説明、3行目がカーソルの材料のこと。確認では、問い、資金、「はい」「いいえ」
@@ -198,6 +404,11 @@ static void DrawMessageLine(u32 line)
     u32 y = line * ROW_H + 1;
     u8 buf[64], *p;
 
+    if (sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT)
+    {
+        DrawEquipMessageLine(line);
+        return;
+    }
     ClearRow(WIN_MSG, line);
     if (sMarketScreen->shownConfirm)
     {
@@ -271,7 +482,8 @@ static void DrawPart(u32 part)
     else
     {
         FillWindowPixelBuffer(WIN_HINT, PIXEL_FILL(1));
-        Print(WIN_HINT, 8, 1, sTextColor_Normal, sMarketScreen->shownConfirm ? sText_HintYesNo : sText_Hint);
+        Print(WIN_HINT, 8, 1, sTextColor_Normal, sMarketScreen->shownConfirm ? sText_HintYesNo
+                                                : sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? sText_EquipHint : sText_Hint);
     }
 }
 
@@ -305,11 +517,13 @@ static void CreateIcons(void)
 {
     u32 row;
 
+    if (sMarketScreen->list != SUSHI_MARKET_LIST_RECIPES)
+        return;   // 設備の画面に絵は無い
     for (row = 0; row < SUSHI_MARKET_ROWS; row++)
         sMarketScreen->icons[row] = SushiRender_CreateIcon(SUSHI_ICON_SUSHI, gSushiMarketKinds[row], ICON_X, ICON_Y(row));
 }
 
-bool32 SushiMarketScreen_Init(const struct SushiShop *shop)
+bool32 SushiMarketScreen_Init(const struct SushiShop *shop, u32 list)
 {
     u32 i;
 
@@ -317,6 +531,8 @@ bool32 SushiMarketScreen_Init(const struct SushiShop *shop)
     if (sMarketScreen == NULL)
         return FALSE;
     sMarketScreen->shop = shop;
+    sMarketScreen->list = list == SUSHI_MARKET_LIST_EQUIPMENT ? SUSHI_MARKET_LIST_EQUIPMENT : SUSHI_MARKET_LIST_RECIPES;
+    sMarketScreen->rows = sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? SUSHI_EQUIP_COUNT : SUSHI_MARKET_ROWS;
     sMarketScreen->shownCursor = SUSHI_MARKET_ROWS;
     for (i = 0; i < SUSHI_MARKET_ROWS; i++)
         sMarketScreen->icons[i] = MAX_SPRITES;
@@ -331,12 +547,13 @@ bool32 SushiMarketScreen_Init(const struct SushiShop *shop)
         FillWindowPixelBuffer(i, PIXEL_FILL(1));
     LoadPalette(sText_Pal, BG_PLTT_ID(TEXT_PAL), PLTT_SIZE_4BPP);
     LoadPalette(sText_Pal, BG_PLTT_ID(0), PLTT_SIZE_4BPP); // 背景色
-    SushiRender_LoadIcons();
+    if (sMarketScreen->list == SUSHI_MARKET_LIST_RECIPES)
+        SushiRender_LoadIcons();
 
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     SetGpuReg(REG_OFFSET_BLDALPHA, 0);
     SetGpuReg(REG_OFFSET_BLDY, 0);
-    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON);
+    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_1D_MAP | (sMarketScreen->list == SUSHI_MARKET_LIST_RECIPES ? DISPCNT_OBJ_ON : 0));
     ShowBg(BG_MAIN);
     return TRUE;
 }
@@ -351,7 +568,8 @@ static void Sync(const struct SushiMarketMenu *menu)
         DrawArrow(menu->cursor);   // 矢印はすぐ動かす（軽い）
         if (sMarketScreen->shown)
             CopyWindowToVram(WIN_LIST, COPYWIN_GFX);
-        sMarketScreen->pending |= 1 << (PART_MSG + 2);
+        // 材料は3行目だけがカーソルの材料のこと。設備は3行ともカーソルの設備のこと
+        sMarketScreen->pending |= sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? PARTS_MSG : 1 << (PART_MSG + 2);
     }
     if (menu->confirm != sMarketScreen->shownConfirm)
     {
@@ -361,11 +579,15 @@ static void Sync(const struct SushiMarketMenu *menu)
     if (menu->confirm && menu->confirmCursor != sMarketScreen->shownConfirmCursor)
         sMarketScreen->pending |= 1 << (PART_MSG + 2);
     sMarketScreen->shownConfirmCursor = menu->confirmCursor;
-    if (SushiShop_Funds(shop) != sMarketScreen->shownFunds || SushiShop_RecipeMask(shop) != sMarketScreen->shownMask)
+    if (SushiShop_Funds(shop) != sMarketScreen->shownFunds || SushiShop_RecipeMask(shop) != sMarketScreen->shownMask
+     || SushiShop_EquipmentLevel(shop, SUSHI_EQUIP_COUNTER) != sMarketScreen->shownLevels[SUSHI_EQUIP_COUNTER]
+     || SushiShop_EquipmentLevel(shop, SUSHI_EQUIP_SEATING) != sMarketScreen->shownLevels[SUSHI_EQUIP_SEATING])
     {
         // 買ったあと: 資金、どの行の「かえる」「たりない」も変わりうる
         sMarketScreen->shownFunds = SushiShop_Funds(shop);
         sMarketScreen->shownMask = SushiShop_RecipeMask(shop);
+        sMarketScreen->shownLevels[SUSHI_EQUIP_COUNTER] = SushiShop_EquipmentLevel(shop, SUSHI_EQUIP_COUNTER);
+        sMarketScreen->shownLevels[SUSHI_EQUIP_SEATING] = SushiShop_EquipmentLevel(shop, SUSHI_EQUIP_SEATING);
         sMarketScreen->pending |= (1 << PART_TITLE) | PARTS_ROWS | PARTS_MSG;
     }
 }
