@@ -14,16 +14,16 @@ Phase 5F 時点の仕様をまとめたもの。測定値の条件と経緯は�
 | `sushi_result.c` | 成績の集計、ランク、成績画面・難易度の画面・操作案内の操作 | なし |
 | `sushi_session.c` | 難易度ごとのハイスコアの更新、最後に選んだ難易度、操作案内を見たか、肉声の設定、シード | なし |
 | `sushi_voice.c` | どの肉声をいつ鳴らすか | なし |
-| `sushi_shop.c` | 店舗経営のデータ、資金、営業結果の反映、前回の成績、営業の値の合成、材料の値段と購入（Phase 6A〜6C。設計は [phase6_design.md](phase6_design.md)） | なし |
-| `sushi_market.c` | 材料を買う画面の操作（カーソル、確認、入力の待ち）（Phase 6C） | なし |
-| `sushi_flow.c` | 画面の流れの表（モード選択、経営画面、難易度、営業、成績、操作案内）と、モード選択・経営画面のリストの操作（Phase 6B） | なし |
+| `sushi_shop.c` | 店舗経営のデータ、資金、営業結果の反映、前回の成績、営業の値の合成、材料の値段と購入、設備の表と強化、店の段階（Phase 6A〜6D。設計は [phase6_design.md](phase6_design.md)） | なし |
+| `sushi_market.c` | 材料を買う画面と設備を強化する画面の操作（カーソル、確認、入力の待ち）（Phase 6C・6D。一覧の種類で見分ける） | なし |
+| `sushi_flow.c` | 画面の流れの表（モード選択、経営画面、材料を買う画面、設備を強化する画面、難易度、営業、成績、操作案内）と、モード選択・経営画面のリストの操作（Phase 6B〜6D） | なし |
 | `sushi_minigame.c` | 入口、入力の変換、画面の切り替え、解放 | あり |
 | `sushi_render.c` | 営業画面の描画 | あり |
 | `sushi_result_screen.c` | 成績画面の描画 | あり |
 | `sushi_difficulty_screen.c` | 難易度の画面の描画（Phase 5A） | あり |
 | `sushi_help_screen.c` | 操作案内の描画と、案内の内容の表（Phase 5C） | あり |
-| `sushi_shop_screen.c` | モード選択と経営画面の描画（Phase 6B） | あり |
-| `sushi_market_screen.c` | 材料を買う画面の描画（Phase 6C） | あり |
+| `sushi_shop_screen.c` | モード選択と経営画面の描画（Phase 6B。6D で店の段階・メニューの数・設備の段階の行を足した） | あり |
+| `sushi_market_screen.c` | 材料を買う画面と設備を強化する画面の描画（Phase 6C・6D） | あり |
 | `sushi_sound.c` | 効果音と肉声の再生、BGM音量 | あり |
 
 1フレームの流れ:
@@ -213,7 +213,7 @@ EWRAM は起動時に0になるので、`initialized` が0のときに入店す�
 ## 8. 自動試験
 
 ```bash
-sh tools/sushi/host_test/run.sh          # 規則の試験とランダム入力試験（10本）。gcc だけで動き、ROMは不要
+sh tools/sushi/host_test/run.sh          # 規則の試験とランダム入力試験（12本）。gcc だけで動き、ROMは不要
 sh tools/sushi/host_test/mutate_phase5a.sh   # 試験が、わざと入れた誤り27件を見つけるかの確認
 sh tools/sushi/host_test/mutate_phase5b.sh   # 声の設定の試験が、わざと入れた誤り13件を見つけるかの確認
 sh tools/sushi/host_test/mutate_phase5c.sh   # 操作案内の試験が、わざと入れた誤り16件を見つけるかの確認
@@ -221,6 +221,8 @@ sh tools/sushi/host_test/mutate_phase6a.sh   # 店舗経営のデータの試験
 sh tools/sushi/host_test/mutate_phase6b.sh   # 画面の流れと経営画面の試験が、わざと入れた誤り47件を見つけるかの確認（Phase 6B）
 sh tools/sushi/host_test/mutate_phase6c.sh   # 材料の購入・注文の集合・材料を買う画面の試験が、わざと入れた誤り52件を見つけるかの確認（Phase 6C）
 sh tools/sushi/host_test/economy_compare.sh  # 8通りの解放の状態をボットで比べる経済バランスの予備調査（Phase 6C）
+sh tools/sushi/host_test/mutate_phase6d.sh   # 設備の強化・店の段階・営業の値の合成・調理時間の試験が、わざと入れた誤り55件を見つけるかの確認（Phase 6D）
+sh tools/sushi/host_test/equip_compare.sh    # 解放8通り × 調理台3 × 客席3 × 2難易度（144通り）をボットで比べる予備調査と、買う順ごとの成長の速さ（Phase 6D）
 sh tools/sushi/host_test/mutate_phase5e.sh   # ラストオーダーの試験が、わざと入れた誤り14件を見つけるかの確認（5F で6件追加）
 sh tools/sushi/host_test/closing_compare.sh  # 閉店処理の比較表（条件ごとの営業回数を引数で指定、省略時1000）。合否は出さない
 sh tools/sushi/host_test/autoplay.sh     # 速さごとの自動プレイの集計表。合否は出さない
@@ -252,6 +254,9 @@ tools/sushi/compile_check.sh src/sushi/*.c src/debug.c   # ROMなしでのARM向
 | `test_sushi_market.c` | 材料の購入（Phase 6C）: 値段の表、購入の成功と失敗のすべて、壊れた解放の値、買う順、材料を買う画面の操作、注文の集合（8通り × 2難易度）、全部を解放したときのスコアアタックとの一致、解放していないネタの調理とカーソル |
 | `mutate_phase6c.sh` | Phase 6C の試験が、わざと入れた誤り52件を見つけるかを確かめる |
 | `economy_compare.c` | 解放の状態ごとの売上・注文・評価をボットで比べ、表を出す（試験ではなく調査の道具） |
+| `test_sushi_equip.c` | 設備の強化と店の成長（Phase 6D）: 設備の表、強化の成功と失敗のすべて（資金不足・ちょうど・最大・二重・範囲外・壊れた段階）、強化の順、店の段階、144通りの営業の値の合成、整数の境界（四捨五入・飽和・調理時間の上下限）、調理ゲージ・待ち時間ゲージ・スピードボーナスとの整合、不正な入力、設備の画面の操作 |
+| `mutate_phase6d.sh` | Phase 6D の試験が、わざと入れた誤り55件を見つけるかを確かめる |
+| `equip_compare.c` | 設備と店の成長の144通りと、買う順ごとの成長をボットで比べ、表を出す（試験ではなく調査の道具） |
 
 `SUSHI_SRC=<フォルダ>` を付けると、別の場所のロジックを試験できる。わざと不具合を入れて、試験が検出するかを調べるのに使う。
 
