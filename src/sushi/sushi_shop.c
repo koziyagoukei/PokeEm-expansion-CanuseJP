@@ -7,7 +7,7 @@ static const u8 sInitialRecipes[] = { SUSHI_KIND_MAGURO, SUSHI_KIND_TAMAGO };
 const u16 gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_COUNT][SUSHI_KIND_COUNT] =
 {
     [SUSHI_UNLOCK_PRICES_6D] = { [SUSHI_KIND_SALMON] = 2000, [SUSHI_KIND_IKA] = 3000, [SUSHI_KIND_MENEGI] = 4500 },
-    [SUSHI_UNLOCK_PRICES_6E] = { [SUSHI_KIND_IKA] = 4000, [SUSHI_KIND_SALMON] = 8000, [SUSHI_KIND_MENEGI] = 12000 },
+    [SUSHI_UNLOCK_PRICES_6E] = { [SUSHI_KIND_IKA] = 6000, [SUSHI_KIND_SALMON] = 12000, [SUSHI_KIND_MENEGI] = 18000 },
 };
 
 // 決まった順で解放するときの順（Phase 6E の比較案）。安い・売値の低い材料から
@@ -21,14 +21,14 @@ const u8 gSushiShopArrivalTables[SUSHI_ARRIVAL_COUNT][SUSHI_SHOP_STAGE_MAX + 1] 
     [SUSHI_ARRIVAL_C] = { [1] = 100, [2] = 100, [3] = 100, [4] = 100 },
 };
 
-// 設定の組み合わせ。6D は Phase 6D の標準（どの項目も0）で、比較の基準
+// 設定の組み合わせ。6E が正式採用（新しい店の標準）。6D は Phase 6D の値（どの項目も0）で、比較のために残す
 const struct SushiShopBalance gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_COUNT] =
 {
     [SUSHI_SHOP_BALANCE_6D] = { .salePrices = SUSHI_PRICES_STANDARD, .unlockPrices = SUSHI_UNLOCK_PRICES_6D, .unlockOrder = SUSHI_UNLOCK_ORDER_FREE, .arrival = SUSHI_ARRIVAL_A },
     [SUSHI_SHOP_BALANCE_6E] = { .salePrices = SUSHI_PRICES_6E, .unlockPrices = SUSHI_UNLOCK_PRICES_6E, .unlockOrder = SUSHI_UNLOCK_ORDER_FIXED, .arrival = SUSHI_ARRIVAL_B },
 };
 
-// 新しい店の設定。ビルドの設定が範囲外なら標準（6D）
+// 新しい店の設定。ビルドの設定が範囲外なら 6D（どの項目も0）
 static const struct SushiShopBalance *DefaultBalance(void)
 {
     return &gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_DEFAULT < SUSHI_SHOP_BALANCE_COUNT ? SUSHI_SHOP_BALANCE_DEFAULT : SUSHI_SHOP_BALANCE_6D];
@@ -238,12 +238,12 @@ enum SushiShopBuy SushiShop_BuyRecipe(struct SushiShop *shop, u32 kind)
     return SUSHI_SHOP_BUY_OK;
 }
 
-// 設備の表（Phase 6D、暫定値）。調理台はレシピの基本調理時間（30フレーム）に対して 200%・150%・100%（60・45・30フレーム）。
-// 客席は難易度の待ち時間に対して 100%・110%・120%。
+// 設備の表（効果は Phase 6D、値段は 6E の正式採用で 6D の 1.5 倍）。調理台はレシピの基本調理時間（30フレーム）に対して
+// 200%・150%・100%（60・45・30フレーム）。客席は難易度の待ち時間に対して 100%・110%・120%。
 const struct SushiEquipLevelInfo gSushiEquipTable[SUSHI_EQUIP_COUNT][SUSHI_EQUIP_LEVELS] =
 {
-    [SUSHI_EQUIP_COUNTER] = { { .price = 0, .percent = 200 }, { .price = 5000, .percent = 150 }, { .price = 10000, .percent = 100 } },
-    [SUSHI_EQUIP_SEATING] = { { .price = 0, .percent = 100 }, { .price = 4000, .percent = 110 }, { .price = 8000, .percent = 120 } },
+    [SUSHI_EQUIP_COUNTER] = { { .price = 0, .percent = 200 }, { .price = 7500, .percent = 150 }, { .price = 15000, .percent = 100 } },
+    [SUSHI_EQUIP_SEATING] = { { .price = 0, .percent = 100 }, { .price = 6000, .percent = 110 }, { .price = 12000, .percent = 120 } },
 };
 
 u32 SushiShop_EquipmentLevel(const struct SushiShop *shop, u32 equipment)

@@ -1237,10 +1237,10 @@ static void Test_EquipCycle(void)
     CHECK(m.game.params.cookPercent == 200 && SushiLogic_CookFrames(&m.game, SUSHI_KIND_MAGURO) == 60);
     CHECK(m.game.params.patienceFrames == SUSHI_PATIENCE_FRAMES);
     // 調理台を Lv.2 に（いいえ・B では変わらない）
-    sShop.funds = 5000;
+    sShop.funds = 7500;
     sShop.totalSales = 777;
     M_Choose(&m, SUSHI_SHOP_ITEM_EQUIP);
-    CHECK(M_MarketPick(&m, SUSHI_EQUIP_COUNTER, FALSE) == SUSHI_MARKET_ACTION_CANCEL && sShop.funds == 5000 && sShop.equipLevel[0] == 0);
+    CHECK(M_MarketPick(&m, SUSHI_EQUIP_COUNTER, FALSE) == SUSHI_MARKET_ACTION_CANCEL && sShop.funds == 7500 && sShop.equipLevel[0] == 0);
     CHECK(M_MarketPick(&m, SUSHI_EQUIP_COUNTER, TRUE) == SUSHI_MARKET_ACTION_BUY);
     CHECK(sShop.funds == 0 && sShop.equipLevel[0] == 1 && sShop.totalSales == 777 && m.upgraded == 1 && m.buyFailed == 0);
     // 連打しても二度は上がらない
@@ -1251,7 +1251,7 @@ static void Test_EquipCycle(void)
     M_ShopDay(&m, SUSHI_DIFFICULTY_EASY, 0);
     CHECK(m.game.params.cookPercent == 150 && SushiLogic_CookFrames(&m.game, SUSHI_KIND_MAGURO) == 45);
     // 客席を Lv.3 まで、調理台を Lv.3 に
-    sShop.funds = 4000 + 8000 + 10000;
+    sShop.funds = 6000 + 12000 + 15000;
     M_Choose(&m, SUSHI_SHOP_ITEM_EQUIP);
     CHECK(M_MarketPick(&m, SUSHI_EQUIP_SEATING, TRUE) == SUSHI_MARKET_ACTION_BUY);
     CHECK(M_MarketPick(&m, SUSHI_EQUIP_SEATING, TRUE) == SUSHI_MARKET_ACTION_BUY);
@@ -1334,6 +1334,62 @@ static void Test_EquipRepeat(void)
     CHECK(m.screen == SUSHI_SCREEN_EXIT && memcmp(&sShop, &copy, sizeof(copy)) == 0);
 }
 
+// ---- Phase 6E の正式採用: 採用した組み合わせの店で、材料の順・値段・設備・営業の値・スコアアタック ----
+// このファイルは 6D の組み合わせで作る（run.sh）ので、店に入ったあとで 6E の組み合わせに切り替えて確かめる
+static void Test_AdoptedShop(void)
+{
+    static struct Machine m;
+    static struct SushiShop copy;
+    u32 i;
+
+    printf("Test_AdoptedShop\n");
+    Reset();
+    SushiRecord_Prepare(&sRecord);
+    sRecord.helpSeen = TRUE;
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    SushiShop_SetBalance(&sShop, &gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_6E]);
+    // 資金が足りていても、いか（6,000円）より先にサーモン・めねぎは買えない
+    sShop.funds = 6000 + 12000 + 18000;
+    M_Choose(&m, SUSHI_SHOP_ITEM_MARKET);
+    copy = sShop;
+    CHECK(M_MarketPick(&m, 1, TRUE) == SUSHI_MARKET_ACTION_DENIED && M_MarketPick(&m, 4, TRUE) == SUSHI_MARKET_ACTION_DENIED);
+    CHECK(memcmp(&sShop, &copy, sizeof(copy)) == 0 && m.bought == 0);
+    CHECK(M_MarketPick(&m, 2, TRUE) == SUSHI_MARKET_ACTION_BUY && sShop.funds == 12000 + 18000);
+    CHECK(M_MarketPick(&m, 4, TRUE) == SUSHI_MARKET_ACTION_DENIED && sShop.funds == 12000 + 18000);
+    CHECK(M_MarketPick(&m, 1, TRUE) == SUSHI_MARKET_ACTION_BUY && sShop.funds == 18000);
+    CHECK(M_MarketPick(&m, 4, TRUE) == SUSHI_MARKET_ACTION_BUY && sShop.funds == 0);
+    CHECK(SushiShop_RecipeMask(&sShop) == SUSHI_KIND_MASK_ALL && m.bought == 3 && m.buyFailed == 0);
+    M_Leave(&m);
+    // 設備は 7,500円・6,000円から
+    sShop.funds = 7499;
+    M_Choose(&m, SUSHI_SHOP_ITEM_EQUIP);
+    CHECK(M_MarketPick(&m, SUSHI_EQUIP_COUNTER, TRUE) == SUSHI_MARKET_ACTION_DENIED && sShop.equipLevel[0] == 0);
+    sShop.funds = 7500 + 6000;
+    CHECK(M_MarketPick(&m, SUSHI_EQUIP_COUNTER, TRUE) == SUSHI_MARKET_ACTION_BUY && sShop.funds == 6000);
+    CHECK(M_MarketPick(&m, SUSHI_EQUIP_SEATING, TRUE) == SUSHI_MARKET_ACTION_BUY && sShop.funds == 0);
+    M_Leave(&m);
+    // 5種類で店 Lv.4: 来店の間隔は B の 90%、売値は 6E の表
+    M_ShopDay(&m, SUSHI_DIFFICULTY_NORMAL, 0);
+    CHECK(m.game.params.orderKinds == SUSHI_KIND_MASK_ALL && m.game.params.priceTable == SUSHI_PRICES_6E);
+    CHECK(m.game.params.arrivalMinFrames == (SUSHI_ARRIVAL_MIN_FRAMES * 90 + 50) / 100 && m.game.params.arrivalMaxFrames == (SUSHI_ARRIVAL_MAX_FRAMES * 90 + 50) / 100);
+    CHECK(m.game.params.cookPercent == 150 && m.game.params.patienceFrames == 1320);
+    // スコアアタックは難易度の表のまま（Phase 5 の売値・調理時間・来店の間隔）。経営のデータは変わらない
+    copy = sShop;
+    M_Tap(&m, SUSHI_KEY_B);
+    CHECK(m.screen == SUSHI_SCREEN_MODE);
+    M_Choose(&m, SUSHI_MODE_ITEM_SCORE);
+    M_Wait(&m, SUSHI_RESULT_LOCK_FRAMES);
+    M_Tap(&m, SUSHI_KEY_A);
+    CHECK(m.screen == SUSHI_SCREEN_GAME);
+    CHECK(memcmp(&m.game.params, Sushi_DifficultyParams(m.session.difficulty), sizeof(m.game.params)) == 0);
+    CHECK(m.game.params.priceTable == SUSHI_PRICES_STANDARD && SushiLogic_CookFrames(&m.game, SUSHI_KIND_MAGURO) == 30);
+    M_Play(&m, 0, 0);
+    CHECK(memcmp(&sShop, &copy, sizeof(copy)) == 0);
+    for (i = 0; i < SUSHI_KIND_COUNT; i++)
+        CHECK(Sushi_SalePrice(SUSHI_PRICES_STANDARD, i) == gSushiRecipes[i].price);
+}
+
 int main(void)
 {
     Test_FlowTable();
@@ -1349,6 +1405,7 @@ int main(void)
     Test_MarketSnapshot();
     Test_MarketRepeat();
     Test_EquipCycle();
+    Test_AdoptedShop();
     Test_EquipRepeat();
     printf("%u checks, %u failures\n", sChecks, sFailures);
     return sFailures != 0;

@@ -48,7 +48,7 @@ static void MakeShop(struct SushiShop *shop, u32 state, u32 counter, u32 seat)
 // ---- 設備の表 ----
 static void Test_Table(void)
 {
-    static const u16 price[SUSHI_EQUIP_COUNT][SUSHI_EQUIP_LEVELS] = { { 0, 5000, 10000 }, { 0, 4000, 8000 } };
+    static const u16 price[SUSHI_EQUIP_COUNT][SUSHI_EQUIP_LEVELS] = { { 0, 7500, 15000 }, { 0, 6000, 12000 } };   // Phase 6E の正式採用（6D の 1.5 倍）
     static const u8 percent[SUSHI_EQUIP_COUNT][SUSHI_EQUIP_LEVELS] = { { 200, 150, 100 }, { 100, 110, 120 } };
     u32 e, l;
 
@@ -176,7 +176,7 @@ static void Test_Order(void)
     printf("Test_Order\n");
     for (o = 0; o < 6; o++)
     {
-        NewShop(&shop, 27000 + 100);
+        NewShop(&shop, 40500 + 100);
         shop.totalSales = 999;
         for (i = 0; i < 4; i++)
             CHECK(SushiShop_Upgrade(&shop, orders[o][i]) == SUSHI_SHOP_BUY_OK);
@@ -187,7 +187,7 @@ static void Test_Order(void)
         CHECK(shop.funds == 100);
     }
     // 材料と設備を混ぜて買っても、それぞれの値段だけ減る
-    NewShop(&shop, 9500 + 27000);
+    NewShop(&shop, 9500 + 40500);
     for (i = 0; i < 3; i++)
     {
         CHECK(SushiShop_BuyRecipe(&shop, sBuyable[i]) == SUSHI_SHOP_BUY_OK);
@@ -441,7 +441,7 @@ static void Test_EquipMenu(void)
     u32 i;
 
     printf("Test_EquipMenu\n");
-    NewShop(&shop, 4000);
+    NewShop(&shop, 6000);
     SushiMarketMenu_InitList(&menu, SUSHI_MARKET_LIST_EQUIPMENT, 0);
     CHECK(menu.list == SUSHI_MARKET_LIST_EQUIPMENT && menu.rows == SUSHI_EQUIP_COUNT && menu.cursor == 0);
     CHECK(SushiMarketMenu_Equipment(&menu) == SUSHI_EQUIP_COUNTER && SushiMarketMenu_Kind(&menu) == SUSHI_KIND_NONE);
@@ -464,7 +464,7 @@ static void Test_EquipMenu(void)
     SushiMarketMenu_Step(&menu, 0, &shop);
     CHECK(SushiMarketMenu_Step(&menu, SUSHI_KEY_UP, &shop) == SUSHI_MARKET_ACTION_CURSOR && menu.cursor == 1);
     SushiMarketMenu_Step(&menu, 0, &shop);
-    // 調理台（5000円）は資金4000円では確認を開かない。客席（4000円）は開く
+    // 調理台（7500円）は資金6000円では確認を開かない。客席（6000円）は開く
     CHECK(SushiMarketMenu_Check(&menu, &shop) == SUSHI_SHOP_BUY_OK);
     SushiMarketMenu_Step(&menu, SUSHI_KEY_UP, &shop);
     SushiMarketMenu_Step(&menu, 0, &shop);

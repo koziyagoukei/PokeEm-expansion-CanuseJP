@@ -47,9 +47,9 @@ mutate $D "        && params->priceTable < SUSHI_PRICE_TABLE_COUNT;" "        &&
 mutate $D "        && params->priceTable < SUSHI_PRICE_TABLE_COUNT;" "        ;"
 # 店の設定（sushi_shop.c）
 S=sushi_shop.c
-mutate $S "[SUSHI_UNLOCK_PRICES_6E] = { [SUSHI_KIND_IKA] = 4000," "[SUSHI_UNLOCK_PRICES_6E] = { [SUSHI_KIND_IKA] = 3000,"
-mutate $S "[SUSHI_KIND_SALMON] = 8000," "[SUSHI_KIND_SALMON] = 2000,"
-mutate $S "[SUSHI_KIND_MENEGI] = 12000 }" "[SUSHI_KIND_MENEGI] = 1200 }"
+mutate $S "[SUSHI_UNLOCK_PRICES_6E] = { [SUSHI_KIND_IKA] = 6000," "[SUSHI_UNLOCK_PRICES_6E] = { [SUSHI_KIND_IKA] = 4000,"
+mutate $S "[SUSHI_KIND_SALMON] = 12000," "[SUSHI_KIND_SALMON] = 8000,"
+mutate $S "[SUSHI_KIND_MENEGI] = 18000 }" "[SUSHI_KIND_MENEGI] = 12000 }"
 mutate $S "= { SUSHI_KIND_IKA, SUSHI_KIND_SALMON, SUSHI_KIND_MENEGI };" "= { SUSHI_KIND_SALMON, SUSHI_KIND_IKA, SUSHI_KIND_MENEGI };"
 mutate $S "    [SUSHI_ARRIVAL_B] = { [1] = 100, [2] = 97," "    [SUSHI_ARRIVAL_B] = { [1] = 100, [2] = 95,"
 mutate $S "[3] = 94, [4] = 90 }," "[3] = 94, [4] = 85 },"

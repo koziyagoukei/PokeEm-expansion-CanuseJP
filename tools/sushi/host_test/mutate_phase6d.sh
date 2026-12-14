@@ -25,10 +25,10 @@ P
 }
 # 設備の表と店の段階の表（sushi_shop.c）
 S=sushi_shop.c
-mutate $S "{ .price = 5000, .percent = 150 }" "{ .price = 5000, .percent = 140 }"
-mutate $S "{ .price = 10000, .percent = 100 }" "{ .price = 1000, .percent = 100 }"
-mutate $S "{ .price = 0, .percent = 100 }, { .price = 4000, .percent = 110 }" "{ .price = 0, .percent = 100 }, { .price = 4000, .percent = 100 }"
-mutate $S "{ .price = 8000, .percent = 120 }" "{ .price = 8000, .percent = 125 }"
+mutate $S "{ .price = 7500, .percent = 150 }" "{ .price = 7500, .percent = 140 }"
+mutate $S "{ .price = 15000, .percent = 100 }" "{ .price = 10000, .percent = 100 }"
+mutate $S "{ .price = 0, .percent = 100 }, { .price = 6000, .percent = 110 }" "{ .price = 0, .percent = 100 }, { .price = 6000, .percent = 100 }"
+mutate $S "{ .price = 12000, .percent = 120 }" "{ .price = 8000, .percent = 120 }"
 mutate $S "[3] = 90, [4] = 85" "[3] = 90, [4] = 90"
 mutate $S "[2] = 95," "[2] = 100,"
 # 段階の読み出し

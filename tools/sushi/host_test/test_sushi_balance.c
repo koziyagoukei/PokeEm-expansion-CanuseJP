@@ -1,13 +1,18 @@
 // Phase 6E の試験: 経営の釣り合いの設定（売値の表、材料の解放の値段、解放の順、来店の間隔の倍率）。
 // スコアアタックの売値が Phase 5 のままであること、経営の売値が基本売上・コンボボーナス・スピードボーナスのすべてに
-// 同じ表で効くこと、決まった順の解放が途中で失敗しないことを確かめる。値の採用は管理者の承認待ちで、標準は 6D のまま。
-// run.sh はこの試験を2回作る。標準のビルドと、試遊用の候補ビルド（-DSUSHI_SHOP_BALANCE_DEFAULT=1、新しい店が推奨案）。
+// 同じ表で効くこと、決まった順の解放が途中で失敗しないことを確かめる。6E の値は 2026-12-15 に正式採用され、新しい店の標準。
+// run.sh はこの試験を2回作る。標準のビルド（新しい店が 6E）と、比較用の 6D のビルド（-DSUSHI_SHOP_BALANCE_DEFAULT=0）。
 #include <stdio.h>
 #include <string.h>
 #include "sushi/sushi_shop.h"
 #include "sushi/sushi_market.h"
 #include "sushi_bot.h"
 #include "sushi_trace.h"
+
+// 正式採用した新しい店の組み合わせ（Phase 6E、2026-12-15）。比較用のビルドは run.sh が 0 を渡す
+#ifndef SUSHI_EXPECT_BALANCE_DEFAULT
+#define SUSHI_EXPECT_BALANCE_DEFAULT SUSHI_SHOP_BALANCE_6E
+#endif
 
 static u32 sChecks, sFailures;
 #define CHECK(cond) do { sChecks++; if (!(cond)) { sFailures++; printf("  NG %s:%d: %s\n", __FILE__, __LINE__, #cond); } } while (0)
@@ -201,11 +206,11 @@ static void Test_Balance(void)
     struct SushiShopBalance b, got;
     u32 field, value;
 
-    printf("Test_Balance（新しい店の設定: %s）\n", SUSHI_SHOP_BALANCE_DEFAULT == SUSHI_SHOP_BALANCE_6D ? "6D 標準" : "6E 推奨案");
-    // 標準（6D）はどの項目も0。新しい店は SUSHI_SHOP_BALANCE_DEFAULT（標準のビルドは 6D、候補ビルドは 6E）
+    printf("Test_Balance（新しい店の設定: %s）\n", SUSHI_SHOP_BALANCE_DEFAULT == SUSHI_SHOP_BALANCE_6D ? "6D（比較用）" : "6E（正式採用）");
+    // 6D の組み合わせはどの項目も0。新しい店は SUSHI_SHOP_BALANCE_DEFAULT（標準のビルドは 6E、比較用のビルドは 6D）
     b = gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_6D];
     CHECK(b.salePrices == SUSHI_PRICES_STANDARD && b.unlockPrices == SUSHI_UNLOCK_PRICES_6D && b.unlockOrder == SUSHI_UNLOCK_ORDER_FREE && b.arrival == SUSHI_ARRIVAL_A);
-    CHECK(SUSHI_SHOP_BALANCE_DEFAULT < SUSHI_SHOP_BALANCE_COUNT);
+    CHECK(SUSHI_SHOP_BALANCE_DEFAULT < SUSHI_SHOP_BALANCE_COUNT && SUSHI_SHOP_BALANCE_DEFAULT == SUSHI_EXPECT_BALANCE_DEFAULT);
     NewShop(&shop, 0);
     CHECK(SameBalance(&shop.balance, &gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_DEFAULT]));
     SushiShop_GetBalance(&shop, &got);
@@ -266,8 +271,8 @@ static void Test_UnlockPrices(void)
     printf("Test_UnlockPrices\n");
     CHECK(gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_6D][SUSHI_KIND_SALMON] == 2000 && gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_6D][SUSHI_KIND_IKA] == 3000
        && gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_6D][SUSHI_KIND_MENEGI] == 4500);
-    CHECK(gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_6E][SUSHI_KIND_IKA] == 4000 && gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_6E][SUSHI_KIND_SALMON] == 8000
-       && gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_6E][SUSHI_KIND_MENEGI] == 12000);
+    CHECK(gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_6E][SUSHI_KIND_IKA] == 6000 && gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_6E][SUSHI_KIND_SALMON] == 12000
+       && gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_6E][SUSHI_KIND_MENEGI] == 18000);   // 正式採用（比較案 4,000・8,000・12,000 の 1.5 倍）
     for (t = 0; t < SUSHI_UNLOCK_PRICES_COUNT; t++)
     {
         NewShop(&shop, 0);
@@ -316,17 +321,17 @@ static void Test_FixedOrder(void)
     shop.funds = 0;
     CHECK(SushiShop_CheckBuy(&shop, SUSHI_KIND_SALMON) == SUSHI_SHOP_BUY_LOCKED && SushiShop_CheckBuy(&shop, SUSHI_KIND_IKA) == SUSHI_SHOP_BUY_NO_FUNDS);
     // 順に買える
-    shop.funds = 24000;
-    CHECK(SushiShop_BuyRecipe(&shop, SUSHI_KIND_IKA) == SUSHI_SHOP_BUY_OK && shop.funds == 20000);
+    shop.funds = 36000;
+    CHECK(SushiShop_BuyRecipe(&shop, SUSHI_KIND_IKA) == SUSHI_SHOP_BUY_OK && shop.funds == 30000);
     CHECK(SushiShop_CheckBuy(&shop, SUSHI_KIND_MENEGI) == SUSHI_SHOP_BUY_LOCKED);
-    CHECK(SushiShop_BuyRecipe(&shop, SUSHI_KIND_SALMON) == SUSHI_SHOP_BUY_OK && shop.funds == 12000);
+    CHECK(SushiShop_BuyRecipe(&shop, SUSHI_KIND_SALMON) == SUSHI_SHOP_BUY_OK && shop.funds == 18000);
     CHECK(SushiShop_BuyRecipe(&shop, SUSHI_KIND_MENEGI) == SUSHI_SHOP_BUY_OK && shop.funds == 0);
     CHECK(SushiShop_RecipeMask(&shop) == SUSHI_KIND_MASK_ALL && shop.totalSales == 0);
     CHECK(SushiShop_BuyRecipe(&shop, SUSHI_KIND_IKA) == SUSHI_SHOP_BUY_OWNED);
     // どの順で試しても、買えるのは決まった順だけ。資金と解放が食い違わない
     for (p = 0; p < 6; p++)
     {
-        NewShop(&shop, 24000);
+        NewShop(&shop, 36000);
         SetBalance(&shop, SUSHI_PRICES_6E, SUSHI_UNLOCK_PRICES_6E, SUSHI_UNLOCK_ORDER_FIXED, SUSHI_ARRIVAL_A);
         for (t = 0; t < 3; t++)
             for (i = 0; i < 3; i++)
@@ -345,7 +350,7 @@ static void Test_FixedOrder(void)
         CHECK(SushiShop_RecipeMask(&shop) == SUSHI_KIND_MASK_ALL && shop.funds == 0);
     }
     // 壊れた解放（前が無いのに後ろがある）: 後ろの材料は「もう使える」、前の材料は買える
-    NewShop(&shop, 5000);
+    NewShop(&shop, 6000);
     SetBalance(&shop, SUSHI_PRICES_6E, SUSHI_UNLOCK_PRICES_6E, SUSHI_UNLOCK_ORDER_FIXED, SUSHI_ARRIVAL_A);
     shop.recipeUnlocked[SUSHI_KIND_MENEGI] = TRUE;
     CHECK(SushiShop_CheckBuy(&shop, SUSHI_KIND_MENEGI) == SUSHI_SHOP_BUY_OWNED && SushiShop_CheckBuy(&shop, SUSHI_KIND_IKA) == SUSHI_SHOP_BUY_OK);
@@ -353,7 +358,7 @@ static void Test_FixedOrder(void)
     CHECK(SushiShop_CheckBuy(&shop, SUSHI_KIND_SALMON) == SUSHI_SHOP_BUY_LOCKED);
     // 自由な順: 同じ値段でも、どれからでも買える（LOCKED は出ない）
     for (state = 0; state < 8; state++)
-        for (funds = 0; funds <= 13000; funds += 500)
+        for (funds = 0; funds <= 19000; funds += 500)
         {
             NewShop(&shop, funds);
             SetBalance(&shop, SUSHI_PRICES_6E, SUSHI_UNLOCK_PRICES_6E, SUSHI_UNLOCK_ORDER_FREE, SUSHI_ARRIVAL_A);
@@ -439,12 +444,12 @@ static void Test_ArrivalAndParams(void)
                     CHECK(Sushi_ValidParams(&p));
                 }
     CHECK(SushiShop_StageArrivalPercent(NULL) == 0);
-    // 壊れた来店の設定は新しい店の設定（標準のビルドは A、候補ビルドは B）で読む
+    // 壊れた来店の設定は新しい店の設定（標準のビルドは B、比較用のビルドは A）で読む
     NewShop(&shop, 0);
     SushiShop_UnlockRecipe(&shop, SUSHI_KIND_IKA);
     shop.balance.arrival = 200;
     CHECK(SushiShop_StageArrivalPercent(&shop) == (SUSHI_SHOP_BALANCE_DEFAULT == SUSHI_SHOP_BALANCE_6D ? 95 : 97));
-    // 壊れた売値の設定は新しい店の設定（標準のビルドは STANDARD、候補ビルドは 6E）
+    // 壊れた売値の設定は新しい店の設定（標準のビルドは 6E、比較用のビルドは STANDARD）
     shop.balance.salePrices = 99;
     CHECK(SushiShop_MakeParams(&shop, SUSHI_DIFFICULTY_NORMAL, &p) && p.priceTable == gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_DEFAULT].salePrices);
     // 営業の値の確かめ: 範囲外の売値の表は断る
@@ -456,7 +461,7 @@ static void Test_ArrivalAndParams(void)
     }
 }
 
-// 新しい店の設定で、6D の標準なら 6D と同じ値（来店は A、売値は STANDARD、自由な順）、6E の推奨案なら案の値
+// 新しい店の設定で、6D の組み合わせなら 6D と同じ値（来店は A、売値は STANDARD、自由な順）、6E（正式採用）なら採用の値
 static void Test_Standard6D(void)
 {
     static struct SushiShop shop;
@@ -466,13 +471,15 @@ static void Test_Standard6D(void)
     printf("Test_Standard6D\n");
     if (SUSHI_SHOP_BALANCE_DEFAULT != SUSHI_SHOP_BALANCE_6D)
     {
-        // 候補ビルド: 新しい店は、売値 6E・決まった順・来店 B
+        // 標準のビルド: 新しい店は、売値 6E・値段 6,000/12,000/18,000・決まった順・来店 B
         NewShop(&shop, 50000);
-        CHECK(SushiShop_SalePrice(&shop, SUSHI_KIND_MENEGI) == 250 && SushiShop_RecipePrice(&shop, SUSHI_KIND_SALMON) == 8000);
+        CHECK(SushiShop_SalePrice(&shop, SUSHI_KIND_IKA) == 160 && SushiShop_SalePrice(&shop, SUSHI_KIND_SALMON) == 200 && SushiShop_SalePrice(&shop, SUSHI_KIND_MENEGI) == 250);
+        CHECK(SushiShop_SalePrice(&shop, SUSHI_KIND_TAMAGO) == 100 && SushiShop_SalePrice(&shop, SUSHI_KIND_MAGURO) == 150);
+        CHECK(SushiShop_RecipePrice(&shop, SUSHI_KIND_IKA) == 6000 && SushiShop_RecipePrice(&shop, SUSHI_KIND_SALMON) == 12000 && SushiShop_RecipePrice(&shop, SUSHI_KIND_MENEGI) == 18000);
         CHECK(SushiShop_CheckBuy(&shop, SUSHI_KIND_SALMON) == SUSHI_SHOP_BUY_LOCKED && SushiShop_CheckBuy(&shop, SUSHI_KIND_IKA) == SUSHI_SHOP_BUY_OK);
         CHECK(SushiShop_BuyRecipe(&shop, SUSHI_KIND_IKA) == SUSHI_SHOP_BUY_OK && SushiShop_StageArrivalPercent(&shop) == 97);
         CHECK(SushiShop_MakeParams(&shop, SUSHI_DIFFICULTY_NORMAL, &p) && p.priceTable == SUSHI_PRICES_6E);
-        // スコアアタックの営業の値は、候補ビルドでも難易度の表のまま（売値は Phase 5）
+        // スコアアタックの営業の値は難易度の表のまま（売値は Phase 5）
         for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
             CHECK(Sushi_DifficultyParams(d)->priceTable == SUSHI_PRICES_STANDARD);
         return;

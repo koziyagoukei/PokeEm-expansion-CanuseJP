@@ -517,7 +517,7 @@ static void Test_FullUnlockSame(void)
     // Phase 6D: 経営では、全部を解放すると店 Lv.4 で来店の間隔が 85% になり、調理台 Lv.1 では調理時間が2倍になる。
     // そこで、調理台を Lv.3（100%）まで上げ、来店の間隔だけを表の値に戻して、ほかの合成がスコアアタックと同じことを確かめる
     // （6C の「全部を解放した経営はスコアアタックと同じ」の期待を、6D の仕様に合わせて変えた）。
-    NewShop(&shop, 9500 + 15000);
+    NewShop(&shop, 9500 + 22500);   // 調理台 Lv.2・Lv.3 は 7,500円・15,000円（Phase 6E の正式採用）
     for (d = 0; d < 3; d++)
         SushiShop_BuyRecipe(&shop, sBuyable[d]);
     CHECK(SushiShop_Upgrade(&shop, SUSHI_EQUIP_COUNTER) == SUSHI_SHOP_BUY_OK && SushiShop_Upgrade(&shop, SUSHI_EQUIP_COUNTER) == SUSHI_SHOP_BUY_OK);

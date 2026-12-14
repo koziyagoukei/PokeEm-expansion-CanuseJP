@@ -17,7 +17,7 @@
 #define SUSHI_SHOP_TOTAL_SALES_MAX  999999999   // 累計売上（円）。資金とは別に、上限で止まるまで数える
 #define SUSHI_SHOP_DAYS_MAX         9999        // 正常に終えた営業の日数
 
-// 設備（Phase 6D）。段階は 0〜SUSHI_EQUIP_LEVEL_MAX で、画面では Lv.1〜Lv.3 と出す。効果と値段は gSushiEquipTable。
+// 設備（Phase 6D、値段は 6E で正式採用）。段階は 0〜SUSHI_EQUIP_LEVEL_MAX で、画面では Lv.1〜Lv.3 と出す。効果と値段は gSushiEquipTable。
 enum SushiEquipment
 {
     SUSHI_EQUIP_COUNTER,   // 調理台: 調理時間の倍率
@@ -43,13 +43,13 @@ extern const struct SushiEquipLevelInfo gSushiEquipTable[SUSHI_EQUIP_COUNT][SUSH
 #define SUSHI_SHOP_STAGE_MAX 4
 
 // ---- 経営の釣り合いの設定（Phase 6E） ----
-// 比較のために、売値・材料の解放の値段・解放の順・来店の間隔の倍率を、表の番号で切り替える。
+// 売値・材料の解放の値段・解放の順・来店の間隔の倍率を、表の番号で切り替える。
 // 店ごとに持ち（struct SushiShop の balance）、新しい店は SUSHI_SHOP_BALANCE_DEFAULT の組み合わせで始める。
-// どの値も採用は管理者の承認待ち。標準（SUSHI_SHOP_BALANCE_6D）は Phase 6D と1フレームも違わない。
+// 正式採用（2026-12-15）は SUSHI_SHOP_BALANCE_6E。SUSHI_SHOP_BALANCE_6D は比較のために残した 6D の値（設備の値段だけは共通の表で、採用値）。
 enum SushiUnlockPrices
 {
     SUSHI_UNLOCK_PRICES_6D,   // サーモン2,000円・いか3,000円・めねぎ4,500円（6C〜6D）
-    SUSHI_UNLOCK_PRICES_6E,   // いか4,000円・サーモン8,000円・めねぎ12,000円（6E の比較案）
+    SUSHI_UNLOCK_PRICES_6E,   // いか6,000円・サーモン12,000円・めねぎ18,000円（6E の正式採用。比較案 4,000・8,000・12,000 の 1.5 倍）
     SUSHI_UNLOCK_PRICES_COUNT,
 };
 enum SushiUnlockOrder
@@ -75,11 +75,11 @@ struct SushiShopBalance
 enum SushiShopBalancePreset
 {
     SUSHI_SHOP_BALANCE_6D,     // Phase 6D の標準（比較の基準）
-    SUSHI_SHOP_BALANCE_6E,     // Phase 6E の推奨案（報告書の比較の結果。採用は承認待ち）
+    SUSHI_SHOP_BALANCE_6E,     // Phase 6E の正式採用（新しい店の標準）
     SUSHI_SHOP_BALANCE_COUNT,
 };
 #ifndef SUSHI_SHOP_BALANCE_DEFAULT
-#define SUSHI_SHOP_BALANCE_DEFAULT SUSHI_SHOP_BALANCE_6D   // 試遊用に、ビルドのときに -DSUSHI_SHOP_BALANCE_DEFAULT=1 で推奨案にできる
+#define SUSHI_SHOP_BALANCE_DEFAULT SUSHI_SHOP_BALANCE_6E   // 比較のときは -DSUSHI_SHOP_BALANCE_DEFAULT=0 で 6D の値にできる
 #endif
 extern const struct SushiShopBalance gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_COUNT];
 extern const u16 gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_COUNT][SUSHI_KIND_COUNT];   // 0 は売っていない

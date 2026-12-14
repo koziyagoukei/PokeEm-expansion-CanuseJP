@@ -21,12 +21,16 @@ SRC=${SUSHI_SRC:-$ROOT/src/sushi}
 OUT=${TMPDIR:-/tmp}/sushi_host_test
 CC=${CC:-cc}
 status=0
-for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_result test_sushi_difficulty test_sushi_voice test_sushi_help test_sushi_closing test_sushi_shop test_sushi_flow test_sushi_market test_sushi_equip test_sushi_balance test_sushi_balance_6e; do
+for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_result test_sushi_difficulty test_sushi_voice test_sushi_help test_sushi_closing test_sushi_shop test_sushi_flow test_sushi_market test_sushi_equip test_sushi_balance test_sushi_balance_6d; do
     flags=
     file=$name
     [ $name = test_sushi_kitchen ] && flags=-DSUSHI_DEBUG_CONSUME=1
-    # Phase 6E: 経営の釣り合いの試験は、試遊用の候補ビルド（新しい店が推奨案）でも作る
-    [ $name = test_sushi_balance_6e ] && { file=test_sushi_balance; flags=-DSUSHI_SHOP_BALANCE_DEFAULT=1; }
+    # Phase 6E の正式採用で新しい店は 6E の組み合わせになった。6C・6D の試験（店・流れ・材料・設備）は、
+    # 自由な順と来店 A の仕組みを確かめるもので、比較用に残した 6D の組み合わせで作る（設備の値段は共通の表で採用値）。
+    # 採用した組み合わせは test_sushi_balance（標準のビルド）と test_sushi_flow の Test_AdoptedShop で確かめる。
+    case $name in test_sushi_shop|test_sushi_flow|test_sushi_market|test_sushi_equip) flags=-DSUSHI_SHOP_BALANCE_DEFAULT=0 ;; esac
+    # 経営の釣り合いの試験は、比較用の 6D のビルドでも作る
+    [ $name = test_sushi_balance_6d ] && { file=test_sushi_balance; flags='-DSUSHI_SHOP_BALANCE_DEFAULT=0 -DSUSHI_EXPECT_BALANCE_DEFAULT=0'; }
     $CC -std=c11 -Wall -Wextra -Werror -O1 -DSUSHI_HOST_TEST $flags \
         -I"$ROOT/include" \
         "$ROOT/tools/sushi/host_test/$file.c" \
