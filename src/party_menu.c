@@ -1574,7 +1574,7 @@ static void Task_HandlePartyRoamerParkYesNoInput(u8 taskId)
         break;
     case MENU_B_PRESSED:
         PlaySE(SE_SELECT);
-        // fallthrough
+        [[fallthrough]];
     case 1:
         Task_ReturnToChooseMonAfterText(taskId);
         break;

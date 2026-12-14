@@ -173,7 +173,7 @@ static bool32 ResolveTextMode(const u8 *str, bool32 automatic)
         case CHAR_EXTRA_SYMBOL:
             if (IsJapaneseGlyph(str[1] | 0x100))
                 return TRUE;
-            // fallthrough
+            [[fallthrough]];
         case CHAR_KEYPAD_ICON:
             return !automatic && TEXT_JAPANESE_BY_DEFAULT;
 
@@ -235,9 +235,11 @@ bool32 StringContainsJapaneseGlyph(const u8 *str)
             case EXT_CTRL_CODE_COLOR_HIGHLIGHT_SHADOW:
             case EXT_CTRL_CODE_TEXT_COLORS:
                 ++str;
+                [[fallthrough]];
             case EXT_CTRL_CODE_PLAY_BGM:
             case EXT_CTRL_CODE_PLAY_SE:
                 ++str;
+                [[fallthrough]];
             case EXT_CTRL_CODE_BACKGROUND:
             case EXT_CTRL_CODE_COLOR:
             case EXT_CTRL_CODE_SHADOW:

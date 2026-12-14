@@ -1841,7 +1841,7 @@ static void Detail_RefreshHeader(void)
 
     Detail_ResetWithTransparentTextColor(windowId);
     s32 genderX = WindowWidthPx(windowId) - 2 - B_INFO_GENDER_W;
-    u8 maxLevelText[2] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 };
+    u8 maxLevelText[2 + 3 + 1] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 };
 
     ConvertIntToDecimalStringN(maxLevelText + 2, 999, STR_CONV_MODE_LEFT_ALIGN, 3);
 
@@ -1866,7 +1866,7 @@ static void Detail_RefreshHeader(void)
 
 static void Detail_PrintMonName(struct PrintText text, struct Pokemon *mon, s32 levelX)
 {
-    u8 monName[POKEMON_NAME_LENGTH + 1];
+    u8 monName[POKEMON_NAME_BUFFER_SIZE];
     GetMonData(mon, MON_DATA_NICKNAME, monName);
     u32 maxNameWidth = max(levelX - 4, 16);
     text.font = GetFontIdToFit(monName, FONT_NORMAL, 0, maxNameWidth);
@@ -1898,7 +1898,7 @@ static void Detail_DisplayMonGender(struct PrintText text, struct Pokemon *mon, 
 static void Detail_DisplayMonLevel(struct PrintText text, struct Pokemon *mon, s32 levelX)
 {
     u32 level = GetMonData(mon, MON_DATA_LEVEL);
-    u8 levelText[2] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 };
+    u8 levelText[2 + 3 + 1] = { CHAR_EXTRA_SYMBOL, CHAR_LV_2 };
     ConvertIntToDecimalStringN(levelText + 2, level, STR_CONV_MODE_LEFT_ALIGN, 3);
 
     text.font = FONT_SMALL;
@@ -3018,7 +3018,7 @@ static void Overview_PrintMonAndGender(struct BattleInfoCard *card, struct Pokem
     u32 maxNameWidth = B_INFO_CARD_W - 6;
     maxNameWidth -= hasGender ? B_INFO_GENDER_W + 4 : 0;
 
-    u8 name[POKEMON_NAME_LENGTH + 1];
+    u8 name[POKEMON_NAME_BUFFER_SIZE];
     GetMonData(mon, MON_DATA_NICKNAME, name);
 
     FillWindowPixelRect(windowId, PIXEL_FILL(B_INFO_TEXT_COLOR_TRANSPARENT), localX, localY, B_INFO_CARD_W, B_INFO_CARD_H);
