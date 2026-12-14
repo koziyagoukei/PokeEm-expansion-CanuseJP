@@ -41,8 +41,9 @@ mutate sushi_session.c "    if (!record->initialized)" "    if (FALSE)"
 mutate sushi_session.c "    session->difficulty = SUSHI_DIFFICULTY_DEFAULT;" "    session->difficulty = SUSHI_DIFFICULTY_EASY;"
 mutate sushi_session.c "    record->lastDifficulty = SUSHI_DIFFICULTY_DEFAULT;" "    record->lastDifficulty = SUSHI_DIFFICULTY_EASY;"
 mutate sushi_result.c "    result->difficulty = game->difficulty;" "    result->difficulty = SUSHI_DIFFICULTY_NORMAL;"
-mutate sushi_result.c "return SUSHI_MENU_ACTION_DIFFICULTY;" "return SUSHI_MENU_ACTION_RETRY;"
-mutate sushi_result.c "((newKeys & SUSHI_KEY_DOWN) ? 1 : SUSHI_MENU_COUNT - 1)" "1"
+# Phase 6B で成績画面の決定を表にしたので、同じ誤り（「なんいどを かえる」が「もういちど」になる）を表に入れる
+mutate sushi_result.c "SUSHI_MENU_ACTION_RETRY, SUSHI_MENU_ACTION_DIFFICULTY, SUSHI_MENU_ACTION_LEAVE }" "SUSHI_MENU_ACTION_RETRY, SUSHI_MENU_ACTION_RETRY, SUSHI_MENU_ACTION_LEAVE }"
+mutate sushi_result.c "((newKeys & SUSHI_KEY_DOWN) ? 1 : count - 1)" "1"   # Phase 6B で項目の数は成績画面の種類ごとに
 mutate sushi_result.c "(newKeys & (SUSHI_KEY_A | SUSHI_KEY_B)) && menu->lock" "(newKeys & SUSHI_KEY_A) && menu->lock"
 mutate sushi_result.c "    menu->lock = SUSHI_DIFFICULTY_LOCK_FRAMES;" "    menu->lock = 0;"
 mutate sushi_result.c "    menu->cursor = Sushi_ValidDifficulty(difficulty);" "    menu->cursor = SUSHI_DIFFICULTY_NORMAL;"

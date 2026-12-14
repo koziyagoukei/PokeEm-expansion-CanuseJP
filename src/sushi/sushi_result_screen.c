@@ -16,6 +16,8 @@
 //  y   0- 15 見出し（難易度の名前も出す）
 //  y  16-127 左: 評価（OBJ） / 右: 成績7行。まとめ（BG0）と くわしく（BG1）は先に両方描き、表示だけを切り替える
 //  y 128-159 選択肢3つ。左の列に「もういちど」「なんいどを かえる」、右の列に「おみせをでる」（Phase 5A）
+// 経営の成績画面（Phase 6B）: まとめの2行目を「しきんに はいった」額にし、選択肢は「おみせに もどる」「おみせを でる」。
+// 選択肢の下の行に、営業のあとの資金と何日目かを出す。前回の成績を見るときは、見出しを「まえの せいせき」にする。
 
 #define BG_MAIN    0
 #define BG_DETAIL  1
@@ -68,15 +70,36 @@ static const u8 sText_NewRecord[] = _("ハイスコア こうしん！");
 static const u8 sText_Retry[]     = _("もういちど");
 static const u8 sText_Difficulty[] = _("なんいどを かえる");
 static const u8 sText_Leave[]     = _("おみせをでる");
+static const u8 sText_ViewTitle[] = _("まえの せいせき");
+static const u8 sText_BackShop[]  = _("おみせに もどる");
+static const u8 sText_LeaveShop[] = _("おみせを でる");
+static const u8 sText_Funds[]     = _("おみせの しきん");
+static const u8 sText_FundsAdded[] = _("しきんに はいった");
+static const u8 sText_Day[]       = _("にちめ");
 
 // 選択肢の矢印の位置（文字はその 10px 右）
-static const u8 sMenuPos[SUSHI_MENU_COUNT][2] =
+static const u8 sMenuPos[SUSHI_RESULT_KIND_COUNT][SUSHI_MENU_COUNT][2] =
 {
-    [SUSHI_MENU_RETRY]      = { 4, 1 },
-    [SUSHI_MENU_DIFFICULTY] = { 4, 17 },
-    [SUSHI_MENU_LEAVE]      = { 124, 1 },
+    [SUSHI_RESULT_KIND_SCORE] =
+    {
+        [SUSHI_MENU_RETRY]      = { 4, 1 },
+        [SUSHI_MENU_DIFFICULTY] = { 4, 17 },
+        [SUSHI_MENU_LEAVE]      = { 124, 1 },
+    },
+    [SUSHI_RESULT_KIND_SHOP] =
+    {
+        [SUSHI_SHOP_MENU_BACK]  = { 4, 1 },
+        [SUSHI_SHOP_MENU_LEAVE] = { 124, 1 },
+    },
+    [SUSHI_RESULT_KIND_VIEW] = { { 4, 1 } },
 };
-static const u8 *const sMenuTexts[SUSHI_MENU_COUNT] = { sText_Retry, sText_Difficulty, sText_Leave };
+static const u8 *const sMenuTexts[SUSHI_RESULT_KIND_COUNT][SUSHI_MENU_COUNT] =
+{
+    [SUSHI_RESULT_KIND_SCORE] = { sText_Retry, sText_Difficulty, sText_Leave },
+    [SUSHI_RESULT_KIND_SHOP]  = { [SUSHI_SHOP_MENU_BACK] = sText_BackShop, [SUSHI_SHOP_MENU_LEAVE] = sText_LeaveShop },
+    [SUSHI_RESULT_KIND_VIEW]  = { sText_BackShop },
+};
+static const u8 sMenuCounts[SUSHI_RESULT_KIND_COUNT] = { SUSHI_MENU_COUNT, SUSHI_SHOP_MENU_COUNT, 1 };
 static const u8 sText_Arrow[]     = _("▶");
 
 static const u8 sUnit_Yen[]     = _("えん");
@@ -123,6 +146,7 @@ struct SushiResultScreen
 {
     const struct SushiReport *result;
     const struct SushiRecord *record;
+    struct SushiResultShopInfo shop;   // kind が SUSHI_RESULT_KIND_SCORE なら使わない
     u8 drawStep;
     u8 page;
     u8 arrow;          // 矢印を描いた行。ARROW_HIDDEN ならまだ出していない
@@ -135,6 +159,15 @@ static EWRAM_DATA struct SushiResultScreen *sScreen = NULL;
 static void Print(u32 windowId, u32 x, u32 y, const u8 *color, const u8 *text)
 {
     AddTextPrinterParameterized3(windowId, FONT_NORMAL, x, y, color, TEXT_SKIP_DRAW, text);
+}
+
+static void PrintNumber(u32 windowId, u32 x, u32 y, const u8 *color, u32 value, u32 digits)
+{
+    u8 buf[16];
+    u8 *p = StringCopy(buf, COMPOUND_STRING("{ENG}"));
+
+    ConvertIntToDecimalStringN(p, value, STR_CONV_MODE_RIGHT_ALIGN, digits);
+    Print(windowId, x, y, color, buf);
 }
 
 static void DrawRow(u32 page, u32 row)
@@ -154,6 +187,14 @@ static void DrawRow(u32 page, u32 row)
         {
         case 0: value = result->totalSales; unit = sUnit_Yen; color = sTextColor_Accent; break;
         case 1:
+            if (sScreen->shop.kind != SUSHI_RESULT_KIND_SCORE)
+            {
+                // 経営: 資金に実際に入った額。資金の上限に着くと、最終売上より少ない
+                Print(windowId, 4, y, sTextColor_Normal, sText_FundsAdded);
+                PrintNumber(windowId, 112, y, sTextColor_Normal, sScreen->shop.fundsAdded, 6);
+                Print(windowId, 150, y, sTextColor_Normal, sUnit_Yen);
+                return;
+            }
             if (result->newRecord)
             {
                 Print(windowId, 4, y, sTextColor_Accent, sText_NewRecord);
@@ -198,16 +239,18 @@ static void DrawRow(u32 page, u32 row)
 
 static void DrawArrow(u32 row)
 {
-    if (sScreen->arrow == row)
+    const u8 (*pos)[2] = sMenuPos[sScreen->shop.kind];
+
+    if (sScreen->arrow == row || row >= sMenuCounts[sScreen->shop.kind])
         return;
     if (sScreen->arrow != ARROW_HIDDEN)
-        FillWindowPixelRect(WIN_MENU, PIXEL_FILL(1), sMenuPos[sScreen->arrow][0], sMenuPos[sScreen->arrow][1] - 1, 10, 16);
+        FillWindowPixelRect(WIN_MENU, PIXEL_FILL(1), pos[sScreen->arrow][0], pos[sScreen->arrow][1] - 1, 10, 16);
     sScreen->arrow = row;
-    Print(WIN_MENU, sMenuPos[row][0], sMenuPos[row][1], sTextColor_Accent, sText_Arrow);
+    Print(WIN_MENU, pos[row][0], pos[row][1], sTextColor_Accent, sText_Arrow);
     CopyWindowToVram(WIN_MENU, COPYWIN_GFX);
 }
 
-bool32 SushiResultScreen_Init(const struct SushiReport *result, const struct SushiRecord *record)
+bool32 SushiResultScreen_Init(const struct SushiReport *result, const struct SushiRecord *record, const struct SushiResultShopInfo *shop)
 {
     u32 i, spriteId;
 
@@ -217,6 +260,10 @@ bool32 SushiResultScreen_Init(const struct SushiReport *result, const struct Sus
     sScreen->result = result;
     sScreen->record = record;
     sScreen->arrow = ARROW_HIDDEN;
+    if (shop != NULL && (shop->kind == SUSHI_RESULT_KIND_SHOP || shop->kind == SUSHI_RESULT_KIND_VIEW))
+        sScreen->shop = *shop;
+    else
+        sScreen->shop.kind = SUSHI_RESULT_KIND_SCORE;
 
     ResetBgsAndClearDma3BusyFlags(0);
     InitBgsFromTemplates(0, sBgTemplates, ARRAY_COUNT(sBgTemplates));
@@ -250,15 +297,26 @@ bool32 SushiResultScreen_DrawStep(void)
 
     if (step == DRAW_TITLE)
     {
-        Print(WIN_TITLE, 4, 1, sTextColor_Normal, sText_Title);
+        Print(WIN_TITLE, 4, 1, sTextColor_Normal, sScreen->shop.kind == SUSHI_RESULT_KIND_VIEW ? sText_ViewTitle : sText_Title);
         Print(WIN_TITLE, 104, 1, sTextColor_Accent, gSushiDifficultyNames[Sushi_ValidDifficulty(sScreen->result->difficulty)]);
         Print(WIN_TITLE, 180, 1, sTextColor_Normal, sText_Page);
         Print(WIN_RANK, 4, 1, sTextColor_Normal, sText_Rank);
     }
     else if (step == DRAW_MENU)
     {
-        for (i = 0; i < SUSHI_MENU_COUNT; i++)
-            Print(WIN_MENU, sMenuPos[i][0] + 10, sMenuPos[i][1], sTextColor_Normal, sMenuTexts[i]);
+        u32 kind = sScreen->shop.kind;
+
+        for (i = 0; i < sMenuCounts[kind]; i++)
+            Print(WIN_MENU, sMenuPos[kind][i][0] + 10, sMenuPos[kind][i][1], sTextColor_Normal, sMenuTexts[kind][i]);
+        if (kind != SUSHI_RESULT_KIND_SCORE)
+        {
+            // 選択肢の下の行: 営業のあとの資金と、何日目の営業か
+            Print(WIN_MENU, 14, 17, sTextColor_Normal, sText_Funds);
+            PrintNumber(WIN_MENU, 98, 17, sTextColor_Accent, sScreen->shop.fundsAfter, 6);
+            Print(WIN_MENU, 136, 17, sTextColor_Accent, sUnit_Yen);
+            PrintNumber(WIN_MENU, 168, 17, sTextColor_Normal, sScreen->shop.day, 4);
+            Print(WIN_MENU, 196, 17, sTextColor_Normal, sText_Day);
+        }
     }
     else if (step < DRAW_COPY)
     {

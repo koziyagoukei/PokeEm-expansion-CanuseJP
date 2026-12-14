@@ -28,21 +28,17 @@ enum SushiEquipment
 #define SUSHI_EQUIP_LEVEL_MAX 2   // 0 が初期。段階の数は 6D の案（3段階）に合わせた
 
 // 前回の正式な営業の成績。正常に閉店し、店に反映できた営業だけを残す。
+// Phase 6B: 成績画面でそのまま見直せるよう、営業の集計（struct SushiStats）を丸ごと持つ。
 struct SushiShopDayResult
 {
+    struct SushiStats stats;   // 基本売上、コンボボーナス、はやさボーナスと、来店・会計・ミスなどの数
     u32 totalSales;      // 最終売上（基本売上＋コンボボーナス＋はやさボーナス）
-    u32 baseSales;
-    u32 comboBonus;
-    u32 speedBonus;
     u32 fundsAdded;      // 資金に実際に入った額。資金の上限で入りきらなかった分はここに入らない
+    u32 fundsAfter;      // 反映したあとの資金
     u16 day;             // 何日目の営業だったか（1から）
-    u16 visitors;
-    u16 completed;
-    u16 mistakes;
-    u16 timeouts;
-    u16 maxCombo;
     u8 rank;             // enum SushiRank
     u8 difficulty;       // enum SushiDifficulty
+    u8 achievement;      // 注文達成率（%）
     bool8 valid;         // FALSE: まだ記録が無い
 };
 
@@ -94,6 +90,10 @@ u32 SushiShop_BeginDay(struct SushiShop *shop);
 void SushiShop_CancelDay(struct SushiShop *shop, u32 ticket);
 // 営業の結果を店に反映する。同じ番号では1回しか反映しない。
 enum SushiShopApply SushiShop_ApplyReport(struct SushiShop *shop, const struct SushiReport *report, u32 ticket);
+
+// 前回の営業の成績を、成績画面で見られる形（struct SushiReport）にする（Phase 6B）。記録が無ければ FALSE で、out は変えない。
+// 読むだけで、店のデータは何も変えない。
+bool32 SushiShop_LastReport(const struct SushiShop *shop, struct SushiReport *out);
 
 // 営業の値を作る。難易度の表の値に、店の状態（6C〜6D）を合わせる。Phase 6A では難易度の表の値そのもの。
 // 作った値が Sushi_ValidParams を満たさなければ FALSE。

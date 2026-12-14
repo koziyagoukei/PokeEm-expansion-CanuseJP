@@ -72,7 +72,7 @@ static const u8 sText_Help[]  = _("{SELECT_BUTTON}あそびかた");   // Phase 
 static const u8 sText_Best[]  = _("ハイスコア");
 static const u8 sText_Yen[]   = _("えん");
 static const u8 sText_Arrow[] = _("▶");
-static const u8 sText_Hint[]  = _("{A_BUTTON}けってい  {B_BUTTON}おみせを でる");
+static const u8 sText_Hint[]  = _("{A_BUTTON}けってい  {B_BUTTON}もどる");   // Phase 6B: B はモード選択か経営画面へ戻る
 
 enum
 {

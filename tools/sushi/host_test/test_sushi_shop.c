@@ -226,7 +226,11 @@ static void Test_Apply(void)
     u32 ticket, d, seed, sumSales = 0, sumBonus = 0;
 
     printf("Test_Apply\n");
+    // 前回の成績が無い店、始めていない店、出し先が無いときは取り出せない（Phase 6B）
+    memset(&shop, 0, sizeof(shop));
+    CHECK(!SushiShop_LastReport(&shop, &r) && !SushiShop_LastReport(NULL, &r));
     SushiShop_Init(&shop);
+    CHECK(!SushiShop_LastReport(&shop, &r) && !SushiShop_LastReport(&shop, NULL));
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
         for (seed = 1; seed <= 20; seed++)
         {
@@ -245,10 +249,19 @@ static void Test_Apply(void)
             CHECK(shop.daysCompleted == daysBefore + 1 && SushiShop_CurrentDay(&shop) == daysBefore + 2u);
             // 前回の成績
             CHECK(shop.lastDay.valid && shop.lastDay.day == daysBefore + 1 && shop.lastDay.totalSales == r.totalSales);
-            CHECK(shop.lastDay.baseSales == r.stats.sales && shop.lastDay.comboBonus == r.stats.comboBonus && shop.lastDay.speedBonus == r.stats.speedBonus);
+            CHECK(memcmp(&shop.lastDay.stats, &r.stats, sizeof(r.stats)) == 0);   // 基本売上・ボーナス・来店・会計・ミスなど（Phase 6B で丸ごと持つ）
             CHECK(shop.lastDay.fundsAdded == r.totalSales && shop.lastDay.rank == r.rank && shop.lastDay.difficulty == d);
-            CHECK(shop.lastDay.visitors == r.stats.visitors && shop.lastDay.completed == r.stats.completed);
-            CHECK(shop.lastDay.mistakes == r.stats.mistakes && shop.lastDay.timeouts == r.stats.timeouts && shop.lastDay.maxCombo == r.stats.maxCombo);
+            CHECK(shop.lastDay.achievement == r.achievement && shop.lastDay.fundsAfter == shop.funds);
+            // 前回の成績の取り出し（Phase 6B）: 閉店のときの成績と、ハイスコアの印と遊ぶ形を除いて同じ
+            {
+                struct SushiReport view;
+
+                memset(&view, 0xCC, sizeof(view));
+                CHECK(SushiShop_LastReport(&shop, &view));
+                CHECK(memcmp(&view.stats, &r.stats, sizeof(r.stats)) == 0 && view.totalSales == r.totalSales);
+                CHECK(view.rank == r.rank && view.achievement == r.achievement && view.difficulty == r.difficulty);
+                CHECK(view.finished && !view.newRecord && view.mode == SUSHI_MODE_SHOP);
+            }
             sumSales += r.stats.sales;
             sumBonus += r.stats.comboBonus + r.stats.speedBonus;
             // 二重の反映: 同じ番号、同じ結果をもう一度渡しても何も変わらない

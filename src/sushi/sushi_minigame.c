@@ -26,10 +26,12 @@
 #include "sushi/sushi_result_screen.h"
 #include "sushi/sushi_sound.h"
 #include "sushi/sushi_shop.h"
+#include "sushi/sushi_shop_screen.h"
+#include "sushi/sushi_flow.h"
 
 // 鮨屋ミニゲームの画面（CB2）。
 // 1フレームの流れ: 入力を読む → SushiLogic_Step を1回 → 描画・音がイベントを読む → エンジン共通処理。
-// 画面は（操作案内 →）難易度 → 営業 → 成績 →（もういちど: 営業 / なんいどを かえる: 難易度 / おみせをでる）。
+// 画面は（操作案内 →）モード選択 → 経営画面 または 難易度 → 営業 → 成績 → …。どの画面へ行くかは sushi_flow.c が決める（Phase 6B）。
 // 操作案内は、起動してから初めて入店したときに出す。難易度の画面の SELECT でいつでも見られる（Phase 5C）。
 // どの画面も同じ手順で切り替える: 暗くする → 前の画面を全て解放 → 次の画面を確保 → 明るくする。
 // 確保（ヒープ・BG・Window・スプライト・パレット）は各画面の Init / Free に集約する。
@@ -47,14 +49,14 @@ enum
     STATE_FREE,
 };
 
-enum
-{
-    SCREEN_DIFFICULTY,  // 入店した直後と「なんいどを かえる」（Phase 5A）
-    SCREEN_GAME,
-    SCREEN_RESULT,
-    SCREEN_EXIT,       // フィールドへ戻る
-    SCREEN_HELP,       // 操作案内（Phase 5C）。閉じると難易度の画面へ
-};
+// 画面の番号（Phase 6B から sushi_flow.h の enum SushiScreen）
+#define SCREEN_DIFFICULTY SUSHI_SCREEN_DIFFICULTY
+#define SCREEN_GAME       SUSHI_SCREEN_GAME
+#define SCREEN_RESULT     SUSHI_SCREEN_RESULT
+#define SCREEN_EXIT       SUSHI_SCREEN_EXIT
+#define SCREEN_HELP       SUSHI_SCREEN_HELP
+#define SCREEN_MODE       SUSHI_SCREEN_MODE
+#define SCREEN_SHOP       SUSHI_SCREEN_SHOP
 
 struct SushiMinigame
 {
@@ -70,6 +72,12 @@ struct SushiMinigame
     struct SushiHelpMenu helpMenu;
     bool8 keepDifficultyCursor;   // 操作案内から戻ったときは、難易度の画面のカーソルを元の位置に戻す
     u32 shopTicket;               // 経営の形で始めた営業の番号（Phase 6A）。0 は無し
+    // Phase 6B。Phase 6A までの項目の位置を変えないよう、末尾に置く。
+    struct SushiFlow flow;
+    struct SushiListMenu listMenu;   // モード選択と経営画面の選択肢
+    u8 modeCursor;                   // モード選択に戻ったときのカーソル。入店したときは「けいえいモード」
+    u8 shopCursor;                   // 経営画面に戻ったときのカーソル
+    struct SushiResultShopInfo shopInfo;   // 経営の成績画面に出す資金と日
 };
 
 static EWRAM_DATA struct SushiMinigame *sSushi = NULL;
@@ -113,13 +121,11 @@ void CB2_StartSushiMinigame(void)
     }
     SushiRecord_Prepare(&sRecord);
     SushiSession_Init(&sSushi->session);
-    if (SUSHI_SHOP_TEST_MODE)
-    {
-        SushiShop_Prepare(&sShop);
-        sSushi->session.mode = SUSHI_MODE_SHOP;
-    }
     SushiSession_SetDifficulty(&sSushi->session, &sRecord, sRecord.lastDifficulty);
-    sSushi->screen = SushiRecord_ShouldShowHelp(&sRecord) ? SCREEN_HELP : SCREEN_DIFFICULTY;
+    SushiFlow_Init(&sSushi->flow, SushiRecord_ShouldShowHelp(&sRecord));
+    sSushi->modeCursor = SUSHI_MODE_ITEM_SHOP;
+    sSushi->shopCursor = SUSHI_SHOP_ITEM_OPEN;
+    sSushi->screen = sSushi->flow.screen;
     sSushi->state = STATE_SETUP_RESET;
     SetMainCallback2(CB2_SushiMinigame);
 }
@@ -168,13 +174,20 @@ static bool32 LoadScreen(void)
     if (sSushi->screen == SCREEN_GAME)
     {
         u32 seed = ChooseSeed();
+        struct SushiDifficultyParams params;
 
         SushiSound_Stop();
-        SushiLogic_InitDifficulty(&sSushi->game, seed, sSushi->session.difficulty);
-        // 経営の形では、営業ごとに番号を取る。もういちどでも新しい番号になり、前の番号は使えなくなる
-        sSushi->shopTicket = sSushi->session.mode == SUSHI_MODE_SHOP ? SushiShop_BeginDay(&sShop) : 0;
+        // 経営の営業は、店の状態を合わせた営業の値で始める（Phase 6B では難易度の表の値そのもの）
+        if (sSushi->session.mode == SUSHI_MODE_SHOP && SushiShop_MakeParams(&sShop, sSushi->session.difficulty, &params))
+            SushiLogic_InitWithParams(&sSushi->game, seed, sSushi->session.difficulty, &params);
+        else
+            SushiLogic_InitDifficulty(&sSushi->game, seed, sSushi->session.difficulty);
         SushiVoice_Init(&sSushi->voice, seed);
-        return SushiRender_Init(&sSushi->game);
+        if (!SushiRender_Init(&sSushi->game))
+            return FALSE;
+        // 経営の形では、営業を始められたときに番号を取る。もういちどでも新しい番号になり、前の番号は使えなくなる
+        sSushi->shopTicket = sSushi->session.mode == SUSHI_MODE_SHOP ? SushiShop_BeginDay(&sShop) : 0;
+        return TRUE;
     }
     if (sSushi->screen == SCREEN_DIFFICULTY)
     {
@@ -188,8 +201,36 @@ static bool32 LoadScreen(void)
         SushiHelpMenu_Init(&sSushi->helpMenu);
         return SushiHelpScreen_Init();
     }
+    if (sSushi->screen == SCREEN_MODE)
+    {
+        SushiListMenu_Init(&sSushi->listMenu, SUSHI_MODE_ITEM_COUNT, sSushi->modeCursor, 0);
+        return SushiShopScreen_Init(SUSHI_SHOP_SCREEN_MODE, &sShop);
+    }
+    if (sSushi->screen == SCREEN_SHOP)
+    {
+        // 営業の時間・客・乱数は動かさない。前回の成績がまだ無ければ「まえの せいせき」は選べない
+        SushiListMenu_Init(&sSushi->listMenu, SUSHI_SHOP_ITEM_COUNT, sSushi->shopCursor, sShop.lastDay.valid ? 0 : 1 << SUSHI_SHOP_ITEM_VIEW);
+        return SushiShopScreen_Init(SUSHI_SHOP_SCREEN_SHOP, &sShop);
+    }
+    if (sSushi->flow.viewOnly)
+    {
+        // 前回の成績を見るだけ。店・ハイスコア・乱数・肉声には触れない
+        if (!SushiShop_LastReport(&sShop, &sSushi->result))
+            return FALSE;
+        sSushi->shopInfo.kind = SUSHI_RESULT_KIND_VIEW;
+        sSushi->shopInfo.day = sShop.lastDay.day;
+        sSushi->shopInfo.fundsAdded = sShop.lastDay.fundsAdded;
+        sSushi->shopInfo.fundsAfter = sShop.lastDay.fundsAfter;
+        SushiResultMenu_InitKind(&sSushi->menu, SUSHI_RESULT_KIND_VIEW);
+        return SushiResultScreen_Init(&sSushi->result, &sRecord, &sSushi->shopInfo);
+    }
+    if (sSushi->session.mode == SUSHI_MODE_SHOP)
+    {
+        SushiResultMenu_InitKind(&sSushi->menu, SUSHI_RESULT_KIND_SHOP);
+        return SushiResultScreen_Init(&sSushi->result, &sRecord, &sSushi->shopInfo);
+    }
     SushiResultMenu_Init(&sSushi->menu);
-    return SushiResultScreen_Init(&sSushi->result, &sRecord);
+    return SushiResultScreen_Init(&sSushi->result, &sRecord, NULL);
 }
 
 static void FreeScreen(void)
@@ -198,6 +239,7 @@ static void FreeScreen(void)
     SushiResultScreen_Free();
     SushiDifficultyScreen_Free();
     SushiHelpScreen_Free();
+    SushiShopScreen_Free();
 }
 
 // startBlend: いまの画面の暗さ（休憩・閉店の画面は少し暗い）
@@ -206,6 +248,19 @@ static void LeaveScreen(u32 nextScreen, u32 startBlend)
     sSushi->nextScreen = nextScreen;
     BeginNormalPaletteFade(PALETTES_ALL, 0, startBlend, 16, RGB_BLACK);
     sSushi->state = STATE_FADE_OUT;
+}
+
+// 画面の移り変わりを sushi_flow.c に聞いて、別の画面になるなら切り替える
+static void Go(u32 event, u32 startBlend)
+{
+    u32 current = sSushi->flow.screen;
+    u32 next;
+
+    if (event == SUSHI_FLOW_NONE)
+        return;
+    next = SushiFlow_Next(&sSushi->flow, &sSushi->session, event);
+    if (next != current)
+        LeaveScreen(next, startBlend);
 }
 
 static void RunGame(void)
@@ -231,24 +286,32 @@ static void RunGame(void)
         SushiReport_Make(&sSushi->result, game);
         if (session->mode == SUSHI_MODE_SHOP)
         {
-            // 経営の営業は、店にだけ反映する。スコアアタックのハイスコアには入れない
+            // 経営の営業は、店にだけ反映する。スコアアタックのハイスコアには入れない。
+            // 反映はここで1回だけ。成績画面を描き直しても、ページを切り替えても、もう一度は反映しない
+            u32 day = SushiShop_CurrentDay(&sShop);
+            bool32 applied;
+
             sSushi->result.mode = SUSHI_MODE_SHOP;
-            SushiShop_ApplyReport(&sShop, &sSushi->result, sSushi->shopTicket);
+            applied = SushiShop_ApplyReport(&sShop, &sSushi->result, sSushi->shopTicket) == SUSHI_SHOP_APPLIED;
             sSushi->shopTicket = 0;
+            sSushi->shopInfo.kind = SUSHI_RESULT_KIND_SHOP;
+            sSushi->shopInfo.day = applied ? sShop.lastDay.day : day;
+            sSushi->shopInfo.fundsAdded = applied ? sShop.lastDay.fundsAdded : 0;
+            sSushi->shopInfo.fundsAfter = SushiShop_Funds(&sShop);
         }
         else
         {
             sSushi->result.newRecord = SushiRecord_Submit(&sRecord, &sSushi->result);
         }
         SushiSound_PlayVoice(SushiVoice_Close(&sSushi->voice, game, session->voiceMode));
-        LeaveScreen(SCREEN_RESULT, SUSHI_CLOSED_BLEND);
+        Go(SUSHI_FLOW_GAME_FINISHED, SUSHI_CLOSED_BLEND);
     }
     else
     {
-        // 途中の店じまい。店には何も反映しない
+        // 途中の店じまい。店には何も反映しない。経営は経営画面へ、スコアアタックはフィールドへ（Phase 5 と同じ）
         SushiShop_CancelDay(&sShop, sSushi->shopTicket);
         sSushi->shopTicket = 0;
-        LeaveScreen(SCREEN_EXIT, SUSHI_PAUSED_BLEND);
+        Go(SUSHI_FLOW_GAME_ABORTED, SUSHI_PAUSED_BLEND);
     }
 }
 
@@ -260,12 +323,7 @@ static void RunResult(void)
     if (action != SUSHI_MENU_ACTION_NONE)
         PlaySE(SE_SELECT);
     RunEngine();
-    if (action == SUSHI_MENU_ACTION_RETRY)
-        LeaveScreen(SCREEN_GAME, 0);
-    else if (action == SUSHI_MENU_ACTION_DIFFICULTY)
-        LeaveScreen(SCREEN_DIFFICULTY, 0);
-    else if (action == SUSHI_MENU_ACTION_LEAVE)
-        LeaveScreen(SCREEN_EXIT, 0);
+    Go(SushiFlow_ResultEvent(action), 0);
 }
 
 static void RunDifficulty(void)
@@ -278,19 +336,39 @@ static void RunDifficulty(void)
         PlaySE(SE_SELECT);
     RunEngine();
     if (action == SUSHI_DIFFICULTY_ACTION_DECIDE)
-    {
         SushiSession_SetDifficulty(&sSushi->session, &sRecord, menu->cursor);
-        LeaveScreen(SCREEN_GAME, 0);
-    }
-    else if (action == SUSHI_DIFFICULTY_ACTION_LEAVE)
-    {
-        LeaveScreen(SCREEN_EXIT, 0);
-    }
     else if (action == SUSHI_DIFFICULTY_ACTION_HELP)
-    {
         sSushi->keepDifficultyCursor = TRUE;
-        LeaveScreen(SCREEN_HELP, 0);
+    // B は、経営なら経営画面へ、スコアアタックならモード選択へ戻る（Phase 6B）
+    Go(SushiFlow_DifficultyEvent(action), 0);
+}
+
+// モード選択と経営画面（Phase 6B）。営業の時間・客・乱数・肉声は動かさない
+static void RunList(void)
+{
+    struct SushiListMenu *menu = &sSushi->listMenu;
+    enum SushiListAction action = SushiListMenu_Step(menu, ReadSushiKeys());
+    u32 event;
+
+    SushiShopScreen_Update(menu);
+    if (action == SUSHI_LIST_ACTION_DENIED)
+        PlaySE(SE_FAILURE);
+    else if (action != SUSHI_LIST_ACTION_NONE)
+        PlaySE(SE_SELECT);
+    RunEngine();
+    if (sSushi->screen == SCREEN_MODE)
+    {
+        sSushi->modeCursor = menu->cursor;
+        event = SushiFlow_ModeEvent(action, menu->cursor);
+        if (event == SUSHI_FLOW_MODE_SHOP)
+            SushiShop_Prepare(&sShop);   // 初めてなら店を始める（資金0円、1にちめ）。始めた店はそのまま
     }
+    else
+    {
+        sSushi->shopCursor = menu->cursor;
+        event = SushiFlow_ShopEvent(action, menu->cursor);
+    }
+    Go(event, 0);
 }
 
 static void RunHelp(void)
@@ -305,7 +383,7 @@ static void RunHelp(void)
     {
         // 閉じたら（最後まで読んでも、途中で閉じても）見たことにする。次の入店からは出さない
         SushiRecord_MarkHelpSeen(&sRecord);
-        LeaveScreen(SCREEN_DIFFICULTY, 0);
+        Go(SUSHI_FLOW_HELP_CLOSE, 0);
     }
 }
 
@@ -336,6 +414,7 @@ static void CB2_SushiMinigame(void)
         if (sSushi->screen == SCREEN_RESULT ? SushiResultScreen_DrawStep()
           : sSushi->screen == SCREEN_DIFFICULTY ? SushiDifficultyScreen_DrawStep(&sSushi->difficultyMenu)
           : sSushi->screen == SCREEN_HELP ? SushiHelpScreen_DrawStep(&sSushi->helpMenu)
+          : sSushi->screen == SCREEN_MODE || sSushi->screen == SCREEN_SHOP ? SushiShopScreen_DrawStep(&sSushi->listMenu)
           : TRUE)
             sSushi->state++;
         break;
@@ -363,6 +442,8 @@ static void CB2_SushiMinigame(void)
             RunDifficulty();
         else if (sSushi->screen == SCREEN_HELP)
             RunHelp();
+        else if (sSushi->screen == SCREEN_MODE || sSushi->screen == SCREEN_SHOP)
+            RunList();
         else
             RunResult();
         return;

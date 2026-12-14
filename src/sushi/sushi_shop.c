@@ -143,19 +143,32 @@ enum SushiShopApply SushiShop_ApplyReport(struct SushiShop *shop, const struct S
     day->day = SushiShop_CurrentDay(shop);   // 日数を足す前の「今日」
     if (shop->daysCompleted < SUSHI_SHOP_DAYS_MAX)
         shop->daysCompleted++;   // 売上が0円でも、正常に閉店した日は数える
+    day->stats = *stats;
     day->totalSales = report->totalSales;
-    day->baseSales = stats->sales;
-    day->comboBonus = stats->comboBonus;
-    day->speedBonus = stats->speedBonus;
-    day->visitors = stats->visitors;
-    day->completed = stats->completed;
-    day->mistakes = stats->mistakes;
-    day->timeouts = stats->timeouts;
-    day->maxCombo = stats->maxCombo;
+    day->fundsAfter = shop->funds;
     day->rank = report->rank;
     day->difficulty = report->difficulty;
+    day->achievement = report->achievement;
     day->valid = TRUE;
     return SUSHI_SHOP_APPLIED;
+}
+
+bool32 SushiShop_LastReport(const struct SushiShop *shop, struct SushiReport *out)
+{
+    const struct SushiShopDayResult *day;
+
+    if (!SushiShop_IsReady(shop) || out == NULL || !shop->lastDay.valid)
+        return FALSE;
+    day = &shop->lastDay;
+    out->stats = day->stats;
+    out->totalSales = day->totalSales;
+    out->rank = day->rank;
+    out->achievement = day->achievement;
+    out->difficulty = day->difficulty;
+    out->finished = TRUE;
+    out->newRecord = FALSE;   // 経営の営業はハイスコアに入れない
+    out->mode = SUSHI_MODE_SHOP;
+    return TRUE;
 }
 
 bool32 SushiShop_MakeParams(const struct SushiShop *shop, u32 difficulty, struct SushiDifficultyParams *params)

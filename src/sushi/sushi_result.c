@@ -44,18 +44,46 @@ void SushiReport_Make(struct SushiReport *result, const struct SushiGame *game)
     result->mode = SUSHI_MODE_SCORE_ATTACK;
 }
 
+static const u8 sMenuCounts[SUSHI_RESULT_KIND_COUNT] =
+{
+    [SUSHI_RESULT_KIND_SCORE] = SUSHI_MENU_COUNT,
+    [SUSHI_RESULT_KIND_SHOP]  = SUSHI_SHOP_MENU_COUNT,
+    [SUSHI_RESULT_KIND_VIEW]  = 1,
+};
+
+static const u8 sMenuActions[SUSHI_RESULT_KIND_COUNT][SUSHI_MENU_COUNT] =
+{
+    [SUSHI_RESULT_KIND_SCORE] = { SUSHI_MENU_ACTION_RETRY, SUSHI_MENU_ACTION_DIFFICULTY, SUSHI_MENU_ACTION_LEAVE },
+    [SUSHI_RESULT_KIND_SHOP]  = { [SUSHI_SHOP_MENU_BACK] = SUSHI_MENU_ACTION_SHOP, [SUSHI_SHOP_MENU_LEAVE] = SUSHI_MENU_ACTION_LEAVE },
+    [SUSHI_RESULT_KIND_VIEW]  = { SUSHI_MENU_ACTION_SHOP },
+};
+
 void SushiResultMenu_Init(struct SushiResultMenu *menu)
 {
+    SushiResultMenu_InitKind(menu, SUSHI_RESULT_KIND_SCORE);
+}
+
+void SushiResultMenu_InitKind(struct SushiResultMenu *menu, u32 kind)
+{
     menu->lock = SUSHI_RESULT_LOCK_FRAMES;
-    menu->cursor = SUSHI_MENU_RETRY;
+    menu->cursor = 0;   // スコアアタックは「もういちど」、経営は「おみせに もどる」
     menu->page = SUSHI_PAGE_SUMMARY;
     menu->decided = FALSE;
     menu->prevHeld = 0xFFFF; // 前の画面から押しっぱなしのキーは無視
+    menu->kind = kind < SUSHI_RESULT_KIND_COUNT ? kind : SUSHI_RESULT_KIND_SCORE;
+}
+
+u32 SushiResultMenu_Count(const struct SushiResultMenu *menu)
+{
+    return sMenuCounts[menu->kind < SUSHI_RESULT_KIND_COUNT ? menu->kind : SUSHI_RESULT_KIND_SCORE];
 }
 
 enum SushiMenuAction SushiResultMenu_Step(struct SushiResultMenu *menu, u16 held)
 {
     u16 newKeys = held & ~menu->prevHeld;
+    u32 count = SushiResultMenu_Count(menu);
+    // 前回の成績を見ているときだけ、B でも戻れる（営業のあとの成績画面では、B は何もしない）
+    u16 decideKeys = menu->kind == SUSHI_RESULT_KIND_VIEW ? (SUSHI_KEY_A | SUSHI_KEY_B) : SUSHI_KEY_A;
 
     menu->prevHeld = held;
     if (menu->decided)
@@ -64,22 +92,18 @@ enum SushiMenuAction SushiResultMenu_Step(struct SushiResultMenu *menu, u16 held
     {
         // 営業中からの A 連打で選んでしまわないよう、連打が止まるまで待つ。
         menu->lock--;
-        if ((newKeys & SUSHI_KEY_A) && menu->lock < SUSHI_RESULT_QUIET_FRAMES)
+        if ((newKeys & decideKeys) && menu->lock < SUSHI_RESULT_QUIET_FRAMES)
             menu->lock = SUSHI_RESULT_QUIET_FRAMES;
     }
-    else if (newKeys & SUSHI_KEY_A)
+    else if (newKeys & decideKeys)
     {
         menu->decided = TRUE;
-        if (menu->cursor == SUSHI_MENU_RETRY)
-            return SUSHI_MENU_ACTION_RETRY;
-        if (menu->cursor == SUSHI_MENU_DIFFICULTY)
-            return SUSHI_MENU_ACTION_DIFFICULTY;
-        return SUSHI_MENU_ACTION_LEAVE;
+        return sMenuActions[menu->kind][menu->cursor < count ? menu->cursor : 0];
     }
-    if (newKeys & (SUSHI_KEY_UP | SUSHI_KEY_DOWN))
+    if ((newKeys & (SUSHI_KEY_UP | SUSHI_KEY_DOWN)) && count > 1)
     {
         // 同時に押したら下を優先する。
-        menu->cursor = (menu->cursor + ((newKeys & SUSHI_KEY_DOWN) ? 1 : SUSHI_MENU_COUNT - 1)) % SUSHI_MENU_COUNT;
+        menu->cursor = (menu->cursor + ((newKeys & SUSHI_KEY_DOWN) ? 1 : count - 1)) % count;
         return SUSHI_MENU_ACTION_CURSOR;
     }
     if (newKeys & (SUSHI_KEY_LEFT | SUSHI_KEY_RIGHT | SUSHI_KEY_L | SUSHI_KEY_R))
