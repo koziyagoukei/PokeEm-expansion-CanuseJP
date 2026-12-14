@@ -1641,8 +1641,8 @@ static void Detail_DrawLRButtonGlyphs(void)
         .font = FONT_SHORT_NARROW,
         .color = sTextColor_BattleInfo_Default,
         .speed = TEXT_SKIP_DRAW,
-        .string = sText_BattleInfo_DetailRButtonGlyph,
     };
+    text.string = sText_BattleInfo_DetailRButtonGlyph;
 
     s32 alignedAbsY = Detail_DrawLRButtonGlyphsItemAbility(text, rGlyphWidth);
     text.string = sText_BattleInfo_DetailLButtonGlyph;
