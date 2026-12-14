@@ -15,6 +15,8 @@
 #define OW_CHOOSE_FROM_PC_AND_PARTY     TRUE       // 有効にすると、技教えや交換などのNPCで、手持ちだけでなくボックスからもポケモンを選べる。
 
 // アイテム入手時の説明枠。
+#define OW_ROCK_SMASH_ITEMS             GEN_3      // From Gen4, using Rock Smash on rocks can yield items. From Gen6, using Rock Smash on rocks yields items with updated mechanics. Configure loot tables in src/data/rock_smash_items.h
+#define OW_ROCK_SMASH_ITEMS_USE_DEFAULT_CHANCE    10   // Only used when OW_ROCK_SMASH_ITEMS is set to GEN_4, assume the default value for rock smash item chance (0) means this number instead. Setting this config to 0 means no rock will give items unless given an explicit item chance
 #define OW_ITEM_DESCRIPTIONS_OFF        0   // 説明を表示しない。
 #define OW_ITEM_DESCRIPTIONS_FIRST_TIME 1   // 初回のみ表示する。注意: セーブ互換性を壊す変更になるため、struct SaveBlock3を参照する。
 #define OW_ITEM_DESCRIPTIONS_ALWAYS     2   // 毎回説明を表示する。
@@ -47,11 +49,14 @@
 #define OW_BERRY_COLORS                GEN_6_ORAS // GEN_6_XYまたはGEN_6_ORASにすると、カゴ・ウイ・ブリー・モコシ・シーヤ・ベリブ・リュガ・カイス・タポル・ノワキ・カシブ・ナモ・サン・アッキ・ウタン・ロゼル・チイラ・ナゾ・タラプのみの色を対応作品に合わせる。他の値は使用不可。
 
 // フィールド上のポケモン。
+#define OGC_NONE  0
+#define OGC_FAST  1
+#define OGC_SMALL 2
 #define OW_POKEMON_OBJECT_EVENTS       TRUE       // 全種族のオブジェクトイベント情報を追加する。OBJ_EVENT_GFX_SPECIESマクロでNPCに使用できる（例: OBJ_EVENT_GFX_SPECIES(BULBASAUR)）。
 #define OW_SUBSTITUTE_PLACEHOLDER      TRUE       // フィールド用スプライトがないポケモンに、みがわりのスプライトを使う。
 #define OW_LARGE_OW_SUPPORT            TRUE       // TRUEでは、フィールド処理に少量の負荷を追加し、大型スプライト（48x48、64x64）を橋の下などでも正しく表示する。
 #define OW_PKMN_OBJECTS_SHARE_PALETTES FALSE      // 注意: 作業中で、すべてのパレットは未調整。TRUEでは連れ歩き用パレットを戦闘スプライトから取得する。
-#define OW_GFX_COMPRESS                TRUE       // 圧縮されたフィールド画像に対応する。連れ歩き用画像も圧縮する。
+#define OW_GFX_COMPRESS                OGC_SMALL       // 圧縮されたフィールド画像に対応する。連れ歩き用画像も圧縮する。
                                                   // 重要: 繰り返しの展開を避けるため画像をVRAMに読み込む。VRAMを節約したい場合や多数のポケモンを同時表示する場合は、この設定を無効にする。
                                                   // 圧縮画像は、各辺が2の累乗でないスプライトサイズに対応しない。
                                                   // 圧縮画像に48x48のスプライト・テーブルを使わないこと。
@@ -165,5 +170,11 @@
 
 // スクリプトの設定。
 #define OW_CHECK_FOR_TOTAL_EVS TRUE        // FALSEでは、givemonとcreatemonで新しいポケモンを生成する際に努力値合計を確認しない。
+
+// Safari Config
+#define OW_ALLOW_SAFARI_SAVING FALSE    // If TRUE, Safari data will be added to the savefile and you will be allowed to save during safaris
+#define OW_DISABLE_POKEFEEDERS IS_FRLG  // Make pokefeeders unusable but free 160 bytes of EWRAM (or save data if OW_ALLOW_SAFARI_SAVING if TRUE), TRUE by default for FRLG because there is no pokefeeders in that game
+#define OW_ALLOW_CRITICAL_CAPTURE_SAFARI TRUE // If TRUE, critical capture can occur during safaris (you still need the general critical capture config B_CRITICAL_CAPTURE to be enabled)
+#define OW_POKEFEEDER_FORCE_NATURE_CHANCE 80 // Percentage chance for an active pokefeeder in range to affect the nature of the encountered Pokemon
 
 #endif // GUARD_CONFIG_OVERWORLD_H

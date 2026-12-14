@@ -12,7 +12,7 @@
 
 ```text
 Windows 10 または Windows 11
-WSL / Ubuntu
+WSL2 / Ubuntu
 Git
 make
 arm-none-eabi 系ツールチェイン
@@ -104,7 +104,7 @@ sudo apt-get install build-essential git libpng-dev binutils-arm-none-eabi gcc-a
 
 このプロジェクトのビルドには、GBA向けの ARM ツールチェインが必要です。
 
-このガイドでは、Windows + WSL / Ubuntu 環境で `arm-none-eabi` 系パッケージを使う例を扱います。
+このガイドでは、Windows + WSL2 / Ubuntu 環境で `arm-none-eabi` 系パッケージを使う例を扱います。
 
 一部の手順やプロジェクトでは、これに相当する環境を `devkitARM` と呼ぶことがあります。
 

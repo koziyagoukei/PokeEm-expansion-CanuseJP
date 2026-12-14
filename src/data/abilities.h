@@ -2476,6 +2476,12 @@ const struct AbilityInfo gAbilitiesInfo[ABILITIES_COUNT] =
     [ABILITY_AURA_GUARD] =
     {
         .name = _("{JPN}オーラガード"),
-        .description = COMPOUND_STRING("まだ じっそうされていない"),
+        .description = COMPOUND_STRING("さわる わざの ダメージを はんぶんにする"),
+    },
+
+    [ABILITY_SPECIAL_ORDER] =
+    {
+        .name = _("{JPN}とくべつしれい"),
+        .description = COMPOUND_STRING("Unimplemented."),
     },
 };

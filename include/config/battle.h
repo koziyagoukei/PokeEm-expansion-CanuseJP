@@ -65,7 +65,6 @@
 #define B_MEGA_EVO_TURN_ORDER       GEN_LATEST // 第7世代では、行動順の判定にメガシンカ前ではなくメガシンカ後の素早さを使う。
 #define B_RECALC_TURN_AFTER_ACTIONS GEN_LATEST // 第8世代以降では、交代や技の使用後に、そのターンの行動順を再計算する（動的な素早さ判定）。
 #define B_FAINT_SWITCH_IN           GEN_LATEST // 第4世代以降では、ひんし後の補充はターン終了時に行う。以前は各行動の直後に行う。
-#define B_MEGA_EVO_SPEED_SWAP       GEN_LATEST // Championsでは、スピードスワップで交換した素早さをメガシンカで上書きしない。
 #define B_FREEZE_TURNS              GEN_LATEST // Championsより前では、こおりが解ける確率は20%。
                                                // Championsでは25%の確率で解け、持続は最大3ターンになる。
 
@@ -181,7 +180,6 @@
 #define B_FAINT_MOVE_EFFECT_TIMING      GEN_LATEST // Championsでは、さめはだ・てつのトゲなどで使用者が倒れても一部の技効果が発動する。
                                                    // 対象: はたきおとす・どろぼう・こうそくスピン・キラースピン・アイススピナー。
                                                    // 対象外: ひけん・ちえなみ・がんせきアックス。
-#define B_SHEER_FORCE_AGAINST_ABILITIES GEN_LATEST // Championsでは、ちからずくがぎゃくじょう・わるいてぐせの発動を防がない。
                                                    // だっしゅつパック・だっしゅつボタンなどの処理順を確定できる情報が不足しているため、現時点では効果がない。
 #define B_ENCORE_PRIORITY               GEN_LATEST // Championsでは、選択した技ではなく、アンコールで固定された技の優先度を使う。
                                                    // 第9世代以前では、選択した技の優先度でアンコールの固定技を使う。
@@ -227,6 +225,15 @@
                                                    // Championsでは、防御技へのダメージが25%になり、防御技の接触効果も無視しなくなる。
 
 // 各種の一時的な状態の持続ターン。
+
+#define B_HP_RESTORATION_ROUNDING   GEN_LATEST // In Gen5+, healing moves round up
+#define B_SHEER_FORCE_TIMING            GEN_LATEST // As of Champions, Sheer Force no longer prevents the activation of Berserk, Pickpocket, Shell Bell, Eject Button, Red Card, and Emergency Exit
+#define B_QUEUED_SWITCH_TIMINGS         GEN_LATEST // In Champions, Eject Button and Emergency Exit no longer prevent an opponent's pivot move (U-Turn, Volt Switch, etc.) from triggering.
+#define B_TRUANT                        GEN_LATEST // In Gen5+, Truant advances when the Pokémon attempts to act. Previously, it advanced at the end of each turn.
+#define B_PRESSURE_ALLIES               GEN_LATEST // In Gen5+, Pressure no longer increases allies' PP usage.
+#define B_HEALER                        GEN_LATEST // In Champions, Healer has a 50% chance of activating. In other gens, it has a 30% chance.
+#define B_RUN_AWAY                      GEN_LATEST // In Champions, Run Away allows the user to ignore trapping effects like Shadow Tag.
+#define B_EMERGENCY_EXIT                GEN_LATEST // In Champions, multiple instances of Emergency Exit can activate in a single move instance rather than one.
 #define B_CONFUSION_TURNS    5
 #define B_UPROAR_TURN_COUNT  5
 #define B_RAMPAGE_TURNS      3
@@ -265,8 +272,6 @@
 #define B_LURE_BALL_MODIFIER        GEN_LATEST // ルアーボールの捕獲倍率。第8世代以降は4倍、第7世代は5倍、第6世代以前は3倍。
 #define B_HEAVY_BALL_MODIFIER       GEN_LATEST // ヘビーボールの重さの区分。Cmd_handleballthrowを参照。
 #define B_DREAM_BALL_MODIFIER       GEN_LATEST // 第8世代以降では、対象がねむり状態またはぜったいねむりの場合、ドリームボールの捕獲倍率が4倍になる。
-#define B_SPORT_BALL_MODIFIER       GEN_LATEST // 第8世代以降では、コンペボールの捕獲倍率が1.5倍から1倍になる。
-#define B_SAFARI_BALL_MODIFIER      GEN_LATEST // サファリボールの捕獲倍率。第8世代以降は1倍、第2～6世代は1.5倍、第1世代は2倍。
 #define B_FRIEND_BALL_MODIFIER      GEN_LATEST // 第8世代以降では、フレンドボールで捕まえたポケモンの初期なつき度が200から150になる。
 #define B_SERENE_GRACE_BOOST        GEN_LATEST // 第5世代以降では、てんのめぐみがおうじゃのしるし・するどいキバのひるみ確率も上げる。
 #define B_IRON_BALL                 GEN_LATEST // 第5世代以降では、くろいてっきゅうを持つひこうタイプは、他のタイプに関係なくじめん技を等倍で受ける。さかさバトルや、他の効果で接地している場合は除く。
@@ -347,6 +352,8 @@
 #define B_NEW_TERRAIN_BACKGROUNDS   TRUE      // TRUEでは、エレキ・ミスト・グラス・サイコフィールドに新しい戦闘背景を使う。
 
 // 表示・操作の設定。
+#define B_SHOW_WEATHER_INDICATOR        TRUE       // If TRUE, shows an indicator for current weather during player move selection.
+#define B_INSTANT_WEATHER_INDICATORS    FALSE      // If TRUE, weather indicators don't slide in.
 #define B_FAST_INTRO_PKMN_TEXT              TRUE       // TRUEでは、登場アニメーションの終了を待たず、戦闘開始の文章をアニメーションと同時に表示する。
 #define B_FAST_INTRO_NO_SLIDE               FALSE      // TRUEでは、戦闘開始時のスライド演出を省略する。
 #define B_FAST_HP_DRAIN                     TRUE       // TRUEでは、HPバーの変化を速める。
@@ -357,6 +364,7 @@
 #define B_WAIT_TIME_MULTIPLIER              16         // 戦闘中の文章の待ち時間を指定する。原作は16。小さい値ほど戦闘が速く進む。
 #define B_QUICK_MOVE_CURSOR_TO_RUN          FALSE      // TRUEでは、野生戦のコマンドメニューでBを押すと「にげる」へカーソルを移動する。
 #define B_RUN_TRAINER_BATTLE                TRUE       // TRUEでは、第9世代以降と同様にトレーナー戦でも逃走できる。全滅扱いになる。
+#define B_BATTLE_INFO_BUTTON                L_BUTTON   // Button that opens the battle status menu on the main command screen.
 #define B_MOVE_DESCRIPTION_BUTTON           L_BUTTON   // B_LAST_USED_BALL_BUTTONと異なるボタンを指定すると、そのボタンで技説明メニューを開く。
 #define B_SHOW_USELESS_Z_MOVE_INFO          TRUE      // TRUEでは、後の世代の変化技など追加効果のないZワザに「追加効果なし」の案内を表示する。
 #define B_ANIMATE_MON_AFTER_KO              TRUE       // TRUEでは、相手側のポケモンがひんしになると、ひんしでないポケモンのアニメーションを再生する。
@@ -453,5 +461,11 @@
 #define B_POOL_RULES_USE_ITEM_EXCLUSIONS    FALSE    // poolItemClauseExclusionsに記載した持ち物を除外する。
 #define B_POOL_RULE_MEGA_STONE_CLAUSE       FALSE    // メガストーンを持つポケモンを1匹までにする。
 #define B_POOL_RULE_Z_CRYSTAL_CLAUSE        FALSE    // Zクリスタルを持つポケモンを1匹までにする。
+
+#if TESTING
+#define B_FAINTING_KEEPS_FORM           GEN_CHAMPIONS
+#else
+#define B_FAINTING_KEEPS_FORM           GEN_LATEST // In Champions, Mega Evolution and Palafin's Hero Form remain in effect even after fainting. This is relevant for Revival Blessing.
+#endif
 
 #endif // GUARD_CONFIG_BATTLE_H

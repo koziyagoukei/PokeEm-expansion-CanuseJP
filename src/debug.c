@@ -15,6 +15,7 @@
 #include "event_object_movement.h"
 #include "event_scripts.h"
 #include "field_message_box.h"
+#include "field_move.h"
 #include "field_screen_effect.h"
 #include "field_weather.h"
 #include "follower_npc.h"
@@ -99,6 +100,7 @@ enum FlagsVarsDebugMenu
     DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_NATDEX,
     DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_POKENAV,
     DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_MATCH_CALL,
+    DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_RIBBONS,
     DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_RUN_SHOES,
     DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_LOCATIONS,
     DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_BADGES_ALL,
@@ -314,6 +316,7 @@ static void DebugAction_PCBag_ClearBoxes(u8 taskId);
 static void DebugAction_Party_HealParty(u8 taskId);
 static void DebugAction_Party_ClearPokerus(u8 taskId);
 static void DebugAction_Party_ClearParty(u8 taskId);
+static void DebugAction_Party_SetFieldMovesParty(u8 taskId);
 static void DebugAction_Party_SetParty(u8 taskId);
 static void DebugAction_Party_BattleSingle(u8 taskId);
 static void DebugGiveExpansionBattleItems(void);
@@ -332,6 +335,7 @@ static void DebugAction_FlagsVars_SwitchDex(u8 taskId);
 static void DebugAction_FlagsVars_SwitchNatDex(u8 taskId);
 static void DebugAction_FlagsVars_SwitchPokeNav(u8 taskId);
 static void DebugAction_FlagsVars_SwitchMatchCall(u8 taskId);
+static void DebugAction_FlagsVars_SwitchRibbons(u8 taskId);
 static void DebugAction_FlagsVars_ToggleFlyFlags(u8 taskId);
 static void DebugAction_FlagsVars_ToggleBadgeFlags(u8 taskId);
 static void DebugAction_FlagsVars_ToggleGameClear(u8 taskId);
@@ -407,6 +411,7 @@ extern const u8 Debug_ShowExpansionVersion[];
 extern const u8 Debug_EventScript_EWRAMCounters[];
 extern const u8 Debug_Follower_NPC_Event_Script[];
 extern const u8 Debug_Follower_NPC_Not_Enabled[];
+extern const u8 Debug_EventScript_Mining_Minigame[];
 extern const u8 Debug_EventScript_Steven_Multi[];
 extern const u8 Debug_EventScript_WallyTutorial[];
 extern const u8 Debug_EventScript_PrintTimeOfDay[];
@@ -418,6 +423,7 @@ extern const u8 Debug_BerryWeedsDisabled[];
 
 extern const u8 Common_EventScript_MoveRelearner[];
 
+static const struct DebugSelection sGiveAllRibbonsSelection;
 static const struct DebugSelection sWarpSelection;
 static const struct DebugSelection sSetWeatherSelection;
 static const struct DebugSelection sSpeciesGeneratorSelection;
@@ -615,6 +621,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
     { COMPOUND_STRING("{JPN}つれあるき{ENG}NPC..."),     DebugAction_OpenSubMenu, sDebugMenu_Actions_FollowerNPCMenu },
     { COMPOUND_STRING("{JPN}しゅぞくランダムを ためす"), DebugAction_Selection_Init, &sSpeciesGeneratorSelection },
     { COMPOUND_STRING("{JPN}どうぐランダムを ためす"), DebugAction_Selection_Init, &sItemGeneratorSelection },
+    { COMPOUND_STRING("{JPN}かせきほり"),           DebugAction_ExecuteScript, Debug_EventScript_Mining_Minigame },
     { COMPOUND_STRING("{JPN}ミツルチュートリアル"),    DebugAction_ExecuteScript, Debug_EventScript_WallyTutorial },
     { COMPOUND_STRING("{JPN}ダイゴマルチ"),      DebugAction_ExecuteScript, Debug_EventScript_Steven_Multi },
     { NULL }
@@ -658,6 +665,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_EditPokemon[] =
     { COMPOUND_STRING("{JPN}せいかくを かえる"),  DebugAction_ExecuteScript, Debug_EventScript_SetHiddenNature },
     { COMPOUND_STRING("{JPN}なつきどを かえる"),     DebugAction_ExecuteScript, Debug_EventScript_SetFriendship },
     { COMPOUND_STRING("{JPN}とくせいを かえる"),        DebugAction_ExecuteScript, Debug_EventScript_SetAbility },
+    { COMPOUND_STRING("{JPN}リボンを すべてつける"),   DebugAction_Selection_Init, &sGiveAllRibbonsSelection },
     { NULL }
 };
 
@@ -672,6 +680,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Party[] =
     { COMPOUND_STRING("{JPN}ポケルスを つける"),       DebugAction_ExecuteScript, Debug_EventScript_GivePokerus },
     { COMPOUND_STRING("{JPN}ポケルスを けす"),      DebugAction_Party_ClearPokerus},
     { COMPOUND_STRING("{JPN}てもちを けす"),        DebugAction_Party_ClearParty },
+    { COMPOUND_STRING("{JPN}フィールドわざの てもちを セット"),   DebugAction_Party_SetFieldMovesParty },
     { COMPOUND_STRING("{JPN}てもちを セット"),          DebugAction_Party_SetParty },
     { COMPOUND_STRING("{JPN}デバッグバトルを はじめる"), DebugAction_Party_BattleSingle },
     { NULL }
@@ -771,6 +780,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Flags[] =
     [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_NATDEX]        = { COMPOUND_STRING("{JPN}{STR_VAR_1}ぜんこくずかんを きりかえ"),    DebugAction_ToggleFlag, DebugAction_FlagsVars_SwitchNatDex },
     [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_POKENAV]       = { COMPOUND_STRING("{JPN}{STR_VAR_1}ポケナビを きりかえ"),         DebugAction_ToggleFlag, DebugAction_FlagsVars_SwitchPokeNav },
     [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_MATCH_CALL]    = { COMPOUND_STRING("{JPN}{STR_VAR_1}エントリーコールを きりかえ"),      DebugAction_ToggleFlag, DebugAction_FlagsVars_SwitchMatchCall },
+    [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_RIBBONS]       = { COMPOUND_STRING("{JPN}{STR_VAR_1}リボンを きりかえ"),         DebugAction_ToggleFlag, DebugAction_FlagsVars_SwitchRibbons },
     [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_RUN_SHOES]     = { COMPOUND_STRING("{JPN}{STR_VAR_1}ランニングシューズを きりかえ"),   DebugAction_ToggleFlag, DebugAction_FlagsVars_RunningShoes },
     [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_LOCATIONS]     = { COMPOUND_STRING("{JPN}{STR_VAR_1}そらをとぶフラグを きりかえ"),       DebugAction_ToggleFlag, DebugAction_FlagsVars_ToggleFlyFlags },
     [DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_BADGES_ALL]    = { COMPOUND_STRING("{JPN}{STR_VAR_1}すべてのバッジを きりかえ"),      DebugAction_ToggleFlag, DebugAction_FlagsVars_ToggleBadgeFlags },
@@ -1364,11 +1374,23 @@ static void DebugSelectionStep_ReturnToGiveMenu(u8 taskId)
     DebugAction_OpenSubMenu(taskId, sDebugMenu_Actions_Give);
 }
 
+static void DebugSelectionStep_ReturnToEditPokemonMenu(u8 taskId)
+{
+    Debug_RemoveCallbackMenu();
+    DebugAction_OpenSubMenu(taskId, sDebugMenu_Actions_EditPokemon);
+}
+
 static void DebugSelectionStep_ReturnToTrainersMenu(u8 taskId)
 {
     Debug_DestroyMenu(taskId);
     Debug_RemoveCallbackMenu();
     Debug_ShowMenu(DebugTask_HandleMenuInput_General, sDebugMenu_Actions_Trainers);
+}
+
+static void DebugSelectionStep_ReturnToFollowersMenu(u8 taskId)
+{
+    Debug_RemoveCallbackMenu();
+    DebugAction_OpenSubMenu(taskId, sDebugMenu_Actions_FollowerNPCMenu_Create);
 }
 
 static u32 Debug_GenerateListTrainerMenu(const struct DebugMenuOption *items)
@@ -1572,6 +1594,9 @@ static u32 Debug_CheckToggleFlags(u8 id)
         break;
     case DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_MATCH_CALL:
         result = FlagGet(FLAG_ADDED_MATCH_CALL_TO_POKENAV) && FlagGet(FLAG_HAS_MATCH_CALL);
+        break;
+    case DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_RIBBONS:
+        result = FlagGet(FLAG_SYS_RIBBON_GET);
         break;
     case DEBUG_FLAGVAR_MENU_ITEM_TOGGLE_RUN_SHOES:
         result = FlagGet(FLAG_SYS_B_DASH);
@@ -2223,7 +2248,7 @@ static const struct DebugSelectionStep sItemGeneratorSelectionStep = {
 static const struct DebugSelection sSpeciesGeneratorSelection = {
     .onInit = Debug_CreateInputDisplayWindow,
     .onCancel = DebugSelectionStep_ReturnToUtilMenu,
-    .onComplete = DebugSelection_SpeciesGenerator_OnComplete,//DebugSelection_SetWarp_OnComplete,
+    .onComplete = DebugSelection_SpeciesGenerator_OnComplete,
     .steps = {&sSpeciesGeneratorSelectionStep, &sRandomGeneratorArgsSelectionStep},
     .maxSteps = 2,
 };
@@ -2231,7 +2256,7 @@ static const struct DebugSelection sSpeciesGeneratorSelection = {
 static const struct DebugSelection sItemGeneratorSelection = {
     .onInit = Debug_CreateInputDisplayWindow,
     .onCancel = DebugSelectionStep_ReturnToUtilMenu,
-    .onComplete = DebugSelection_ItemGenerator_OnComplete,//DebugSelection_SetWarp_OnComplete,
+    .onComplete = DebugSelection_ItemGenerator_OnComplete,
     .steps = {&sItemGeneratorSelectionStep, &sRandomGeneratorArgsSelectionStep},
     .maxSteps = 2,
 };
@@ -2938,8 +2963,7 @@ static const struct DebugSelection sSetVarSelection = {
 
 static void DebugAction_FlagsVars_PokedexFlags_All(u8 taskId)
 {
-    u16 i;
-    for (i = 0; i < NATIONAL_DEX_COUNT; i++)
+    for (enum NationalDexOrder i = 0; i < NATIONAL_DEX_COUNT; i++)
     {
         GetSetPokedexFlag(i + 1, FLAG_SET_CAUGHT);
         GetSetPokedexFlag(i + 1, FLAG_SET_SEEN);
@@ -3031,6 +3055,15 @@ static void DebugAction_FlagsVars_SwitchMatchCall(u8 taskId)
         FlagSet(FLAG_ADDED_MATCH_CALL_TO_POKENAV);
         FlagSet(FLAG_HAS_MATCH_CALL);
     }
+}
+
+static void DebugAction_FlagsVars_SwitchRibbons(u8 taskId)
+{
+    if (FlagGet(FLAG_SYS_RIBBON_GET))
+        PlaySE(SE_PC_OFF);
+    else
+        PlaySE(SE_PC_LOGIN);
+    FlagToggle(FLAG_SYS_RIBBON_GET);
 }
 
 static void DebugAction_FlagsVars_RunningShoes(u8 taskId)
@@ -3239,6 +3272,7 @@ static bool32 DebugSelection_GiveSimplePokemon_OnComplete(u8 taskId)
 {
     ScriptGiveMon(DebugSelection_GetData(taskId, 0), DebugSelection_GetData(taskId, 1), ITEM_NONE);
     DebugSelectionStep_ReturnToGiveMenu(taskId);
+    FlagSet(FLAG_SYS_POKEMON_GET);
     PlaySE(SE_SUCCESS);
     return TRUE;
 }
@@ -3489,6 +3523,7 @@ static bool32 DebugSelection_GiveComplexPokemon_OnComplete(u8 taskId)
 
     u8 evs[NUM_STATS];
     ResolveEVs(rawEvs, evs, FALSE);
+
     for (u32 i = 0; i < NUM_STATS; i++)
     {
         SetMonData(&mon, MON_DATA_HP_EV + i, &evs[i]);
@@ -3500,6 +3535,7 @@ static bool32 DebugSelection_GiveComplexPokemon_OnComplete(u8 taskId)
 
     CalculateMonStats(&mon);
     GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
+    FlagSet(FLAG_SYS_POKEMON_GET);
     DebugSelectionStep_ReturnToGiveMenu(taskId);
     return TRUE;
 }
@@ -3889,6 +3925,63 @@ static void DebugAction_PCBag_ClearBoxes(u8 taskId)
 }
 
 // *******************************
+// Actions Pokemon Edit
+
+static u32 DebugSelectionStep_GetPartyCount(u8 taskId)
+{
+    return (CalculatePlayerPartyCount() - 1);
+}
+
+static void DebugSelectionStep_UpdatePartyMember(u8 taskId, u8 digits, u32 min, u32 max)
+{
+    u32 partyIndex = gTasks[taskId].tInput;
+    ConvertIntToDecimalStringN(gStringVar3, partyIndex, STR_CONV_MODE_LEADING_ZEROS, digits);
+    StringExpandPlaceholders(gStringVar1, COMPOUND_STRING("Party Id: {STR_VAR_3}"));
+    GetMonData(&gParties[B_TRAINER_PLAYER][partyIndex], MON_DATA_NICKNAME, gStringVar2);
+
+    StringCopy(gStringVar3, COMPOUND_STRING(""));
+    Debug_ResetInputDisplayMonIcon(taskId, GetMonData(&gParties[B_TRAINER_PLAYER][partyIndex], MON_DATA_SPECIES));
+    DebugNativeStep_PrintWindowSelection(taskId);
+}
+
+static const struct DebugSelectionStep sPartyMemberSelectionStep = {
+    .stepUpdate = DebugSelectionStep_UpdatePartyMember,
+    .stepConfirm = DebugSelectionStep_GenericInputConfirmAndDestroyIcon,
+    .minValue = 0,
+    .maxFunc = DebugSelectionStep_GetPartyCount,
+    .useMaxFunc = TRUE,
+    .digits = 1
+};
+
+static bool32 DebugSelection_Pokemon_GiveAllRibbons(u8 taskId)
+{
+    u32 partyIndex = DebugSelection_GetData(taskId, 0);
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][partyIndex];
+    u32 maxContextRibbon = 4;
+    for (u32 i = MON_DATA_COOL_RIBBON; i < MON_DATA_COOL_RIBBON + CONTEST_CATEGORIES_COUNT; i++)
+    {
+        SetMonData(mon, i, &maxContextRibbon);
+    }
+    bool32 hasRibbon = TRUE;
+    for (u32 i = MON_DATA_CHAMPION_RIBBON; i <= MON_DATA_WORLD_RIBBON; i++)
+    {
+        SetMonData(mon, i, &hasRibbon);
+    }
+    FlagSet(FLAG_SYS_RIBBON_GET);
+    DebugNativeStep_CloseDebugWindow(taskId);
+    return TRUE;
+}
+
+static const struct DebugSelection sGiveAllRibbonsSelection = {
+    .onInit = Debug_CreateInputDisplayWindow,
+    .onCancel = DebugSelectionStep_ReturnToEditPokemonMenu,
+    .onComplete = DebugSelection_Pokemon_GiveAllRibbons,
+    .steps = {&sPartyMemberSelectionStep},
+    .maxSteps = 1,
+};
+
+
+// *******************************
 // Actions Sound
 static const u8 *const sSongNames[];
 
@@ -4022,6 +4115,21 @@ static void DebugAction_Sound_MUS_SelectId(u8 taskId)
     }
 }
 
+static bool32 DebugSelection_FollowerPartner_Complete(u8 taskId)
+{
+    SetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER, DebugSelection_GetData(taskId, 0));
+    Debug_DestroyMenu_Full(taskId);
+    return TRUE;
+}
+
+static const struct DebugSelection sFollowerPartnerSelection = {
+    .onInit = DebugSelection_Partner_Init,
+    .onCancel = DebugSelectionStep_ReturnToFollowersMenu,
+    .onComplete = DebugSelection_FollowerPartner_Complete,
+    .steps = {&sPartnerSelectionStep},
+    .maxSteps = 1,
+};
+
 static const u32 gDebugFollowerNPCGraphics[] =
 {
     OBJ_EVENT_GFX_RIVAL_BRENDAN_NORMAL,
@@ -4037,12 +4145,9 @@ static void DebugAction_CreateFollowerNPC(u8 taskId)
     u32 input = ListMenu_ProcessInput(gTasks[taskId].tMenuTaskId);
     u32 gfx = gDebugFollowerNPCGraphics[input];
 
-    Debug_DestroyMenu_Full(taskId);
-    LockPlayerFieldControls();
     DestroyFollowerNPC();
-    SetFollowerNPCData(FNPC_DATA_BATTLE_PARTNER, PARTNER_STEVEN);
     CreateFollowerNPC(gfx, FNPC_ALL, Debug_Follower_NPC_Event_Script);
-    UnlockPlayerFieldControls();
+    DebugAction_Selection_Init(taskId, &sFollowerPartnerSelection);
 }
 
 static void DebugAction_DestroyFollowerNPC(u8 taskId)
@@ -4808,8 +4913,6 @@ void DebugNative_Party_SetFriendship(void)
     }
 }
 
-#undef tFriendship
-
 static void DebugSelectionStep_UpdatePokerusStrain(u8 taskId, u8 digits, u32 min, u32 max)
 {
     StringCopy(gStringVar1, COMPOUND_STRING("Strain:"));
@@ -4884,7 +4987,6 @@ void DebugNative_Party_SetPokerus(void)
     }
 }
 
-#undef tStrain
 #undef tPartyId
 
 #undef tMenuTaskId
@@ -4895,7 +4997,7 @@ void DebugNative_Party_SetPokerus(void)
 
 static void DebugAction_Party_ClearPokerus(u8 taskId)
 {
-    for (u32 i = 0; i < PARTY_SIZE; i++)
+    for (enum PartySlot i = 0; i < PARTY_SIZE; i++)
     {
         if (!GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES))
             continue;
@@ -4924,6 +5026,25 @@ const struct Trainer sDebugTrainers[DIFFICULTY_COUNT][DEBUG_TRAINERS_COUNT] =
 {
 #include "data/debug_trainers.h"
 };
+
+static void DebugAction_Party_SetFieldMovesParty(u8 taskId)
+{
+    ZeroPlayerPartyMons();
+    u32 max = FIELD_MOVES_COUNT;
+    assertf(FIELD_MOVES_COUNT <= PARTY_SIZE * MAX_MON_MOVES, "Can't load more than %d field moves in party", PARTY_SIZE * MAX_MON_MOVES)
+    {
+        max = PARTY_SIZE * MAX_MON_MOVES;
+    }
+    for (u32 i = 0; i < max; i++)
+    {
+        if (i % 4 == 0)
+            CreateRandomMon(&gParties[B_TRAINER_PLAYER][i / 4], SPECIES_SMEARGLE, 100);
+        enum Move move = FieldMove_GetMoveId(i);
+        SetMonData(&gParties[B_TRAINER_PLAYER][i / 4], MON_DATA_MOVE1 + (i % 4), &move);
+    }
+    ScriptContext_Enable();
+    Debug_DestroyMenu_Full(taskId);
+}
 
 const struct Trainer* GetDebugAiTrainer(void)
 {

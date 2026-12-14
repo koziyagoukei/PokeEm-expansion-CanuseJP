@@ -383,6 +383,7 @@ const u8 gText_Status[] = _("じょうたい");
 const u8 gText_ExpPoints[] = _("げんざいのけいけんち");
 const u8 gText_NextLv[] = _("レベルアップまで");
 const u8 gText_RibbonsVar1[] = _("{JPN}げんざい {STR_VAR_1}コ");
+const u8 gText_Fifth[] = _("{JPN}5ばんめ");
 const u8 gText_EmptyString5[] = _("");
 const u8 gText_Events[] = _("{JPN}イベント"); // Unused
 const u8 gText_Switch[] = _("{JPN}いれかえ");

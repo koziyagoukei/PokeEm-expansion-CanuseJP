@@ -1,41 +1,14 @@
-# Windows WSL 向け手順
+# Windows WSL2 向け手順
 
-## WSL バージョンの選択
+Windows では WSL2 を使用し、プロジェクトを Ubuntu 側の `~/` 配下に置いてください。`/mnt/c/` 配下ではビルドが遅くなる場合があります。
 
-プロジェクトを Windows ファイルシステム上、つまり `/mnt/c/` 配下に置く必要がある場合は WSL1 を使ってください。
-コンパイル時の性能を重視し、Windows 側の干渉による問題を減らしたい場合は、WSL2 を使い、プロジェクトを Linux ファイルシステム上、つまり `~/` 配下に置いてください。
+## WSL2 のインストール
 
-## WSL のインストール
+1. 管理者権限の PowerShell で `wsl --install -d Ubuntu` を実行します。
+2. Windows を再起動し、`wsl -l -v` で Ubuntu がバージョン 2 であることを確認します。バージョン 1 の場合は、`wsl --set-version Ubuntu 2` を実行します。
+3. WSL2 のカーネル更新を求められた場合は、[Microsoft の手順](https://learn.microsoft.com/ja-jp/windows/wsl/install-manual)を参照してください。
 
-1. [Windows PowerShell を管理者として開き](https://i.imgur.com/QKmVbP9.png)、次のコマンドを実行します。PowerShell では右クリックまたは Shift+Insert で貼り付けできます。
-
-    ```powershell
-    wsl --install -d Ubuntu --enable-wsl1
-    ```
-
-2. 処理が終わったら PC を再起動します。
-
-### WSL1
-
-3. 再起動後、もう一度 Windows PowerShell を管理者として開き、Ubuntu を WSL1 で使うように次のコマンドを実行します。
-
-    ```powershell
-    wsl --set-version Ubuntu 1
-    ```
-
-### WSL2
-
-3. 再起動後、もう一度 Windows PowerShell を管理者として開き、Ubuntu を WSL2 で使うように次のコマンドを実行します。
-
-    ```powershell
-    wsl --set-version Ubuntu 2
-    ```
-
-    <details>
-        <summary><i>補足...</i></summary>
-
-    > 再起動後に WSL が自動で開く場合がありますが、この時点では無視してかまいません。
-    </details>
+以下は Ubuntu での手順です。Fedora を使う場合は [Expansion の本家手順](https://github.com/rh-hideout/pokeemerald-expansion/blob/22e8a3248a2bea6c9acc031feee1bd8b11cd1bf6/docs/install/windows/WSL.md)を参照してください。
 
 ## 依存パッケージのインストール
 
