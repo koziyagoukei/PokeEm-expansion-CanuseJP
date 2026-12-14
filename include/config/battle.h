@@ -224,13 +224,14 @@
 #define B_POWDER_OVERCOAT               GEN_LATEST // 第6世代以降では、ぼうじんが粉・胞子の技を防ぐ。
 #define B_INFILTRATOR_SUBSTITUTE        GEN_LATEST // 第6世代以降では、すりぬけがみがわりを無視する。ただし、へんしん・フリーフォールは除く。
 #define B_DANCER_ORDER                  GEN_LATEST // 第8世代以降では、おどりこを補正込みの素早さ順で発動する。第7世代は補正前の素早さを使い、遅い順に発動する。
+#define B_HEALER                        GEN_LATEST // Championsでは、いやしのこころの発動率が50%になる。他の世代では30%。
 #define B_UNSEEN_FIST_PIERCING_DRILL    GEN_LATEST // 第8～9世代では、ふかしのこぶし・Piercing Drillは防御技を貫通して通常の100%のダメージを与え、防御技の接触効果も無視する。
                                                    // Championsでは、防御技へのダメージが25%になり、防御技の接触効果も無視しなくなる。
 #define B_SHEER_FORCE_TIMING            GEN_LATEST // Championsでは、ちからずくで一部の特性と道具の発動を防がない。
 #define B_QUEUED_SWITCH_TIMINGS         GEN_LATEST // 交代効果が複数ある場合の発動順を世代に合わせる。
-#define B_TRUANT                        GEN_LATEST // なまけの発動条件を世代に合わせる。
-#define B_RUN_AWAY                      GEN_LATEST // にげあしの効果を世代に合わせる。
-#define B_EMERGENCY_EXIT                GEN_LATEST // ききかいひ・にげごしの発動順を世代に合わせる。
+#define B_TRUANT                        GEN_LATEST // 第5世代以降では、行動を試みた際になまけの状態を進める。それ以前ではターン終了時。
+#define B_RUN_AWAY                      GEN_LATEST // Championsでは、かげふみなどの交代封じを無視できる。
+#define B_EMERGENCY_EXIT                GEN_LATEST // Championsでは、1回の技で複数のききかいひ・にげごしが発動できる。
 
 // 各種の一時的な状態の持続ターン。
 #define B_CONFUSION_TURNS    5

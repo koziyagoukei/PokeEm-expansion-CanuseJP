@@ -1029,6 +1029,7 @@ static void Cmd_attackanimation(void)
         if (!(moveResultFlags & MOVE_RESULT_NO_EFFECT) || moveTarget == TARGET_ALL_BATTLERS)
         {
             BtlController_EmitMoveAnimation(gBattlerAttacker,
+                                            gBattlerTarget,
                                             B_COMM_TO_CONTROLLER,
                                             gCurrentMove,
                                             gBattleScripting.animTurn,
@@ -1745,7 +1746,7 @@ static void Cmd_getexp(void)
             else
                 calculatedExp /= 7;
 
-            if (GetConfig(B_TRAINER_EXP_MULTIPLIER) <= GEN_7 && IsTrainerBattle())
+            if (GetConfig(B_TRAINER_EXP_MULTIPLIER) <= GEN_6 && IsTrainerBattle())
                 calculatedExp = (calculatedExp * 150) / 100;
 
             if (GetConfig(B_SPLIT_EXP) < GEN_6)
@@ -7719,7 +7720,7 @@ void BS_TryRevivalBlessing(void)
         struct Pokemon *party = GetBattlerParty(gBattlerAttacker);
 
         RestoreGimmickFormAfterRevival(gBattlerAttacker);
-        u16 hp = GetMonData(&party[gSelectedMonPartyId], MON_DATA_MAX_HP) / 2;
+        u16 hp = max(1, GetMonData(&party[gSelectedMonPartyId], MON_DATA_MAX_HP) / 2);
         BtlController_EmitSetMonData(gBattlerAttacker, B_COMM_TO_CONTROLLER, REQUEST_HP_BATTLE, 1u << gSelectedMonPartyId, sizeof(hp), &hp);
         MarkBattlerForControllerExec(gBattlerAttacker);
         PREPARE_SPECIES_BUFFER(gBattleTextBuff1, GetMonData(&party[gSelectedMonPartyId], MON_DATA_SPECIES));
@@ -8443,7 +8444,7 @@ void BS_RestoreMovePp(void)
 
 void BS_PlayMoveAnimation(void)
 {
-    NATIVE_ARGS(u16 move);
+    NATIVE_ARGS(u16 move, u8 animAttacker, u8 animTarget);
 
     enum Move move = cmd->move;
     if (move == MOVE_NONE)
@@ -8457,7 +8458,8 @@ void BS_PlayMoveAnimation(void)
     }
 
     BtlController_EmitMoveAnimation(
-        gBattlerAttacker,
+        GetBattlerForBattleScript(cmd->animAttacker),
+        GetBattlerForBattleScript(cmd->animTarget),
         B_COMM_TO_CONTROLLER,
         move,
         gBattleScripting.animTurn,
@@ -8465,7 +8467,7 @@ void BS_PlayMoveAnimation(void)
         0,
         gBattleMons[gBattlerAttacker].friendship,
         gMultiHitCounter);
-    MarkBattlerForControllerExec(gBattlerAttacker);
+    MarkBattlerForControllerExec(GetBattlerForBattleScript(cmd->animAttacker));
     gBattlescriptCurrInstr = cmd->nextInstr;
 }
 
