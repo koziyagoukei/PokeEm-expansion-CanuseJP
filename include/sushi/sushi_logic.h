@@ -53,6 +53,13 @@ struct SushiRecipe
 
 extern const struct SushiRecipe gSushiRecipes[SUSHI_KIND_COUNT];
 
+// 鮨の種類の集合（Phase 6C）。ビット k が enum SushiKind の k。SUSHI_KIND_NONE のビット0は使わない。
+#define SUSHI_KIND_BIT(kind)  (1u << (kind))
+#define SUSHI_KIND_MASK_ALL   (((1u << SUSHI_KIND_COUNT) - 1) & ~1u)   // 5種類すべて
+// 集合が壊れていて1種類も残らないときに使う集合（経営の初期のレシピ、まぐろとたまご）。
+// 壊れたデータを「すべて使える」にはしない。範囲外のビットは捨てる（Sushi_OrderKinds）
+#define SUSHI_KIND_MASK_FALLBACK (SUSHI_KIND_BIT(SUSHI_KIND_MAGURO) | SUSHI_KIND_BIT(SUSHI_KIND_TAMAGO))
+
 // コンボの段。combo（増やした後の値）が minCombo 以上の、いちばん上の段を使う。
 struct SushiComboTier
 {
@@ -93,6 +100,10 @@ struct SushiDifficultyParams
     // すでに来ている客の調理・提供・会計はそのまま続き、待ち時間も変えない。0 は閉店まで客を入れる（Phase 4 の動き）。
     // 標準は両方の難易度とも SUSHI_LAST_ORDER_FRAMES（300、Phase 5F で採用）。
     u16 lastOrderFrames;
+    // 注文に使う鮨の種類（Phase 6C）。SUSHI_KIND_BIT の集まり。ここに無い鮨は注文されず、そのネタは置けない。
+    // 難易度の表（スコアアタック）は5種類すべて。経営では、営業を始めるときに解放済みのレシピから作る（その日の間は変わらない）。
+    // 5種類すべてのときの注文の決め方と乱数の使い方は Phase 5 と同じ。
+    u8 orderKinds;
 };
 
 extern const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT];
@@ -245,6 +256,7 @@ enum SushiResult
     SUSHI_NG_EMPTY,        // 対象に何も無い
     SUSHI_NG_NO_CUSTOMER,  // 空席、提供待ちでない客、選んだときと別の客
     SUSHI_NG_WRONG_ORDER,  // 注文に無い鮨（注文ミス）
+    SUSHI_NG_LOCKED,       // その日の営業で使えない（解放していない）ネタ（Phase 6C）
 };
 
 enum SushiExitReason
@@ -305,6 +317,14 @@ void SushiLogic_Step(struct SushiGame *game, u16 heldKeys);
 u32 SushiLogic_Random(struct SushiGame *game);
 u32 SushiLogic_SecondsLeft(const struct SushiGame *game);
 bool32 SushiLogic_CustomerWants(const struct SushiCustomer *customer, u8 kind);
+// その日の営業で使える鮨・食材か（Phase 6C）。シャリはいつも使える。範囲外は FALSE
+bool32 SushiLogic_KindAvailable(const struct SushiGame *game, u32 kind);
+bool32 SushiLogic_IngredientAvailable(const struct SushiGame *game, u32 ingredient);
+// 種類の集合 mask の中で index 番目（0から）の鮨。数え終わらなければ SUSHI_KIND_NONE
+u32 Sushi_NthKind(u32 mask, u32 index);
+u32 Sushi_KindCount(u32 mask);
+// 営業で使う鮨の集合。範囲外のビットを捨て、空なら SUSHI_KIND_MASK_FALLBACK
+u32 Sushi_OrderKinds(u32 mask);
 
 // 調理の操作。SushiLogic_Step が入力に応じて呼ぶ。失敗時は状態を変えず理由を返す。
 enum SushiResult SushiLogic_PlaceShari(struct SushiGame *game);

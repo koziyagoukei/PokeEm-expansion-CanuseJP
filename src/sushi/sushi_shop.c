@@ -3,6 +3,14 @@
 // 初めから解放しているレシピ（Phase 6 指示書の暫定案）。スコアアタックには関係なく、いつも5種類すべてを使う。
 static const u8 sInitialRecipes[] = { SUSHI_KIND_MAGURO, SUSHI_KIND_TAMAGO };
 
+// 材料の解放の値段（Phase 6C の暫定値。6E で見直す）。鮨の売値（gSushiRecipes）とは別。
+const u16 gSushiRecipePrices[SUSHI_KIND_COUNT] =
+{
+    [SUSHI_KIND_SALMON] = 2000,
+    [SUSHI_KIND_IKA]    = 3000,
+    [SUSHI_KIND_MENEGI] = 4500,
+};
+
 void SushiShop_Init(struct SushiShop *shop)
 {
     u32 i;
@@ -71,17 +79,74 @@ bool32 SushiShop_Pay(struct SushiShop *shop, u32 amount)
     return TRUE;
 }
 
+bool32 SushiShop_IsInitialRecipe(u32 kind)
+{
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sInitialRecipes); i++)
+    {
+        if (sInitialRecipes[i] == kind)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 bool32 SushiShop_IsRecipeUnlocked(const struct SushiShop *shop, u32 kind)
 {
-    return SushiShop_IsReady(shop) && kind > SUSHI_KIND_NONE && kind < SUSHI_KIND_COUNT && shop->recipeUnlocked[kind];
+    if (!SushiShop_IsReady(shop) || kind <= SUSHI_KIND_NONE || kind >= SUSHI_KIND_COUNT)
+        return FALSE;
+    return SushiShop_IsInitialRecipe(kind) || shop->recipeUnlocked[kind] == TRUE;
 }
 
 bool32 SushiShop_UnlockRecipe(struct SushiShop *shop, u32 kind)
 {
-    if (!SushiShop_IsReady(shop) || kind <= SUSHI_KIND_NONE || kind >= SUSHI_KIND_COUNT || shop->recipeUnlocked[kind])
+    if (!SushiShop_IsReady(shop) || kind <= SUSHI_KIND_NONE || kind >= SUSHI_KIND_COUNT || SushiShop_IsRecipeUnlocked(shop, kind))
         return FALSE;
     shop->recipeUnlocked[kind] = TRUE;
     return TRUE;
+}
+
+u32 SushiShop_RecipeMask(const struct SushiShop *shop)
+{
+    u32 kind, mask = 0;
+
+    for (kind = SUSHI_KIND_NONE + 1; kind < SUSHI_KIND_COUNT; kind++)
+    {
+        if (SushiShop_IsRecipeUnlocked(shop, kind))
+            mask |= SUSHI_KIND_BIT(kind);
+    }
+    return mask;
+}
+
+u32 SushiShop_RecipePrice(u32 kind)
+{
+    return kind < SUSHI_KIND_COUNT ? gSushiRecipePrices[kind] : 0;
+}
+
+enum SushiShopBuy SushiShop_CheckBuy(const struct SushiShop *shop, u32 kind)
+{
+    if (!SushiShop_IsReady(shop) || kind <= SUSHI_KIND_NONE || kind >= SUSHI_KIND_COUNT)
+        return SUSHI_SHOP_BUY_INVALID;
+    if (SushiShop_IsRecipeUnlocked(shop, kind))
+        return SUSHI_SHOP_BUY_OWNED;
+    if (SushiShop_RecipePrice(kind) == 0)
+        return SUSHI_SHOP_BUY_INVALID;
+    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(kind)))
+        return SUSHI_SHOP_BUY_NO_FUNDS;
+    return SUSHI_SHOP_BUY_OK;
+}
+
+// 先にすべてを確かめるので、支払いと解放は途中で失敗しない。どちらか片方だけが変わることは無い。
+enum SushiShopBuy SushiShop_BuyRecipe(struct SushiShop *shop, u32 kind)
+{
+    enum SushiShopBuy result = SushiShop_CheckBuy(shop, kind);
+
+    if (result != SUSHI_SHOP_BUY_OK)
+        return result;
+    if (!SushiShop_Pay(shop, SushiShop_RecipePrice(kind)))
+        return SUSHI_SHOP_BUY_NO_FUNDS;   // CheckBuy が通れば起きない。起きても何も変えていない
+    shop->recipeUnlocked[kind] = TRUE;
+    return SUSHI_SHOP_BUY_OK;
 }
 
 u32 SushiShop_EquipmentLevel(const struct SushiShop *shop, u32 equipment)
@@ -178,6 +243,9 @@ bool32 SushiShop_MakeParams(const struct SushiShop *shop, u32 difficulty, struct
     // 難易度の表の値から始める。店の状態（解放したレシピ、設備）による調整は、ここにだけ足す（6C〜6D）。
     // 営業のロジックには、合わせ終えた値だけを渡す。
     *params = *Sushi_DifficultyParams(difficulty);
-    (void)shop;
+    if (!SushiShop_IsReady(shop))
+        return FALSE;
+    // 営業を始めるときの解放状態をそのまま写す（その日の間は変わらない）。初期のレシピはいつも入るので、空にはならない
+    params->orderKinds = SushiShop_RecipeMask(shop);
     return Sushi_ValidParams(params);
 }

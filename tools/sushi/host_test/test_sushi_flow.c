@@ -4,6 +4,7 @@
 #include <string.h>
 #include "sushi/sushi_flow.h"
 #include "sushi/sushi_shop.h"
+#include "sushi/sushi_market.h"
 #include "sushi/sushi_result_screen.h"
 #include "sushi_bot.h"
 
@@ -30,6 +31,8 @@ struct Machine
     u8 modeCursor;
     u8 shopCursor;
     struct SushiResultShopInfo shopInfo;
+    struct SushiMarketMenu marketMenu;
+    u8 marketCursor;
     // 試験のための記録
     u32 screen;          // いまの画面（SUSHI_SCREEN_EXIT ならフィールドに戻った）
     u32 entropy;         // 本編の乱数の代わり
@@ -37,6 +40,8 @@ struct Machine
     u32 denied;          // 選べない項目で A を押した数（SE_FAILURE）
     bool8 failNextLoad;  // 次の画面の用意を失敗させる（メモリ不足の代わり）
     bool8 voiceClosed;   // 閉店の肉声を鳴らした
+    u32 bought;          // 買えた回数（SE_SHOP）
+    u32 buyFailed;       // 「はい」で決めたのに買えなかった回数（起きないはず）
 };
 
 static bool32 M_LoadScreen(struct Machine *m)
@@ -54,10 +59,16 @@ static bool32 M_LoadScreen(struct Machine *m)
         u32 seed = SushiSession_NextSeed(&m->session, m->entropy++);
         struct SushiDifficultyParams params;
 
-        if (m->session.mode == SUSHI_MODE_SHOP && SushiShop_MakeParams(&sShop, m->session.difficulty, &params))
+        if (m->session.mode == SUSHI_MODE_SHOP)
+        {
+            if (!SushiShop_MakeParams(&sShop, m->session.difficulty, &params))
+                return FALSE;
             SushiLogic_InitWithParams(&m->game, seed, m->session.difficulty, &params);
+        }
         else
+        {
             SushiLogic_InitDifficulty(&m->game, seed, m->session.difficulty);
+        }
         m->shopTicket = m->session.mode == SUSHI_MODE_SHOP ? SushiShop_BeginDay(&sShop) : 0;
         return TRUE;
     }
@@ -73,6 +84,9 @@ static bool32 M_LoadScreen(struct Machine *m)
         return TRUE;
     case SUSHI_SCREEN_SHOP:
         SushiListMenu_Init(&m->listMenu, SUSHI_SHOP_ITEM_COUNT, m->shopCursor, sShop.lastDay.valid ? 0 : 1 << SUSHI_SHOP_ITEM_VIEW);
+        return TRUE;
+    case SUSHI_SCREEN_MARKET:
+        SushiMarketMenu_Init(&m->marketMenu, m->marketCursor);
         return TRUE;
     case SUSHI_SCREEN_RESULT:
         if (m->flow.viewOnly)
@@ -132,6 +146,7 @@ static void M_Enter(struct Machine *m)
     SushiFlow_Init(&m->flow, SushiRecord_ShouldShowHelp(&sRecord));
     m->modeCursor = SUSHI_MODE_ITEM_SHOP;
     m->shopCursor = SUSHI_SHOP_ITEM_OPEN;
+    m->marketCursor = 1;
     M_Switch(m, m->flow.screen);
 }
 
@@ -184,6 +199,25 @@ static void M_Frame(struct Machine *m, u16 keys)
     case SUSHI_SCREEN_RESULT:
         M_Go(m, SushiFlow_ResultEvent(SushiResultMenu_Step(&m->menu, keys)));
         break;
+    case SUSHI_SCREEN_MARKET:
+    {
+        enum SushiMarketAction action = SushiMarketMenu_Step(&m->marketMenu, keys, &sShop);
+
+        if (action == SUSHI_MARKET_ACTION_BUY)
+        {
+            if (SushiShop_BuyRecipe(&sShop, SushiMarketMenu_Kind(&m->marketMenu)) == SUSHI_SHOP_BUY_OK)
+                m->bought++;
+            else
+                m->buyFailed++;
+        }
+        else if (action == SUSHI_MARKET_ACTION_DENIED)
+        {
+            m->denied++;
+        }
+        m->marketCursor = m->marketMenu.cursor;
+        M_Go(m, action == SUSHI_MARKET_ACTION_LEAVE ? SUSHI_FLOW_MARKET_BACK : SUSHI_FLOW_NONE);
+        break;
+    }
     }
 }
 
@@ -356,6 +390,10 @@ static void Test_FlowTable(void)
                         if (event == SUSHI_FLOW_SHOP_VIEW) { expect = SUSHI_SCREEN_RESULT; expectView = TRUE; }
                         if (event == SUSHI_FLOW_SHOP_LEAVE) expect = SUSHI_SCREEN_EXIT;
                         if (event == SUSHI_FLOW_SHOP_BACK) expect = SUSHI_SCREEN_MODE;
+                        if (event == SUSHI_FLOW_SHOP_MARKET) expect = SUSHI_SCREEN_MARKET;
+                        break;
+                    case SUSHI_SCREEN_MARKET:
+                        if (event == SUSHI_FLOW_MARKET_BACK) expect = SUSHI_SCREEN_SHOP;
                         break;
                     case SUSHI_SCREEN_DIFFICULTY:
                         if (event == SUSHI_FLOW_DIFFICULTY_DECIDE) expect = SUSHI_SCREEN_GAME;
@@ -455,6 +493,7 @@ static void Test_ListMenu(void)
     CHECK(SushiFlow_ModeEvent(SUSHI_LIST_ACTION_CANCEL, SUSHI_MODE_ITEM_SHOP) == SUSHI_FLOW_MODE_LEAVE);
     CHECK(SushiFlow_ShopEvent(SUSHI_LIST_ACTION_DECIDE, SUSHI_SHOP_ITEM_OPEN) == SUSHI_FLOW_SHOP_OPEN);
     CHECK(SushiFlow_ShopEvent(SUSHI_LIST_ACTION_DECIDE, SUSHI_SHOP_ITEM_VIEW) == SUSHI_FLOW_SHOP_VIEW);
+    CHECK(SushiFlow_ShopEvent(SUSHI_LIST_ACTION_DECIDE, SUSHI_SHOP_ITEM_MARKET) == SUSHI_FLOW_SHOP_MARKET);
     CHECK(SushiFlow_ShopEvent(SUSHI_LIST_ACTION_DECIDE, SUSHI_SHOP_ITEM_LEAVE) == SUSHI_FLOW_SHOP_LEAVE);
     CHECK(SushiFlow_ShopEvent(SUSHI_LIST_ACTION_CANCEL, SUSHI_SHOP_ITEM_VIEW) == SUSHI_FLOW_SHOP_BACK);
     for (i = SUSHI_LIST_ACTION_NONE; i <= SUSHI_LIST_ACTION_DENIED; i++)
@@ -919,6 +958,230 @@ static void Test_Repeat(void)
     }
 }
 
+// ---- Phase 6C: 材料を買う画面と、解放の持ち越し ----
+#define INITIAL_MASK (SUSHI_KIND_BIT(SUSHI_KIND_MAGURO) | SUSHI_KIND_BIT(SUSHI_KIND_TAMAGO))
+
+// 材料を買う画面で、row の行を選んで A。confirm が TRUE なら「はい」で決める。結果の action を返す
+static enum SushiMarketAction M_MarketPick(struct Machine *m, u32 row, bool32 yes)
+{
+    u32 guard = 0;
+    enum SushiMarketAction action;
+
+    M_Wait(m, SUSHI_RESULT_LOCK_FRAMES + 5);
+    while (m->marketMenu.cursor != row && guard++ < 10)
+    {
+        M_Frame(m, SUSHI_KEY_DOWN);
+        M_Frame(m, 0);
+    }
+    action = SushiMarketMenu_Step(&m->marketMenu, SUSHI_KEY_A, &sShop);
+    // M_Frame と同じ扱い（DENIED を数える）
+    if (action == SUSHI_MARKET_ACTION_DENIED)
+        m->denied++;
+    M_Frame(m, 0);
+    if (action != SUSHI_MARKET_ACTION_CONFIRM)
+        return action;
+    M_Wait(m, SUSHI_RESULT_QUIET_FRAMES + 2);
+    if (!yes)
+    {
+        M_Frame(m, SUSHI_KEY_RIGHT);
+        M_Frame(m, 0);
+    }
+    M_Frame(m, SUSHI_KEY_A);
+    M_Frame(m, 0);
+    return yes ? SUSHI_MARKET_ACTION_BUY : SUSHI_MARKET_ACTION_CANCEL;
+}
+
+static void M_Leave(struct Machine *m)
+{
+    M_Tap(m, SUSHI_KEY_B);
+}
+
+static void Test_MarketCycle(void)
+{
+    static struct Machine m;
+    static struct SushiShop copy;
+    u32 i, funds, days, sales;
+
+    printf("Test_MarketCycle\n");
+    Reset();
+    SushiRecord_Prepare(&sRecord);
+    sRecord.helpSeen = TRUE;
+    m.entropy = 6060;
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    // 新しい店（資金0円）: 材料を買う画面に入れるが、何も買えない
+    CHECK(sShop.funds == 0 && SushiShop_RecipeMask(&sShop) == INITIAL_MASK);
+    M_Choose(&m, SUSHI_SHOP_ITEM_MARKET);
+    CHECK(m.screen == SUSHI_SCREEN_MARKET && m.loads[SUSHI_SCREEN_MARKET] == 1 && m.marketMenu.cursor == 1);
+    copy = sShop;
+    for (i = 0; i < SUSHI_MARKET_ROWS; i++)
+        CHECK(M_MarketPick(&m, i, TRUE) == SUSHI_MARKET_ACTION_DENIED);
+    CHECK(memcmp(&sShop, &copy, sizeof(copy)) == 0 && m.bought == 0 && m.denied == SUSHI_MARKET_ROWS);
+    M_Leave(&m);
+    CHECK(m.screen == SUSHI_SCREEN_SHOP && m.listMenu.cursor == SUSHI_SHOP_ITEM_MARKET);
+    // 初期の2種類で営業: 注文はまぐろとたまごだけ
+    M_ShopDay(&m, SUSHI_DIFFICULTY_EASY, 0);
+    CHECK(m.game.params.orderKinds == INITIAL_MASK);
+    // 稼げるまで営業する
+    days = 1;
+    while (sShop.funds < 2000 && days < 20)
+    {
+        M_ShopDay(&m, SUSHI_DIFFICULTY_NORMAL, 0);
+        days++;
+    }
+    CHECK(sShop.funds >= 2000);
+    // サーモンを買う（「いいえ」では買わない）
+    funds = sShop.funds;
+    sales = sShop.totalSales;
+    M_Choose(&m, SUSHI_SHOP_ITEM_MARKET);
+    CHECK(M_MarketPick(&m, 1, FALSE) == SUSHI_MARKET_ACTION_CANCEL && sShop.funds == funds && m.bought == 0);
+    CHECK(M_MarketPick(&m, 1, TRUE) == SUSHI_MARKET_ACTION_BUY && m.bought == 1 && m.buyFailed == 0);
+    CHECK(sShop.funds == funds - 2000 && SushiShop_IsRecipeUnlocked(&sShop, SUSHI_KIND_SALMON));
+    CHECK(sShop.totalSales == sales && sShop.daysCompleted == days);   // 買っても累計売上と日数は変わらない
+    // 買い直しはできない
+    CHECK(M_MarketPick(&m, 1, TRUE) == SUSHI_MARKET_ACTION_DENIED && sShop.funds == funds - 2000 && m.bought == 1);
+    M_Leave(&m);
+    // 次の営業から、サーモンが注文される
+    M_ShopDay(&m, SUSHI_DIFFICULTY_NORMAL, 0);
+    CHECK(m.game.params.orderKinds == (INITIAL_MASK | SUSHI_KIND_BIT(SUSHI_KIND_SALMON)));
+
+    // 店を出て入り直しても、解放は残る
+    M_Choose(&m, SUSHI_SHOP_ITEM_LEAVE);
+    CHECK(m.screen == SUSHI_SCREEN_EXIT);
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    CHECK(SushiShop_IsRecipeUnlocked(&sShop, SUSHI_KIND_SALMON));
+    // 途中の店じまいでも残る
+    M_Choose(&m, SUSHI_SHOP_ITEM_OPEN);
+    M_Tap(&m, SUSHI_KEY_A);
+    CHECK(m.screen == SUSHI_SCREEN_GAME && (m.game.params.orderKinds & SUSHI_KIND_BIT(SUSHI_KIND_SALMON)));
+    M_Play(&m, 0, 4000);
+    CHECK(m.screen == SUSHI_SCREEN_SHOP && SushiShop_IsRecipeUnlocked(&sShop, SUSHI_KIND_SALMON));
+    // スコアアタックはいつも5種類。経営の解放には触れない
+    copy = sShop;
+    M_Tap(&m, SUSHI_KEY_B);
+    CHECK(m.screen == SUSHI_SCREEN_MODE);
+    M_Choose(&m, SUSHI_MODE_ITEM_SCORE);
+    M_Tap(&m, SUSHI_KEY_A);
+    CHECK(m.screen == SUSHI_SCREEN_GAME && m.game.params.orderKinds == SUSHI_KIND_MASK_ALL);
+    M_Play(&m, 0, 0);
+    CHECK(memcmp(&sShop, &copy, sizeof(copy)) == 0);
+    M_Tap(&m, SUSHI_KEY_A);   // 成績画面から（スコアアタックの最初の項目）
+    // 難易度を変えても残る
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    M_ShopDay(&m, SUSHI_DIFFICULTY_EASY, 0);
+    CHECK(m.game.params.orderKinds == (INITIAL_MASK | SUSHI_KIND_BIT(SUSHI_KIND_SALMON)) && m.game.difficulty == SUSHI_DIFFICULTY_EASY);
+    M_ShopDay(&m, SUSHI_DIFFICULTY_NORMAL, 0);
+    CHECK(m.game.params.orderKinds == (INITIAL_MASK | SUSHI_KIND_BIT(SUSHI_KIND_SALMON)) && m.game.difficulty == SUSHI_DIFFICULTY_NORMAL);
+
+    // 全部を買う
+    sShop.funds = 7500;
+    M_Choose(&m, SUSHI_SHOP_ITEM_MARKET);
+    CHECK(M_MarketPick(&m, 4, TRUE) == SUSHI_MARKET_ACTION_BUY);
+    CHECK(M_MarketPick(&m, 2, TRUE) == SUSHI_MARKET_ACTION_BUY);
+    CHECK(sShop.funds == 0 && SushiShop_RecipeMask(&sShop) == SUSHI_KIND_MASK_ALL && m.buyFailed == 0);
+    for (i = 0; i < SUSHI_MARKET_ROWS; i++)
+        CHECK(M_MarketPick(&m, i, TRUE) == SUSHI_MARKET_ACTION_DENIED);
+    M_Leave(&m);
+    M_ShopDay(&m, SUSHI_DIFFICULTY_NORMAL, 0);
+    CHECK(memcmp(&m.game.params, Sushi_DifficultyParams(SUSHI_DIFFICULTY_NORMAL), sizeof(m.game.params)) == 0);
+
+    // 電源を入れ直す（リセット）と初めの状態
+    Reset();
+    SushiRecord_Prepare(&sRecord);
+    sRecord.helpSeen = TRUE;
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    CHECK(sShop.funds == 0 && SushiShop_RecipeMask(&sShop) == INITIAL_MASK);
+    M_ShopDay(&m, SUSHI_DIFFICULTY_EASY, 0);
+    CHECK(m.game.params.orderKinds == INITIAL_MASK);
+}
+
+// 営業の日の間は解放が変わらない（その日の営業の値は始めたときに写したもの）。壊れた店では営業を始めない
+static void Test_MarketSnapshot(void)
+{
+    static struct Machine m;
+    static struct SushiShop copy;
+    u32 i;
+
+    printf("Test_MarketSnapshot\n");
+    Reset();
+    SushiRecord_Prepare(&sRecord);
+    sRecord.helpSeen = TRUE;
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    M_Choose(&m, SUSHI_SHOP_ITEM_OPEN);
+    M_Tap(&m, SUSHI_KEY_A);
+    CHECK(m.screen == SUSHI_SCREEN_GAME && m.game.params.orderKinds == INITIAL_MASK);
+    // 営業の途中で店のデータが変わっても（起きないはずだが）、その日の注文は変わらない
+    sShop.recipeUnlocked[SUSHI_KIND_MENEGI] = TRUE;
+    for (i = 0; i < 3000; i++)
+        SushiLogic_Step(&m.game, 0);
+    CHECK(m.game.params.orderKinds == INITIAL_MASK);
+    M_Play(&m, 2, 0);
+    M_Tap(&m, SUSHI_KEY_A);
+    CHECK(m.screen == SUSHI_SCREEN_SHOP);
+    sShop.recipeUnlocked[SUSHI_KIND_MENEGI] = FALSE;
+    // 版の違う（壊れた）店: 営業を始めず、フィールドへ戻る。全部の鮨で始めることはしない
+    sShop.version++;
+    copy = sShop;
+    M_Choose(&m, SUSHI_SHOP_ITEM_OPEN);
+    M_Tap(&m, SUSHI_KEY_A);
+    CHECK(m.screen == SUSHI_SCREEN_EXIT && memcmp(&sShop, &copy, sizeof(copy)) == 0 && sShop.openTicket == 0);
+    // 入り直すと新しい店になる（Phase 6A と同じ）
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    CHECK(SushiShop_IsReady(&sShop) && sShop.funds == 0 && SushiShop_RecipeMask(&sShop) == INITIAL_MASK);
+}
+
+// 材料を買う画面の出入りをくり返す。用意に失敗してもデータは変わらない
+static void Test_MarketRepeat(void)
+{
+    static struct Machine m;
+    static struct SushiShop copy;
+    u32 i, guard;
+
+    printf("Test_MarketRepeat\n");
+    Reset();
+    SushiRecord_Prepare(&sRecord);
+    sRecord.helpSeen = TRUE;
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    sShop.funds = 2000;
+    copy = sShop;
+    for (i = 0; i < 40; i++)
+    {
+        M_Choose(&m, SUSHI_SHOP_ITEM_MARKET);
+        CHECK(m.screen == SUSHI_SCREEN_MARKET && m.marketMenu.cursor == (i == 0 ? 1 : i % SUSHI_MARKET_ROWS));
+        // カーソルを動かして出る。次に入ったときはその行から
+        M_Wait(&m, SUSHI_RESULT_LOCK_FRAMES + 5);
+        for (guard = 0; m.marketMenu.cursor != (i + 1) % SUSHI_MARKET_ROWS && guard < 10; guard++)
+        {
+            M_Frame(&m, SUSHI_KEY_DOWN);
+            M_Frame(&m, 0);
+        }
+        M_Leave(&m);
+        CHECK(m.screen == SUSHI_SCREEN_SHOP);
+    }
+    CHECK(memcmp(&sShop, &copy, sizeof(copy)) == 0 && m.loads[SUSHI_SCREEN_MARKET] == 40);
+    // 用意に失敗: フィールドへ戻り、店は変わらない。入り直せば続きから
+    M_Wait(&m, SUSHI_RESULT_LOCK_FRAMES + 5);
+    m.failNextLoad = TRUE;
+    M_Choose(&m, SUSHI_SHOP_ITEM_MARKET);
+    CHECK(m.screen == SUSHI_SCREEN_EXIT && memcmp(&sShop, &copy, sizeof(copy)) == 0);
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    M_Choose(&m, SUSHI_SHOP_ITEM_MARKET);
+    CHECK(M_MarketPick(&m, 1, TRUE) == SUSHI_MARKET_ACTION_BUY && sShop.funds == 0 && m.buyFailed == 0);
+    // 買ってすぐ経営画面へ戻り、また入る: 1回分しか払っていない
+    M_Leave(&m);
+    M_Choose(&m, SUSHI_SHOP_ITEM_MARKET);
+    for (i = 0; i < 200; i++)
+        M_Frame(&m, (i & 1) ? 0 : SUSHI_KEY_A);
+    CHECK(sShop.funds == 0 && m.bought == 1 && m.screen == SUSHI_SCREEN_MARKET);
+}
+
 int main(void)
 {
     Test_FlowTable();
@@ -930,6 +1193,9 @@ int main(void)
     Test_LoadFailure();
     Test_Limits();
     Test_Repeat();
+    Test_MarketCycle();
+    Test_MarketSnapshot();
+    Test_MarketRepeat();
     printf("%u checks, %u failures\n", sChecks, sFailures);
     return sFailures != 0;
 }

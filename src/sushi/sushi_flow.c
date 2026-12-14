@@ -45,6 +45,12 @@ static u32 Next(struct SushiFlow *flow, struct SushiSession *session, u32 event)
             return SUSHI_SCREEN_EXIT;
         if (event == SUSHI_FLOW_SHOP_BACK)
             return SUSHI_SCREEN_MODE;
+        if (event == SUSHI_FLOW_SHOP_MARKET)
+            return SUSHI_SCREEN_MARKET;
+        break;
+    case SUSHI_SCREEN_MARKET:
+        if (event == SUSHI_FLOW_MARKET_BACK)
+            return SUSHI_SCREEN_SHOP;
         break;
     case SUSHI_SCREEN_DIFFICULTY:
         if (event == SUSHI_FLOW_DIFFICULTY_DECIDE)
@@ -166,6 +172,8 @@ u32 SushiFlow_ShopEvent(enum SushiListAction action, u32 cursor)
         return SUSHI_FLOW_NONE;
     if (cursor == SUSHI_SHOP_ITEM_OPEN)
         return SUSHI_FLOW_SHOP_OPEN;
+    if (cursor == SUSHI_SHOP_ITEM_MARKET)
+        return SUSHI_FLOW_SHOP_MARKET;
     if (cursor == SUSHI_SHOP_ITEM_VIEW)
         return SUSHI_FLOW_SHOP_VIEW;
     return SUSHI_FLOW_SHOP_LEAVE;

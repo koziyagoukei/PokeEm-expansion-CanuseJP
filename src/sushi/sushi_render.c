@@ -31,6 +31,7 @@ enum
     TAG_CURSOR,
     TAG_GAUGE,
     TAG_BUBBLE,
+    TAG_FOOD_DARK,         // 使えない食材の暗いパレット（Phase 6C）。使えない食材がある営業だけで読む
 };
 
 enum { WIN_HUD, WIN_MESSAGE, WIN_VOICE, WIN_COUNT };
@@ -471,7 +472,40 @@ static void CreateCustomerSprites(void)
     }
 }
 
-static void CreateSprites(void)
+// その日に使えない食材（まだ買っていない材料）を暗く描く（Phase 6C）。位置と大きさは変えない。
+// 暗いパレットは、使えない食材があるときだけ読む。全部使える営業（スコアアタック）の資源は Phase 6B と同じ。
+static void SetLockedIngredients(const struct SushiGame *game)
+{
+    u16 dark[16];
+    struct SpritePalette palette = { dark, TAG_FOOD_DARK };
+    u32 i, paletteNum;
+
+    for (i = 0; i < SUSHI_ING_COUNT; i++)
+    {
+        if (!SushiLogic_IngredientAvailable(game, i))
+            break;
+    }
+    if (i == SUSHI_ING_COUNT)
+        return;
+    // 灰色にして明るさを4割ほどに落とす（0番は透明なのでそのまま）
+    for (i = 0; i < 16; i++)
+    {
+        u32 c = sFood_Pal[i];
+        u32 gray = (((c & 0x1F) + ((c >> 5) & 0x1F) + ((c >> 10) & 0x1F)) / 3) * 2 / 5;
+
+        dark[i] = i == 0 ? c : RGB(gray, gray, gray + 2 > 31 ? 31 : gray + 2);
+    }
+    paletteNum = LoadSpritePalette(&palette);
+    if (paletteNum >= 16)
+        return;   // 読めなければ、いつもの色のまま（操作は SushiLogic 側で止まる）
+    for (i = 0; i < SUSHI_ING_COUNT; i++)
+    {
+        if (!SushiLogic_IngredientAvailable(game, i) && sRender->ingredient[i] < MAX_SPRITES)
+            gSprites[sRender->ingredient[i]].oam.paletteNum = paletteNum;
+    }
+}
+
+static void CreateSprites(const struct SushiGame *game)
 {
     u32 i, j;
 
@@ -495,6 +529,7 @@ static void CreateSprites(void)
         sRender->ingredient[i] = MakeSprite(&sTemplate_Ingredient, INGREDIENT_X(i), INGREDIENT_Y, 3);
         SetFrame(sRender->ingredient[i], i);
     }
+    SetLockedIngredients(game);
     sRender->cursor = MakeSprite(&sTemplate_Cursor, INGREDIENT_X(0), INGREDIENT_Y, 0);
     sRender->heldArrow = MakeSprite(&sTemplate_Cursor, PLATE_X(0), PLATE_Y - 18, 0);
     SetFrame(sRender->heldArrow, CURSOR_ANIM_ARROW);
@@ -765,7 +800,7 @@ bool32 SushiRender_Init(const struct SushiGame *game)
 
     LoadSpriteSheets(sSpriteSheets);
     LoadSpritePalettes(sSpritePalettes);
-    CreateSprites();
+    CreateSprites(game);
 
     sRender->lastPhase = game->phase;
     DrawHud(game);

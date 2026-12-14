@@ -79,8 +79,29 @@ bool32 SushiShop_CanPay(const struct SushiShop *shop, u32 amount);
 bool32 SushiShop_Pay(struct SushiShop *shop, u32 amount);         // 払えなければ FALSE で何も変えない
 
 // ---- レシピと設備 ----
+// 解放済みかどうか。初期のレシピ（まぐろ、たまご）は、データが壊れていても常に解放済みとして扱う（失わないように）。
+// 購入したレシピは recipeUnlocked が TRUE（1）のときだけ解放済み。それ以外の値は壊れたものとして未解放に扱う（全部を解放にはしない）。
 bool32 SushiShop_IsRecipeUnlocked(const struct SushiShop *shop, u32 kind);
-bool32 SushiShop_UnlockRecipe(struct SushiShop *shop, u32 kind);  // 新しく解放したら TRUE。値段の支払いは 6C で別に行う
+bool32 SushiShop_UnlockRecipe(struct SushiShop *shop, u32 kind);  // 支払わずに解放する（試験用）。新しく解放したら TRUE
+u32 SushiShop_RecipeMask(const struct SushiShop *shop);           // 解放済みの鮨の集合（SUSHI_KIND_BIT）。始めていない店は0
+bool32 SushiShop_IsInitialRecipe(u32 kind);
+
+// ---- 材料の購入（Phase 6C） ----
+// 解放の値段の表。0 は売っていない（初期のレシピと範囲外）。値段だけを変えるときは、この表だけを直す。
+extern const u16 gSushiRecipePrices[SUSHI_KIND_COUNT];
+
+enum SushiShopBuy
+{
+    SUSHI_SHOP_BUY_OK,          // 買える（SushiShop_BuyRecipe では、買った）
+    SUSHI_SHOP_BUY_INVALID,     // 店を始めていない、範囲外の鮨、売っていない鮨
+    SUSHI_SHOP_BUY_OWNED,       // もう使える（初期のレシピ、買ったレシピ）
+    SUSHI_SHOP_BUY_NO_FUNDS,    // 資金が足りない
+};
+
+u32 SushiShop_RecipePrice(u32 kind);                                      // 売っていなければ0
+enum SushiShopBuy SushiShop_CheckBuy(const struct SushiShop *shop, u32 kind);   // 確かめるだけで何も変えない
+// 確かめてから、資金を減らしてレシピを解放する。OK 以外は資金も解放も変えない。累計売上は変えない。
+enum SushiShopBuy SushiShop_BuyRecipe(struct SushiShop *shop, u32 kind);
 u32 SushiShop_EquipmentLevel(const struct SushiShop *shop, u32 equipment);
 
 // ---- 営業 ----
@@ -95,8 +116,9 @@ enum SushiShopApply SushiShop_ApplyReport(struct SushiShop *shop, const struct S
 // 読むだけで、店のデータは何も変えない。
 bool32 SushiShop_LastReport(const struct SushiShop *shop, struct SushiReport *out);
 
-// 営業の値を作る。難易度の表の値に、店の状態（6C〜6D）を合わせる。Phase 6A では難易度の表の値そのもの。
-// 作った値が Sushi_ValidParams を満たさなければ FALSE。
+// 営業の値を作る。難易度の表の値に、店の状態を合わせる。
+// Phase 6C: 注文に使う鮨（orderKinds）を、解放済みのレシピにする。ほかは難易度の表の値そのもの（設備は 6D）。
+// 店を始めていないとき、作った値が Sushi_ValidParams を満たさないときは FALSE。
 bool32 SushiShop_MakeParams(const struct SushiShop *shop, u32 difficulty, struct SushiDifficultyParams *params);
 
 #endif // GUARD_SUSHI_SHOP_H

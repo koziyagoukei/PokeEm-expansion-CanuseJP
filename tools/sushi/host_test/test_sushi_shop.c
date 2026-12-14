@@ -438,7 +438,9 @@ static void Test_Independence(void)
     CHECK(SameShop(&shop, &copy));
 }
 
-// 営業の値。Phase 6A では難易度の表の値そのもので、営業は Phase 5 と1フレームも違わない
+// 営業の値。Phase 6A では難易度の表の値そのものだった。
+// Phase 6C で、注文に使う鮨（orderKinds）だけを解放済みのレシピにした（6A の試験の期待を、この仕様に合わせて変えた）。
+// 5種類すべてを解放した店では、難易度の表の値そのもので、営業は Phase 5 と1フレームも違わない
 static void Test_Params(void)
 {
     static struct SushiShop shop;
@@ -448,7 +450,18 @@ static void Test_Params(void)
 
     printf("Test_Params\n");
     SushiShop_Init(&shop);
+    // 一部だけ解放: 注文の種類だけが変わり、ほかは表の値そのもの
     SushiShop_UnlockRecipe(&shop, SUSHI_KIND_MENEGI);
+    for (d = 0; d < SUSHI_DIFFICULTY_COUNT + 2; d++)
+    {
+        CHECK(SushiShop_MakeParams(&shop, d, &p));
+        q = *Sushi_DifficultyParams(d);
+        CHECK(p.orderKinds == (SUSHI_KIND_BIT(SUSHI_KIND_MAGURO) | SUSHI_KIND_BIT(SUSHI_KIND_TAMAGO) | SUSHI_KIND_BIT(SUSHI_KIND_MENEGI)));
+        q.orderKinds = p.orderKinds;
+        CHECK(memcmp(&p, &q, sizeof(p)) == 0);
+    }
+    SushiShop_UnlockRecipe(&shop, SUSHI_KIND_SALMON);
+    SushiShop_UnlockRecipe(&shop, SUSHI_KIND_IKA);
     shop.funds = 5000;
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT + 2; d++)
     {
@@ -465,6 +478,8 @@ static void Test_Params(void)
             }
     }
     CHECK(!SushiShop_MakeParams(&shop, 0, NULL));
+    memset(&shop, 0, sizeof(shop));                 // 始めていない店では営業の値を作らない
+    CHECK(!SushiShop_MakeParams(&shop, 0, &p));
     // 範囲の確かめ
     CHECK(!Sushi_ValidParams(NULL));
     q = gSushiDifficulties[SUSHI_DIFFICULTY_NORMAL];
@@ -484,6 +499,12 @@ static void Test_Params(void)
     BAD(lastOrderFrames, q.businessFrames);
     OK(lastOrderFrames, 0);
     OK(lastOrderFrames, q.businessFrames - 1);
+    BAD(orderKinds, 0);                                  // 注文できる鮨が無い
+    BAD(orderKinds, 1);                                  // なしのビット
+    BAD(orderKinds, SUSHI_KIND_MASK_ALL | 1);
+    BAD(orderKinds, SUSHI_KIND_BIT(SUSHI_KIND_COUNT));   // 範囲外の種類
+    OK(orderKinds, SUSHI_KIND_BIT(SUSHI_KIND_IKA));      // 1種類だけでもよい
+    OK(orderKinds, SUSHI_KIND_MASK_ALL);
 #undef BAD
 #undef OK
 }

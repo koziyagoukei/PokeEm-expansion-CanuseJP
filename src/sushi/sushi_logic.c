@@ -90,6 +90,18 @@ bool32 SushiLogic_CustomerWants(const struct SushiCustomer *customer, u8 kind)
     return FindOpenOrder(customer, kind) >= 0;
 }
 
+bool32 SushiLogic_KindAvailable(const struct SushiGame *game, u32 kind)
+{
+    return kind > SUSHI_KIND_NONE && kind < SUSHI_KIND_COUNT && (Sushi_OrderKinds(game->params.orderKinds) & SUSHI_KIND_BIT(kind));
+}
+
+bool32 SushiLogic_IngredientAvailable(const struct SushiGame *game, u32 ingredient)
+{
+    if (ingredient == SUSHI_ING_SHARI)
+        return TRUE;
+    return ingredient < SUSHI_ING_COUNT && SushiLogic_KindAvailable(game, Sushi_KindFromNeta(ingredient));
+}
+
 u32 SushiLogic_OrderPrice(const struct SushiCustomer *customer)
 {
     u32 i, price = 0;
@@ -174,13 +186,22 @@ static void SetFocus(struct SushiGame *game, u8 focus)
     }
 }
 
-static void MoveCursor(struct SushiGame *game, u8 *cursor, s32 delta, u32 count)
+// 食材の列の左右。その日に使えない食材は飛ばす（シャリはいつも使えるので、必ず止まる所がある）。
+// 位置は変えないので、全部使えるときは Phase 5 と同じ動き。
+static void MoveIngredientCursor(struct SushiGame *game, s32 delta)
 {
-    u8 next = Wrap((s32)*cursor + delta, count);
+    u8 next = game->ingredientCursor;
+    u32 i;
 
-    if (next != *cursor)
+    for (i = 0; i < SUSHI_ING_COUNT; i++)
     {
-        *cursor = next;
+        next = Wrap((s32)next + delta, SUSHI_ING_COUNT);
+        if (SushiLogic_IngredientAvailable(game, next))
+            break;
+    }
+    if (next != game->ingredientCursor)
+    {
+        game->ingredientCursor = next;
         game->events |= SUSHI_EV_CURSOR_MOVED;
     }
 }
@@ -324,6 +345,8 @@ enum SushiResult SushiLogic_AddNeta(struct SushiGame *game, u32 ingredient)
     kind = (ingredient < SUSHI_ING_COUNT) ? Sushi_KindFromNeta(ingredient) : SUSHI_KIND_NONE;
     if (kind == SUSHI_KIND_NONE)
         return Reject(game, SUSHI_NG_BAD_TARGET);
+    if (!SushiLogic_KindAvailable(game, kind))
+        return Reject(game, SUSHI_NG_LOCKED);   // 画面で選べなくしてあるが、ロジックでも断る
     id = FindOldestSlot(game, SUSHI_COOK_SHARI);
     if (id < 0)
         return Reject(game, SUSHI_NG_NO_SHARI);
@@ -481,14 +504,46 @@ static void SeatCustomer(struct SushiGame *game, struct SushiCustomer *c)
     game->events |= SUSHI_EV_ARRIVED;
 }
 
+u32 Sushi_KindCount(u32 mask)
+{
+    u32 kind, count = 0;
+
+    for (kind = SUSHI_KIND_NONE + 1; kind < SUSHI_KIND_COUNT; kind++)
+    {
+        if (mask & SUSHI_KIND_BIT(kind))
+            count++;
+    }
+    return count;
+}
+
+u32 Sushi_OrderKinds(u32 mask)
+{
+    mask &= SUSHI_KIND_MASK_ALL;
+    return mask != 0 ? mask : SUSHI_KIND_MASK_FALLBACK;
+}
+
+u32 Sushi_NthKind(u32 mask, u32 index)
+{
+    u32 kind;
+
+    for (kind = SUSHI_KIND_NONE + 1; kind < SUSHI_KIND_COUNT; kind++)
+    {
+        if ((mask & SUSHI_KIND_BIT(kind)) && index-- == 0)
+            return kind;
+    }
+    return SUSHI_KIND_NONE;
+}
+
+// 注文は、その日に使える鮨の中から1貫ずつ一様に選ぶ（同じ鮨が重なってもよい）。
+// 乱数は1貫に1回。5種類すべてなら「1〜5 から選ぶ」と同じ値・同じ乱数の使い方になる（Phase 5 と一致）。
 static void TakeOrder(struct SushiGame *game, struct SushiCustomer *c)
 {
-    u32 i;
+    u32 i, mask = Sushi_OrderKinds(game->params.orderKinds), kinds = Sushi_KindCount(mask);
 
     c->state = SUSHI_SEAT_WAITING;
     c->orderCount = RandomRange(game, game->params.orderMin, game->params.orderMax);
     for (i = 0; i < c->orderCount; i++)
-        c->order[i] = RandomRange(game, SUSHI_KIND_NONE + 1, SUSHI_KIND_COUNT - 1);
+        c->order[i] = Sushi_NthKind(mask, RandomRange(game, 0, kinds - 1));
     c->patience = c->patienceMax = game->params.patienceFrames;
     game->stats.sushiOrdered += c->orderCount;
     game->events |= SUSHI_EV_ORDERED;
@@ -650,9 +705,9 @@ static void HandleIngredientFocus(struct SushiGame *game, u16 newKeys, u16 dirKe
     }
 
     if (dirKeys & SUSHI_KEY_RIGHT)
-        MoveCursor(game, &game->ingredientCursor, 1, SUSHI_ING_COUNT);
+        MoveIngredientCursor(game, 1);
     else if (dirKeys & SUSHI_KEY_LEFT)
-        MoveCursor(game, &game->ingredientCursor, -1, SUSHI_ING_COUNT);
+        MoveIngredientCursor(game, -1);
     else if ((dirKeys & SUSHI_KEY_UP) || (newKeys & (SUSHI_KEY_L | SUSHI_KEY_R)))
         SetFocus(game, SUSHI_FOCUS_PLATE);
     else if ((newKeys & (SUSHI_KEY_A | SUSHI_KEY_B)) == SUSHI_KEY_B)

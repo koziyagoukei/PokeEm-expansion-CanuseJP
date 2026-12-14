@@ -39,8 +39,8 @@ static const struct BgTemplate sBgTemplates[] =
 static const struct WindowTemplate sWindowTemplates[] =
 {
     [WIN_TITLE] = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 1 },
-    [WIN_INFO]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 3,  .width = 28, .height = 2 * INFO_ROWS, .paletteNum = TEXT_PAL, .baseBlock = 61 },
-    [WIN_LIST]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 12, .width = 26, .height = 2 * SUSHI_LIST_MAX_ITEMS, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * INFO_ROWS },
+    [WIN_INFO]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 2,  .width = 28, .height = 2 * INFO_ROWS, .paletteNum = TEXT_PAL, .baseBlock = 61 },
+    [WIN_LIST]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 10, .width = 26, .height = 2 * SUSHI_LIST_MAX_ITEMS, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * INFO_ROWS },
     [WIN_HINT]  = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 18, .width = 30, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * INFO_ROWS + 26 * 2 * SUSHI_LIST_MAX_ITEMS },
     DUMMY_WIN_TEMPLATE,
 };
@@ -64,6 +64,7 @@ static const u8 *const sModeItems[SUSHI_MODE_ITEM_COUNT] =
 static const u8 *const sShopItems[SUSHI_SHOP_ITEM_COUNT] =
 {
     [SUSHI_SHOP_ITEM_OPEN]  = COMPOUND_STRING("えいぎょうする"),
+    [SUSHI_SHOP_ITEM_MARKET] = COMPOUND_STRING("ざいりょうを かう"),
     [SUSHI_SHOP_ITEM_VIEW]  = COMPOUND_STRING("まえの せいせき"),
     [SUSHI_SHOP_ITEM_LEAVE] = COMPOUND_STRING("おみせを でる"),
 };

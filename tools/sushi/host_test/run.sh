@@ -10,6 +10,7 @@
 #   test_sushi_closing.c    Phase 5E・5F のラストオーダー（営業パラメータ、標準は300）の境界・来店の停止・提供の継続・休憩・再挑戦の試験
 #   test_sushi_shop.c       Phase 6A の店舗経営のデータ（初期化・資金・営業結果の反映・二重の反映の防止・スコアアタックとの独立・営業の値）の試験
 #   test_sushi_flow.c       Phase 6B のモード選択・経営画面・画面の移り変わり・経営の営業サイクル・入力の保護・画面の用意の失敗の試験
+#   test_sushi_market.c     Phase 6C の材料の購入、材料を買う画面の操作、解放した鮨だけの注文と調理、未解放の食材の拒否
 # SUSHI_SRC を指定すると、別の場所に置いたロジックを試験できる（試験自体の検査用）。
 set -e
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -17,7 +18,7 @@ SRC=${SUSHI_SRC:-$ROOT/src/sushi}
 OUT=${TMPDIR:-/tmp}/sushi_host_test
 CC=${CC:-cc}
 status=0
-for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_result test_sushi_difficulty test_sushi_voice test_sushi_help test_sushi_closing test_sushi_shop test_sushi_flow; do
+for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_result test_sushi_difficulty test_sushi_voice test_sushi_help test_sushi_closing test_sushi_shop test_sushi_flow test_sushi_market; do
     flags=
     [ $name = test_sushi_kitchen ] && flags=-DSUSHI_DEBUG_CONSUME=1
     $CC -std=c11 -Wall -Wextra -Werror -O1 -DSUSHI_HOST_TEST $flags \
@@ -30,6 +31,7 @@ for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_re
         "$SRC/sushi_session.c" \
         "$SRC/sushi_voice.c" \
         "$SRC/sushi_shop.c" \
+        "$SRC/sushi_market.c" \
         "$SRC/sushi_flow.c" \
         -o "${OUT}_$name"
     "${OUT}_$name" || status=1

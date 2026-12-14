@@ -43,8 +43,9 @@ mutate $S "&& amount <= SUSHI_SHOP_FUNDS_MAX && shop->funds >= amount;" "&& amou
 mutate $S "    return SushiShop_IsReady(shop) && amount != 0 &&" "    return SushiShop_IsReady(shop) &&"
 mutate $S "    if (!SushiShop_CanPay(shop, amount))\n        return FALSE;\n    shop->funds -= amount;" "    shop->funds -= amount;\n    if (!SushiShop_CanPay(shop, amount))\n        return FALSE;"
 # レシピ・設備
-mutate $S "kind > SUSHI_KIND_NONE && kind < SUSHI_KIND_COUNT && shop->recipeUnlocked[kind];" "kind > SUSHI_KIND_NONE && kind < SUSHI_KIND_COUNT && (shop->recipeUnlocked[kind] || kind == SUSHI_KIND_IKA);"
-mutate $S "|| kind >= SUSHI_KIND_COUNT || shop->recipeUnlocked[kind])\n        return FALSE;" "|| kind >= SUSHI_KIND_COUNT)\n        return FALSE;"
+# Phase 6C で解放の判定を「初期のレシピ、または値が1」に変えたので、同じ誤りを新しい形に入れる
+mutate $S "    return SushiShop_IsInitialRecipe(kind) || shop->recipeUnlocked[kind] == TRUE;" "    return SushiShop_IsInitialRecipe(kind) || shop->recipeUnlocked[kind] == TRUE || kind == SUSHI_KIND_IKA;"
+mutate $S "|| kind >= SUSHI_KIND_COUNT || SushiShop_IsRecipeUnlocked(shop, kind))\n        return FALSE;" "|| kind >= SUSHI_KIND_COUNT)\n        return FALSE;"
 # 営業の番号
 mutate $S "    if (shop->lastTicket == 0)\n        shop->lastTicket = 1;" ""
 mutate $S "    shop->openTicket = shop->lastTicket;" "    if (shop->openTicket == 0)\n        shop->openTicket = shop->lastTicket;"
@@ -70,7 +71,7 @@ mutate $S "    return shop->daysCompleted < SUSHI_SHOP_DAYS_MAX ? shop->daysComp
 mutate $S "    *params = *Sushi_DifficultyParams(difficulty);" "    *params = *Sushi_DifficultyParams(difficulty);\n    params->patienceFrames += 1;"
 mutate sushi_difficulty.c "        && params->orderMax <= SUSHI_MAX_ORDER" "        && params->orderMax <= SUSHI_MAX_ORDER + 1"
 mutate sushi_difficulty.c "        && params->arrivalMinFrames <= params->arrivalMaxFrames" "        && params->arrivalMinFrames < params->arrivalMaxFrames"
-mutate sushi_difficulty.c "        && params->lastOrderFrames < params->businessFrames;" "        && params->lastOrderFrames <= params->businessFrames;"
+mutate sushi_difficulty.c "        && params->lastOrderFrames < params->businessFrames\n" "        && params->lastOrderFrames <= params->businessFrames\n"   # 6C で後ろに注文の集合の検査が続くようになった
 mutate sushi_difficulty.c "        && params->firstArrivalFrames < params->businessFrames" "        && params->firstArrivalFrames <= params->businessFrames"
 # スコアアタックとの独立（sushi_result.c、sushi_session.c）
 mutate sushi_result.c "    result->mode = SUSHI_MODE_SCORE_ATTACK;" "    result->mode = SUSHI_MODE_SHOP;"

@@ -17,6 +17,7 @@ const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT] =
         .orderMin = 1,
         .orderMax = 2,
         .lastOrderFrames = SUSHI_LAST_ORDER_FRAMES,
+        .orderKinds = SUSHI_KIND_MASK_ALL,
     },
     [SUSHI_DIFFICULTY_NORMAL] =
     {
@@ -28,6 +29,7 @@ const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT] =
         .orderMin = SUSHI_ORDER_MIN,
         .orderMax = SUSHI_ORDER_MAX,
         .lastOrderFrames = SUSHI_LAST_ORDER_FRAMES,
+        .orderKinds = SUSHI_KIND_MASK_ALL,
     },
 };
 
@@ -55,5 +57,7 @@ bool32 Sushi_ValidParams(const struct SushiDifficultyParams *params)
         && params->orderMin >= 1
         && params->orderMin <= params->orderMax
         && params->orderMax <= SUSHI_MAX_ORDER
-        && params->lastOrderFrames < params->businessFrames;
+        && params->lastOrderFrames < params->businessFrames
+        && params->orderKinds != 0                                // 注文できる鮨が無い営業は始めない
+        && (params->orderKinds & ~SUSHI_KIND_MASK_ALL) == 0;      // 範囲外の種類（なしのビット0を含む）
 }
