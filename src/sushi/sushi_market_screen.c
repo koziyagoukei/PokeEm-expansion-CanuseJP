@@ -67,8 +67,12 @@ static const u8 sText_Initial[]  = _("はじめから");
 static const u8 sText_Usable[]   = _("つかえる");
 static const u8 sText_CanBuy[]   = _("かえる");
 static const u8 sText_Short[]    = _("たりない");
-static const u8 sText_Explain1[] = _("かった ざいりょうの おすしが");
-static const u8 sText_Explain2[] = _("つぎの えいぎょうから ちゅうもんされます");
+static const u8 sText_PriceWa[]  = _("は 1かん ");                       // Phase 6E: 経営での売値
+static const u8 sText_PriceTail[] = _("えんで うれます");
+static const u8 sText_Explain2[] = _("かうと つぎの えいぎょうから ちゅうもん");
+static const u8 sText_Locked[]   = _("まだ");                               // Phase 6E: 決まった順で、前の材料をまだ買っていない
+static const u8 sText_LockedMsg1[] = _("さきに ");
+static const u8 sText_LockedMsg2[] = _("を かうと かえます");
 static const u8 sText_OwnedMsg[] = _("この おすしは もう つかえます");
 static const u8 sText_ShortMsg1[] = _("しきんが あと ");
 static const u8 sText_ShortMsg2[] = _("えん たりません");
@@ -280,6 +284,7 @@ static void DrawRow(u32 row)
     u32 kind = gSushiMarketKinds[row];
     u32 y = row * ROW_H + 1;
     enum SushiShopBuy buy = SushiShop_CheckBuy(sMarketScreen->shop, kind);
+    bool32 dim;
 
     if (sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT)
     {
@@ -289,20 +294,25 @@ static void DrawRow(u32 row)
     ClearRow(WIN_LIST, row);
     if (row == sMarketScreen->shownCursor)
         Print(WIN_LIST, 2, y, sTextColor_Accent, sText_Arrow);   // 行ごと消したので矢印も描き直す
-    Print(WIN_LIST, 36, y, buy == SUSHI_SHOP_BUY_OWNED ? sTextColor_Dim : sTextColor_Normal, sKindNames[kind]);
+    // まだ買えない（決まった順の後ろの材料）は、もう使える材料と同じく暗く出す
+    dim = buy == SUSHI_SHOP_BUY_OWNED || buy == SUSHI_SHOP_BUY_LOCKED;
+    Print(WIN_LIST, 36, y, dim ? sTextColor_Dim : sTextColor_Normal, sKindNames[kind]);
     if (SushiShop_IsInitialRecipe(kind))
     {
         Print(WIN_LIST, 104, y, sTextColor_Dim, sText_Initial);
     }
     else
     {
-        PrintNumber(WIN_LIST, 104, y, buy == SUSHI_SHOP_BUY_OWNED ? sTextColor_Dim : sTextColor_Normal, SushiShop_RecipePrice(kind), 4);
-        Print(WIN_LIST, 136, y, buy == SUSHI_SHOP_BUY_OWNED ? sTextColor_Dim : sTextColor_Normal, sText_Yen);
+        // 値段は5桁（6E の比較案のめねぎ 12,000円）まで
+        PrintNumber(WIN_LIST, 96, y, dim ? sTextColor_Dim : sTextColor_Normal, SushiShop_RecipePrice(sMarketScreen->shop, kind), 5);
+        Print(WIN_LIST, 136, y, dim ? sTextColor_Dim : sTextColor_Normal, sText_Yen);
     }
     if (buy == SUSHI_SHOP_BUY_OK)
         Print(WIN_LIST, 176, y, sTextColor_Accent, sText_CanBuy);
     else if (buy == SUSHI_SHOP_BUY_NO_FUNDS)
         Print(WIN_LIST, 176, y, sTextColor_Red, sText_Short);
+    else if (buy == SUSHI_SHOP_BUY_LOCKED)
+        Print(WIN_LIST, 176, y, sTextColor_Dim, sText_Locked);
     else
         Print(WIN_LIST, 176, y, sTextColor_Dim, sText_Usable);
 }
@@ -400,7 +410,7 @@ static void DrawMessageLine(u32 line)
 {
     const struct SushiShop *shop = sMarketScreen->shop;
     u32 kind = gSushiMarketKinds[sMarketScreen->shownCursor < SUSHI_MARKET_ROWS ? sMarketScreen->shownCursor : 0];
-    u32 price = SushiShop_RecipePrice(kind);
+    u32 price = SushiShop_RecipePrice(shop, kind);
     u32 y = line * ROW_H + 1;
     u8 buf[64], *p;
 
@@ -416,7 +426,7 @@ static void DrawMessageLine(u32 line)
         {
             p = StringCopy(buf, sKindNames[kind]);
             p = StringCopy(p, sText_AskWo);
-            p = AppendNumber(p, price, 4, STR_CONV_MODE_LEFT_ALIGN);
+            p = AppendNumber(p, price, 5, STR_CONV_MODE_LEFT_ALIGN);
             StringCopy(p, sText_AskTail);
             Print(WIN_MSG, 8, y, sTextColor_Normal, buf);
         }
@@ -441,7 +451,12 @@ static void DrawMessageLine(u32 line)
     }
     if (line == 0)
     {
-        Print(WIN_MSG, 8, y, sTextColor_Normal, sText_Explain1);
+        // カーソルの鮨の、経営での1貫の売値（Phase 6E。設定の売値の表）
+        p = StringCopy(buf, sKindNames[kind]);
+        p = StringCopy(p, sText_PriceWa);
+        p = AppendNumber(p, SushiShop_SalePrice(shop, kind), 3, STR_CONV_MODE_LEFT_ALIGN);
+        StringCopy(p, sText_PriceTail);
+        Print(WIN_MSG, 8, y, sTextColor_Normal, buf);
     }
     else if (line == 1)
     {
@@ -454,15 +469,21 @@ static void DrawMessageLine(u32 line)
         case SUSHI_SHOP_BUY_OK:
             p = StringCopy(buf, sKindNames[kind]);
             p = StringCopy(p, COMPOUND_STRING(" "));
-            p = AppendNumber(p, price, 4, STR_CONV_MODE_LEFT_ALIGN);
+            p = AppendNumber(p, price, 5, STR_CONV_MODE_LEFT_ALIGN);
             StringCopy(p, sText_BuyMsg);
             Print(WIN_MSG, 8, y, sTextColor_Accent, buf);
             break;
         case SUSHI_SHOP_BUY_NO_FUNDS:
             p = StringCopy(buf, sText_ShortMsg1);
-            p = AppendNumber(p, price - SushiShop_Funds(shop), 4, STR_CONV_MODE_LEFT_ALIGN);
+            p = AppendNumber(p, price - SushiShop_Funds(shop), 5, STR_CONV_MODE_LEFT_ALIGN);
             StringCopy(p, sText_ShortMsg2);
             Print(WIN_MSG, 8, y, sTextColor_Red, buf);
+            break;
+        case SUSHI_SHOP_BUY_LOCKED:
+            p = StringCopy(buf, sText_LockedMsg1);
+            p = StringCopy(p, sKindNames[SushiShop_RequiredRecipe(shop, kind)]);
+            StringCopy(p, sText_LockedMsg2);
+            Print(WIN_MSG, 8, y, sTextColor_Dim, buf);
             break;
         default:
             Print(WIN_MSG, 8, y, sTextColor_Dim, sText_OwnedMsg);
@@ -568,8 +589,8 @@ static void Sync(const struct SushiMarketMenu *menu)
         DrawArrow(menu->cursor);   // 矢印はすぐ動かす（軽い）
         if (sMarketScreen->shown)
             CopyWindowToVram(WIN_LIST, COPYWIN_GFX);
-        // 材料は3行目だけがカーソルの材料のこと。設備は3行ともカーソルの設備のこと
-        sMarketScreen->pending |= sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? PARTS_MSG : 1 << (PART_MSG + 2);
+        // 材料は1行目（売値、6E）と3行目がカーソルの材料のこと。設備は3行ともカーソルの設備のこと
+        sMarketScreen->pending |= sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? PARTS_MSG : (1 << PART_MSG) | (1 << (PART_MSG + 2));
     }
     if (menu->confirm != sMarketScreen->shownConfirm)
     {

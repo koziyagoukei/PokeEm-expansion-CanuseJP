@@ -42,7 +42,7 @@ mutate sushi_difficulty.c ".orderMax = SUSHI_ORDER_MAX,\n        .lastOrderFrame
 # Phase 5F: ラストオーダーのあとに、調理が止まる・待ち時間が止まる・会計が入らない・ボーナスが入らない
 mutate sushi_logic.c "        if (slot->timer > 0)\n            slot->timer--;" "        if (slot->timer > 0 && !SushiLogic_LastOrderPassed(game))\n            slot->timer--;"
 mutate sushi_logic.c "        if (c->patience > 0)\n            c->patience--;" "        if (c->patience > 0 && !SushiLogic_LastOrderPassed(game))\n            c->patience--;"
-mutate sushi_logic.c "        game->stats.sales += SushiLogic_OrderPrice(c);" "        if (!SushiLogic_LastOrderPassed(game)) game->stats.sales += SushiLogic_OrderPrice(c);"
+mutate sushi_logic.c "        game->stats.sales += SushiLogic_OrderPrice(game, c);" "        if (!SushiLogic_LastOrderPassed(game)) game->stats.sales += SushiLogic_OrderPrice(game, c);"
 mutate sushi_logic.c "        game->stats.comboBonus += c->pendingBonus;" "        if (!SushiLogic_LastOrderPassed(game)) game->stats.comboBonus += c->pendingBonus;"
 echo "$total 件中 見逃し $missed 件"
 rm -rf "$M"

@@ -41,23 +41,25 @@ static void NewShop(struct SushiShop *shop, u32 funds)
 // ---- 値段の表 ----
 static void Test_Prices(void)
 {
+    static struct SushiShop shop;
     u32 kind, sold = 0;
 
     printf("Test_Prices\n");
-    CHECK(SushiShop_RecipePrice(SUSHI_KIND_SALMON) == 2000);
-    CHECK(SushiShop_RecipePrice(SUSHI_KIND_IKA) == 3000);
-    CHECK(SushiShop_RecipePrice(SUSHI_KIND_MENEGI) == 4500);
+    NewShop(&shop, 0);   // 標準（6D）の設定の店
+    CHECK(SushiShop_RecipePrice(&shop, SUSHI_KIND_SALMON) == 2000);
+    CHECK(SushiShop_RecipePrice(&shop, SUSHI_KIND_IKA) == 3000);
+    CHECK(SushiShop_RecipePrice(&shop, SUSHI_KIND_MENEGI) == 4500);
     // 初期のレシピと範囲外は売っていない
-    CHECK(SushiShop_RecipePrice(SUSHI_KIND_NONE) == 0 && SushiShop_RecipePrice(SUSHI_KIND_MAGURO) == 0 && SushiShop_RecipePrice(SUSHI_KIND_TAMAGO) == 0);
-    CHECK(SushiShop_RecipePrice(SUSHI_KIND_COUNT) == 0 && SushiShop_RecipePrice(255) == 0 && SushiShop_RecipePrice(0xFFFFFFFF) == 0);
+    CHECK(SushiShop_RecipePrice(&shop, SUSHI_KIND_NONE) == 0 && SushiShop_RecipePrice(&shop, SUSHI_KIND_MAGURO) == 0 && SushiShop_RecipePrice(&shop, SUSHI_KIND_TAMAGO) == 0);
+    CHECK(SushiShop_RecipePrice(&shop, SUSHI_KIND_COUNT) == 0 && SushiShop_RecipePrice(&shop, 255) == 0 && SushiShop_RecipePrice(&shop, 0xFFFFFFFF) == 0);
     for (kind = 0; kind < SUSHI_KIND_COUNT; kind++)
     {
         // 値段の表と初期のレシピは重ならず、合わせると5種類すべて
-        CHECK(!(SushiShop_RecipePrice(kind) != 0 && SushiShop_IsInitialRecipe(kind)));
-        if (SushiShop_RecipePrice(kind) != 0 || SushiShop_IsInitialRecipe(kind))
+        CHECK(!(SushiShop_RecipePrice(&shop, kind) != 0 && SushiShop_IsInitialRecipe(kind)));
+        if (SushiShop_RecipePrice(&shop, kind) != 0 || SushiShop_IsInitialRecipe(kind))
             sold |= SUSHI_KIND_BIT(kind);
         // 値段は資金の上限で買える
-        CHECK(SushiShop_RecipePrice(kind) <= SUSHI_SHOP_FUNDS_MAX);
+        CHECK(SushiShop_RecipePrice(&shop, kind) <= SUSHI_SHOP_FUNDS_MAX);
     }
     CHECK(sold == SUSHI_KIND_MASK_ALL);
     // 鮨の売値は Phase 5 のまま（値段の表とは別）
@@ -207,7 +209,7 @@ static void Test_BuyOrder(void)
             u32 before = SushiShop_RecipeMask(&shop);
 
             CHECK(SushiShop_BuyRecipe(&shop, kind) == SUSHI_SHOP_BUY_OK);
-            spent += SushiShop_RecipePrice(kind);
+            spent += SushiShop_RecipePrice(&shop, kind);
             CHECK(shop.funds == 9500 - spent);
             CHECK(SushiShop_RecipeMask(&shop) == (before | SUSHI_KIND_BIT(kind)));
         }
@@ -230,10 +232,10 @@ static void Test_BuyOrder(void)
                 enum SushiShopBuy r = SushiShop_BuyRecipe(&shop, kind);
 
                 if (r == SUSHI_SHOP_BUY_OK)
-                    CHECK(before - shop.funds == SushiShop_RecipePrice(kind) && SushiShop_RecipeMask(&shop) == (mask | SUSHI_KIND_BIT(kind)) && !(mask & SUSHI_KIND_BIT(kind)));
+                    CHECK(before - shop.funds == SushiShop_RecipePrice(&shop, kind) && SushiShop_RecipeMask(&shop) == (mask | SUSHI_KIND_BIT(kind)) && !(mask & SUSHI_KIND_BIT(kind)));
                 else
                     CHECK(before == shop.funds && SushiShop_RecipeMask(&shop) == mask);
-                CHECK(r == ((mask & SUSHI_KIND_BIT(kind)) ? SUSHI_SHOP_BUY_OWNED : before >= SushiShop_RecipePrice(kind) ? SUSHI_SHOP_BUY_OK : SUSHI_SHOP_BUY_NO_FUNDS));
+                CHECK(r == ((mask & SUSHI_KIND_BIT(kind)) ? SUSHI_SHOP_BUY_OWNED : before >= SushiShop_RecipePrice(&shop, kind) ? SUSHI_SHOP_BUY_OK : SUSHI_SHOP_BUY_NO_FUNDS));
             }
         }
     }

@@ -122,12 +122,17 @@ bool32 SushiLogic_IngredientAvailable(const struct SushiGame *game, u32 ingredie
     return ingredient < SUSHI_ING_COUNT && SushiLogic_KindAvailable(game, Sushi_KindFromNeta(ingredient));
 }
 
-u32 SushiLogic_OrderPrice(const struct SushiCustomer *customer)
+u32 SushiLogic_KindPrice(const struct SushiGame *game, u32 kind)
+{
+    return Sushi_SalePrice(game->params.priceTable, kind);
+}
+
+u32 SushiLogic_OrderPrice(const struct SushiGame *game, const struct SushiCustomer *customer)
 {
     u32 i, price = 0;
 
     for (i = 0; i < customer->orderCount; i++)
-        price += gSushiRecipes[customer->order[i]].price;
+        price += SushiLogic_KindPrice(game, customer->order[i]);
     return price;
 }
 
@@ -142,11 +147,11 @@ u32 SushiLogic_TotalSales(const struct SushiStats *stats)
 }
 
 // 会計のときの残り時間で決まる。ちょうど 75% は付く。コンボの分には掛けない。
-static u32 SpeedBonus(const struct SushiCustomer *customer)
+static u32 SpeedBonus(const struct SushiGame *game, const struct SushiCustomer *customer)
 {
     if ((u32)customer->patience * 100 < (u32)customer->patienceMax * SUSHI_SPEED_BONUS_KEEP_PERCENT)
         return 0;
-    return SushiLogic_OrderPrice(customer) * SUSHI_SPEED_BONUS_PERCENT / 100;
+    return SushiLogic_OrderPrice(game, customer) * SUSHI_SPEED_BONUS_PERCENT / 100;
 }
 
 bool32 SushiLogic_CanClose(const struct SushiGame *game)
@@ -482,7 +487,7 @@ enum SushiResult SushiLogic_Serve(struct SushiGame *game, u32 plateId, u32 seatI
     if (++game->stats.combo > game->stats.maxCombo)
         game->stats.maxCombo = game->stats.combo;
     // 端数は1貫ごとに切り捨てる。会計までは客が持ち、売上には入らない。
-    c->pendingBonus += gSushiRecipes[game->eventKind].price * Sushi_ComboBonusPercent(game->stats.combo) / 100;
+    c->pendingBonus += SushiLogic_KindPrice(game, game->eventKind) * Sushi_ComboBonusPercent(game->stats.combo) / 100;
     c->servedMask |= 1 << orderId;
     game->events |= SUSHI_EV_SERVED;
     if (c->servedMask == (1 << c->orderCount) - 1)
@@ -492,8 +497,8 @@ enum SushiResult SushiLogic_Serve(struct SushiGame *game, u32 plateId, u32 seatI
         c->timer = SUSHI_COMPLETE_FRAMES;
         c->paid = TRUE;
         game->stats.completed++;
-        c->speedBonus = SpeedBonus(c);
-        game->stats.sales += SushiLogic_OrderPrice(c);
+        c->speedBonus = SpeedBonus(game, c);
+        game->stats.sales += SushiLogic_OrderPrice(game, c);
         game->stats.comboBonus += c->pendingBonus;
         game->stats.speedBonus += c->speedBonus;
         c->pendingBonus = 0;

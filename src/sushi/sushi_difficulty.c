@@ -19,6 +19,7 @@ const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT] =
         .lastOrderFrames = SUSHI_LAST_ORDER_FRAMES,
         .orderKinds = SUSHI_KIND_MASK_ALL,
         .cookPercent = SUSHI_COOK_PERCENT_BASE,
+        .priceTable = SUSHI_PRICES_STANDARD,
     },
     [SUSHI_DIFFICULTY_NORMAL] =
     {
@@ -32,6 +33,7 @@ const struct SushiDifficultyParams gSushiDifficulties[SUSHI_DIFFICULTY_COUNT] =
         .lastOrderFrames = SUSHI_LAST_ORDER_FRAMES,
         .orderKinds = SUSHI_KIND_MASK_ALL,
         .cookPercent = SUSHI_COOK_PERCENT_BASE,
+        .priceTable = SUSHI_PRICES_STANDARD,
     },
 };
 
@@ -65,7 +67,8 @@ bool32 Sushi_ValidParams(const struct SushiDifficultyParams *params)
         && params->orderKinds != 0                                // 注文できる鮨が無い営業は始めない
         && (params->orderKinds & ~SUSHI_KIND_MASK_ALL) == 0       // 範囲外の種類（なしのビット0を含む）
         && params->cookPercent >= SUSHI_COOK_PERCENT_MIN         // 調理時間の倍率（Phase 6D）
-        && params->cookPercent <= SUSHI_COOK_PERCENT_MAX;
+        && params->cookPercent <= SUSHI_COOK_PERCENT_MAX
+        && params->priceTable < SUSHI_PRICE_TABLE_COUNT;          // 売値の表（Phase 6E）
 }
 
 u32 Sushi_ScalePercent(u32 value, u32 percent)

@@ -47,11 +47,24 @@ struct SushiRecipe
 {
     u8 neta;           // enum SushiIngredient（シャリは全レシピ共通）
     u8 unlockLevel;    // 解放条件（初期は全て0）
-    u16 price;         // 円
+    u16 price;         // 円。スコアアタック（Phase 5 公開版）の売値。経営の売値は Sushi_SalePrice の表で別に持つ（Phase 6E）
     u16 cookFrames;    // 調理時間
 };
 
 extern const struct SushiRecipe gSushiRecipes[SUSHI_KIND_COUNT];
+
+// 売値の表（Phase 6E）。営業の値の priceTable で選ぶ。STANDARD は gSushiRecipes の price（Phase 5 公開版の売値）で、
+// スコアアタックはいつもこれを使う。ほかは経営の比較用の表（gSushiShopSalePrices、sushi_recipes.c）。
+// 基本売上・コンボボーナス・スピードボーナスは、どれも営業の値の表の売値から計算する。
+enum SushiPriceTable
+{
+    SUSHI_PRICES_STANDARD,   // Phase 5 公開版: まぐろ150・サーモン150・いか120・たまご100・めねぎ180
+    SUSHI_PRICES_6E,         // Phase 6E の比較案: まぐろ150・サーモン200・いか160・たまご100・めねぎ250
+    SUSHI_PRICE_TABLE_COUNT,
+};
+extern const u16 gSushiShopSalePrices[SUSHI_PRICE_TABLE_COUNT - 1][SUSHI_KIND_COUNT];   // STANDARD より後ろの表
+// 表 table の鮨 kind の売値。範囲外の鮨は0。範囲外の表は STANDARD として読む（壊れた値で売値を0や異常な値にしない）
+u32 Sushi_SalePrice(u32 table, u32 kind);
 
 // 鮨の種類の集合（Phase 6C）。ビット k が enum SushiKind の k。SUSHI_KIND_NONE のビット0は使わない。
 #define SUSHI_KIND_BIT(kind)  (1u << (kind))
@@ -107,6 +120,9 @@ struct SushiDifficultyParams
     // 調理時間の倍率（Phase 6D、%）。レシピの基本調理時間（gSushiRecipes の cookFrames）にかける（SushiLogic_CookFrames）。
     // 難易度の表（スコアアタック）は 100 で、Phase 5 と同じ調理時間。経営では調理台の段階から作る（200・150・100）。
     u8 cookPercent;
+    // 売値の表（Phase 6E、enum SushiPriceTable）。難易度の表（スコアアタック）は STANDARD で、Phase 5 と同じ売値。
+    // 経営では、店の設定（struct SushiShopBalance）の売値の表を入れる。
+    u8 priceTable;
 };
 
 // 営業の値の範囲（Phase 6D）。合成した値はこの範囲に入っていなければ営業を始めない（Sushi_ValidParams）。
@@ -353,7 +369,8 @@ bool32 SushiLogic_PlatesFull(const struct SushiGame *game);
 
 // 提供。visitId は提供先を選んだときの客の番号で、今その席にいる客と違えば何もしない。
 enum SushiResult SushiLogic_Serve(struct SushiGame *game, u32 plateId, u32 seatId, u32 visitId);
-u32 SushiLogic_OrderPrice(const struct SushiCustomer *customer);
+u32 SushiLogic_OrderPrice(const struct SushiGame *game, const struct SushiCustomer *customer);   // 営業の値の売値の表で数える（Phase 6E）
+u32 SushiLogic_KindPrice(const struct SushiGame *game, u32 kind);   // 営業の値の売値の表での1貫の売値（Phase 6E）
 bool32 SushiLogic_LastOrderPassed(const struct SushiGame *game); // ラストオーダーを過ぎて、新しい客を入れない
 u32 SushiLogic_TotalSales(const struct SushiStats *stats);   // 最終売上 = 基本売上 + 2種のボーナス
 bool32 SushiLogic_CanClose(const struct SushiGame *game);   // 閉店画面で A を受け付けるか

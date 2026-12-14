@@ -3,13 +3,36 @@
 // 初めから解放しているレシピ（Phase 6 指示書の暫定案）。スコアアタックには関係なく、いつも5種類すべてを使う。
 static const u8 sInitialRecipes[] = { SUSHI_KIND_MAGURO, SUSHI_KIND_TAMAGO };
 
-// 材料の解放の値段（Phase 6C の暫定値。6E で見直す）。鮨の売値（gSushiRecipes）とは別。
-const u16 gSushiRecipePrices[SUSHI_KIND_COUNT] =
+// 材料の解放の値段（Phase 6E で表を2つにした。どちらも暫定値で、採用は承認待ち）。鮨の売値とは別。0 は売っていない。
+const u16 gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_COUNT][SUSHI_KIND_COUNT] =
 {
-    [SUSHI_KIND_SALMON] = 2000,
-    [SUSHI_KIND_IKA]    = 3000,
-    [SUSHI_KIND_MENEGI] = 4500,
+    [SUSHI_UNLOCK_PRICES_6D] = { [SUSHI_KIND_SALMON] = 2000, [SUSHI_KIND_IKA] = 3000, [SUSHI_KIND_MENEGI] = 4500 },
+    [SUSHI_UNLOCK_PRICES_6E] = { [SUSHI_KIND_IKA] = 4000, [SUSHI_KIND_SALMON] = 8000, [SUSHI_KIND_MENEGI] = 12000 },
 };
+
+// 決まった順で解放するときの順（Phase 6E の比較案）。安い・売値の低い材料から
+const u8 gSushiUnlockOrder[SUSHI_UNLOCK_ORDER_LENGTH] = { SUSHI_KIND_IKA, SUSHI_KIND_SALMON, SUSHI_KIND_MENEGI };
+
+// 店の段階ごとの来店の間隔の倍率（6D の表を A にして、6E で比較の B・C を足した）
+const u8 gSushiShopArrivalTables[SUSHI_ARRIVAL_COUNT][SUSHI_SHOP_STAGE_MAX + 1] =
+{
+    [SUSHI_ARRIVAL_A] = { [1] = 100, [2] = 95, [3] = 90, [4] = 85 },
+    [SUSHI_ARRIVAL_B] = { [1] = 100, [2] = 97, [3] = 94, [4] = 90 },
+    [SUSHI_ARRIVAL_C] = { [1] = 100, [2] = 100, [3] = 100, [4] = 100 },
+};
+
+// 設定の組み合わせ。6D は Phase 6D の標準（どの項目も0）で、比較の基準
+const struct SushiShopBalance gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_COUNT] =
+{
+    [SUSHI_SHOP_BALANCE_6D] = { .salePrices = SUSHI_PRICES_STANDARD, .unlockPrices = SUSHI_UNLOCK_PRICES_6D, .unlockOrder = SUSHI_UNLOCK_ORDER_FREE, .arrival = SUSHI_ARRIVAL_A },
+    [SUSHI_SHOP_BALANCE_6E] = { .salePrices = SUSHI_PRICES_6E, .unlockPrices = SUSHI_UNLOCK_PRICES_6E, .unlockOrder = SUSHI_UNLOCK_ORDER_FIXED, .arrival = SUSHI_ARRIVAL_B },
+};
+
+// 新しい店の設定。ビルドの設定が範囲外なら標準（6D）
+static const struct SushiShopBalance *DefaultBalance(void)
+{
+    return &gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_DEFAULT < SUSHI_SHOP_BALANCE_COUNT ? SUSHI_SHOP_BALANCE_DEFAULT : SUSHI_SHOP_BALANCE_6D];
+}
 
 void SushiShop_Init(struct SushiShop *shop)
 {
@@ -21,8 +44,50 @@ void SushiShop_Init(struct SushiShop *shop)
         bytes[i] = 0;
     for (i = 0; i < ARRAY_COUNT(sInitialRecipes); i++)
         shop->recipeUnlocked[sInitialRecipes[i]] = TRUE;
+    shop->balance = *DefaultBalance();
     shop->version = SUSHI_SHOP_DATA_VERSION;
     shop->initialized = TRUE;
+}
+
+bool32 SushiShop_ValidBalance(const struct SushiShopBalance *balance)
+{
+    return balance != NULL
+        && balance->salePrices < SUSHI_PRICE_TABLE_COUNT
+        && balance->unlockPrices < SUSHI_UNLOCK_PRICES_COUNT
+        && balance->unlockOrder < SUSHI_UNLOCK_ORDER_COUNT
+        && balance->arrival < SUSHI_ARRIVAL_COUNT;
+}
+
+void SushiShop_GetBalance(const struct SushiShop *shop, struct SushiShopBalance *out)
+{
+    const struct SushiShopBalance *def = DefaultBalance();
+
+    if (!SushiShop_IsReady(shop))
+    {
+        *out = *def;
+        return;
+    }
+    // 壊れた項目は、その項目だけ新しい店の設定の値にする（ほかの項目は店の設定のまま）
+    out->salePrices = shop->balance.salePrices < SUSHI_PRICE_TABLE_COUNT ? shop->balance.salePrices : def->salePrices;
+    out->unlockPrices = shop->balance.unlockPrices < SUSHI_UNLOCK_PRICES_COUNT ? shop->balance.unlockPrices : def->unlockPrices;
+    out->unlockOrder = shop->balance.unlockOrder < SUSHI_UNLOCK_ORDER_COUNT ? shop->balance.unlockOrder : def->unlockOrder;
+    out->arrival = shop->balance.arrival < SUSHI_ARRIVAL_COUNT ? shop->balance.arrival : def->arrival;
+}
+
+bool32 SushiShop_SetBalance(struct SushiShop *shop, const struct SushiShopBalance *balance)
+{
+    if (!SushiShop_IsReady(shop) || !SushiShop_ValidBalance(balance))
+        return FALSE;
+    shop->balance = *balance;
+    return TRUE;
+}
+
+u32 SushiShop_SalePrice(const struct SushiShop *shop, u32 kind)
+{
+    struct SushiShopBalance balance;
+
+    SushiShop_GetBalance(shop, &balance);
+    return Sushi_SalePrice(balance.salePrices, kind);
 }
 
 bool32 SushiShop_IsReady(const struct SushiShop *shop)
@@ -118,9 +183,30 @@ u32 SushiShop_RecipeMask(const struct SushiShop *shop)
     return mask;
 }
 
-u32 SushiShop_RecipePrice(u32 kind)
+u32 SushiShop_RecipePrice(const struct SushiShop *shop, u32 kind)
 {
-    return kind < SUSHI_KIND_COUNT ? gSushiRecipePrices[kind] : 0;
+    struct SushiShopBalance balance;
+
+    if (kind >= SUSHI_KIND_COUNT)
+        return 0;
+    SushiShop_GetBalance(shop, &balance);
+    return gSushiRecipePriceTables[balance.unlockPrices][kind];
+}
+
+u32 SushiShop_RequiredRecipe(const struct SushiShop *shop, u32 kind)
+{
+    struct SushiShopBalance balance;
+    u32 i;
+
+    SushiShop_GetBalance(shop, &balance);
+    if (balance.unlockOrder != SUSHI_UNLOCK_ORDER_FIXED)
+        return SUSHI_KIND_NONE;
+    for (i = 1; i < SUSHI_UNLOCK_ORDER_LENGTH; i++)
+    {
+        if (gSushiUnlockOrder[i] == kind)
+            return gSushiUnlockOrder[i - 1];
+    }
+    return SUSHI_KIND_NONE;   // 最初の材料、初期のレシピ、範囲外
 }
 
 enum SushiShopBuy SushiShop_CheckBuy(const struct SushiShop *shop, u32 kind)
@@ -129,9 +215,12 @@ enum SushiShopBuy SushiShop_CheckBuy(const struct SushiShop *shop, u32 kind)
         return SUSHI_SHOP_BUY_INVALID;
     if (SushiShop_IsRecipeUnlocked(shop, kind))
         return SUSHI_SHOP_BUY_OWNED;
-    if (SushiShop_RecipePrice(kind) == 0)
+    if (SushiShop_RecipePrice(shop, kind) == 0)
         return SUSHI_SHOP_BUY_INVALID;
-    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(kind)))
+    // 決まった順（6E）: 前の材料を買うまでは、資金があっても買えない
+    if (SushiShop_RequiredRecipe(shop, kind) != SUSHI_KIND_NONE && !SushiShop_IsRecipeUnlocked(shop, SushiShop_RequiredRecipe(shop, kind)))
+        return SUSHI_SHOP_BUY_LOCKED;
+    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(shop, kind)))
         return SUSHI_SHOP_BUY_NO_FUNDS;
     return SUSHI_SHOP_BUY_OK;
 }
@@ -143,7 +232,7 @@ enum SushiShopBuy SushiShop_BuyRecipe(struct SushiShop *shop, u32 kind)
 
     if (result != SUSHI_SHOP_BUY_OK)
         return result;
-    if (!SushiShop_Pay(shop, SushiShop_RecipePrice(kind)))
+    if (!SushiShop_Pay(shop, SushiShop_RecipePrice(shop, kind)))
         return SUSHI_SHOP_BUY_NO_FUNDS;   // CheckBuy が通れば起きない。起きても何も変えていない
     shop->recipeUnlocked[kind] = TRUE;
     return SUSHI_SHOP_BUY_OK;
@@ -156,9 +245,6 @@ const struct SushiEquipLevelInfo gSushiEquipTable[SUSHI_EQUIP_COUNT][SUSHI_EQUIP
     [SUSHI_EQUIP_COUNTER] = { { .price = 0, .percent = 200 }, { .price = 5000, .percent = 150 }, { .price = 10000, .percent = 100 } },
     [SUSHI_EQUIP_SEATING] = { { .price = 0, .percent = 100 }, { .price = 4000, .percent = 110 }, { .price = 8000, .percent = 120 } },
 };
-
-// 店の段階ごとの来店の間隔の倍率（Phase 6D、暫定値）
-const u8 gSushiShopStageArrival[SUSHI_SHOP_STAGE_MAX + 1] = { [1] = 100, [2] = 95, [3] = 90, [4] = 85 };
 
 u32 SushiShop_EquipmentLevel(const struct SushiShop *shop, u32 equipment)
 {
@@ -236,6 +322,17 @@ u32 SushiShop_Stage(const struct SushiShop *shop)
     if (count - 1 > SUSHI_SHOP_STAGE_MAX)
         return SUSHI_SHOP_STAGE_MAX;
     return count - 1;
+}
+
+u32 SushiShop_StageArrivalPercent(const struct SushiShop *shop)
+{
+    struct SushiShopBalance balance;
+    u32 stage = SushiShop_Stage(shop);
+
+    if (stage == 0)
+        return 0;
+    SushiShop_GetBalance(shop, &balance);
+    return gSushiShopArrivalTables[balance.arrival][stage];
 }
 
 u32 SushiShop_BeginDay(struct SushiShop *shop)
@@ -320,6 +417,8 @@ bool32 SushiShop_LastReport(const struct SushiShop *shop, struct SushiReport *ou
 
 bool32 SushiShop_MakeParams(const struct SushiShop *shop, u32 difficulty, struct SushiDifficultyParams *params)
 {
+    struct SushiShopBalance balance;
+
     if (params == NULL)
         return FALSE;
     // 難易度の表の値から始める。店の状態（解放したレシピ、設備）による調整は、ここにだけ足す（6C〜6D）。
@@ -329,9 +428,12 @@ bool32 SushiShop_MakeParams(const struct SushiShop *shop, u32 difficulty, struct
         return FALSE;
     // 営業を始めるときの解放状態をそのまま写す（その日の間は変わらない）。初期のレシピはいつも入るので、空にはならない
     params->orderKinds = SushiShop_RecipeMask(shop);
-    // 店の段階（6D）: 来店の間隔の下限と上限の両方に同じ倍率をかける（下限 <= 上限は崩れない）
-    params->arrivalMinFrames = Sushi_ScalePercent(params->arrivalMinFrames, gSushiShopStageArrival[SushiShop_Stage(shop)]);
-    params->arrivalMaxFrames = Sushi_ScalePercent(params->arrivalMaxFrames, gSushiShopStageArrival[SushiShop_Stage(shop)]);
+    // 店の段階（6D）: 来店の間隔の下限と上限の両方に同じ倍率をかける（下限 <= 上限は崩れない）。倍率の表は設定で選ぶ（6E）
+    params->arrivalMinFrames = Sushi_ScalePercent(params->arrivalMinFrames, SushiShop_StageArrivalPercent(shop));
+    params->arrivalMaxFrames = Sushi_ScalePercent(params->arrivalMaxFrames, SushiShop_StageArrivalPercent(shop));
+    // 売値（6E）: 設定の売値の表。スコアアタックは難易度の表のまま（STANDARD）
+    SushiShop_GetBalance(shop, &balance);
+    params->priceTable = balance.salePrices;
     // 設備（6D）: 段階の値が壊れていれば初期の段階として読む（SushiShop_EquipmentLevel）
     params->patienceFrames = Sushi_ScalePercent(params->patienceFrames, SushiShop_EquipPercent(SUSHI_EQUIP_SEATING, SushiShop_EquipmentLevel(shop, SUSHI_EQUIP_SEATING)));
     params->cookPercent = SushiShop_EquipPercent(SUSHI_EQUIP_COUNTER, SushiShop_EquipmentLevel(shop, SUSHI_EQUIP_COUNTER));

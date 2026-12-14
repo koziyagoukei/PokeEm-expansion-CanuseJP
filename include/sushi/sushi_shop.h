@@ -38,10 +38,54 @@ struct SushiEquipLevelInfo
 extern const struct SushiEquipLevelInfo gSushiEquipTable[SUSHI_EQUIP_COUNT][SUSHI_EQUIP_LEVELS];
 
 // 店の段階（Phase 6D）。解放したレシピの数から決め、別には持たない（数と段階が食い違わない）。
-// 2種類で Lv.1、3種類で Lv.2、4種類で Lv.3、5種類で Lv.4。arrivalPercent は来店の間隔（下限と上限の両方）にかける倍率。
+// 2種類で Lv.1、3種類で Lv.2、4種類で Lv.3、5種類で Lv.4。来店の間隔（下限と上限の両方）に、段階ごとの倍率をかける。
 #define SUSHI_SHOP_STAGE_MIN 1
 #define SUSHI_SHOP_STAGE_MAX 4
-extern const u8 gSushiShopStageArrival[SUSHI_SHOP_STAGE_MAX + 1];   // 0 は使わない
+
+// ---- 経営の釣り合いの設定（Phase 6E） ----
+// 比較のために、売値・材料の解放の値段・解放の順・来店の間隔の倍率を、表の番号で切り替える。
+// 店ごとに持ち（struct SushiShop の balance）、新しい店は SUSHI_SHOP_BALANCE_DEFAULT の組み合わせで始める。
+// どの値も採用は管理者の承認待ち。標準（SUSHI_SHOP_BALANCE_6D）は Phase 6D と1フレームも違わない。
+enum SushiUnlockPrices
+{
+    SUSHI_UNLOCK_PRICES_6D,   // サーモン2,000円・いか3,000円・めねぎ4,500円（6C〜6D）
+    SUSHI_UNLOCK_PRICES_6E,   // いか4,000円・サーモン8,000円・めねぎ12,000円（6E の比較案）
+    SUSHI_UNLOCK_PRICES_COUNT,
+};
+enum SushiUnlockOrder
+{
+    SUSHI_UNLOCK_ORDER_FREE,    // どの材料からでも買える（6C〜6D）
+    SUSHI_UNLOCK_ORDER_FIXED,   // いか → サーモン → めねぎ の順にしか買えない（gSushiUnlockOrder）
+    SUSHI_UNLOCK_ORDER_COUNT,
+};
+enum SushiArrivalCurve
+{
+    SUSHI_ARRIVAL_A,   // 現行（6D）: 100%・95%・90%・85%
+    SUSHI_ARRIVAL_B,   // 緩やか: 100%・97%・94%・90%
+    SUSHI_ARRIVAL_C,   // 補正なし: すべて 100%
+    SUSHI_ARRIVAL_COUNT,
+};
+struct SushiShopBalance
+{
+    u8 salePrices;     // enum SushiPriceTable（sushi_logic.h）
+    u8 unlockPrices;   // enum SushiUnlockPrices
+    u8 unlockOrder;    // enum SushiUnlockOrder
+    u8 arrival;        // enum SushiArrivalCurve
+};
+enum SushiShopBalancePreset
+{
+    SUSHI_SHOP_BALANCE_6D,     // Phase 6D の標準（比較の基準）
+    SUSHI_SHOP_BALANCE_6E,     // Phase 6E の推奨案（報告書の比較の結果。採用は承認待ち）
+    SUSHI_SHOP_BALANCE_COUNT,
+};
+#ifndef SUSHI_SHOP_BALANCE_DEFAULT
+#define SUSHI_SHOP_BALANCE_DEFAULT SUSHI_SHOP_BALANCE_6D   // 試遊用に、ビルドのときに -DSUSHI_SHOP_BALANCE_DEFAULT=1 で推奨案にできる
+#endif
+extern const struct SushiShopBalance gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_COUNT];
+extern const u16 gSushiRecipePriceTables[SUSHI_UNLOCK_PRICES_COUNT][SUSHI_KIND_COUNT];   // 0 は売っていない
+extern const u8 gSushiShopArrivalTables[SUSHI_ARRIVAL_COUNT][SUSHI_SHOP_STAGE_MAX + 1];  // 段階0は使わない
+#define SUSHI_UNLOCK_ORDER_LENGTH 3
+extern const u8 gSushiUnlockOrder[SUSHI_UNLOCK_ORDER_LENGTH];   // 決まった順のときの買う順
 
 // 前回の正式な営業の成績。正常に閉店し、店に反映できた営業だけを残す。
 // Phase 6B: 成績画面でそのまま見直せるよう、営業の集計（struct SushiStats）を丸ごと持つ。
@@ -67,6 +111,7 @@ struct SushiShop
     u16 daysCompleted;                        // 0〜SUSHI_SHOP_DAYS_MAX
     u8 recipeUnlocked[SUSHI_KIND_COUNT];      // 鮨の種類ごとに TRUE/FALSE。SUSHI_KIND_NONE は使わない
     u8 equipLevel[SUSHI_EQUIP_COUNT];         // 0〜SUSHI_EQUIP_LEVEL_MAX
+    struct SushiShopBalance balance;          // 経営の釣り合いの設定（Phase 6E）。範囲外の項目は新しい店の設定の値として読む
     u32 lastTicket;                           // 最後に出した営業の番号
     u32 openTicket;                           // 始めて、まだ反映していない営業の番号。0 は無し
     struct SushiShopDayResult lastDay;
@@ -103,8 +148,7 @@ u32 SushiShop_RecipeMask(const struct SushiShop *shop);           // 解放済�
 bool32 SushiShop_IsInitialRecipe(u32 kind);
 
 // ---- 材料の購入（Phase 6C） ----
-// 解放の値段の表。0 は売っていない（初期のレシピと範囲外）。値段だけを変えるときは、この表だけを直す。
-extern const u16 gSushiRecipePrices[SUSHI_KIND_COUNT];
+// 解放の値段は gSushiRecipePriceTables（Phase 6E で表を2つにした）。値段だけを変えるときは、この表だけを直す。
 
 enum SushiShopBuy
 {
@@ -112,9 +156,19 @@ enum SushiShopBuy
     SUSHI_SHOP_BUY_INVALID,     // 店を始めていない、範囲外の鮨、売っていない鮨
     SUSHI_SHOP_BUY_OWNED,       // もう使える（初期のレシピ、買ったレシピ）
     SUSHI_SHOP_BUY_NO_FUNDS,    // 資金が足りない
+    SUSHI_SHOP_BUY_LOCKED,      // 決まった順のとき、前の材料をまだ買っていない（Phase 6E）
 };
 
-u32 SushiShop_RecipePrice(u32 kind);                                      // 売っていなければ0
+// 店の設定（Phase 6E）。範囲外の項目は、新しい店の設定（SUSHI_SHOP_BALANCE_DEFAULT）の値に直して返す。始めていない店は新しい店の設定
+void SushiShop_GetBalance(const struct SushiShop *shop, struct SushiShopBalance *out);
+// 設定を変える（試験と比較の道具用。画面からは変えない）。範囲外の項目があれば FALSE で何も変えない
+bool32 SushiShop_SetBalance(struct SushiShop *shop, const struct SushiShopBalance *balance);
+bool32 SushiShop_ValidBalance(const struct SushiShopBalance *balance);
+u32 SushiShop_SalePrice(const struct SushiShop *shop, u32 kind);         // 経営での1貫の売値（設定の売値の表）
+u32 SushiShop_RecipePrice(const struct SushiShop *shop, u32 kind);       // 解放の値段。売っていなければ0
+// 決まった順のときに先に買う材料（SUSHI_KIND_NONE なら無し）。自由な順、初期のレシピ、範囲外は NONE
+u32 SushiShop_RequiredRecipe(const struct SushiShop *shop, u32 kind);
+u32 SushiShop_StageArrivalPercent(const struct SushiShop *shop);         // 今の段階の来店の間隔の倍率。始めていない店は0
 enum SushiShopBuy SushiShop_CheckBuy(const struct SushiShop *shop, u32 kind);   // 確かめるだけで何も変えない
 // 確かめてから、資金を減らしてレシピを解放する。OK 以外は資金も解放も変えない。累計売上は変えない。
 enum SushiShopBuy SushiShop_BuyRecipe(struct SushiShop *shop, u32 kind);
@@ -145,7 +199,8 @@ bool32 SushiShop_LastReport(const struct SushiShop *shop, struct SushiReport *ou
 
 // 営業の値を作る。難易度の表の値に、店の状態を合わせる。
 //   orderKinds          解放済みのレシピ（6C）
-//   arrivalMin/MaxFrames 店の段階の倍率（6D）
+//   arrivalMin/MaxFrames 店の段階の倍率（6D。6E から設定の表で切り替え）
+//   priceTable          設定の売値の表（6E）
 //   patienceFrames      客席の段階の倍率（6D）
 //   cookPercent         調理台の段階の倍率（6D）。調理時間そのものはレシピごとにロジックが計算する
 // ほか（営業時間、最初の来店、ラストオーダー、注文数）は難易度の表の値そのもの。倍率はどれも Sushi_ScalePercent（四捨五入）。

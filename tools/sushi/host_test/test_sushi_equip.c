@@ -69,7 +69,7 @@ static void Test_Table(void)
     for (l = 0; l < SUSHI_EQUIP_LEVELS; l++)
         CHECK(Sushi_ScalePercent(gSushiRecipes[SUSHI_KIND_MAGURO].cookFrames, percent[SUSHI_EQUIP_COUNTER][l]) == 60 - 15 * l);
     // 店の段階の来店の倍率
-    CHECK(gSushiShopStageArrival[1] == 100 && gSushiShopStageArrival[2] == 95 && gSushiShopStageArrival[3] == 90 && gSushiShopStageArrival[4] == 85);
+    CHECK(gSushiShopArrivalTables[SUSHI_ARRIVAL_A][1] == 100 && gSushiShopArrivalTables[SUSHI_ARRIVAL_A][2] == 95 && gSushiShopArrivalTables[SUSHI_ARRIVAL_A][3] == 90 && gSushiShopArrivalTables[SUSHI_ARRIVAL_A][4] == 85);
 }
 
 // ---- 強化 ----
@@ -242,7 +242,7 @@ static void Test_Compose(void)
 
                     MakeShop(&shop, state, counter, seat);
                     stage = SushiShop_Stage(&shop);
-                    arrival = gSushiShopStageArrival[stage];
+                    arrival = gSushiShopArrivalTables[SUSHI_ARRIVAL_A][stage];
                     CHECK(SushiShop_MakeParams(&shop, d, &p));
                     CHECK(Sushi_ValidParams(&p));
                     n++;
@@ -390,7 +390,7 @@ static void Test_PatienceAndBonus(void)
                             bool32 fast = (u32)c->patience * 100 >= (u32)c->patienceMax * SUSHI_SPEED_BONUS_KEEP_PERCENT;
 
                             CHECK((c->speedBonus > 0) == fast);
-                            CHECK(c->speedBonus == (fast ? SushiLogic_OrderPrice(c) * SUSHI_SPEED_BONUS_PERCENT / 100 : 0));
+                            CHECK(c->speedBonus == (fast ? SushiLogic_OrderPrice(&g, c) * SUSHI_SPEED_BONUS_PERCENT / 100 : 0));
                             bonusCount[seat] += c->speedBonus > 0;
                         }
                         prevState[i] = c->state;

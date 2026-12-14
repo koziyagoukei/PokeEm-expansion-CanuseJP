@@ -25,20 +25,21 @@ P
 }
 # 購入（sushi_shop.c）
 S=sushi_shop.c
-mutate $S "    [SUSHI_KIND_SALMON] = 2000," "    [SUSHI_KIND_SALMON] = 200,"
-mutate $S "    [SUSHI_KIND_IKA]    = 3000," "    [SUSHI_KIND_IKA]    = 3000,\n    [SUSHI_KIND_TAMAGO] = 100,"
-mutate $S "    return kind < SUSHI_KIND_COUNT ? gSushiRecipePrices[kind] : 0;" "    return kind < SUSHI_KIND_COUNT ? gSushiRecipePrices[kind] : 100;"
+# Phase 6E で値段の表を2つにした（6D の行が 6C の値段）
+mutate $S "[SUSHI_UNLOCK_PRICES_6D] = { [SUSHI_KIND_SALMON] = 2000," "[SUSHI_UNLOCK_PRICES_6D] = { [SUSHI_KIND_SALMON] = 200,"
+mutate $S "[SUSHI_KIND_IKA] = 3000, [SUSHI_KIND_MENEGI] = 4500 }" "[SUSHI_KIND_IKA] = 3000, [SUSHI_KIND_TAMAGO] = 100, [SUSHI_KIND_MENEGI] = 4500 }"
+mutate $S "        return 0;\n    SushiShop_GetBalance(shop, &balance);\n    return gSushiRecipePriceTables" "        return 100;\n    SushiShop_GetBalance(shop, &balance);\n    return gSushiRecipePriceTables"
 mutate $S "    if (!SushiShop_IsReady(shop) || kind <= SUSHI_KIND_NONE || kind >= SUSHI_KIND_COUNT)\n        return SUSHI_SHOP_BUY_INVALID;" "    if (kind >= SUSHI_KIND_COUNT)\n        return SUSHI_SHOP_BUY_INVALID;"
 mutate $S "    if (SushiShop_IsRecipeUnlocked(shop, kind))\n        return SUSHI_SHOP_BUY_OWNED;" ""
 # CheckBuy の「売っていない（値段0）」の行は、初期のレシピ（先に OWNED）と範囲外（先に INVALID）でしか値段が0にならないので、
 # 消しても結果が変わらない（同値な書き換え）。値段の表を変えたときの守りとして残し、ここでは書き換えない。
-mutate $S "    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(kind)))\n        return SUSHI_SHOP_BUY_NO_FUNDS;" ""
-mutate $S "    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(kind)))" "    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(kind) + 1))"
+mutate $S "    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(shop, kind)))\n        return SUSHI_SHOP_BUY_NO_FUNDS;" ""
+mutate $S "    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(shop, kind)))" "    if (!SushiShop_CanPay(shop, SushiShop_RecipePrice(shop, kind) + 1))"
 # Phase 6D で強化にも同じ2行ができたので、購入の側（CheckBuy の結果）に限って書き換える
 mutate $S "    enum SushiShopBuy result = SushiShop_CheckBuy(shop, kind);\n\n    if (result != SUSHI_SHOP_BUY_OK)\n        return result;" "    enum SushiShopBuy result = SushiShop_CheckBuy(shop, kind);\n\n"
-mutate $S "    if (!SushiShop_Pay(shop, SushiShop_RecipePrice(kind)))\n        return SUSHI_SHOP_BUY_NO_FUNDS;   // CheckBuy が通れば起きない。起きても何も変えていない" ""
+mutate $S "    if (!SushiShop_Pay(shop, SushiShop_RecipePrice(shop, kind)))\n        return SUSHI_SHOP_BUY_NO_FUNDS;   // CheckBuy が通れば起きない。起きても何も変えていない" ""
 mutate $S "    shop->recipeUnlocked[kind] = TRUE;\n    return SUSHI_SHOP_BUY_OK;" "    return SUSHI_SHOP_BUY_OK;"
-mutate $S "    shop->recipeUnlocked[kind] = TRUE;\n    return SUSHI_SHOP_BUY_OK;" "    shop->recipeUnlocked[kind] = TRUE;\n    shop->totalSales += 0 * shop->funds + SushiShop_RecipePrice(kind);\n    return SUSHI_SHOP_BUY_OK;"
+mutate $S "    shop->recipeUnlocked[kind] = TRUE;\n    return SUSHI_SHOP_BUY_OK;" "    shop->recipeUnlocked[kind] = TRUE;\n    shop->totalSales += 0 * shop->funds + SushiShop_RecipePrice(shop, kind);\n    return SUSHI_SHOP_BUY_OK;"
 mutate $S "    return SushiShop_IsInitialRecipe(kind) || shop->recipeUnlocked[kind] == TRUE;" "    return SushiShop_IsInitialRecipe(kind) || shop->recipeUnlocked[kind];"
 mutate $S "    return SushiShop_IsInitialRecipe(kind) || shop->recipeUnlocked[kind] == TRUE;" "    return shop->recipeUnlocked[kind] == TRUE;"
 mutate $S "    if (!SushiShop_IsReady(shop) || kind <= SUSHI_KIND_NONE || kind >= SUSHI_KIND_COUNT)\n        return FALSE;\n    return SushiShop_IsInitialRecipe" "    if (kind >= SUSHI_KIND_COUNT)\n        return FALSE;\n    return SushiShop_IsInitialRecipe"

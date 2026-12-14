@@ -249,7 +249,7 @@ int main(int argc, char **argv)
            gSushiEquipTable[0][2].percent, Sushi_ScalePercent(30, gSushiEquipTable[0][2].percent), gSushiEquipTable[0][2].price,
            gSushiEquipTable[1][0].percent, gSushiEquipTable[1][1].percent, gSushiEquipTable[1][1].price,
            gSushiEquipTable[1][2].percent, gSushiEquipTable[1][2].price,
-           gSushiShopStageArrival[1], gSushiShopStageArrival[2], gSushiShopStageArrival[3], gSushiShopStageArrival[4]);
+           gSushiShopArrivalTables[SUSHI_ARRIVAL_A][1], gSushiShopArrivalTables[SUSHI_ARRIVAL_A][2], gSushiShopArrivalTables[SUSHI_ARRIVAL_A][3], gSushiShopArrivalTables[SUSHI_ARRIVAL_A][4]);
     printf("列の意味: 完成待ち＝調理が終わったのに皿が空かず枠で待ったフレーム（1貫あたり）、枠使用＝2つの調理枠が使われていた割合、"
            "両枠＝2つとも使われていた割合、皿滞留＝皿に鮨が置かれていたフレーム（1貫あたり）、満席＝来店の時刻なのに満席で待たせたフレーム（1日）、"
            "待ち客＝注文して待つ客の平均人数、SB＝スピードボーナスの回数と額、提供＝注文してから会計までの平均フレーム、"

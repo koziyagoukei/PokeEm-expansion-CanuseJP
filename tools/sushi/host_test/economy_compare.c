@@ -22,6 +22,7 @@ static const struct Style sStyles[] =
     { "ミスあり（通常＋押し間違い5%）", 12, 15, 5 },
 };
 #define STYLES ARRAY_COUNT(sStyles)
+static struct SushiShop sStandardShop;   // 値段を読むための標準（6D）の設定の店（main で用意する）
 static const char *const sDiffs[] = { "やさしい", "ふつう" };
 static const char *const sKindShort[SUSHI_KIND_COUNT] = { "", "ま", "サ", "い", "た", "め" };
 static const u8 sBuyable[3] = { SUSHI_KIND_SALMON, SUSHI_KIND_IKA, SUSHI_KIND_MENEGI };
@@ -182,9 +183,11 @@ int main(int argc, char **argv)
 
     if (n == 0 || n > MAX_RUNS)
         n = 300;
+    SushiShop_Init(&sStandardShop);
+    SushiShop_SetBalance(&sStandardShop, &gSushiShopBalancePresets[SUSHI_SHOP_BALANCE_6D]);
     printf("# Phase 6C 経済バランスの予備調査（シード 1〜%u、各条件 %u 回）\n\n", n, n);
     printf("材料の値段: サーモン %u円、いか %u円、めねぎ %u円。鮨の売値: ま%u た%u サ%u い%u め%u（円）\n\n",
-           SushiShop_RecipePrice(SUSHI_KIND_SALMON), SushiShop_RecipePrice(SUSHI_KIND_IKA), SushiShop_RecipePrice(SUSHI_KIND_MENEGI),
+           SushiShop_RecipePrice(&sStandardShop, SUSHI_KIND_SALMON), SushiShop_RecipePrice(&sStandardShop, SUSHI_KIND_IKA), SushiShop_RecipePrice(&sStandardShop, SUSHI_KIND_MENEGI),
            gSushiRecipes[SUSHI_KIND_MAGURO].price, gSushiRecipes[SUSHI_KIND_TAMAGO].price, gSushiRecipes[SUSHI_KIND_SALMON].price,
            gSushiRecipes[SUSHI_KIND_IKA].price, gSushiRecipes[SUSHI_KIND_MENEGI].price);
     for (d = 0; d < SUSHI_DIFFICULTY_COUNT; d++)
@@ -223,7 +226,7 @@ int main(int argc, char **argv)
                         printf(" - |");
                     else
                         printf(" %+.0f（%.1f日） |", sum[state | (1 << k)].mean - sum[state].mean,
-                               (double)SushiShop_RecipePrice(sBuyable[k]) / sum[state].mean);
+                               (double)SushiShop_RecipePrice(&sStandardShop, sBuyable[k]) / sum[state].mean);
                 }
                 printf("\n");
             }

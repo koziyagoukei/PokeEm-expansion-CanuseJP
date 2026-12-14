@@ -12,6 +12,8 @@
 #   test_sushi_flow.c       Phase 6B のモード選択・経営画面・画面の移り変わり・経営の営業サイクル・入力の保護・画面の用意の失敗の試験
 #   test_sushi_market.c     Phase 6C の材料の購入、材料を買う画面の操作、解放した鮨だけの注文と調理、未解放の食材の拒否
 #   test_sushi_equip.c      Phase 6D の設備の強化、店の段階、営業の値の合成（144通り）、調理ゲージ・待ち時間・スピードボーナスとの整合
+#   test_sushi_balance.c    Phase 6E の経営の釣り合いの設定（売値の表、解放の値段と順、来店の間隔の倍率）、スコアアタックの売値が Phase 5 のままであること
+#                           （test_sushi_balance_6e として、新しい店が推奨案になる候補ビルドでも作って流す）
 # SUSHI_SRC を指定すると、別の場所に置いたロジックを試験できる（試験自体の検査用）。
 set -e
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -19,12 +21,15 @@ SRC=${SUSHI_SRC:-$ROOT/src/sushi}
 OUT=${TMPDIR:-/tmp}/sushi_host_test
 CC=${CC:-cc}
 status=0
-for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_result test_sushi_difficulty test_sushi_voice test_sushi_help test_sushi_closing test_sushi_shop test_sushi_flow test_sushi_market test_sushi_equip; do
+for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_result test_sushi_difficulty test_sushi_voice test_sushi_help test_sushi_closing test_sushi_shop test_sushi_flow test_sushi_market test_sushi_equip test_sushi_balance test_sushi_balance_6e; do
     flags=
+    file=$name
     [ $name = test_sushi_kitchen ] && flags=-DSUSHI_DEBUG_CONSUME=1
+    # Phase 6E: 経営の釣り合いの試験は、試遊用の候補ビルド（新しい店が推奨案）でも作る
+    [ $name = test_sushi_balance_6e ] && { file=test_sushi_balance; flags=-DSUSHI_SHOP_BALANCE_DEFAULT=1; }
     $CC -std=c11 -Wall -Wextra -Werror -O1 -DSUSHI_HOST_TEST $flags \
         -I"$ROOT/include" \
-        "$ROOT/tools/sushi/host_test/$name.c" \
+        "$ROOT/tools/sushi/host_test/$file.c" \
         "$SRC/sushi_logic.c" \
         "$SRC/sushi_recipes.c" \
         "$SRC/sushi_difficulty.c" \
