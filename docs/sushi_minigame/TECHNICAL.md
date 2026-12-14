@@ -14,12 +14,14 @@ Phase 5F 時点の仕様をまとめたもの。測定値の条件と経緯は�
 | `sushi_result.c` | 成績の集計、ランク、成績画面・難易度の画面・操作案内の操作 | なし |
 | `sushi_session.c` | 難易度ごとのハイスコアの更新、最後に選んだ難易度、操作案内を見たか、肉声の設定、シード | なし |
 | `sushi_voice.c` | どの肉声をいつ鳴らすか | なし |
-| `sushi_shop.c` | 店舗経営のデータ、資金、営業結果の反映、営業の値の合成（Phase 6A。設計は [phase6_design.md](phase6_design.md)） | なし |
+| `sushi_shop.c` | 店舗経営のデータ、資金、営業結果の反映、前回の成績、営業の値の合成（Phase 6A・6B。設計は [phase6_design.md](phase6_design.md)） | なし |
+| `sushi_flow.c` | 画面の流れの表（モード選択、経営画面、難易度、営業、成績、操作案内）と、モード選択・経営画面のリストの操作（Phase 6B） | なし |
 | `sushi_minigame.c` | 入口、入力の変換、画面の切り替え、解放 | あり |
 | `sushi_render.c` | 営業画面の描画 | あり |
 | `sushi_result_screen.c` | 成績画面の描画 | あり |
 | `sushi_difficulty_screen.c` | 難易度の画面の描画（Phase 5A） | あり |
 | `sushi_help_screen.c` | 操作案内の描画と、案内の内容の表（Phase 5C） | あり |
+| `sushi_shop_screen.c` | モード選択と経営画面の描画（Phase 6B） | あり |
 | `sushi_sound.c` | 効果音と肉声の再生、BGM音量 | あり |
 
 1フレームの流れ:
@@ -209,11 +211,12 @@ EWRAM は起動時に0になるので、`initialized` が0のときに入店す�
 ## 8. 自動試験
 
 ```bash
-sh tools/sushi/host_test/run.sh          # 規則の試験とランダム入力試験（9本）。gcc だけで動き、ROMは不要
+sh tools/sushi/host_test/run.sh          # 規則の試験とランダム入力試験（10本）。gcc だけで動き、ROMは不要
 sh tools/sushi/host_test/mutate_phase5a.sh   # 試験が、わざと入れた誤り27件を見つけるかの確認
 sh tools/sushi/host_test/mutate_phase5b.sh   # 声の設定の試験が、わざと入れた誤り13件を見つけるかの確認
 sh tools/sushi/host_test/mutate_phase5c.sh   # 操作案内の試験が、わざと入れた誤り16件を見つけるかの確認
 sh tools/sushi/host_test/mutate_phase6a.sh   # 店舗経営のデータの試験が、わざと入れた誤り43件を見つけるかの確認（Phase 6A）
+sh tools/sushi/host_test/mutate_phase6b.sh   # 画面の流れと経営画面の試験が、わざと入れた誤り47件を見つけるかの確認（Phase 6B）
 sh tools/sushi/host_test/mutate_phase5e.sh   # ラストオーダーの試験が、わざと入れた誤り14件を見つけるかの確認（5F で6件追加）
 sh tools/sushi/host_test/closing_compare.sh  # 閉店処理の比較表（条件ごとの営業回数を引数で指定、省略時1000）。合否は出さない
 sh tools/sushi/host_test/autoplay.sh     # 速さごとの自動プレイの集計表。合否は出さない
@@ -240,6 +243,8 @@ tools/sushi/compile_check.sh src/sushi/*.c src/debug.c   # ROMなしでのARM向
 | `sushi_bot.h` | 自動操作。試験と自動プレイで共有する |
 | `test_sushi_shop.c` | 店舗経営のデータ（Phase 6A）: 初期化と再初期化の防止、資金の加算・支払い・上限・不正な額、営業結果の反映、二重の反映の防止、途中の店じまい、売上0円の日、スコアアタックとの独立、営業の値と範囲の確かめ |
 | `mutate_phase6a.sh` | Phase 6A の試験が、わざと入れた誤り43件を見つけるかを確かめる |
+| `test_sushi_flow.c` | 画面の流れ（Phase 6B）: 全画面と全イベントの遷移の表、モード選択・経営画面のリストの操作、成績画面の3種類、初めての入店、経営の営業のサイクル（売上0円の日、途中の店じまい、前回の成績の閲覧、入り直し、リセット）、モードの切り替えとスコアアタックの独立、画面作りの失敗、上限、くり返し |
+| `mutate_phase6b.sh` | Phase 6B の試験が、わざと入れた誤り47件を見つけるかを確かめる |
 
 `SUSHI_SRC=<フォルダ>` を付けると、別の場所のロジックを試験できる。わざと不具合を入れて、試験が検出するかを調べるのに使う。
 
