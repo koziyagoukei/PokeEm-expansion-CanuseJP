@@ -9045,3 +9045,5 @@ DirectSoundWaveData_sd90_classical_whistle::
 	.align 2
 DirectSoundWaveData_sd90_enhanced_delay_shaku::
 	.incbin "build/extracted_sound/sound/direct_sound_samples/sd90_enhanced_delay_shaku.bin"
+
+.include "sound/sinnoh_sample_data.inc"

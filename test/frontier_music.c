@@ -35,6 +35,15 @@ extern const struct SongHeader mus_vs_hgss_ho_oh;
 extern const struct SongHeader mus_vs_hgss_lugia;
 extern const struct SongHeader mus_vs_hgss_champion;
 extern const struct SongHeader mus_vs_hgss_rocket;
+extern const struct SongHeader mus_vs_sinnoh_galactic;
+extern const struct SongHeader mus_vs_sinnoh_gym;
+extern const struct SongHeader mus_vs_sinnoh_elite_four;
+extern const struct SongHeader mus_vs_sinnoh_cynthia;
+extern const struct SongHeader mus_vs_sinnoh_dialga_palkia;
+extern const struct SongHeader mus_vs_sinnoh_lake_trio;
+extern const struct SongHeader mus_vs_sinnoh_giratina;
+extern const struct SongHeader mus_vs_hisui_origin;
+extern const struct SongHeader mus_vs_hisui_volo;
 
 static const u32 sFacilities[] =
 {
@@ -81,7 +90,8 @@ TEST("Frontier music: all catalog battle songs cost five BP each")
             || song == MUS_VS_COLOSSEUM || song == MUS_VS_COLOSSEUM_ADMIN || song == MUS_VS_COLOSSEUM_2
             || song == MUS_VS_PMD_RAYQUAZA || song == MUS_VS_PMD_BOSS || song == MUS_VS_ZINNIA
             || song == MUS_VS_PMD_DIALGA || song == MUS_VS_HGSS_HO_OH || song == MUS_VS_HGSS_LUGIA
-            || song == MUS_VS_HGSS_CHAMPION || song == MUS_VS_HGSS_ROCKET);
+            || song == MUS_VS_HGSS_CHAMPION || song == MUS_VS_HGSS_ROCKET
+            || (song >= MUS_VS_SINNOH_GALACTIC && song <= MUS_VS_HISUI_VOLO));
         EXPECT(!FrontierMusic_IsUnlocked(song));
         gSaveBlock2Ptr->frontier.battlePoints = 5;
         EXPECT_EQ(FrontierMusic_Unlock(song), FRONTIER_MUSIC_OK);
@@ -829,6 +839,7 @@ TEST("Frontier music: every song has exactly one work category without reindexin
     EXPECT_EQ(counts[FRONTIER_MUSIC_CATEGORY_ORRE], 3);
     EXPECT_EQ(counts[FRONTIER_MUSIC_CATEGORY_DUNGEON], 3);
     EXPECT_EQ(counts[FRONTIER_MUSIC_CATEGORY_ORIGINAL], 2);
+    EXPECT_EQ(counts[FRONTIER_MUSIC_CATEGORY_SINNOH], 9);
     EXPECT_EQ(FrontierMusic_GetCategory(MUS_NONE), FRONTIER_MUSIC_CATEGORY_COUNT);
 }
 
@@ -1460,7 +1471,7 @@ TEST("Frontier music: Johto follows Kanto in the catalog while Suicune remains i
     u8 task = CatalogListTask();
     EXPECT_NE(task, TASK_NONE);
     struct ListMenu *list = (void *)gTasks[task].data;
-    EXPECT_EQ((u32)list->template.totalItems, 7);
+    EXPECT_EQ((u32)list->template.totalItems, FRONTIER_MUSIC_CATEGORY_COUNT + 1);
     EXPECT_EQ(StringCompare(list->template.items[0].name, kanto), 0);
     EXPECT_EQ(StringCompare(list->template.items[1].name, johto), 0);
     EXPECT_EQ(StringCompare(list->template.items[2].name, hoenn), 0);
@@ -1737,4 +1748,48 @@ TEST("Frontier music: scrolling catalog pixels match a clean redraw without leav
     Free(actual);
     Free(headerPixels);
     FreeCatalogUi();
+}
+
+TEST("Frontier music: appended battle songs retain their IDs and work as the only unlocked song")
+{
+    static const struct
+    {
+        u16 song;
+        u8 category;
+        const struct SongHeader *header;
+    } songs[] =
+    {
+        {MUS_VS_SINNOH_GALACTIC, FRONTIER_MUSIC_CATEGORY_SINNOH, &mus_vs_sinnoh_galactic},
+        {MUS_VS_SINNOH_GYM, FRONTIER_MUSIC_CATEGORY_SINNOH, &mus_vs_sinnoh_gym},
+        {MUS_VS_SINNOH_ELITE_FOUR, FRONTIER_MUSIC_CATEGORY_SINNOH, &mus_vs_sinnoh_elite_four},
+        {MUS_VS_SINNOH_CYNTHIA, FRONTIER_MUSIC_CATEGORY_SINNOH, &mus_vs_sinnoh_cynthia},
+        {MUS_VS_SINNOH_DIALGA_PALKIA, FRONTIER_MUSIC_CATEGORY_SINNOH, &mus_vs_sinnoh_dialga_palkia},
+        {MUS_VS_SINNOH_LAKE_TRIO, FRONTIER_MUSIC_CATEGORY_SINNOH, &mus_vs_sinnoh_lake_trio},
+        {MUS_VS_SINNOH_GIRATINA, FRONTIER_MUSIC_CATEGORY_SINNOH, &mus_vs_sinnoh_giratina},
+        {MUS_VS_HISUI_ORIGIN, FRONTIER_MUSIC_CATEGORY_SINNOH, &mus_vs_hisui_origin},
+        {MUS_VS_HISUI_VOLO, FRONTIER_MUSIC_CATEGORY_SINNOH, &mus_vs_hisui_volo},
+    };
+    u32 index = 0;
+    for (u32 i = 0; i < ARRAY_COUNT(songs); i++)
+        PARAMETRIZE { index = i; }
+    ResetMusic();
+    ClearStoryProgress();
+    u16 song = songs[index].song;
+    EXPECT_EQ(song, 625 + index);
+    EXPECT_EQ(FrontierMusic_GetSong(34 + index), song);
+    EXPECT_EQ(FrontierMusic_GetCategory(song), songs[index].category);
+    EXPECT(gSongTable[song].header == songs[index].header);
+    EXPECT_EQ(gSongTable[song].ms, 0);
+    EXPECT_GT(songs[index].header->trackCount, 0);
+    EXPECT(!FrontierMusic_IsUnlocked(song));
+    EXPECT_EQ(FrontierMusic_Unlock(song), FRONTIER_MUSIC_OK);
+    EXPECT_EQ(gSaveBlock3Ptr->frontierMusic.unlocked, 0);
+    EXPECT_EQ(gSaveBlock3Ptr->frontierMusicExtra.unlocked[0], 1u << (2 + index));
+    EXPECT_EQ(FrontierMusic_SetMode(FRONTIER_MUSIC_FIXED, song), FRONTIER_MUSIC_OK);
+    gBattleTypeFlags = BATTLE_TYPE_TRAINER | BATTLE_TYPE_BATTLE_TOWER;
+    EXPECT_EQ(FrontierMusic_ChooseBattleBGM(MUS_VS_TRAINER), song);
+    EXPECT_EQ(FrontierMusic_SetMode(FRONTIER_MUSIC_RANDOM, 0), FRONTIER_MUSIC_OK);
+    EXPECT_EQ(FrontierMusic_ChooseBattleBGM(MUS_VS_TRAINER), song);
+    TRAINER_BATTLE_PARAM.opponentA = TRAINER_FRONTIER_BRAIN;
+    EXPECT_EQ(FrontierMusic_ChooseBattleBGM(MUS_VS_TRAINER), MUS_VS_FRONTIER_BRAIN);
 }

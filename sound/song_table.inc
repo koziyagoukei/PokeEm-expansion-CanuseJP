@@ -631,6 +631,15 @@ gSongTable::
 	song mus_vs_hgss_lugia, MUSIC_PLAYER_BGM, 0
 	song mus_vs_hgss_champion, MUSIC_PLAYER_BGM, 0
 	song mus_vs_hgss_rocket, MUSIC_PLAYER_BGM, 0
+	song mus_vs_sinnoh_galactic, MUSIC_PLAYER_BGM, 0
+	song mus_vs_sinnoh_gym, MUSIC_PLAYER_BGM, 0
+	song mus_vs_sinnoh_elite_four, MUSIC_PLAYER_BGM, 0
+	song mus_vs_sinnoh_cynthia, MUSIC_PLAYER_BGM, 0
+	song mus_vs_sinnoh_dialga_palkia, MUSIC_PLAYER_BGM, 0
+	song mus_vs_sinnoh_lake_trio, MUSIC_PLAYER_BGM, 0
+	song mus_vs_sinnoh_giratina, MUSIC_PLAYER_BGM, 0
+	song mus_vs_hisui_origin, MUSIC_PLAYER_BGM, 0
+	song mus_vs_hisui_volo, MUSIC_PLAYER_BGM, 0
 
 	.align 2
 dummy_song_header:

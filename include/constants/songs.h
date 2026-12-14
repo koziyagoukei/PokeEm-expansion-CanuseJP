@@ -563,6 +563,15 @@
 #define MUS_VS_HGSS_LUGIA           622
 #define MUS_VS_HGSS_CHAMPION        623
 #define MUS_VS_HGSS_ROCKET          624
+#define MUS_VS_SINNOH_GALACTIC      625
+#define MUS_VS_SINNOH_GYM           626
+#define MUS_VS_SINNOH_ELITE_FOUR    627
+#define MUS_VS_SINNOH_CYNTHIA       628
+#define MUS_VS_SINNOH_DIALGA_PALKIA 629
+#define MUS_VS_SINNOH_LAKE_TRIO     630
+#define MUS_VS_SINNOH_GIRATINA      631
+#define MUS_VS_HISUI_ORIGIN         632
+#define MUS_VS_HISUI_VOLO           633
 
 #define MUS_ROUTE118                0x7FFF  // Map is split into 2 music sections. controlled by GetCurrLocationDefaultMusic().
 

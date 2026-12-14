@@ -162,3 +162,21 @@ Expansion に含まれるコード・データ・追加機能等については�
 
 
 
+
+## フロンティア戦闘BGM：シンオウ・ヒスイ
+
+曲の原作と参照した採譜の権利は各権利者・作者に帰属します。以下は参照した採譜です。
+本リポジトリの楽曲データはGBA向けに再編曲したもので、原作の録音・ROMから抽出した
+シーケンスや波形は収録していません。M4Aの波形はこの編曲向けに合成したものです。
+
+| 収録曲 | 参照採譜・クレジット |
+| --- | --- |
+| ギンガ団員戦 | [TomTheTyranitar](https://www.vgmusic.com/file/8f4a9503468a88fd8724dd86129189c7.html) |
+| ジムリーダー戦 | [Darchangel](https://www.vgmusic.com/file/25d45cf07a5f94737fb2126edf361baa.html) |
+| 四天王戦 | [Some Body](https://www.vgmusic.com/file/da7deb994386e838b04afb5f799c9da3.html) |
+| チャンピオン・シロナ戦 | [s.a.（MIDI内のクレジット）](https://www.vgmusic.com/file/5fd91ef463d33a97a96d45113d15bf89.html) |
+| ディアルガ・パルキア戦 | [PsytroniX](https://www.vgmusic.com/file/80375a0bc5b5df56b55f4d87b10ef5df.html) |
+| エムリット・ユクシー・アグノム戦 | [Phillip Haynes (Dark Kefka)](https://www.vgmusic.com/file/efff12611d7f327a47a95945d274c02c.html) |
+| ギラティナ戦（プラチナ） | [Some Body](https://www.vgmusic.com/file/865a975887d445b7e5f8d014f035ce1a.html) |
+| オリジンフォルム戦（LEGENDS アルセウス） | [Online Sequencer #2699168](https://onlinesequencer.net/2699168)・[Arcade Playerの試聴](https://music.apple.com/jp/song/1669405191) |
+| ウォロ戦（LEGENDS アルセウス） | [MogulManiacのピアノ編曲](https://www.youtube.com/watch?v=iZT-0QET95k)・[SceptileTheKingの採譜](https://onlinesequencer.net/2558567) |
