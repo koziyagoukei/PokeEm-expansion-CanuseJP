@@ -28,6 +28,7 @@ class Rule:
     fields: tuple = ()
     symbols: str | None = None
     macro: tuple | None = None  # (name, argument index, implicit prefix)
+    party_names: bool = False
     required: bool = True
     hits: list = field(default_factory=list)
 
@@ -42,11 +43,11 @@ RULES = (
     Rule(("src/data/trade.h",), "POKEMON_NAME_LENGTH", "in-game trade nickname (saved)", fields=("nickname",)),
     Rule(("src/data/trade.h",), "PLAYER_NAME_LENGTH",
          "in-game trade OT name and mail sender (saved, sent in union room trades)", fields=("otName",)),
-    Rule(("src/data/trainers.h", "src/data/debug_trainers.h"), "TRAINER_NAME_LENGTH",
+    Rule(("src/data/trainers.party", "src/data/debug_trainers.party"), "TRAINER_NAME_LENGTH",
          "OT of trainer Pokémon (link multi battles, battle videos) and Frontier Brain names in TV records",
-         fields=("trainerName",)),
-    Rule(("src/data/battle_partners.h",), "PLAYER_NAME_LENGTH",
-         "partner names copied into the Battle Tower interview (saved, record-mixed)", fields=("trainerName",)),
+         party_names=True),
+    Rule(("src/data/battle_partners.party",), "PLAYER_NAME_LENGTH",
+         "partner names copied into the Battle Tower interview (saved, record-mixed)", party_names=True),
     Rule(("src/data/trainers.h", "src/data/battle_partners.h", "src/data/debug_trainers.h",
           "src/data/battle_frontier/battle_frontier_*.h", "src/data/battle_frontier/battle_tent.h"),
          "POKEMON_NAME_LENGTH", "trainer and Frontier Pokémon nicknames (link battles, rental party, battle videos)",
@@ -192,6 +193,11 @@ def initializer(text: str, start: int):
 
 
 def find_strings(rule: Rule, text: str):
+    if rule.party_names:
+        for match in re.finditer(r"^[ \t]*Name:[ \t]*([^\r\n]+)", text, re.M):
+            value = match[1].strip()
+            if value:
+                yield match.start(1), value
     if rule.fields:
         pattern = re.compile(r"\.(?:%s)\s*=" % "|".join(rule.fields))
         for match in pattern.finditer(code_mask(text)):

@@ -47,6 +47,7 @@ TextFlags gTextFlags;
 bool8 gDisableTextPrinters;
 struct TextGlyph gCurGlyph;
 static u32 gBattleTypeFlags;
+static bool32 HasAnyBattleFlags(u32 flags) { return (gBattleTypeFlags & flags) != 0; }
 static int gMPlayInfo_BGM;
 static const u8 *gSpeakerNamesTable[256];
 static const u8 sKeypadIconTiles[4096];

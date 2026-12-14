@@ -26,6 +26,7 @@ typedef uint32_t bool32;
 #define P_KADABRA_EVERSTONE GEN_4
 enum Species { SPECIES_NONE, SPECIES_SOURCE, SPECIES_SCRIPT, SPECIES_SPIN, SPECIES_KADABRA };
 enum Item { ITEM_NONE };
+enum PartySlot { PARTY_SLOT_0, PARTY_SLOT_NONE = PARTY_SIZE };
 enum HoldEffect { HOLD_EFFECT_NONE, HOLD_EFFECT_PREVENT_EVOLVE };
 enum EvoState { CHECK_EVO, DO_EVO };
 enum MonData { MON_DATA_SPECIES, MON_DATA_HELD_ITEM, MON_DATA_LEVEL, MON_DATA_GIGANTAMAX_FACTOR };
@@ -33,6 +34,7 @@ enum MonData { MON_DATA_SPECIES, MON_DATA_HELD_ITEM, MON_DATA_LEVEL, MON_DATA_GI
 struct Pokemon { u32 unused; };
 struct Evolution { u32 method, param; enum Species targetSpecies; const void *params; };
 static const struct Evolution *sEvolutions;
+static bool32 IsShadowPokemon(struct Pokemon *mon) { (void)mon; return FALSE; }
 static u32 gSpecialVar_0x8000;
 static u32 GetMonData(struct Pokemon *mon, enum MonData field, ...) {
     if (field == MON_DATA_SPECIES) return SPECIES_SOURCE;
