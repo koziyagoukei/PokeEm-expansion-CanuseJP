@@ -7,40 +7,36 @@
 #include "string_util.h"
 #include "text.h"
 #include "window.h"
-#include "constants/rgb.h"
+#include "sushi/sushi_menu_theme.h"
 #include "sushi/sushi_difficulty_screen.h"
 
 // 難易度の画面 240x160（Phase 5A、5A-2 で2行にした）。色と文字は成績画面と同じ。
 //  y   0- 15 見出し（右に操作案内の入口、Phase 5C）
 //  y  24- 55 難易度2行（名前とハイスコア）
 //  y  72-119 選んでいる難易度の説明3行
-//  y 136-151 操作の案内
+//  y 144-159 操作の案内と回転レーン
 
 #define BG_MAIN   0
-#define TEXT_PAL  15
 
-enum { WIN_TITLE, WIN_LIST, WIN_DESC, WIN_HINT, WIN_COUNT };
+enum { WIN_TITLE, WIN_LIST, WIN_DESC, WIN_HINT, WIN_BELT, WIN_COUNT };
 
-// 0 背景, 1 紺, 2 白, 3 灰, 4 黄
-static const u16 sText_Pal[16] =
-{
-    RGB(3, 4, 8), RGB(3, 4, 8), RGB(31, 31, 31), RGB(14, 14, 16), RGB(31, 27, 4),
-};
 static const u8 sTextColor_Normal[] = { 1, 2, 3 };
 static const u8 sTextColor_Accent[] = { 1, 4, 3 };
-static const u8 sTextColor_Dim[]    = { 1, 3, 1 };
+static const u8 sTextColor_Dim[]    = { 1, 6, 1 };
 
 static const struct BgTemplate sBgTemplates[] =
 {
+    SUSHI_BELT_BG_TEMPLATE,
     { .bg = BG_MAIN, .charBaseIndex = 2, .mapBaseIndex = 31, .screenSize = 0, .paletteMode = 0, .priority = 0, .baseTile = 0 },
 };
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
-    [WIN_TITLE] = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 1 },
-    [WIN_LIST]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 3,  .width = 28, .height = 2 * SUSHI_DIFFICULTY_COUNT, .paletteNum = TEXT_PAL, .baseBlock = 61 },
-    [WIN_DESC]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 9,  .width = 28, .height = 6, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * SUSHI_DIFFICULTY_COUNT },
-    [WIN_HINT]  = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 17, .width = 30, .height = 2, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * SUSHI_DIFFICULTY_COUNT + 28 * 6 },
+    [WIN_TITLE] = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2, .paletteNum = SUSHI_PAL_TITLE, .baseBlock = 1 },
+    [WIN_LIST]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 3,  .width = 28, .height = 2 * SUSHI_DIFFICULTY_COUNT, .paletteNum = SUSHI_PAL_LIST, .baseBlock = 61 },
+    [WIN_DESC]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 9,  .width = 28, .height = 6, .paletteNum = SUSHI_PAL_PANEL, .baseBlock = 61 + 28 * 2 * SUSHI_DIFFICULTY_COUNT },
+    [WIN_HINT]  = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 18, .width = 15, .height = 2, .paletteNum = SUSHI_PAL_HINT, .baseBlock = 61 + 28 * 2 * SUSHI_DIFFICULTY_COUNT + 28 * 6 },
+    [WIN_BELT] = SUSHI_BELT_WINDOW,
     DUMMY_WIN_TEMPLATE,
 };
 
@@ -71,7 +67,6 @@ static const u8 sText_Title[] = _("なんいどを えらんでね");
 static const u8 sText_Help[]  = _("{SELECT_BUTTON}あそびかた");   // Phase 5C: 操作案内を見る
 static const u8 sText_Best[]  = _("ハイスコア");
 static const u8 sText_Yen[]   = _("えん");
-static const u8 sText_Arrow[] = _("▶");
 static const u8 sText_Hint[]  = _("{A_BUTTON}けってい  {B_BUTTON}もどる");   // Phase 6B: B はモード選択か経営画面へ戻る
 
 enum
@@ -101,27 +96,22 @@ static void Print(u32 windowId, u32 x, u32 y, const u8 *color, const u8 *text)
 static void DrawRow(u32 difficulty)
 {
     u32 y = difficulty * 16 + 1;
-    u8 buf[16];
-    u8 *p = StringCopy(buf, COMPOUND_STRING("{ENG}"));
 
     Print(WIN_LIST, 16, y, sTextColor_Normal, gSushiDifficultyNames[difficulty]);
     Print(WIN_LIST, 100, y, sTextColor_Dim, sText_Best);
-    ConvertIntToDecimalStringN(p, SushiRecord_Best(sDifficultyScreen->record, difficulty), STR_CONV_MODE_RIGHT_ALIGN, 5);
-    Print(WIN_LIST, 156, y, sTextColor_Normal, buf);
+    SushiMenu_PrintNumber(WIN_LIST, 184, y, sTextColor_Normal, SushiRecord_Best(sDifficultyScreen->record, difficulty), 5);
     Print(WIN_LIST, 188, y, sTextColor_Normal, sText_Yen);
+    SushiMenu_DrawListRow(WIN_LIST, difficulty);
 }
 
-// 矢印と説明を、選んでいる難易度に合わせる。転送は呼んだ側が行う。
+// 説明を、選んでいる難易度に合わせる。転送は呼んだ側が行う。
 static void DrawSelection(u32 difficulty)
 {
     u32 i;
 
-    if (sDifficultyScreen->shown < SUSHI_DIFFICULTY_COUNT)
-        FillWindowPixelRect(WIN_LIST, PIXEL_FILL(1), 4, sDifficultyScreen->shown * 16, 10, 16);
-    Print(WIN_LIST, 4, difficulty * 16 + 1, sTextColor_Accent, sText_Arrow);
     FillWindowPixelBuffer(WIN_DESC, PIXEL_FILL(1));
     for (i = 0; i < DESC_LINES; i++)
-        Print(WIN_DESC, 8, i * 16 + 1, sTextColor_Normal, sDescriptions[difficulty][i]);
+        Print(WIN_DESC, 8, i * 16 + 1, i == 0 ? sTextColor_Accent : sTextColor_Normal, sDescriptions[difficulty][i]);
     sDifficultyScreen->shown = difficulty;
 }
 
@@ -143,25 +133,27 @@ bool32 SushiDifficultyScreen_Init(const struct SushiRecord *record)
     DeactivateAllTextPrinters();
     for (i = 0; i < WIN_COUNT; i++)
         FillWindowPixelBuffer(i, PIXEL_FILL(1));
-    LoadPalette(sText_Pal, BG_PLTT_ID(TEXT_PAL), PLTT_SIZE_4BPP);
-    LoadPalette(sText_Pal, BG_PLTT_ID(0), PLTT_SIZE_4BPP); // 背景色
+    SushiMenu_LoadColors();
 
     SetGpuReg(REG_OFFSET_BLDCNT, 0);
     SetGpuReg(REG_OFFSET_BLDALPHA, 0);
     SetGpuReg(REG_OFFSET_BLDY, 0);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_1D_MAP);
     ShowBg(BG_MAIN);
+    SushiMenu_DrawBelt(WIN_BELT);
     return TRUE;
 }
 
 bool32 SushiDifficultyScreen_DrawStep(const struct SushiDifficultyMenu *menu)
 {
-    u32 i, step = sDifficultyScreen->drawStep;
+    u32 step = sDifficultyScreen->drawStep;
 
     if (step == DRAW_TITLE)
     {
-        Print(WIN_TITLE, 4, 1, sTextColor_Normal, sText_Title);
-        Print(WIN_TITLE, 160, 1, sTextColor_Normal, sText_Help);
+        SushiMenu_DrawTitle(WIN_TITLE);
+        SushiMenu_DrawHint(WIN_HINT);
+        Print(WIN_TITLE, 16, 1, sTextColor_Normal, sText_Title);
+        Print(WIN_TITLE, 156, 1, sTextColor_Normal, sText_Help);
         Print(WIN_HINT, 8, 1, sTextColor_Normal, sText_Hint);
     }
     else if (step < DRAW_DESC)
@@ -174,11 +166,7 @@ bool32 SushiDifficultyScreen_DrawStep(const struct SushiDifficultyMenu *menu)
     }
     else if (step == DRAW_COPY)
     {
-        for (i = 0; i < WIN_COUNT; i++)
-        {
-            PutWindowTilemap(i);
-            CopyWindowToVram(i, COPYWIN_FULL);
-        }
+        SushiMenu_Present(WIN_COUNT, WIN_LIST, menu->cursor);
     }
     else
     {
@@ -190,10 +178,11 @@ bool32 SushiDifficultyScreen_DrawStep(const struct SushiDifficultyMenu *menu)
 
 void SushiDifficultyScreen_Update(const struct SushiDifficultyMenu *menu)
 {
+    SushiMenu_ScrollBelt();
     if (menu->cursor == sDifficultyScreen->shown)
         return;
     DrawSelection(menu->cursor);
-    CopyWindowToVram(WIN_LIST, COPYWIN_GFX);
+    SushiMenu_SelectRow(WIN_LIST, menu->cursor);
     CopyWindowToVram(WIN_DESC, COPYWIN_GFX);
 }
 

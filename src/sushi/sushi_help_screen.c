@@ -8,7 +8,7 @@
 #include "string_util.h"
 #include "text.h"
 #include "window.h"
-#include "constants/rgb.h"
+#include "sushi/sushi_menu_theme.h"
 #include "sushi/sushi_help_screen.h"
 #include "sushi/sushi_render.h"
 
@@ -16,11 +16,10 @@
 //  y   0- 15 見出し（ページの題とページ番号）
 //  y  16- 55 絵（営業画面の絵を並べる）
 //  y  56-135 説明（5行まで）
-//  y 136-151 操作の案内
+//  y 144-159 操作の案内
 // ページの中身はすべて下の表 sHelpPages にある。食材や操作が増えたら、この表だけを直せばよい。
 
 #define BG_MAIN   0
-#define TEXT_PAL  15
 
 #define HELP_LINES  5   // 1ページの説明の行数
 #define HELP_ICONS  4   // 1ページの絵の数
@@ -29,14 +28,9 @@
 
 enum { WIN_TITLE, WIN_PICTURE, WIN_TEXT, WIN_HINT, WIN_COUNT };
 
-// 0 背景, 1 紺, 2 白, 3 灰, 4 黄
-static const u16 sText_Pal[16] =
-{
-    RGB(3, 4, 8), RGB(3, 4, 8), RGB(31, 31, 31), RGB(14, 14, 16), RGB(31, 27, 4),
-};
 static const u8 sTextColor_Normal[] = { 1, 2, 3 };
 static const u8 sTextColor_Accent[] = { 1, 4, 3 };
-static const u8 sTextColor_Dim[]    = { 1, 3, 1 };
+static const u8 sTextColor_Dim[]    = { 1, 6, 1 };
 
 static const struct BgTemplate sBgTemplates[] =
 {
@@ -45,10 +39,10 @@ static const struct BgTemplate sBgTemplates[] =
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
-    [WIN_TITLE]   = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2,  .paletteNum = TEXT_PAL, .baseBlock = 1 },
-    [WIN_PICTURE] = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 2,  .width = 30, .height = 5,  .paletteNum = TEXT_PAL, .baseBlock = 61 },
-    [WIN_TEXT]    = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 7,  .width = 28, .height = 10, .paletteNum = TEXT_PAL, .baseBlock = 211 },
-    [WIN_HINT]    = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 17, .width = 30, .height = 2,  .paletteNum = TEXT_PAL, .baseBlock = 491 },
+    [WIN_TITLE]   = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2,  .paletteNum = SUSHI_PAL_TITLE, .baseBlock = 1 },
+    [WIN_PICTURE] = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 2,  .width = 30, .height = 5,  .paletteNum = SUSHI_PAL_PANEL, .baseBlock = 61 },
+    [WIN_TEXT]    = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 7,  .width = 28, .height = 10, .paletteNum = SUSHI_PAL_LIST, .baseBlock = 211 },
+    [WIN_HINT]    = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 18, .width = 30, .height = 2,  .paletteNum = SUSHI_PAL_HINT, .baseBlock = 491 },
     DUMMY_WIN_TEMPLATE,
 };
 
@@ -217,14 +211,15 @@ static void DrawTitle(u32 page)
 {
     u8 buf[12], num[4];
 
-    Print(WIN_TITLE, 4, 1, sTextColor_Normal, sText_Title);
-    Print(WIN_TITLE, 64, 1, sTextColor_Accent, sHelpPages[page].title);
+    SushiMenu_DrawTitle(WIN_TITLE);
+    Print(WIN_TITLE, 16, 1, sTextColor_Normal, sText_Title);
+    Print(WIN_TITLE, 72, 1, sTextColor_Accent, sHelpPages[page].title);
     // ページ番号「1/3」
     ConvertIntToDecimalStringN(buf, page + 1, STR_CONV_MODE_LEFT_ALIGN, 2);
     StringAppend(buf, sText_Slash);
     ConvertIntToDecimalStringN(num, SUSHI_HELP_PAGE_COUNT, STR_CONV_MODE_LEFT_ALIGN, 2);
     StringAppend(buf, num);
-    Print(WIN_TITLE, 204, 1, sTextColor_Dim, buf);
+    Print(WIN_TITLE, 200, 1, sTextColor_Dim, buf);
 }
 
 // 1段ずつ描く。描き終えたら TRUE
@@ -296,8 +291,7 @@ bool32 SushiHelpScreen_Init(void)
         PutWindowTilemap(i);
         CopyWindowToVram(i, COPYWIN_FULL);
     }
-    LoadPalette(sText_Pal, BG_PLTT_ID(TEXT_PAL), PLTT_SIZE_4BPP);
-    LoadPalette(sText_Pal, BG_PLTT_ID(0), PLTT_SIZE_4BPP); // 背景色
+    SushiMenu_LoadColors();
     SushiRender_LoadIcons();
 
     SetGpuReg(REG_OFFSET_BLDCNT, 0);

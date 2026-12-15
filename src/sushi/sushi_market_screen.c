@@ -8,7 +8,7 @@
 #include "string_util.h"
 #include "text.h"
 #include "window.h"
-#include "constants/rgb.h"
+#include "sushi/sushi_menu_theme.h"
 #include "sushi/sushi_market_screen.h"
 #include "sushi/sushi_render.h"
 
@@ -16,7 +16,7 @@
 //  y   0- 15 見出しと、右に店の資金
 //  y  16- 95 材料5行（矢印、鮨の絵、名前、値段、買えるか）
 //  y  96-143 説明（3行）。確認のときは、値段、買う前と買ったあとの資金、「はい」「いいえ」
-//  y 144-159 操作の案内
+//  y 144-159 操作の案内と回転レーン
 // 店のデータは読むだけ。資金や解放が変わったら（買ったら）、変わった所を1フレームに1行ずつ描き直す。
 //
 // Phase 6D: 同じ画面で設備を強化する（list が SUSHI_MARKET_LIST_EQUIPMENT）。絵は出さない。
@@ -25,35 +25,31 @@
 //  y  96-143 説明（3行）。カーソルの設備の効果（いま → 次）、強化できるか、効くのは次の営業から
 
 #define BG_MAIN   0
-#define TEXT_PAL  15
 #define MSG_LINES 3
 #define ROW_H     16
 #define ICON_X    30          // 鮨の絵の中心（画面の座標）
 #define ICON_Y(row) (16 + (row) * ROW_H + 8)
 
-enum { WIN_TITLE, WIN_LIST, WIN_MSG, WIN_HINT, WIN_COUNT };
+enum { WIN_TITLE, WIN_LIST, WIN_MSG, WIN_HINT, WIN_BELT, WIN_COUNT };
 
-// 0 背景, 1 紺, 2 白, 3 灰, 4 黄, 5 赤
-static const u16 sText_Pal[16] =
-{
-    RGB(3, 4, 8), RGB(3, 4, 8), RGB(31, 31, 31), RGB(14, 14, 16), RGB(31, 27, 4), RGB(31, 10, 8),
-};
 static const u8 sTextColor_Normal[] = { 1, 2, 3 };
 static const u8 sTextColor_Accent[] = { 1, 4, 3 };
-static const u8 sTextColor_Dim[]    = { 1, 3, 1 };
+static const u8 sTextColor_Dim[]    = { 1, 6, 1 };
 static const u8 sTextColor_Red[]    = { 1, 5, 3 };
 
 static const struct BgTemplate sBgTemplates[] =
 {
+    SUSHI_BELT_BG_TEMPLATE,
     { .bg = BG_MAIN, .charBaseIndex = 2, .mapBaseIndex = 31, .screenSize = 0, .paletteMode = 0, .priority = 1, .baseTile = 0 },
 };
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
-    [WIN_TITLE] = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2,  .paletteNum = TEXT_PAL, .baseBlock = 1 },
-    [WIN_LIST]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 2,  .width = 28, .height = 2 * SUSHI_MARKET_ROWS, .paletteNum = TEXT_PAL, .baseBlock = 61 },
-    [WIN_MSG]   = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 12, .width = 28, .height = 2 * MSG_LINES, .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * SUSHI_MARKET_ROWS },
-    [WIN_HINT]  = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 18, .width = 30, .height = 2,  .paletteNum = TEXT_PAL, .baseBlock = 61 + 28 * 2 * (SUSHI_MARKET_ROWS + MSG_LINES) },
+    [WIN_TITLE] = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2,  .paletteNum = SUSHI_PAL_TITLE, .baseBlock = 1 },
+    [WIN_LIST]  = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 2,  .width = 28, .height = 2 * SUSHI_MARKET_ROWS, .paletteNum = SUSHI_PAL_LIST, .baseBlock = 61 },
+    [WIN_MSG]   = { .bg = BG_MAIN, .tilemapLeft = 1, .tilemapTop = 12, .width = 28, .height = 2 * MSG_LINES, .paletteNum = SUSHI_PAL_PANEL, .baseBlock = 61 + 28 * 2 * SUSHI_MARKET_ROWS },
+    [WIN_HINT]  = { .bg = BG_MAIN, .tilemapLeft = 0, .tilemapTop = 18, .width = 15, .height = 2,  .paletteNum = SUSHI_PAL_HINT, .baseBlock = 61 + 28 * 2 * (SUSHI_MARKET_ROWS + MSG_LINES) },
+    [WIN_BELT] = SUSHI_BELT_WINDOW,
     DUMMY_WIN_TEMPLATE,
 };
 
@@ -133,7 +129,6 @@ struct SushiMarketScreen
 {
     const struct SushiShop *shop;
     u8 list;                // enum SushiMarketList
-    u8 rows;                // 選べる行の数
     u8 shownLevels[SUSHI_EQUIP_COUNT];
     u16 pending;            // まだ描いていない所
     u8 shownCursor;         // 矢印を描いた行。SUSHI_MARKET_ROWS ならまだ
@@ -202,20 +197,12 @@ static u8 *AppendEffect(u8 *p, u32 equipment, u32 level)
     return StringCopy(p, COMPOUND_STRING("%{JPN}"));
 }
 
-static void PrintNumber(u32 windowId, u32 x, u32 y, const u8 *color, u32 value, u32 digits)
-{
-    u8 buf[16];
-
-    AppendNumber(buf, value, digits, STR_CONV_MODE_RIGHT_ALIGN);
-    Print(windowId, x, y, color, buf);
-}
-
 static void DrawTitle(void)
 {
-    FillWindowPixelBuffer(WIN_TITLE, PIXEL_FILL(1));
-    Print(WIN_TITLE, 4, 1, sTextColor_Normal, sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? sText_EquipTitle : sText_Title);
+    SushiMenu_DrawTitle(WIN_TITLE);
+    Print(WIN_TITLE, 16, 1, sTextColor_Normal, sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? sText_EquipTitle : sText_Title);
     Print(WIN_TITLE, 120, 1, sTextColor_Normal, sText_Funds);
-    PrintNumber(WIN_TITLE, 160, 1, sTextColor_Accent, SushiShop_Funds(sMarketScreen->shop), 6);
+    SushiMenu_PrintNumber(WIN_TITLE, 200, 1, sTextColor_Accent, SushiShop_Funds(sMarketScreen->shop), 6);
     Print(WIN_TITLE, 204, 1, sTextColor_Accent, sText_Yen);
 }
 
@@ -233,8 +220,6 @@ static void DrawEquipRow(u32 row)
         u32 level = SushiShop_EquipmentLevel(shop, row);
         const u8 *color = buy == SUSHI_SHOP_BUY_OK || buy == SUSHI_SHOP_BUY_NO_FUNDS ? sTextColor_Normal : sTextColor_Dim;
 
-        if (row == sMarketScreen->shownCursor)
-            Print(WIN_LIST, 2, y, sTextColor_Accent, sText_Arrow);
         // 「Lv.1→Lv.2」は56ドットほどあるので、名前を少し左へ寄せ、値段の前に収める（Phase 6D の画面の確認で直した）
         Print(WIN_LIST, 14, y, color, sEquipNames[row]);
         p = AppendLevel(buf, level);
@@ -246,7 +231,7 @@ static void DrawEquipRow(u32 row)
         Print(WIN_LIST, 62, y, color, buf);
         if (buy == SUSHI_SHOP_BUY_OK || buy == SUSHI_SHOP_BUY_NO_FUNDS)
         {
-            PrintNumber(WIN_LIST, 124, y, color, SushiShop_UpgradePrice(shop, row), 5);
+            SushiMenu_PrintNumber(WIN_LIST, 153, y, color, SushiShop_UpgradePrice(shop, row), 5);
             Print(WIN_LIST, 156, y, color, sText_Yen);
         }
         else
@@ -259,6 +244,7 @@ static void DrawEquipRow(u32 row)
             Print(WIN_LIST, 184, y, sTextColor_Red, sText_Short);
         else
             Print(WIN_LIST, 184, y, sTextColor_Dim, sText_Max);
+        SushiMenu_DrawListRow(WIN_LIST, row);
     }
     else if (row == 3)
     {
@@ -278,7 +264,7 @@ static void DrawEquipRow(u32 row)
     }
 }
 
-// 行の文字（矢印の欄は除く）
+// 行の文字と矢印
 static void DrawRow(u32 row)
 {
     u32 kind = gSushiMarketKinds[row];
@@ -292,8 +278,6 @@ static void DrawRow(u32 row)
         return;
     }
     ClearRow(WIN_LIST, row);
-    if (row == sMarketScreen->shownCursor)
-        Print(WIN_LIST, 2, y, sTextColor_Accent, sText_Arrow);   // 行ごと消したので矢印も描き直す
     // まだ買えない（決まった順の後ろの材料）は、もう使える材料と同じく暗く出す
     dim = buy == SUSHI_SHOP_BUY_OWNED || buy == SUSHI_SHOP_BUY_LOCKED;
     Print(WIN_LIST, 36, y, dim ? sTextColor_Dim : sTextColor_Normal, sKindNames[kind]);
@@ -304,7 +288,7 @@ static void DrawRow(u32 row)
     else
     {
         // 値段は5桁（6E の比較案のめねぎ 12,000円）まで
-        PrintNumber(WIN_LIST, 96, y, dim ? sTextColor_Dim : sTextColor_Normal, SushiShop_RecipePrice(sMarketScreen->shop, kind), 5);
+        SushiMenu_PrintNumber(WIN_LIST, 132, y, dim ? sTextColor_Dim : sTextColor_Normal, SushiShop_RecipePrice(sMarketScreen->shop, kind), 5);
         Print(WIN_LIST, 136, y, dim ? sTextColor_Dim : sTextColor_Normal, sText_Yen);
     }
     if (buy == SUSHI_SHOP_BUY_OK)
@@ -315,14 +299,7 @@ static void DrawRow(u32 row)
         Print(WIN_LIST, 176, y, sTextColor_Dim, sText_Locked);
     else
         Print(WIN_LIST, 176, y, sTextColor_Dim, sText_Usable);
-}
-
-static void DrawArrow(u32 row)
-{
-    if (sMarketScreen->shownCursor < sMarketScreen->rows)
-        FillWindowPixelRect(WIN_LIST, PIXEL_FILL(1), 2, sMarketScreen->shownCursor * ROW_H, 10, ROW_H);
-    Print(WIN_LIST, 2, row * ROW_H + 1, sTextColor_Accent, sText_Arrow);
-    sMarketScreen->shownCursor = row;
+    SushiMenu_DrawListRow(WIN_LIST, row);
 }
 
 // 設備の説明の1行（Phase 6D）。一覧では、効果（いま → 次）、強化できるか、効くのは次の営業から。
@@ -502,7 +479,7 @@ static void DrawPart(u32 part)
         DrawMessageLine(part - PART_MSG);
     else
     {
-        FillWindowPixelBuffer(WIN_HINT, PIXEL_FILL(1));
+        SushiMenu_DrawHint(WIN_HINT);
         Print(WIN_HINT, 8, 1, sTextColor_Normal, sMarketScreen->shownConfirm ? sText_HintYesNo
                                                 : sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? sText_EquipHint : sText_Hint);
     }
@@ -553,7 +530,6 @@ bool32 SushiMarketScreen_Init(const struct SushiShop *shop, u32 list)
         return FALSE;
     sMarketScreen->shop = shop;
     sMarketScreen->list = list == SUSHI_MARKET_LIST_EQUIPMENT ? SUSHI_MARKET_LIST_EQUIPMENT : SUSHI_MARKET_LIST_RECIPES;
-    sMarketScreen->rows = sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? SUSHI_EQUIP_COUNT : SUSHI_MARKET_ROWS;
     sMarketScreen->shownCursor = SUSHI_MARKET_ROWS;
     for (i = 0; i < SUSHI_MARKET_ROWS; i++)
         sMarketScreen->icons[i] = MAX_SPRITES;
@@ -566,8 +542,7 @@ bool32 SushiMarketScreen_Init(const struct SushiShop *shop, u32 list)
     DeactivateAllTextPrinters();
     for (i = 0; i < WIN_COUNT; i++)
         FillWindowPixelBuffer(i, PIXEL_FILL(1));
-    LoadPalette(sText_Pal, BG_PLTT_ID(TEXT_PAL), PLTT_SIZE_4BPP);
-    LoadPalette(sText_Pal, BG_PLTT_ID(0), PLTT_SIZE_4BPP); // 背景色
+    SushiMenu_LoadColors();
     if (sMarketScreen->list == SUSHI_MARKET_LIST_RECIPES)
         SushiRender_LoadIcons();
 
@@ -576,6 +551,7 @@ bool32 SushiMarketScreen_Init(const struct SushiShop *shop, u32 list)
     SetGpuReg(REG_OFFSET_BLDY, 0);
     SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_1D_MAP | (sMarketScreen->list == SUSHI_MARKET_LIST_RECIPES ? DISPCNT_OBJ_ON : 0));
     ShowBg(BG_MAIN);
+    SushiMenu_DrawBelt(WIN_BELT);
     return TRUE;
 }
 
@@ -586,9 +562,9 @@ static void Sync(const struct SushiMarketMenu *menu)
 
     if (menu->cursor != sMarketScreen->shownCursor)
     {
-        DrawArrow(menu->cursor);   // 矢印はすぐ動かす（軽い）
+        sMarketScreen->shownCursor = menu->cursor;
         if (sMarketScreen->shown)
-            CopyWindowToVram(WIN_LIST, COPYWIN_GFX);
+            SushiMenu_SelectRow(WIN_LIST, menu->cursor);
         // 材料は1行目（売値、6E）と3行目がカーソルの材料のこと。設備は3行ともカーソルの設備のこと
         sMarketScreen->pending |= sMarketScreen->list == SUSHI_MARKET_LIST_EQUIPMENT ? PARTS_MSG : (1 << PART_MSG) | (1 << (PART_MSG + 2));
     }
@@ -615,8 +591,6 @@ static void Sync(const struct SushiMarketMenu *menu)
 
 bool32 SushiMarketScreen_DrawStep(const struct SushiMarketMenu *menu)
 {
-    u32 i;
-
     if (sMarketScreen->shown)
         return TRUE;
     if (sMarketScreen->shownCursor == SUSHI_MARKET_ROWS)
@@ -631,11 +605,7 @@ bool32 SushiMarketScreen_DrawStep(const struct SushiMarketMenu *menu)
         DrawPending();
         return FALSE;
     }
-    for (i = 0; i < WIN_COUNT; i++)
-    {
-        PutWindowTilemap(i);
-        CopyWindowToVram(i, COPYWIN_FULL);
-    }
+    SushiMenu_Present(WIN_COUNT, WIN_LIST, sMarketScreen->shownCursor);
     CreateIcons();
     sMarketScreen->shown = TRUE;
     return FALSE;
@@ -643,6 +613,7 @@ bool32 SushiMarketScreen_DrawStep(const struct SushiMarketMenu *menu)
 
 void SushiMarketScreen_Update(const struct SushiMarketMenu *menu)
 {
+    SushiMenu_ScrollBelt();
     Sync(menu);
     DrawPending();
 }

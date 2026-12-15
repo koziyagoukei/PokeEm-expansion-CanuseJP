@@ -8,7 +8,7 @@
 #include "string_util.h"
 #include "text.h"
 #include "window.h"
-#include "constants/rgb.h"
+#include "sushi/sushi_menu_theme.h"
 #include "sushi/sushi_result_screen.h"
 #include "sushi/sushi_difficulty_screen.h"
 
@@ -21,7 +21,6 @@
 
 #define BG_MAIN    0
 #define BG_DETAIL  1
-#define TEXT_PAL   15
 #define TAG_RANK   0x5310
 #define ROWS       7
 
@@ -30,11 +29,6 @@ enum { WIN_TITLE, WIN_RANK, WIN_SUMMARY, WIN_MENU, WIN_DETAIL };
 static const u32 sRank_Gfx[] = INCBIN_U32("graphics/sushi/rank.4bpp");
 static const u16 sRank_Pal[] = INCBIN_U16("graphics/sushi/cursor.gbapal");
 
-// 0 背景, 1 紺, 2 白, 3 灰, 4 黄
-static const u16 sText_Pal[16] =
-{
-    RGB(3, 4, 8), RGB(3, 4, 8), RGB(31, 31, 31), RGB(14, 14, 16), RGB(31, 27, 4),
-};
 static const u8 sTextColor_Normal[] = { 1, 2, 3 };
 static const u8 sTextColor_Accent[] = { 1, 4, 3 };
 
@@ -46,11 +40,11 @@ static const struct BgTemplate sBgTemplates[] =
 
 static const struct WindowTemplate sWindowTemplates[] =
 {
-    [WIN_TITLE]   = { .bg = BG_MAIN,   .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2,  .paletteNum = TEXT_PAL, .baseBlock = 1 },
-    [WIN_RANK]    = { .bg = BG_MAIN,   .tilemapLeft = 1, .tilemapTop = 4,  .width = 6,  .height = 2,  .paletteNum = TEXT_PAL, .baseBlock = 61 },
-    [WIN_SUMMARY] = { .bg = BG_MAIN,   .tilemapLeft = 8, .tilemapTop = 2,  .width = 22, .height = 14, .paletteNum = TEXT_PAL, .baseBlock = 73 },
-    [WIN_MENU]    = { .bg = BG_MAIN,   .tilemapLeft = 0, .tilemapTop = 16, .width = 30, .height = 4,  .paletteNum = TEXT_PAL, .baseBlock = 381 },
-    [WIN_DETAIL]  = { .bg = BG_DETAIL, .tilemapLeft = 8, .tilemapTop = 2,  .width = 22, .height = 14, .paletteNum = TEXT_PAL, .baseBlock = 1 },
+    [WIN_TITLE]   = { .bg = BG_MAIN,   .tilemapLeft = 0, .tilemapTop = 0,  .width = 30, .height = 2,  .paletteNum = SUSHI_PAL_TITLE, .baseBlock = 1 },
+    [WIN_RANK]    = { .bg = BG_MAIN,   .tilemapLeft = 1, .tilemapTop = 4,  .width = 6,  .height = 2,  .paletteNum = SUSHI_PAL_PANEL, .baseBlock = 61 },
+    [WIN_SUMMARY] = { .bg = BG_MAIN,   .tilemapLeft = 8, .tilemapTop = 2,  .width = 22, .height = 14, .paletteNum = SUSHI_PAL_PANEL, .baseBlock = 73 },
+    [WIN_MENU]    = { .bg = BG_MAIN,   .tilemapLeft = 0, .tilemapTop = 16, .width = 30, .height = 4,  .paletteNum = SUSHI_PAL_HINT, .baseBlock = 381 },
+    [WIN_DETAIL]  = { .bg = BG_DETAIL, .tilemapLeft = 8, .tilemapTop = 2,  .width = 22, .height = 14, .paletteNum = SUSHI_PAL_PANEL, .baseBlock = 1 },
     DUMMY_WIN_TEMPLATE,
 };
 
@@ -273,8 +267,7 @@ bool32 SushiResultScreen_Init(const struct SushiReport *result, const struct Sus
     DeactivateAllTextPrinters();
     for (i = 0; i < ARRAY_COUNT(sWindowTemplates) - 1; i++)
         FillWindowPixelBuffer(i, PIXEL_FILL(1));
-    LoadPalette(sText_Pal, BG_PLTT_ID(TEXT_PAL), PLTT_SIZE_4BPP);
-    LoadPalette(sText_Pal, BG_PLTT_ID(0), PLTT_SIZE_4BPP); // 背景色
+    SushiMenu_LoadColors();
 
     LoadSpriteSheet(&sRankSheet);
     LoadSpritePalette(&sRankPalette);
@@ -297,9 +290,10 @@ bool32 SushiResultScreen_DrawStep(void)
 
     if (step == DRAW_TITLE)
     {
-        Print(WIN_TITLE, 4, 1, sTextColor_Normal, sScreen->shop.kind == SUSHI_RESULT_KIND_VIEW ? sText_ViewTitle : sText_Title);
+        SushiMenu_DrawTitle(WIN_TITLE);
+        Print(WIN_TITLE, 16, 1, sTextColor_Normal, sScreen->shop.kind == SUSHI_RESULT_KIND_VIEW ? sText_ViewTitle : sText_Title);
         Print(WIN_TITLE, 104, 1, sTextColor_Accent, gSushiDifficultyNames[Sushi_ValidDifficulty(sScreen->result->difficulty)]);
-        Print(WIN_TITLE, 180, 1, sTextColor_Normal, sText_Page);
+        Print(WIN_TITLE, 172, 1, sTextColor_Normal, sText_Page);
         Print(WIN_RANK, 4, 1, sTextColor_Normal, sText_Rank);
     }
     else if (step == DRAW_MENU)
