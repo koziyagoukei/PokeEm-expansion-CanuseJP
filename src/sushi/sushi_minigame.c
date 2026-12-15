@@ -26,6 +26,8 @@
 #include "sushi/sushi_result_screen.h"
 #include "sushi/sushi_sound.h"
 #include "sushi/sushi_shop.h"
+#include "sushi/sushi_shop_save.h"
+#include "save.h"
 #include "sushi/sushi_shop_screen.h"
 #include "sushi/sushi_flow.h"
 #include "sushi/sushi_market_screen.h"
@@ -91,8 +93,18 @@ struct SushiMinigame
 static EWRAM_DATA struct SushiMinigame *sSushi = NULL;
 // 難易度ごとのハイスコアと、最後に選んだ難易度。店を出ても残し、電源断やリセットで消える（EWRAM は起動時に0になる）。
 static EWRAM_DATA struct SushiRecord sRecord = {0};
-// 店舗経営のデータ（Phase 6A）。sRecord とは別に持ち、スコアアタックのハイスコアとは混ぜない。同じく電源断とリセットで消える。
+// 店舗経営のデータ（Phase 6A）。sRecord とは別に持ち、スコアアタックのハイスコアとは混ぜない。
+// Phase 6F: 店を変えるたびに、SaveBlock3 の保存ブロック（RAM）に詰め直す。ゲームの通常のレポートで、ほかのデータと一緒に残る。
+// ここではフラッシュに書かない。レポートを書かずに電源を切ると、最後のレポートのときの店に戻る
 static EWRAM_DATA struct SushiShop sShop = {0};
+// 最後に読んだ（書いた）保存ブロックの写し。保存ブロックと違えば（レポートを読み込んだ、新しい冒険）店を読み直す
+static EWRAM_DATA u8 sShopSynced[SUSHI_SHOP_SAVE_SIZE] = {0};
+
+// 保存ブロックは SaveBlock3 の既存の項目の後ろ（28バイト目から80バイト）で、セクター0に付く部分（116バイト）に収まる
+STATIC_ASSERT(offsetof(struct SaveBlock3, sushiShopSave) == 28, SushiShopSaveOffset);
+STATIC_ASSERT(sizeof(((struct SaveBlock3 *)0)->sushiShopSave) == SUSHI_SHOP_SAVE_SIZE, SushiShopSaveSize);
+STATIC_ASSERT(offsetof(struct SaveBlock3, sushiShopSave) + SUSHI_SHOP_SAVE_SIZE <= SAVE_BLOCK_3_CHUNK_SIZE, SushiShopSaveInFirstChunk);
+STATIC_ASSERT(sizeof(struct SaveBlock3) == 28 + SUSHI_SHOP_SAVE_SIZE, SushiShopSaveNoPadding);
 
 static void CB2_SushiMinigame(void);
 static void VBlankCB_SushiMinigame(void);
@@ -219,7 +231,9 @@ static bool32 LoadScreen(void)
     }
     if (sSushi->screen == SCREEN_MODE)
     {
-        SushiListMenu_Init(&sSushi->listMenu, SUSHI_MODE_ITEM_COUNT, sSushi->modeCursor, 0);
+        // セーブの店のデータが読めない（知らない版、壊れている）ときは、経営モードを選べない（Phase 6F）
+        SushiListMenu_Init(&sSushi->listMenu, SUSHI_MODE_ITEM_COUNT, sSushi->modeCursor,
+                           SushiShopSave_IsUsable(gSaveBlock3Ptr->sushiShopSave) ? 0 : 1 << SUSHI_MODE_ITEM_SHOP);
         return SushiShopScreen_Init(SUSHI_SHOP_SCREEN_MODE, &sShop);
     }
     if (sSushi->screen == SCREEN_SHOP)
@@ -320,6 +334,8 @@ static void RunGame(void)
 
             sSushi->result.mode = SUSHI_MODE_SHOP;
             applied = SushiShop_ApplyReport(&sShop, &sSushi->result, sSushi->shopTicket) == SUSHI_SHOP_APPLIED;
+            if (applied)
+                SushiShopSave_Commit(&sShop, gSaveBlock3Ptr->sushiShopSave, sShopSynced);   // RAM の SaveBlock3 だけ。レポートで残る
             sSushi->shopTicket = 0;
             sSushi->shopInfo.kind = SUSHI_RESULT_KIND_SHOP;
             sSushi->shopInfo.day = applied ? sShop.lastDay.day : day;
@@ -388,7 +404,17 @@ static void RunList(void)
         sSushi->modeCursor = menu->cursor;
         event = SushiFlow_ModeEvent(action, menu->cursor);
         if (event == SUSHI_FLOW_MODE_SHOP)
-            SushiShop_Prepare(&sShop);   // 初めてなら店を始める（資金0円、1にちめ）。始めた店はそのまま
+        {
+            // セーブの店を読む（Phase 6F）。店のデータが無ければ新しい店を始める（資金0円、1にちめ）。
+            // 読めないデータ（知らない版、壊れている）は上書きせず、経営モードに入らない
+            enum SushiShopSaveStatus status = SushiShopSave_Open(&sShop, gSaveBlock3Ptr->sushiShopSave, sShopSynced);
+
+            if (status != SUSHI_SHOP_SAVE_OK && status != SUSHI_SHOP_SAVE_EMPTY)
+            {
+                PlaySE(SE_FAILURE);
+                event = SUSHI_FLOW_NONE;
+            }
+        }
     }
     else
     {
@@ -410,6 +436,8 @@ static void RunMarket(void)
     {
         enum SushiShopBuy result = equipment ? SushiShop_Upgrade(&sShop, SushiMarketMenu_Equipment(menu))
                                              : SushiShop_BuyRecipe(&sShop, SushiMarketMenu_Kind(menu));
+        if (result == SUSHI_SHOP_BUY_OK)
+            SushiShopSave_Commit(&sShop, gSaveBlock3Ptr->sushiShopSave, sShopSynced);   // RAM の SaveBlock3 だけ。レポートで残る
         PlaySE(result == SUSHI_SHOP_BUY_OK ? SE_SHOP : SE_FAILURE);
     }
     else if (action == SUSHI_MARKET_ACTION_DENIED)

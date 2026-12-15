@@ -82,7 +82,7 @@ static const u8 *const sModeDescriptions[SUSHI_MODE_ITEM_COUNT][DESC_LINES] =
     {
         COMPOUND_STRING("うりあげを おみせの しきんに して"),
         COMPOUND_STRING("まいにち えいぎょうを つづける"),
-        COMPOUND_STRING("でんげんを きると しきんは きえます"),
+        COMPOUND_STRING("きろくは レポートを かくと のこります"),
     },
     [SUSHI_MODE_ITEM_SCORE] =
     {
@@ -204,11 +204,18 @@ static void DrawItem(const struct SushiListMenu *menu, u32 item)
 }
 
 // モードの説明を1行描く。1行目の前に窓を消す。転送は呼んだ側が行う
-static void DrawDescriptionLine(u32 item, u32 line)
+// セーブの店のデータが読めず、経営モードを選べないとき（Phase 6F）の3行目
+static const u8 sText_ShopLocked[] = _("きろくが よめないため つかえません");
+
+static void DrawDescriptionLine(const struct SushiListMenu *menu, u32 item, u32 line)
 {
+    const u8 *text = sModeDescriptions[item][line];
+
     if (line == 0)
         FillWindowPixelBuffer(WIN_INFO, PIXEL_FILL(1));
-    Print(WIN_INFO, 8, line * 16 + 1, line == DESC_LINES - 1 ? sTextColor_Dim : sTextColor_Normal, sModeDescriptions[item][line]);
+    if (item == SUSHI_MODE_ITEM_SHOP && line == DESC_LINES - 1 && !SushiListMenu_IsEnabled(menu, item))
+        text = sText_ShopLocked;
+    Print(WIN_INFO, 8, line * 16 + 1, line == DESC_LINES - 1 ? sTextColor_Dim : sTextColor_Normal, text);
 }
 
 // 矢印を、選んでいる項目に合わせる。転送は呼んだ側が行う。
@@ -284,7 +291,7 @@ bool32 SushiShopScreen_DrawStep(const struct SushiListMenu *menu)
     else if (step < DRAW_COPY)
     {
         if (sShopScreen->kind == SUSHI_SHOP_SCREEN_MODE)
-            DrawDescriptionLine(sShopScreen->shown, step - DRAW_DESCRIPTION);
+            DrawDescriptionLine(menu, sShopScreen->shown, step - DRAW_DESCRIPTION);
     }
     else if (step == DRAW_COPY)
     {
@@ -316,7 +323,7 @@ void SushiShopScreen_Update(const struct SushiListMenu *menu)
     }
     if (sShopScreen->descLine < DESC_LINES)
     {
-        DrawDescriptionLine(sShopScreen->shown, sShopScreen->descLine++);
+        DrawDescriptionLine(menu, sShopScreen->shown, sShopScreen->descLine++);
         if (sShopScreen->descLine == DESC_LINES)
             CopyWindowToVram(WIN_INFO, COPYWIN_GFX);
     }

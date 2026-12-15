@@ -14,6 +14,7 @@
 #   test_sushi_equip.c      Phase 6D の設備の強化、店の段階、営業の値の合成（144通り）、調理ゲージ・待ち時間・スピードボーナスとの整合
 #   test_sushi_balance.c    Phase 6E の経営の釣り合いの設定（売値の表、解放の値段と順、来店の間隔の倍率）、スコアアタックの売値が Phase 5 のままであること
 #                           （test_sushi_balance_6e として、新しい店が推奨案になる候補ビルドでも作って流す）
+#   test_sushi_save.c       Phase 6F の店舗経営の保存（80バイトの形式、CRC、境界、異常なデータ、SaveBlock3 のブロックとのつなぎ、復元したあとの営業）
 # SUSHI_SRC を指定すると、別の場所に置いたロジックを試験できる（試験自体の検査用）。
 set -e
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -21,7 +22,7 @@ SRC=${SUSHI_SRC:-$ROOT/src/sushi}
 OUT=${TMPDIR:-/tmp}/sushi_host_test
 CC=${CC:-cc}
 status=0
-for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_result test_sushi_difficulty test_sushi_voice test_sushi_help test_sushi_closing test_sushi_shop test_sushi_flow test_sushi_market test_sushi_equip test_sushi_balance test_sushi_balance_6d; do
+for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_result test_sushi_difficulty test_sushi_voice test_sushi_help test_sushi_closing test_sushi_shop test_sushi_flow test_sushi_market test_sushi_equip test_sushi_balance test_sushi_balance_6d test_sushi_save; do
     flags=
     file=$name
     [ $name = test_sushi_kitchen ] && flags=-DSUSHI_DEBUG_CONSUME=1
@@ -41,6 +42,7 @@ for name in test_sushi_logic test_sushi_kitchen test_sushi_service test_sushi_re
         "$SRC/sushi_session.c" \
         "$SRC/sushi_voice.c" \
         "$SRC/sushi_shop.c" \
+        "$SRC/sushi_shop_save.c" \
         "$SRC/sushi_market.c" \
         "$SRC/sushi_flow.c" \
         -o "${OUT}_$name"

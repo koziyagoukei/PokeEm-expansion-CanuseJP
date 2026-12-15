@@ -4,6 +4,7 @@
 #include <string.h>
 #include "sushi/sushi_flow.h"
 #include "sushi/sushi_shop.h"
+#include "sushi/sushi_shop_save.h"
 #include "sushi/sushi_market.h"
 #include "sushi/sushi_result_screen.h"
 #include "sushi_bot.h"
@@ -15,6 +16,9 @@ static u32 sChecks, sFailures;
 // EWRAM の sRecord・sShop に当たるもの。電源を入れ直す（リセット）と0に戻る
 static struct SushiRecord sRecord;
 static struct SushiShop sShop;
+// Phase 6F: SaveBlock3 の保存ブロック（RAM）と、最後に読み書きした写し（EWRAM の sShopSynced）に当たるもの
+static u8 sBlock[SUSHI_SHOP_SAVE_SIZE];
+static u8 sSynced[SUSHI_SHOP_SAVE_SIZE];
 
 struct Machine
 {
@@ -82,7 +86,7 @@ static bool32 M_LoadScreen(struct Machine *m)
         SushiHelpMenu_Init(&m->helpMenu);
         return TRUE;
     case SUSHI_SCREEN_MODE:
-        SushiListMenu_Init(&m->listMenu, SUSHI_MODE_ITEM_COUNT, m->modeCursor, 0);
+        SushiListMenu_Init(&m->listMenu, SUSHI_MODE_ITEM_COUNT, m->modeCursor, SushiShopSave_IsUsable(sBlock) ? 0 : 1 << SUSHI_MODE_ITEM_SHOP);
         return TRUE;
     case SUSHI_SCREEN_SHOP:
         SushiListMenu_Init(&m->listMenu, SUSHI_SHOP_ITEM_COUNT, m->shopCursor, sShop.lastDay.valid ? 0 : 1 << SUSHI_SHOP_ITEM_VIEW);
@@ -173,7 +177,15 @@ static void M_Frame(struct Machine *m, u16 keys)
             m->modeCursor = m->listMenu.cursor;
             event = SushiFlow_ModeEvent(action, m->listMenu.cursor);
             if (event == SUSHI_FLOW_MODE_SHOP)
-                SushiShop_Prepare(&sShop);
+            {
+                enum SushiShopSaveStatus status = SushiShopSave_Open(&sShop, sBlock, sSynced);
+
+                if (status != SUSHI_SHOP_SAVE_OK && status != SUSHI_SHOP_SAVE_EMPTY)
+                {
+                    m->denied++;
+                    event = SUSHI_FLOW_NONE;
+                }
+            }
         }
         else
         {
@@ -215,6 +227,7 @@ static void M_Frame(struct Machine *m, u16 keys)
             if (equipment ? SushiShop_Upgrade(&sShop, SushiMarketMenu_Equipment(&m->marketMenu)) == SUSHI_SHOP_BUY_OK
                           : SushiShop_BuyRecipe(&sShop, SushiMarketMenu_Kind(&m->marketMenu)) == SUSHI_SHOP_BUY_OK)
             {
+                SushiShopSave_Commit(&sShop, sBlock, sSynced);
                 if (equipment)
                     m->upgraded++;
                 else
@@ -288,6 +301,8 @@ static void M_Play(struct Machine *m, u32 style, u32 quitAt)
 
             m->result.mode = SUSHI_MODE_SHOP;
             applied = SushiShop_ApplyReport(&sShop, &m->result, m->shopTicket) == SUSHI_SHOP_APPLIED;
+            if (applied)
+                SushiShopSave_Commit(&sShop, sBlock, sSynced);
             m->shopTicket = 0;
             m->shopInfo.kind = SUSHI_RESULT_KIND_SHOP;
             m->shopInfo.day = applied ? sShop.lastDay.day : day;
@@ -364,6 +379,8 @@ static void Reset(void)
 {
     memset(&sRecord, 0, sizeof(sRecord));
     memset(&sShop, 0, sizeof(sShop));
+    memset(sBlock, 0, sizeof(sBlock));     // 店のデータが無いセーブ（新しい冒険）
+    memset(sSynced, 0, sizeof(sSynced));
 }
 
 // ---- 画面の移り変わりの表 ----
@@ -1156,10 +1173,13 @@ static void Test_MarketSnapshot(void)
     M_Choose(&m, SUSHI_SHOP_ITEM_OPEN);
     M_Tap(&m, SUSHI_KEY_A);
     CHECK(m.screen == SUSHI_SCREEN_EXIT && memcmp(&sShop, &copy, sizeof(copy)) == 0 && sShop.openTicket == 0);
-    // 入り直すと新しい店になる（Phase 6A と同じ）
+    // 入り直すと、最後に保存ブロックへ書いた店に戻る（Phase 6F。6A〜6E は RAM だけだったので新しい店になった）。
+    // 保存ブロックは、その日の反映のとき（試験でめねぎを足していたとき）に書いたもの
     M_Enter(&m);
     M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
-    CHECK(SushiShop_IsReady(&sShop) && sShop.funds == 0 && SushiShop_RecipeMask(&sShop) == INITIAL_MASK);
+    CHECK(SushiShopSave_Unpack(sBlock, &copy) == SUSHI_SHOP_SAVE_OK);
+    CHECK(SushiShop_IsReady(&sShop) && memcmp(&sShop, &copy, sizeof(copy)) == 0 && sShop.funds == 0 && sShop.daysCompleted == 1);
+    CHECK(SushiShop_RecipeMask(&sShop) == (INITIAL_MASK | SUSHI_KIND_BIT(SUSHI_KIND_MENEGI)));
 }
 
 // 材料を買う画面の出入りをくり返す。用意に失敗してもデータは変わらない
@@ -1390,6 +1410,107 @@ static void Test_AdoptedShop(void)
         CHECK(Sushi_SalePrice(SUSHI_PRICES_STANDARD, i) == gSushiRecipes[i].price);
 }
 
+// Phase 6F: 保存ブロック（SaveBlock3 の RAM）とのつなぎ。営業の反映と購入のたびに書き、スコアアタックでは書かない。
+// 読めないデータでは経営モードを選べず、ブロックは1バイトも変わらない
+static bool32 BlockIsShop(void)
+{
+    static struct SushiShop back;
+    struct SushiShop a = sShop;
+
+    if (SushiShopSave_Unpack(sBlock, &back) != SUSHI_SHOP_SAVE_OK)
+        return FALSE;
+    a.lastTicket = a.openTicket = 0;
+    return memcmp(&a, &back, sizeof(a)) == 0 && memcmp(sBlock, sSynced, sizeof(sBlock)) == 0;
+}
+
+static void Test_SaveFlow(void)
+{
+    static struct Machine m;
+    static struct SushiShop copy;
+    u8 before[SUSHI_SHOP_SAVE_SIZE], flash[SUSHI_SHOP_SAVE_SIZE];
+    u32 kind;
+
+    printf("Test_SaveFlow\n");
+    Reset();
+    SushiRecord_Prepare(&sRecord);
+    sRecord.helpSeen = TRUE;
+    m.entropy = 7000;
+    // 店のデータが無いセーブ: 経営モードを選ぶと新しい店を始め、ブロックに書く
+    M_Enter(&m);
+    CHECK(m.screen == SUSHI_SCREEN_MODE && SushiListMenu_IsEnabled(&m.listMenu, SUSHI_MODE_ITEM_SHOP));
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    CHECK(m.screen == SUSHI_SCREEN_SHOP && SushiShop_IsReady(&sShop) && sShop.balance.unlockOrder == SUSHI_UNLOCK_ORDER_FREE);
+    CHECK(SushiShopSave_Check(sBlock) == SUSHI_SHOP_SAVE_OK && BlockIsShop());
+    // 営業を反映したら書く
+    M_ShopDay(&m, SUSHI_DIFFICULTY_NORMAL, 0);
+    CHECK(sShop.daysCompleted == 1 && sShop.funds > 0 && BlockIsShop());
+    // 途中の店じまい: 店もブロックも変わらない
+    memcpy(before, sBlock, sizeof(before));
+    M_Choose(&m, SUSHI_SHOP_ITEM_OPEN);
+    M_Tap(&m, SUSHI_KEY_A);
+    M_Play(&m, 0, 3000);
+    CHECK(memcmp(before, sBlock, sizeof(before)) == 0 && sShop.daysCompleted == 1);
+    // 購入したら書く。買えなかったときは書かない
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    CHECK(m.screen == SUSHI_SCREEN_SHOP && sShop.daysCompleted == 1);
+    sShop.funds = 2000;                  // 試験のために資金を変える（まだ書いていない）
+    memcpy(before, sBlock, sizeof(before));
+    M_Choose(&m, SUSHI_SHOP_ITEM_MARKET);
+    CHECK(M_MarketPick(&m, 4, TRUE) == SUSHI_MARKET_ACTION_DENIED && memcmp(before, sBlock, sizeof(before)) == 0);
+    CHECK(M_MarketPick(&m, 1, TRUE) == SUSHI_MARKET_ACTION_BUY && sShop.funds == 0 && BlockIsShop());
+    M_Leave(&m);
+    sShop.funds = 999999;
+    M_Choose(&m, SUSHI_SHOP_ITEM_EQUIP);
+    CHECK(M_MarketPick(&m, SUSHI_EQUIP_SEATING, TRUE) == SUSHI_MARKET_ACTION_BUY && BlockIsShop() && SushiShop_EquipmentLevel(&sShop, SUSHI_EQUIP_SEATING) == 1);
+    M_Leave(&m);
+    // レポートを書いて、電源を入れ直す（RAM は0、SaveBlock3 はレポートのときの値）
+    memcpy(flash, sBlock, sizeof(flash));
+    copy = sShop;
+    Reset();
+    SushiRecord_Prepare(&sRecord);
+    sRecord.helpSeen = TRUE;
+    memcpy(sBlock, flash, sizeof(flash));
+    M_Enter(&m);
+    M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+    copy.lastTicket = copy.openTicket = 0;
+    CHECK(m.screen == SUSHI_SCREEN_SHOP && memcmp(&sShop, &copy, sizeof(copy)) == 0);
+    CHECK(SushiListMenu_IsEnabled(&m.listMenu, SUSHI_SHOP_ITEM_VIEW));   // 前回の成績も戻る
+    // スコアアタックでは書かない
+    memcpy(before, sBlock, sizeof(before));
+    M_Tap(&m, SUSHI_KEY_B);
+    CHECK(m.screen == SUSHI_SCREEN_MODE);
+    M_Choose(&m, SUSHI_MODE_ITEM_SCORE);
+    M_Wait(&m, SUSHI_RESULT_LOCK_FRAMES);
+    M_Tap(&m, SUSHI_KEY_A);
+    M_Play(&m, 0, 0);
+    CHECK(m.screen == SUSHI_SCREEN_RESULT && m.result.mode == SUSHI_MODE_SCORE_ATTACK && memcmp(before, sBlock, sizeof(before)) == 0);
+    // 読めないデータ（知らない版、壊れている、ほかのデータ）: 経営モードは選べず、ブロックは変わらない
+    for (kind = 0; kind < 3; kind++)
+    {
+        memcpy(sBlock, flash, sizeof(flash));
+        if (kind == 0)
+            sBlock[4] = 2;
+        else if (kind == 1)
+            sBlock[10] ^= 4;
+        else
+            sBlock[1] = 0;
+        memcpy(before, sBlock, sizeof(before));
+        memset(&sShop, 0, sizeof(sShop));
+        memset(sSynced, 0, sizeof(sSynced));
+        M_Enter(&m);
+        CHECK(m.screen == SUSHI_SCREEN_MODE && !SushiListMenu_IsEnabled(&m.listMenu, SUSHI_MODE_ITEM_SHOP));
+        M_Choose(&m, SUSHI_MODE_ITEM_SHOP);
+        CHECK(m.screen == SUSHI_SCREEN_MODE && m.denied == 1 && !SushiShop_IsReady(&sShop) && memcmp(before, sBlock, sizeof(before)) == 0);
+        // スコアアタックはふつうに遊べる
+        M_Choose(&m, SUSHI_MODE_ITEM_SCORE);
+        CHECK(m.screen == SUSHI_SCREEN_DIFFICULTY);
+        M_Tap(&m, SUSHI_KEY_A);
+        M_Play(&m, 0, 0);
+        CHECK(m.screen == SUSHI_SCREEN_RESULT && memcmp(before, sBlock, sizeof(before)) == 0);
+    }
+}
+
 int main(void)
 {
     Test_FlowTable();
@@ -1407,6 +1528,7 @@ int main(void)
     Test_EquipCycle();
     Test_AdoptedShop();
     Test_EquipRepeat();
+    Test_SaveFlow();
     printf("%u checks, %u failures\n", sChecks, sFailures);
     return sFailures != 0;
 }

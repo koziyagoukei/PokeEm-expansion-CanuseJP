@@ -273,6 +273,9 @@ struct SaveBlock3
 #if APRICORN_TREE_COUNT > 0
     u8 apricornTrees[NUM_APRICORN_TREE_BYTES];
 #endif
+    // 鮨屋ミニゲームの店舗経営のデータ（Phase 6F）。形式は include/sushi/sushi_shop_save.h。
+    // 既存の項目の後ろに置く（既存の項目の位置は変えない）。位置と大きさは src/sushi/sushi_minigame.c の STATIC_ASSERT で確かめる
+    u8 ALIGNED(4) sushiShopSave[80];
 }; /* max size 1624 bytes */
 
 extern struct SaveBlock3 *gSaveBlock3Ptr;
