@@ -392,7 +392,7 @@ UltraFrontieHub_EventScript_MusicGoodbye:
 	end
 
 UltraFrontieHub_Text_MusicIntro:
-	.string "{JPN}ぼくは とおりすがりの\nおんがく オタク。\p1きょく 5BPで かいほうすると\n施設の バトルで ながせるよ！\pブレーンせんは いつもどおり\n特別な BGMに なるよ。$"
+	.string "{JPN}ぼくは とおりすがりの\nおんがく オタク。\p1きょく 5BPで かいほうすると\nバトルや すしやで ながせるよ！\pブレーンせんは いつもどおり\n特別な BGMに なるよ。$"
 
 UltraFrontieHub_Text_MusicCurrent:
 	.string "{JPN}今の 設定は\n{STR_VAR_1} だよ。$"
