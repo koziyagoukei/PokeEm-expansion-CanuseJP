@@ -180,3 +180,14 @@ Expansion に含まれるコード・データ・追加機能等については�
 | ギラティナ戦（プラチナ） | [Some Body](https://www.vgmusic.com/file/865a975887d445b7e5f8d014f035ce1a.html) |
 | オリジンフォルム戦（LEGENDS アルセウス） | [Online Sequencer #2699168](https://onlinesequencer.net/2699168)・[Arcade Playerの試聴](https://music.apple.com/jp/song/1669405191) |
 | ウォロ戦（LEGENDS アルセウス） | [MogulManiacのピアノ編曲](https://www.youtube.com/watch?v=iZT-0QET95k)・[SceptileTheKingの採譜](https://onlinesequencer.net/2558567) |
+
+## 鮨屋ミニゲーム（フッコウルーム）
+
+同じリポジトリの [sushi-minigame 版 Phase 6G](https://github.com/koziyagoukei/PokeEm-expansion-CanuseJP/tree/054585ac7ba071d376c0f049c1d5d599a742e137)
+から店舗経営用のコード・テスト・画像・使用音声を移植しました。単体版のデバッグ入口と未使用音声は含みません。
+
+| 素材 | 出典と利用条件 |
+| --- | --- |
+| `sound/direct_sound_samples/sushi/voice_*.wav`（肉声8種） | 開発者本人が収録し、公開を許可した音源。ソースコードと併せた公開、再配布、加工（音量調整・ノイズ除去・圧縮・形式変換）、ミニゲーム内での再生と演出、他のROMハックへのミニゲーム移植に伴う利用を許可する |
+| `graphics/sushi/*.png` | 単体版の `tools/sushi/gen_placeholder_gfx.py` で生成した画像 |
+| 客の見た目、文字、効果音、BGM | 開発基盤・本ブランチの既存素材。権利は各権利者に帰属する |

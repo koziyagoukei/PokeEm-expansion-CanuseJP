@@ -1185,6 +1185,8 @@ struct SaveBlock3
     struct PokeblockFeeder pokeblockFeeders[NUM_POKEBLOCK_FEEDERS];
 #endif
 #endif
+    // Append-only, local shop data. Saved with the regular report, never exchanged.
+    u8 ALIGNED(4) sushiShopSave[80];
 }; /* max size: SAVE_BLOCK_3_CHUNK_SIZE * NUM_SECTORS_PER_SLOT bytes */
 
 struct SaveBlock1

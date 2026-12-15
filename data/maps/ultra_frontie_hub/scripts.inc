@@ -431,3 +431,41 @@ UltraFrontieHub_Text_MusicEmpty:
 
 UltraFrontieHub_Text_MusicGoodbye:
 	.string "{JPN}おんがくと 一緒に\nバトルを 楽しんでね！$"
+
+UltraFrontieHub_EventScript_SushiChef::
+	lock
+	faceplayer
+	specialvar VAR_RESULT, GetSushiShopStatus
+	goto_if_eq VAR_RESULT, 2, UltraFrontieHub_SushiUnreadable
+	goto_if_eq VAR_RESULT, 1, UltraFrontieHub_SushiInvite
+	msgbox UltraFrontieHub_Text_SushiHistory, MSGBOX_DEFAULT
+UltraFrontieHub_SushiInvite:
+	msgbox UltraFrontieHub_Text_SushiInvite, MSGBOX_YESNO
+	goto_if_ne VAR_RESULT, YES, UltraFrontieHub_SushiDone
+	closemessage
+	specialvar VAR_RESULT, StartSushiMinigame
+	goto_if_eq VAR_RESULT, FALSE, UltraFrontieHub_SushiBusy
+	waitstate
+UltraFrontieHub_SushiDone:
+	release
+	end
+
+UltraFrontieHub_SushiUnreadable:
+	msgbox UltraFrontieHub_Text_SushiUnreadable, MSGBOX_DEFAULT
+	goto UltraFrontieHub_SushiDone
+
+UltraFrontieHub_SushiBusy:
+	msgbox UltraFrontieHub_Text_SushiBusy, MSGBOX_DEFAULT
+	goto UltraFrontieHub_SushiDone
+
+UltraFrontieHub_Text_SushiHistory:
+	.string "{JPN}へい いらっしゃい！\nここは もともと すしや だよ。\pかんこどりが ないてたんで\nせきを かして やったら……\pみんな いすわっちまってさあ。\nまんせき なのに うりあげ ゼロだ！$"
+
+UltraFrontieHub_Text_SushiInvite:
+	.string "{JPN}おみせの きろくは\nレポートを かくと のこるよ。\pあんた うちの すしやを\nけいえい してみないかい？$"
+
+UltraFrontieHub_Text_SushiUnreadable:
+	.string "{JPN}おみせの きろくが よめないよ。\nきろくは そのままに しておくよ。$"
+
+UltraFrontieHub_Text_SushiBusy:
+	.string "{JPN}いまは じゅんびちゅうだ。\nまた あとで きておくれ！$"

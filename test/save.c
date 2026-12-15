@@ -5,7 +5,7 @@
 // Reviewed base sizes and append-only local records: bag redesign and 18 boxes.
 #define T_SAVEBLOCK1_SIZE 14160
 #define T_SAVEBLOCK2_SIZE 3696
-#define T_SAVEBLOCK3_SIZE 608
+#define T_SAVEBLOCK3_SIZE 688
 #define T_POKEMONSTORAGE_SIZE 43384
 
 TEST("Save layout: SaveBlock1 matches the reviewed bag format")
@@ -25,6 +25,8 @@ TEST("Save layout: SaveBlock3 keeps the resort data and fusion partners")
     EXPECT_EQ(offsetof(struct SaveBlock3, fusions), 168);
     EXPECT_EQ(offsetof(struct SaveBlock3, pokevirus), 568);
     EXPECT_EQ(offsetof(struct SaveBlock3, frontierMusicExtra), 588);
+    EXPECT_EQ(offsetof(struct SaveBlock3, sushiShopSave), 608);
+    EXPECT_EQ(sizeof(gSaveBlock3Ptr->sushiShopSave), 80);
 }
 
 TEST("Save layout: PokemonStorage holds eighteen boxes")
