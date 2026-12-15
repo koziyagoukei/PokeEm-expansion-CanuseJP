@@ -1,4 +1,6 @@
 #include "global.h"
+#include "data.h"
+#include "decompress.h"
 #include "event_object_movement.h"
 #include "random_mon_generation.h"
 #include "string_util.h"
@@ -291,4 +293,45 @@ TEST("Every species has a description")
     }
 
     EXPECT_NE(StringCompare(GetSpeciesPokedexDescription(species), gFallbackPokedexText), 0);
+}
+
+// Every icon call site decompresses one 32x32 frame (0x200 bytes) with RlFastUncomp, and
+// icon sprites animate between two frames, so each icon must be built as ".4bpp.rlfast".
+// A plain ".4bpp" icon makes RlFastUncomp read its first pixel byte as the frame size.
+#define MON_ICON_FRAME_SIZE 0x200
+#define MON_ICON_FRAMES 2
+
+TEST("Species' icons are RLFast compressed 32x32 two-frame graphics")
+{
+    enum Species species = SPECIES_NONE;
+
+    for (enum Species i = SPECIES_NONE; i <= SPECIES_EGG; i++)
+    {
+        if (gSpeciesInfo[i].iconSprite != NULL || gSpeciesInfo[i].iconSpriteFemale != NULL)
+            PARAMETRIZE_LABEL("ID:%d - %S", i, GetSpeciesName(i)) { species = i; }
+    }
+
+    if (gSpeciesInfo[species].iconSprite != NULL)
+    {
+        EXPECT_EQ(GetRlFastUncompSize(gSpeciesInfo[species].iconSprite), MON_ICON_FRAME_SIZE);
+        EXPECT_EQ(GetRlFastUncompFrames(gSpeciesInfo[species].iconSprite), MON_ICON_FRAMES);
+    }
+#if P_GENDER_DIFFERENCES
+    if (gSpeciesInfo[species].iconSpriteFemale != NULL)
+    {
+        EXPECT_EQ(GetRlFastUncompSize(gSpeciesInfo[species].iconSpriteFemale), MON_ICON_FRAME_SIZE);
+        EXPECT_EQ(GetRlFastUncompFrames(gSpeciesInfo[species].iconSpriteFemale), MON_ICON_FRAMES);
+    }
+#endif
+}
+
+TEST("Egg icons are RLFast compressed 32x32 two-frame graphics")
+{
+    for (u32 i = 0; i < EGG_ID_COUNT; i++)
+    {
+        if (gEggDatas[i].eggIcon == NULL)
+            continue;
+        EXPECT_EQ(GetRlFastUncompSize(gEggDatas[i].eggIcon), MON_ICON_FRAME_SIZE);
+        EXPECT_EQ(GetRlFastUncompFrames(gEggDatas[i].eggIcon), MON_ICON_FRAMES);
+    }
 }
