@@ -13,7 +13,7 @@
 | 基盤コミット | `c92b875abb815d7f6ca04e156b1cf57b1422eb84` |
 | 基盤に含まれる本家 | rh-hideout/pokeemerald-expansion `73ffe21a3448c67e6665cec4a168549e6e31e9c0` まで |
 | フロンティアハック | 同リポジトリ `frontier-hack` ブランチ。**本試作では一切使っておらず、変更もしていない** |
-| Git | ブランチ `sushi-minigame`。`master` と `frontier-hack` へのマージは行わない |
+| Git | 公開用のブランチ `sushi-minigame`（v0.1.0 相当 `0a86c290`）。Phase 6 はローカルの `sushi-minigame-phase6`（v0.2.0 相当、公開の承認待ち）。`master` と `frontier-hack` へのマージは行わない |
 | 履歴 | 基盤は浅いクローン（shallow, 384コミット分）。`git log` は基盤コミットまで辿れる |
 
 ## 2. アーカイブの中身
@@ -32,7 +32,7 @@
 
 ## 3. 既存基盤からの変更
 
-既存ファイルの変更は入口の4ファイル・計11行だけです。`git diff c92b875a --stat` で確認できます。
+既存ファイルの変更は、入口の4ファイル（計11行）と、Phase 6F で店のきろくの場所を足した `include/global.h`（3行）だけです。`git diff c92b875a --stat` で確認できます。
 
 | ファイル | 変更 |
 | --- | --- |
@@ -40,13 +40,15 @@
 | `data/specials.inc` | `def_special StartSushiMinigame, waitstate=1` を末尾に1行追加 |
 | `data/scripts/debug.inc` | `Debug_EventScript_SushiMinigame` を追加 |
 | `src/debug.c` | 「べんりきのう」に「すしやミニゲーム」を1項目追加 |
+| `include/global.h` | `struct SaveBlock3` の末尾に `sushiShopSave[80]`（v0.2.0 相当。セーブの処理 `src/save.c` は変えていない） |
 
 新規ファイル:
 
 ```
 include/sushi/        ヘッダー（src/sushi/ と同名。ほかに sushi_types.h sushi_config.h）
-src/sushi/            ロジック: sushi_logic.c sushi_recipes.c sushi_result.c sushi_session.c sushi_voice.c
-                      画面と音: sushi_minigame.c sushi_render.c sushi_result_screen.c sushi_sound.c
+src/sushi/            ロジック: sushi_logic.c sushi_recipes.c sushi_difficulty.c sushi_result.c sushi_session.c sushi_voice.c
+                      店舗経営: sushi_shop.c sushi_shop_save.c sushi_market.c sushi_flow.c
+                      画面と音: sushi_minigame.c sushi_render.c sushi_sound.c sushi_*_screen.c（成績、難易度、案内、経営、材料・設備）
 graphics/sushi/       暫定ドット絵 PNG（7枚）
 sound/direct_sound_samples/sushi/  マスター様の肉声（変換済み WAV 8本）
 tools/sushi/          gen_placeholder_gfx.py  layout_preview.py  compile_check.sh  host_test/
@@ -124,11 +126,11 @@ tools/sushi/compile_check.sh src/sushi/*.c src/debug.c   # ARM向けコンパイ
 2. 新しく始めるか既存セーブで、フィールドを歩ける状態にする。
 3. **R を押しながら START** でデバッグメニューを開く。
 4. 「べんりきのう」→「すしやミニゲーム」を選ぶ。
-5. 画面が暗転して鮨屋の画面になり、「へいらっしゃい」が鳴れば成功。
-6. 確認したい操作は `phase4_report.md` の「管理者の再試遊で確認したいこと」を参照。
-7. START → SELECT（店じまい）、または90秒待って A で成績画面へ進み「おみせをでる」を選んで、フィールドへ戻れることを確認。
+5. 初めての入店では操作案内が出る。閉じてモードと難易度を選ぶと営業が始まり、「へいらっしゃい」が鳴れば成功。
+6. 経営とスコアアタックの確認の手順は [TECHNICAL.md](TECHNICAL.md) の9節を参照。店のきろくは、フィールドで「レポート」を書くと残る。
+7. START → SELECT（店じまい。経営では経営画面へ戻る）、または90秒待って A で成績画面へ進み「おみせをでる」を選んで、フィールドへ戻れることを確認。
 
 ## 9. 外部公開について
 
-公開するのは `sushi-minigame` ブランチのソースコードだけです。公開先・内容・コミットについて管理者の承認を受けてから、通常の push を行います。
+公開するのは `sushi-minigame` ブランチのソースコードだけです。v0.2.0 相当は、公開版 `0a86c290` の続きの履歴なので、通常の fast-forward の push で足ります（強制の push は要りません）。公開先・内容・コミットについて管理者の承認を受けてから、通常の push を行います。
 ベースROM、完成ROM、パッチ（BPS・IPS・PPF）は配布しません。GitHub Release も作成しません。
