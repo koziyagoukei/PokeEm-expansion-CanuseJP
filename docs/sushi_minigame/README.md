@@ -20,7 +20,7 @@
 
 - `pokeemerald-expansion` の日本語基盤の上で、専用画面を持つリアルタイムのミニゲームを作れるかを確かめる試作です
 - ゲームの規則を描画から切り離し、PCだけで自動試験できる構造にしています
-- 既存のエンジンには、起動の入口を除いて手を加えていません。所持金とセーブデータには触れません
+- 既存のエンジンには、起動の入口を除いて手を加えていません。所持金には触れません。セーブデータは、開発ブランチ `sushi-minigame-phase6` の店舗経営（Phase 6F）だけが SaveBlock3 の空きに 80バイトを使います（セーブの処理そのものは変えていません）
 
 | 項目 | 内容 |
 | --- | --- |
@@ -34,7 +34,7 @@
 2. 「べんりきのう」→「すしやミニゲーム」を選ぶ
 3. 初めて入店したときは、操作案内（3ページ）が出る。読み終えるか閉じるとモード選択へ進む
 4. 「スコアアタック」を選ぶと難易度の画面へ進む。難易度を上下で選び、A で営業を始める（B でモード選択へ戻る）
-5. 開発ブランチ `sushi-minigame-phase6` では「けいえいモード」も選べる（[Phase 6B の報告書](phase6b_report.md)）。経営では売上で材料を買うと、次の営業から使える鮨が増える（[Phase 6C の報告書](phase6c_report.md)）。「せつびを きょうか」で調理台（調理時間）と客席（客の待ち時間）を強化できる（[Phase 6D の報告書](phase6d_report.md)）。経営の売値・材料の値段・解放の順・設備の値段・来店の間隔は Phase 6E で正式に決めた値（いか 6,000円 → サーモン 12,000円 → めねぎ 18,000円の順、[Phase 6E 正式採用の報告](phase6e_adoption_report.md)）
+5. 開発ブランチ `sushi-minigame-phase6` では「けいえいモード」も選べる（[Phase 6B の報告書](phase6b_report.md)）。経営では売上で材料を買うと、次の営業から使える鮨が増える（[Phase 6C の報告書](phase6c_report.md)）。「せつびを きょうか」で調理台（調理時間）と客席（客の待ち時間）を強化できる（[Phase 6D の報告書](phase6d_report.md)）。経営の売値・材料の値段・解放の順・設備の値段・来店の間隔は Phase 6E で正式に決めた値（いか 6,000円 → サーモン 12,000円 → めねぎ 18,000円の順、[Phase 6E 正式採用の報告](phase6e_adoption_report.md)）。店のきろくは、フィールドのメニューで「レポート」を書くと残る（[Phase 6F の報告書](phase6f_report.md)）
 
 ![難易度の画面](phase5a2_screens.png)
 
@@ -209,7 +209,9 @@ Phase 5 は小さな工程に分けて進めています。
 | 5E | 閉店処理と成績評価の比較検証。ラストオーダーの値を用意 | 比較済み |
 | 5F | ラストオーダー（閉店の約5秒前）の採用と表示、最終の品質検証、資料の整備 | 実装済み・最終試遊待ち |
 
-次の段階（Phase 6）は、売上を店の資金として貯め、材料の解放や設備の強化で店を育てる店舗経営です。開発ブランチ `sushi-minigame-phase6` で、店のデータと売上の受け渡し（6A）と、経営画面から営業して売上を受け取るまでの流れ（6B）を作りました。入店するとモードを選び、「けいえいモード」では売上が店の資金に貯まります。6C で、資金で材料（サーモン・いか・めねぎ）を買い、経営の営業で使える鮨を増やせるようにしました。6D で、調理台と客席を3段階まで強化でき、メニューが増えると店の段階が上がって客が来る間隔が縮むようにしました。経営の新しい店の調理時間は 60 フレームで、調理台を強化すると 45・30 フレームになります（スコアアタックは 30 フレームのまま）。6E で、経営の売値（スコアアタックとは別の表）・材料の値段・解放の順・来店の間隔の倍率を設定の表で切り替えられるようにし、自動プレイで比べたうえで、管理者が値を正式に採用しました（材料は いか・サーモン・めねぎの順に 6,000・12,000・18,000円、売値 160・200・250円、設備は 6D の1.5倍）。スコアアタックは Phase 5 の値のままです。店のデータは RAM だけにあり、電源を切ると消えます。セーブに残す方法は 6F で調べました（[設計調査](phase6f_save_design.md)。実装は承認待ち）。設計は [phase6_design.md](phase6_design.md)、結果は [6A](phase6a_report.md)・[6B](phase6b_report.md)・[6C](phase6c_report.md)・[6D](phase6d_report.md)・[6E](phase6e_report.md)・[6E 正式採用](phase6e_adoption_report.md) の報告書にあります。
+次の段階（Phase 6）は、売上を店の資金として貯め、材料の解放や設備の強化で店を育てる店舗経営です。開発ブランチ `sushi-minigame-phase6` で、店のデータと売上の受け渡し（6A）と、経営画面から営業して売上を受け取るまでの流れ（6B）を作りました。入店するとモードを選び、「けいえいモード」では売上が店の資金に貯まります。6C で、資金で材料（サーモン・いか・めねぎ）を買い、経営の営業で使える鮨を増やせるようにしました。6D で、調理台と客席を3段階まで強化でき、メニューが増えると店の段階が上がって客が来る間隔が縮むようにしました。経営の新しい店の調理時間は 60 フレームで、調理台を強化すると 45・30 フレームになります（スコアアタックは 30 フレームのまま）。6E で、経営の売値（スコアアタックとは別の表）・材料の値段・解放の順・来店の間隔の倍率を設定の表で切り替えられるようにし、自動プレイで比べたうえで、管理者が値を正式に採用しました（材料は いか・サーモン・めねぎの順に 6,000・12,000・18,000円、売値 160・200・250円、設備は 6D の1.5倍）。スコアアタックは Phase 5 の値のままです。6F で、店のデータ（資金、日数、累計売上、解放したレシピ、設備の段階、前回の成績）を、普段のレポートで一緒に残せるようにしました（[設計調査](phase6f_save_design.md)、[報告](phase6f_report.md)）。経営画面からの直接のセーブや自動のセーブはありません。レポートを書かずに電源を切ると、最後のレポートの店に戻ります。営業の途中とスコアアタックのハイスコアは残りません。
+
+> **旧版で上書きすると店のきろくが消えます。** 店のデータが入ったセーブを、店の保存を知らない版（公開版 v0.1.0、6A〜6E の ROM）で読み込んでレポートを書くと、店のきろくだけが消えます（本編のデータは消えません。新しい版に戻すと新しい店から始まります）。レポートを書かずに旧版で遊んだだけなら、店のきろくは残ります。店のきろくが読めない（壊れた、より新しい版で書いた）ときは、経営モードを選べなくなり、データはそのまま残ります。設計は [phase6_design.md](phase6_design.md)、結果は [6A](phase6a_report.md)・[6B](phase6b_report.md)・[6C](phase6c_report.md)・[6D](phase6d_report.md)・[6E](phase6e_report.md)・[6E 正式採用](phase6e_adoption_report.md) の報告書にあります。
 
 ## 他の派生プロジェクトへの移植
 
@@ -224,7 +226,7 @@ Phase 5 は小さな工程に分けて進めています。
 | [phase0_design.md](phase0_design.md) | 最初の設計書。後の Phase で変わった点は各報告書が優先 |
 | [Phase 1](phase1_report.md)・[2](phase2_report.md)・[3](phase3_report.md)・[4](phase4_report.md)・[5A](phase5a_report.md)・[5A-2](phase5a2_report.md)・[5B](phase5b_report.md)・[5C](phase5c_report.md)・[5D](phase5d_report.md)・[5E](phase5e_report.md)・[5F](phase5f_report.md) の報告書 | 各段階の仕様、試験結果、測定値 |
 | [HANDOVER.md](HANDOVER.md) | 基盤からの変更点とビルドの詳しい手順 |
-| [phase6_design.md](phase6_design.md)・[phase6a_report.md](phase6a_report.md)・[phase6b_report.md](phase6b_report.md)・[phase6c_report.md](phase6c_report.md)・[phase6d_report.md](phase6d_report.md)・[phase6e_report.md](phase6e_report.md)（[比較の記録](phase6e_economy.md)）・[phase6e_adoption_report.md](phase6e_adoption_report.md)（[採用後の記録](phase6e_adopted_economy.md)）・[phase6f_save_design.md](phase6f_save_design.md) | 店舗経営の設計と、Phase 6A（経営データの基盤）・6B（経営画面と営業のサイクル）・6C（材料の購入とメニューの拡大）・6D（設備の強化と店の成長）・6E（経済バランスの比較と正式採用）の報告、6F（永続保存）の設計調査 |
+| [phase6_design.md](phase6_design.md)・[phase6a_report.md](phase6a_report.md)・[phase6b_report.md](phase6b_report.md)・[phase6c_report.md](phase6c_report.md)・[phase6d_report.md](phase6d_report.md)・[phase6e_report.md](phase6e_report.md)（[比較の記録](phase6e_economy.md)）・[phase6e_adoption_report.md](phase6e_adoption_report.md)（[採用後の記録](phase6e_adopted_economy.md)）・[phase6f_save_design.md](phase6f_save_design.md)・[phase6f_report.md](phase6f_report.md) | 店舗経営の設計と、Phase 6A（経営データの基盤）・6B（経営画面と営業のサイクル）・6C（材料の購入とメニューの拡大）・6D（設備の強化と店の成長）・6E（経済バランスの比較と正式採用）・6F（永続保存の設計と実装）の報告 |
 | [phase6_handover.md](phase6_handover.md) | 将来の店舗経営に向けた調査（営業の値、レシピ、上限、画面配置、売上、セーブ） |
 
 ## AIの使用について

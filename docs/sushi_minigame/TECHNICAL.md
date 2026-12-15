@@ -15,6 +15,7 @@ Phase 5F 時点の仕様をまとめたもの。測定値の条件と経緯は�
 | `sushi_session.c` | 難易度ごとのハイスコアの更新、最後に選んだ難易度、操作案内を見たか、肉声の設定、シード | なし |
 | `sushi_voice.c` | どの肉声をいつ鳴らすか | なし |
 | `sushi_shop.c` | 店舗経営のデータ、資金、営業結果の反映、前回の成績、営業の値の合成、材料の値段と購入、設備の表と強化、店の段階、経営の設定（売値の表・値段の表・解放の順・来店の倍率の表の切り替え。標準は 6E の正式採用の組み合わせ）（Phase 6A〜6E。設計は [phase6_design.md](phase6_design.md)） | なし |
+| `sushi_shop_save.c` | 店舗経営のデータの保存の形式（80バイト、CRC16）、確かめ、詰める・ほどく、SaveBlock3 のブロックと RAM の店のつなぎ（Phase 6F） | なし |
 | `sushi_market.c` | 材料を買う画面と設備を強化する画面の操作（カーソル、確認、入力の待ち）（Phase 6C・6D。一覧の種類で見分ける） | なし |
 | `sushi_flow.c` | 画面の流れの表（モード選択、経営画面、材料を買う画面、設備を強化する画面、難易度、営業、成績、操作案内）と、モード選択・経営画面のリストの操作（Phase 6B〜6D） | なし |
 | `sushi_minigame.c` | 入口、入力の変換、画面の切り替え、解放 | あり |
@@ -148,6 +149,16 @@ Phase 5F 時点の仕様をまとめたもの。測定値の条件と経緯は�
 EWRAM は起動時に0になるので、`initialized` が0のときに入店すると初期化し、難易度を「ふつう」にする。最後の難易度に表に無い番号が入っていたら「ふつう」に直す。正常に閉店した営業の最終売上が、その難易度の記録を上回ったときだけ更新する。
 セーブする形に変えるなら、この `struct SushiRecord` だけを読み書きすればよい。
 
+### 店舗経営の保存（Phase 6F）
+
+店のデータは、本編のセーブの `struct SaveBlock3` の末尾 `sushiShopSave[80]`（28〜107 バイト目、論理セクター0 に付く部分）に置く。形式と判定の表は [Phase 6F の報告書](phase6f_report.md) の 1・3 章にある。
+
+- フラッシュには書かない。店が変わったとき（営業の反映、材料・設備の購入）に `SushiShopSave_Commit` が RAM の SaveBlock3 だけを書き換え、普段のレポート（`TrySavingData`）で残る
+- 経営モードに入るときに `SushiShopSave_Open` がブロックを調べる。すべて0なら新しい店、正しい版1なら店を読み直す（最後に読み書きした写し `sShopSynced` と同じなら読み直さない）。それ以外（壊れた、知らない版、ほかの形式）は経営モードを選べなくし、ブロックは書き換えない
+- 範囲外の値は `SushiShopSave_Check` で止まり、営業の値や購入の処理に渡らない。RAM の店が範囲外なら `Pack` が書かない
+- `sushi_minigame.c` の `STATIC_ASSERT` が、位置 28・大きさ 80・論理セクター0 に収まること・詰め物が無いことを確かめる
+- 店の保存を知らない旧版の ROM でレポートを書くと、ブロックは0になり店は消える（本編は消えない）
+
 ## 5. 音声
 
 - 肉声は鳴き声の再生経路（`SetPokemonCryTone`）を使う。曲の表やボイスグループは変えていない
@@ -213,7 +224,7 @@ EWRAM は起動時に0になるので、`initialized` が0のときに入店す�
 ## 8. 自動試験
 
 ```bash
-sh tools/sushi/host_test/run.sh          # 規則の試験とランダム入力試験（13本、14ビルド）。gcc だけで動き、ROMは不要。店・流れ・材料・設備の試験は比較用の 6D の組み合わせ（-DSUSHI_SHOP_BALANCE_DEFAULT=0）で作り、採用した組み合わせは balance と flow の Test_AdoptedShop で確かめる
+sh tools/sushi/host_test/run.sh          # 規則の試験とランダム入力試験（14本、15ビルド）。gcc だけで動き、ROMは不要。店・流れ・材料・設備の試験は比較用の 6D の組み合わせ（-DSUSHI_SHOP_BALANCE_DEFAULT=0）で作り、採用した組み合わせは balance と flow の Test_AdoptedShop で確かめる
 sh tools/sushi/host_test/mutate_phase5a.sh   # 試験が、わざと入れた誤り27件を見つけるかの確認
 sh tools/sushi/host_test/mutate_phase5b.sh   # 声の設定の試験が、わざと入れた誤り13件を見つけるかの確認
 sh tools/sushi/host_test/mutate_phase5c.sh   # 操作案内の試験が、わざと入れた誤り16件を見つけるかの確認
@@ -225,6 +236,7 @@ sh tools/sushi/host_test/mutate_phase6d.sh   # 設備の強化・店の段階・
 sh tools/sushi/host_test/equip_compare.sh    # 解放8通り × 調理台3 × 客席3 × 2難易度（144通り）をボットで比べる予備調査と、買う順ごとの成長の速さ（Phase 6D）
 sh tools/sushi/host_test/mutate_phase6e.sh   # 経営の釣り合いの設定の試験が、わざと入れた誤り47件を見つけるかの確認（Phase 6E）
 sh tools/sushi/host_test/balance_compare.sh  # 売値・値段・解放の順・来店の倍率の1日の比較と、資金0円から全部そろえるまでの経営のシミュレーション（Phase 6E。引数は営業回数・試行回数・値段の倍率）
+sh tools/sushi/host_test/mutate_phase6f.sh   # 店舗経営の保存の試験が、わざと入れた誤り 58件を見つけるかの確認（Phase 6F）
 sh tools/sushi/host_test/mutate_phase5e.sh   # ラストオーダーの試験が、わざと入れた誤り14件を見つけるかの確認（5F で6件追加）
 sh tools/sushi/host_test/closing_compare.sh  # 閉店処理の比較表（条件ごとの営業回数を引数で指定、省略時1000）。合否は出さない
 sh tools/sushi/host_test/autoplay.sh     # 速さごとの自動プレイの集計表。合否は出さない
@@ -261,6 +273,8 @@ tools/sushi/compile_check.sh src/sushi/*.c src/debug.c   # ROMなしでのARM向
 | `equip_compare.c` | 設備と店の成長の144通りと、買う順ごとの成長をボットで比べ、表を出す（試験ではなく調査の道具） |
 | `test_sushi_balance.c` | 経営の釣り合い（Phase 6E）: 売値の表、基本売上・コンボ・スピードボーナスが営業の表の売値で数えた額と一致すること、スコアアタックが Phase 5 の売値と記録のままであること、設定の読み書きと壊れた値、値段の表と決まった順の解放、材料の画面の「まだ」、来店の倍率の表と営業の値の合成。`run.sh` は標準のビルド（新しい店が 6E の正式採用）と、比較用の 6D のビルド（`-DSUSHI_SHOP_BALANCE_DEFAULT=0`）の2回作る |
 | `mutate_phase6e.sh` | Phase 6E の試験が、わざと入れた誤り47件を見つけるかを確かめる |
+| `test_sushi_save.c` | 店舗経営の保存（Phase 6F）: 80バイトの期待値、CRC、初期の店、資金・累計・日数の境界、解放の全段階、設備の全段階、前回の成績、往復、異常なデータ（0、識別子、版、長さ、CRC、範囲外、マスク、順の矛盾、設備、前回の成績の矛盾、切り詰め、乱数）、Open と Commit、復元したあとの営業・二重の加算・買い直し・電源の入れ直し・スコアアタックとの独立 |
+| `mutate_phase6f.sh` | Phase 6F の試験が、わざと入れた誤り 58件を見つけるかを確かめる |
 | `balance_compare.c` | 経営の釣り合いの比較とシミュレーションの表を出す（試験ではなく調査の道具） |
 
 `SUSHI_SRC=<フォルダ>` を付けると、別の場所のロジックを試験できる。わざと不具合を入れて、試験が検出するかを調べるのに使う。
@@ -321,6 +335,8 @@ Phase 5F の最終検証で行った試験（結果は [Phase 5F の報告書](p
 | `def_special` の `waitstate` | 古い基盤では `waitstate` をスクリプトに書く |
 | 客の見た目（`OBJ_EVENT_GFX_*`） | 移植先にある番号へ替える |
 | 効果音の番号 | この基盤では音源をベースROMから取り出す |
+
+店舗経営の保存（Phase 6F）を移植するときは、`struct SaveBlock3` の末尾に `u8 ALIGNED(4) sushiShopSave[80];` を足す。移植先の SaveBlock3 の項目や設定（`OW_USE_FAKE_RTC`、`OW_ITEM_DESCRIPTIONS_FIRST_TIME`、`USE_DEXNAV_SEARCH_LEVELS` など）が違うと位置が 28 にならず、`sushi_minigame.c` の `STATIC_ASSERT` でビルドが止まる。位置を決め直して確かめを直す（決め直すと、ほかの版のセーブとは店の互換が無くなる）。詳しくは [Phase 6F の報告書](phase6f_report.md) の 10 章。
 
 ラストオーダーの値は営業の値に入っているので、移植先でも `sushi_config.h` の `SUSHI_LAST_ORDER_FRAMES` を変えるだけで調整できる（0 で Phase 4 と同じ動き）。
 
