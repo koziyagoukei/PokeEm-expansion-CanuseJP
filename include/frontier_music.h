@@ -11,6 +11,8 @@ bool8 FrontierMusic_IsAvailable(u16 song);
 void FrontierMusic_Earn(bool32 finalBattle);
 u16 FrontierMusic_Unlock(u16 song);
 u16 FrontierMusic_SetMode(u8 mode, u16 song);
+// Resolve the preference once per session, without applying special battle rules.
+u16 FrontierMusic_ChooseSavedBGM(u16 defaultSong);
 u16 FrontierMusic_ChooseBattleBGM(u16 defaultSong);
 // Temporary audition only; never unlocks a song or changes the battle preference.
 bool8 FrontierMusic_Preview(u16 song);

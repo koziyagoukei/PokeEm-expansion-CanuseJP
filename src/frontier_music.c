@@ -309,12 +309,34 @@ u16 FrontierMusic_SetMode(u8 mode, u16 song)
     return FRONTIER_MUSIC_OK;
 }
 
+// The saved preference is shared by eligible battles and the sushi shop.
+u16 FrontierMusic_ChooseSavedBGM(u16 defaultSong)
+{
+    u32 i, count = 0, selected;
+    const struct FrontierMusicSave *save = &gSaveBlock3Ptr->frontierMusic;
+
+    FrontierMusic_EnsureSaveData();
+    if (save->mode == FRONTIER_MUSIC_FIXED)
+        return save->selectedSong;
+    if (save->mode != FRONTIER_MUSIC_RANDOM)
+        return defaultSong;
+    for (i = 0; i < ARRAY_COUNT(sTracks); i++)
+        if (IsTrackUnlocked(i))
+            count++;
+    if (count == 0)
+        return defaultSong;
+
+    // The secondary stream leaves trainer generation and battle RNG untouched.
+    selected = Random2() % count;
+    for (i = 0; i < ARRAY_COUNT(sTracks); i++)
+        if (IsTrackUnlocked(i) && selected-- == 0)
+            return sTracks[i].song;
+    return defaultSong;
+}
+
 // Called once by each battle-music entry point, never by a frame/update task.
 u16 FrontierMusic_ChooseBattleBGM(u16 defaultSong)
 {
-    u32 i, count = 0, selected;
-    struct FrontierMusicSave *save = &gSaveBlock3Ptr->frontierMusic;
-
     if (defaultSong == MUS_POKEVIRUS_RELEASE || defaultSong == MUS_POKEVIRUS_FINAL)
         return defaultSong;
 
@@ -327,20 +349,7 @@ u16 FrontierMusic_ChooseBattleBGM(u16 defaultSong)
     if (gBattleTypeFlags & BATTLE_TYPE_RECORDED)
         return defaultSong;
 
-    FrontierMusic_EnsureSaveData();
-    if (save->mode == FRONTIER_MUSIC_FIXED)
-        return save->selectedSong;
-    if (save->mode != FRONTIER_MUSIC_RANDOM)
-        return defaultSong;
-    for (i = 0; i < ARRAY_COUNT(sTracks); i++)
-        if (IsTrackUnlocked(i))
-            count++;
-    // The secondary stream leaves trainer generation and battle RNG untouched.
-    selected = Random2() % count;
-    for (i = 0; i < ARRAY_COUNT(sTracks); i++)
-        if (IsTrackUnlocked(i) && selected-- == 0)
-            return sTracks[i].song;
-    return defaultSong;
+    return FrontierMusic_ChooseSavedBGM(defaultSong);
 }
 
 void FrontierMusic_BufferSelection(void)

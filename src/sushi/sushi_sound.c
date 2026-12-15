@@ -1,5 +1,6 @@
 #include "global.h"
 #include "sound.h"
+#include "frontier_music.h"
 #include "m4a.h"
 #include "gba/m4a_internal.h"
 #include "constants/songs.h"
@@ -33,26 +34,30 @@ static const struct ToneData sVoiceTones[SUSHI_VOICE_COUNT] =
 };
 
 static EWRAM_DATA struct MusicPlayerInfo *sVoicePlayer = NULL;
-static EWRAM_DATA bool8 sBgmLowered = FALSE;
-static EWRAM_DATA u8 sSavedBgmVolume = 0;    // トラックの volX（64 = 通常）
+static EWRAM_DATA bool8 sSushiBgmActive = FALSE;
 
 void SushiSound_Begin(void)
 {
-    if (sBgmLowered)
+    if (sSushiBgmActive)
         return;
-    // 曲そのもの・オプションには触れず、再生中のトラックの倍率だけを変える。元の倍率は終了時に戻す。
-    sSavedBgmVolume = gMPlayInfo_BGM.tracks[0].volX;
-    sBgmLowered = TRUE;
-    m4aMPlayVolumeControl(&gMPlayInfo_BGM, TRACKS_ALL, sSavedBgmVolume * 4 * SUSHI_BGM_VOLUME / 256);
+    // Make one selection per visit. Screen changes must not restart the song or reroll it.
+    sSushiBgmActive = TRUE;
+    ResetMapMusic();
+    m4aMPlayStop(&gMPlayInfo_BGM);
+    PlayBGM(FrontierMusic_ChooseSavedBGM(MUS_VS_TRAINER));
+    m4aMPlayImmInit(&gMPlayInfo_BGM);
+    m4aMPlayVolumeControl(&gMPlayInfo_BGM, TRACKS_ALL, SUSHI_BGM_VOLUME);
 }
 
 void SushiSound_End(void)
 {
     SushiSound_Stop();
-    if (!sBgmLowered)
+    if (!sSushiBgmActive)
         return;
-    m4aMPlayVolumeControl(&gMPlayInfo_BGM, TRACKS_ALL, sSavedBgmVolume * 4);
-    sBgmLowered = FALSE;
+    m4aMPlayStop(&gMPlayInfo_BGM);
+    // CB2_ReturnToFieldContinueScriptPlayMapMusic resumes the map's normal music.
+    ResetMapMusic();
+    sSushiBgmActive = FALSE;
 }
 
 void SushiSound_PlayVoice(s32 voice)

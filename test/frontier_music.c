@@ -1793,3 +1793,31 @@ TEST("Frontier music: appended battle songs retain their IDs and work as the onl
     TRAINER_BATTLE_PARAM.opponentA = TRAINER_FRONTIER_BRAIN;
     EXPECT_EQ(FrontierMusic_ChooseBattleBGM(MUS_VS_TRAINER), MUS_VS_FRONTIER_BRAIN);
 }
+
+TEST("Frontier music: sushi reuses the saved preference without needing battle flags")
+{
+    ResetMusic();
+    gBattleTypeFlags = 0;
+
+    EXPECT_EQ(FrontierMusic_ChooseSavedBGM(MUS_VS_TRAINER), MUS_VS_TRAINER);
+    EXPECT_EQ(FrontierMusic_SetMode(FRONTIER_MUSIC_RANDOM, MUS_DUMMY), FRONTIER_MUSIC_EMPTY);
+
+    EXPECT_EQ(FrontierMusic_Unlock(MUS_VS_HISUI_VOLO), FRONTIER_MUSIC_OK);
+    EXPECT_EQ(FrontierMusic_SetMode(FRONTIER_MUSIC_FIXED, MUS_VS_HISUI_VOLO), FRONTIER_MUSIC_OK);
+    EXPECT_EQ(FrontierMusic_ChooseSavedBGM(MUS_VS_TRAINER), MUS_VS_HISUI_VOLO);
+    EXPECT_EQ(FrontierMusic_ChooseBattleBGM(MUS_VS_TRAINER), MUS_VS_TRAINER);
+
+    EXPECT_EQ(FrontierMusic_SetMode(FRONTIER_MUSIC_RANDOM, MUS_DUMMY), FRONTIER_MUSIC_OK);
+    EXPECT_EQ(FrontierMusic_ChooseSavedBGM(MUS_VS_TRAINER), MUS_VS_HISUI_VOLO);
+    EXPECT_EQ(FrontierMusic_Unlock(MUS_VS_SINNOH_CYNTHIA), FRONTIER_MUSIC_OK);
+    for (u32 i = 0; i < 8; i++)
+    {
+        const u16 song = FrontierMusic_ChooseSavedBGM(MUS_VS_TRAINER);
+        EXPECT(song == MUS_VS_HISUI_VOLO || song == MUS_VS_SINNOH_CYNTHIA);
+    }
+    EXPECT_EQ(gSaveBlock3Ptr->frontierMusic.mode, FRONTIER_MUSIC_RANDOM);
+    EXPECT_EQ(gSaveBlock3Ptr->frontierMusic.selectedSong, MUS_DUMMY);
+    EXPECT_EQ(gSaveBlock2Ptr->frontier.battlePoints, 100 - 2 * FRONTIER_MUSIC_PRICE);
+    EXPECT_EQ(FrontierMusic_SetMode(FRONTIER_MUSIC_DEFAULT, MUS_DUMMY), FRONTIER_MUSIC_OK);
+    EXPECT_EQ(FrontierMusic_ChooseSavedBGM(MUS_VS_TRAINER), MUS_VS_TRAINER);
+}
